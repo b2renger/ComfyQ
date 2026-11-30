@@ -1,8 +1,8 @@
 {
   "id": "d71395db-fca7-4dd2-b7a9-ab57499cbe92",
   "revision": 0,
-  "last_node_id": 135,
-  "last_link_id": 27,
+  "last_node_id": 900,
+  "last_link_id": 28,
   "nodes": [
     {
       "id": 133,
@@ -451,8 +451,7 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            23,
-            26
+            28
           ]
         }
       ],
@@ -1512,6 +1511,67 @@
       },
       "color": "#222",
       "bgcolor": "#000"
+    },
+    {
+      "id": 900,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        100,
+        870
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 28
+        },
+        {
+          "localized_name": "lora_name",
+          "name": "lora_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "lora_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "strength_model",
+          "name": "strength_model",
+          "type": "FLOAT",
+          "widget": {
+            "name": "strength_model"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            23,
+            26
+          ]
+        }
+      ],
+      "title": "Load LoRA (optional; left empty, ComfyQ takes it out of the graph)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "",
+        1
+      ]
     }
   ],
   "links": [
@@ -1693,7 +1753,7 @@
     ],
     [
       23,
-      101,
+      900,
       0,
       115,
       0,
@@ -1717,7 +1777,7 @@
     ],
     [
       26,
-      101,
+      900,
       0,
       132,
       0,
@@ -1729,6 +1789,14 @@
       0,
       132,
       1,
+      "MODEL"
+    ],
+    [
+      28,
+      101,
+      0,
+      900,
+      0,
       "MODEL"
     ]
   ],

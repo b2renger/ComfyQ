@@ -53,6 +53,12 @@ const ExposedParameter = z.object({
     // File names the dropdown leaves out, for a file that shares the prefix but is
     // not one of the choices (krea2_style_reference is an adapter, not a look).
     optionsExclude: z.array(z.string()).optional(),
+    // A `lora` param that may be left without a LoRA: its menu starts with this
+    // label for the value '' (then the default), and the meta's
+    // `whenEmpty: "unlink"` + `whenEmptySet` take the loader out of the graph and
+    // wire the model straight through. Without it, an empty LoraLoader would be
+    // refused by ComfyUI (the MOSS-Image cards ship no LoRA of their own).
+    noneLabel: z.string().optional(),
     // For `camera` params: the axes the widget offers and how this graph is
     // told about them. A target without `sectors`/`terms` gets the number.
     camera: z.object({

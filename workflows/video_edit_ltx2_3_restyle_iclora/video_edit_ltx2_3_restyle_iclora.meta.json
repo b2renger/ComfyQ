@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "thumbnail": null,
+  "version": "1.0.0",
+  "apiFormat": true,
+  "experimental": true,
+  "id": "video_edit_ltx2_3_restyle_iclora",
+  "name": "LTX 2.3 ReStyle IC-LoRA — restyle a video from a style picture (keeps the sound)",
+  "title": "Repaint a video after a style picture",
+  "summary": "Upload a video and one picture in the style you want (flat 2D, cel-shaded, line art work best); you get the same video, same moves, redrawn in that style, with its original sound.",
+  "description": "Cseti's ReStyle IC-LoRA for LTX 2.3 (22B): the source video is the guide, with its first frame replaced by your style picture, so LTX re-renders the whole clip in that style while keeping content and motion. Built like the author's workflow: LTX 2.3 dev with the distilled LoRA at 0.4, 8 steps, CFG 1. The original sound is kept, at the clip's own frame rate.\n\nThe prompt helps: the author's template is \"Make it {style} style.\" (for example \"Make it watercolor style.\"), optionally followed by the medium, palette and lighting. v0.1 from the author: simple styles (flat 2D, cel-shaded, monochrome line art) work; textured or detailed styles, and strong material or lighting effects, often fail. The LTX counterpart of *Restyle a video from a style picture · MiniMax H3 Style Transfer*. Experimental.",
+  "category": "video-edit",
+  "tags": [
+    "ltx",
+    "ltx2.3",
+    "ic-lora",
+    "restyle",
+    "style-transfer",
+    "vid2vid",
+    "video"
+  ],
+  "promptGuides": [
+    {
+      "label": "ReStyle IC-LoRA — Cseti",
+      "url": "https://huggingface.co/Cseti/LTX2.3-22B_ReStyle_IC-LoRA",
+      "tip": "Start with \"Make it {style} style.\" and name the style of your picture; add medium, palette and lighting if it helps."
+    }
+  ],
+  "author": "Cseti (ReStyle IC-LoRA), Lightricks (LTX 2.3)",
+  "workflowFile": "video_edit_ltx2_3_restyle_iclora.api.json",
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "ltx-2.3-22b-dev-fp8.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/main/ltx-2.3-22b-dev-fp8.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.3-fp8"
+      },
+      {
+        "type": "clip",
+        "file": "gemma_3_12B_it_fp4_mixed.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/ltx-2"
+      },
+      {
+        "type": "lora",
+        "file": "ltx-2.3-22b-distilled-lora-384-1.1.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.3/resolve/main/ltx-2.3-22b-distilled-lora-384-1.1.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.3"
+      },
+      {
+        "type": "lora",
+        "file": "ltx2.3_restyle_ic_lora_cseti_v0.1.safetensors",
+        "url": "https://huggingface.co/Cseti/LTX2.3-22B_ReStyle_IC-LoRA/resolve/main/852654_LTX2.3-22B_ReStyle_IC-LoRA_8000_v0.1.safetensors",
+        "source": "https://huggingface.co/Cseti/LTX2.3-22B_ReStyle_IC-LoRA"
+      }
+    ]
+  },
+  "estimatedDurationSec": 120,
+  "exposedParameters": [
+    {
+      "key": "loadvideo_file_1",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Source video (the clip to restyle)",
+      "default": "",
+      "required": true,
+      "maxInputEdge": 1280,
+      "order": 0
+    },
+    {
+      "key": "loadimage_image_10",
+      "nodeId": "10",
+      "field": "image",
+      "type": "image",
+      "label": "Style picture (cropped to the clip's shape)",
+      "default": "",
+      "required": true,
+      "order": 1
+    },
+    {
+      "key": "primitivestringmultiline_value_40",
+      "nodeId": "40",
+      "field": "value",
+      "type": "textarea",
+      "label": "Prompt (\"Make it … style.\" naming your picture's style)",
+      "default": "Make it hand-painted illustration style.",
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "ltxicloraloadermodelonly_strength_model_22",
+      "nodeId": "22",
+      "field": "strength_model",
+      "type": "number",
+      "label": "Style strength",
+      "default": 1,
+      "min": 0.5,
+      "max": 1.3,
+      "step": 0.05,
+      "required": false,
+      "order": 3
+    },
+    {
+      "key": "primitivefloat_value_30",
+      "nodeId": "30",
+      "field": "value",
+      "type": "number",
+      "label": "Duration (seconds from the start of the clip)",
+      "default": 5,
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "resizeimagemasknode_resize_type_megapixels_4",
+      "nodeId": "4",
+      "field": "resize_type.megapixels",
+      "type": "number",
+      "label": "Size (megapixels; 0.4 is about 832×480)",
+      "default": 0.4,
+      "min": 0.3,
+      "max": 0.9,
+      "step": 0.1,
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "randomnoise_noise_seed_51",
+      "nodeId": "51",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 6
+    }
+  ],
+  "warmupParams": {
+    "loadvideo_file_1": "asset:idv2v_demo_source.mp4",
+    "loadimage_image_10": "asset:naive_drawing.png"
+  }
+}

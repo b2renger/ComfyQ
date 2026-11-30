@@ -44,6 +44,8 @@ const uploadRoutes = require('./routes/uploads');
 const storyboardRoutes = require('./routes/storyboard');
 const mediaStore = require('./media/mediaStore');
 const federationRoutes = require('./routes/federation');
+const trainingRoutes = require('./routes/training');
+const { TrainingService } = require('./training/trainingService');
 const { detectSystemInfo } = require('./federation/systemInfo');
 const { StatusBeacon } = require('./federation/beacon');
 const { ModelDownloader } = require('./models/modelDownloader');
@@ -280,6 +282,17 @@ async function main() {
         }
         next();
     });
+
+    // LoRA training on the separate training ComfyUI (server/training). Built in both modes so
+    // it can refuse to serve while training runs and report what it is doing; it only ever
+    // trains in admin mode.
+    runtime.training = new TrainingService({
+        config: () => configManager.resolvePaths(configManager.load().config),
+        mode: () => configManager.load().config.mode,
+        dataDir: path.join(__dirname, 'data', 'training'),
+        workflowsDir: path.join(__dirname, '..', 'workflows'),
+    });
+    app.use('/admin/training', trainingRoutes.makeRouter({ training: runtime.training, adminGate: gate }));
 
     // Routes available in both modes.
     // Ungated on purpose: this is how a client finds out whether it needs a

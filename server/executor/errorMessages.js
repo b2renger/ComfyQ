@@ -48,6 +48,15 @@ const VSR_SQUARE_MESSAGE =
     "ComfyUI's comfy-kitchen fallback). Please crop or export the clip to a non-square shape " +
     '(for example 16:9 or 9:16) and run it again.';
 
+// Texture baking (UltraTex) writes into the mesh's own UV map; a mesh without one
+// (an STL, a raw scan, most generated meshes before an unwrap) fails in
+// BakeTextureFromViews. Keyed on the node AND the message (ComfyUI 0.46.4 wording).
+const NO_UV_NODE_RX = /^BakeTextureFromViews$/;
+const NO_UV_MSG_RX = /mesh has no uvs?\b/i;
+const NO_UV_MESSAGE =
+    'This 3D model has no UV map, so there is nowhere to paint the texture. Run it through ' +
+    '"Prepare a 3D model for texturing" (UV unwrap & bake AO) first, then use that result here.';
+
 // message: the raw exception text from ComfyUI; nodeType: the failing node's
 // class_type (both available on the execution_error event and in history status).
 function humanizeFailure(message, nodeType) {
@@ -55,6 +64,7 @@ function humanizeFailure(message, nodeType) {
     const node = String(nodeType ?? '');
     if (SAGE_RX.test(msg)) return SAGE_MESSAGE;
     if (VSR_NODE_RX.test(node) && VSR_SQUARE_RX.test(msg)) return VSR_SQUARE_MESSAGE;
+    if (NO_UV_NODE_RX.test(node) && NO_UV_MSG_RX.test(msg)) return NO_UV_MESSAGE;
     if (NO_AUDIO_MSG_RX.test(msg) || (NO_AUDIO_NODE_RX.test(node) && NONE_RX.test(msg) && !MEMORY_RX.test(msg))) {
         return NO_AUDIO_MESSAGE;
     }

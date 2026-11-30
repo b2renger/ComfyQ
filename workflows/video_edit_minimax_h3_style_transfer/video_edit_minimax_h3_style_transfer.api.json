@@ -1,0 +1,534 @@
+{
+  "1": {
+    "inputs": {
+      "file": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Source video"
+    }
+  },
+  "2": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": [
+        "31",
+        0
+      ],
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "Slice (to read the frame rate)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frame rate"
+    }
+  },
+  "4": {
+    "inputs": {
+      "input": [
+        "8",
+        0
+      ],
+      "resize_type": "scale total pixels",
+      "resize_type.megapixels": 0.5,
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Working size"
+    }
+  },
+  "5": {
+    "inputs": {
+      "input": [
+        "4",
+        0
+      ],
+      "resize_type": "scale to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Multiple of 32"
+    }
+  },
+  "6": {
+    "inputs": {
+      "image": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Size"
+    }
+  },
+  "7": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": [
+        "33",
+        0
+      ],
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "The clip that is restyled"
+    }
+  },
+  "8": {
+    "inputs": {
+      "video": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames and sound"
+    }
+  },
+  "10": {
+    "inputs": {
+      "image": ""
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Style picture (<Picture 1>)"
+    }
+  },
+  "20": {
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "21": {
+    "inputs": {
+      "model": [
+        "20",
+        0
+      ],
+      "shift_video": 12,
+      "shift_audio": 3
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "MiniMaxH3SigmaShift"
+    }
+  },
+  "22": {
+    "inputs": {
+      "model": [
+        "21",
+        0
+      ],
+      "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+      "strength_model": 1
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Turbo (4-step) LoRA"
+    }
+  },
+  "23": {
+    "inputs": {
+      "model": [
+        "22",
+        0
+      ],
+      "lora_name": "minimax_h3_style_transfer_v1.0_r64.safetensors",
+      "strength_model": 1
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Style Transfer LoRA"
+    }
+  },
+  "24": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "CLIPLoader"
+    }
+  },
+  "25": {
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "26": {
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "30": {
+    "inputs": {
+      "value": 5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Duration (s)"
+    }
+  },
+  "31": {
+    "inputs": {
+      "expression": "a + 1",
+      "values.a": [
+        "30",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Duration + 1 s"
+    }
+  },
+  "32": {
+    "inputs": {
+      "expression": "17 * floor((min(max(5, round(a * b)) + (5 - (max(5, round(a * b)) % 17)) % 17, c) - 5) / 17) + 5",
+      "values.a": [
+        "30",
+        0
+      ],
+      "values.b": [
+        "3",
+        2
+      ],
+      "values.c": [
+        "36",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Frames (17k+5, at most the clip)"
+    }
+  },
+  "33": {
+    "inputs": {
+      "expression": "a / b",
+      "values.a": [
+        "32",
+        1
+      ],
+      "values.b": [
+        "3",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Seconds those frames last"
+    }
+  },
+  "36": {
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Frames the clip has"
+    }
+  },
+  "40": {
+    "inputs": {
+      "value": "Transfer the visual style of <Picture 1> onto this video."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt"
+    }
+  },
+  "41": {
+    "inputs": {
+      "string_a": "style_transfer:",
+      "string_b": [
+        "40",
+        0
+      ],
+      "delimiter": " "
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Trigger style_transfer:"
+    }
+  },
+  "42": {
+    "inputs": {
+      "clip": [
+        "24",
+        0
+      ],
+      "prompt": [
+        "41",
+        0
+      ],
+      "width": [
+        "6",
+        0
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "length": [
+        "32",
+        1
+      ],
+      "ref_image_size": "match",
+      "vae": [
+        "25",
+        0
+      ],
+      "audio_vae": [
+        "26",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "MiniMaxH3ReferenceToVideo"
+    }
+  },
+  "43": {
+    "inputs": {
+      "width": [
+        "6",
+        0
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "length": [
+        "32",
+        1
+      ]
+    },
+    "class_type": "EmptyMiniMaxH3LatentAV",
+    "_meta": {
+      "title": "EmptyMiniMaxH3LatentAV"
+    }
+  },
+  "44": {
+    "inputs": {
+      "positive": [
+        "42",
+        0
+      ],
+      "latent": [
+        "43",
+        0
+      ],
+      "frame_idx": 0,
+      "vae": [
+        "25",
+        0
+      ],
+      "image": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Source video as the guide"
+    }
+  },
+  "45": {
+    "inputs": {
+      "model": [
+        "23",
+        0
+      ],
+      "positive": [
+        "44",
+        0
+      ],
+      "negative": [
+        "44",
+        0
+      ],
+      "cfg": 1
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFGGuider"
+    }
+  },
+  "46": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "47": {
+    "inputs": {
+      "model": [
+        "23",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "BasicScheduler"
+    }
+  },
+  "48": {
+    "inputs": {
+      "noise_seed": 42
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "49": {
+    "inputs": {
+      "noise": [
+        "48",
+        0
+      ],
+      "guider": [
+        "45",
+        0
+      ],
+      "sampler": [
+        "46",
+        0
+      ],
+      "sigmas": [
+        "47",
+        0
+      ],
+      "latent_image": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "50": {
+    "inputs": {
+      "av_latent": [
+        "49",
+        0
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "LTXVSeparateAVLatent"
+    }
+  },
+  "51": {
+    "inputs": {
+      "samples": [
+        "50",
+        0
+      ],
+      "vae": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "52": {
+    "inputs": {
+      "images": [
+        "51",
+        0
+      ],
+      "audio": [
+        "8",
+        1
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "chroma_subsampling": "auto"
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "Restyled frames + the original sound"
+    }
+  },
+  "53": {
+    "inputs": {
+      "video": [
+        "52",
+        0
+      ],
+      "filename_prefix": "video/video_edit_minimax_h3_style_transfer",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

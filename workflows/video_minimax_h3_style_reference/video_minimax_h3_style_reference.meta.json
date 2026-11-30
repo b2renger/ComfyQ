@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "thumbnail": null,
+  "version": "1.0.0",
+  "apiFormat": true,
+  "experimental": true,
+  "id": "video_minimax_h3_style_reference",
+  "name": "MiniMax H3 Style Reference — a new clip with sound, in the style of a picture",
+  "title": "Make a video in the style of a picture",
+  "summary": "Upload one picture whose look you like and describe a shot; you get a new short clip with sound, of your subject, painted in that picture's style. Its content is yours; only the look comes from the picture.",
+  "description": "Text to video in the style of one picture: Ashmotv's H3 Style Transfer LoRA for MiniMax H3 Ref2VA takes the picture as <Picture 1> and renders your shot in its style, not its subject. The graph adds the trigger line \"Styl3_transf3r, Use <Picture 1> as the exact style reference.\" before your prompt.\n\nWrite the shot after \"integrated_multimodal_description: [Shot 1]\": shot type, subject, action, setting, then the camera move. A few style words at the end (for example \"Style: linocut print, bold black linework\") help a lot. It can copy shapes or patterns from the picture; physical materials (wood, clay, crochet) and pale thin line art work least well.\n\nThe author's settings: 28 steps (fewer weakens the style), res_multistep / beta, about 672×384, 3 seconds (73 frames). Experimental.",
+  "category": "i2v",
+  "tags": [
+    "minimax",
+    "h3",
+    "ref2v",
+    "style-reference",
+    "style-transfer",
+    "lora",
+    "text-to-video",
+    "audio",
+    "video"
+  ],
+  "promptGuides": [
+    {
+      "label": "H3 Style Transfer LoRA — Ashmotv",
+      "url": "https://huggingface.co/Ashmotv/H3-Style-Transfer-LoRA",
+      "tip": "The trigger line is added for you. Describe one shot (shot type, subject and action, setting, camera move), then a few style words."
+    },
+    {
+      "label": "MiniMax H3 reference-mode prompt guide — MiniMax",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md",
+      "tip": "Say what to keep from each input and what changes; describe the action, camera and sound concretely — everything should be visible or audible."
+    }
+  ],
+  "author": "Ashmotv (H3 Style Transfer LoRA), Comfy-Org (MiniMax H3 weights)",
+  "workflowFile": "video_minimax_h3_style_reference.api.json",
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "clip",
+        "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "vae",
+        "file": "minimax_h3_video_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "vae",
+        "file": "minimax_h3_audio_vae_fp32.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "lora",
+        "file": "Style_transfer_DS_step1080.safetensors",
+        "url": "https://huggingface.co/Ashmotv/H3-Style-Transfer-LoRA/resolve/main/Style_transfer_DS_step1080.safetensors",
+        "source": "https://huggingface.co/Ashmotv/H3-Style-Transfer-LoRA"
+      }
+    ]
+  },
+  "estimatedDurationSec": 120,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_10",
+      "nodeId": "10",
+      "field": "image",
+      "type": "image",
+      "label": "Style picture (<Picture 1>: the look to copy, not the content)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "primitivestringmultiline_value_40",
+      "nodeId": "40",
+      "field": "value",
+      "type": "textarea",
+      "label": "Prompt (the shot: subject, action, setting, camera; then a few style words)",
+      "default": "integrated_multimodal_description: [Shot 1] A wide shot captures a red fox trotting through deep snow between birch trees at dawn. The fox stops, lifts its head and sniffs the air, then trots on. The camera tracks slowly alongside it. Sound: soft crunching snow and a light wind.",
+      "required": true,
+      "order": 1
+    },
+    {
+      "key": "loraloadermodelonly_strength_model_23",
+      "nodeId": "23",
+      "field": "strength_model",
+      "type": "number",
+      "label": "Style strength",
+      "default": 1,
+      "min": 0.5,
+      "max": 1.5,
+      "step": 0.05,
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "primitivefloat_value_30",
+      "nodeId": "30",
+      "field": "value",
+      "type": "number",
+      "label": "Duration (seconds)",
+      "default": 3,
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "required": false,
+      "order": 3
+    },
+    {
+      "key": "resolutionselector_aspect_ratio_34",
+      "nodeId": "34",
+      "field": "aspect_ratio",
+      "type": "select",
+      "label": "Aspect ratio",
+      "default": "16:9 (Widescreen)",
+      "options": [
+        "16:9 (Widescreen)",
+        "9:16 (Portrait Widescreen)",
+        "1:1 (Square)",
+        "4:3 (Standard)",
+        "3:4 (Portrait Standard)",
+        "21:9 (Ultrawide)"
+      ],
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "resolutionselector_megapixels_34",
+      "nodeId": "34",
+      "field": "megapixels",
+      "type": "number",
+      "label": "Size (megapixels; 0.26 is the author's 672×384)",
+      "default": 0.26,
+      "min": 0.2,
+      "max": 0.9,
+      "step": 0.02,
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "randomnoise_noise_seed_48",
+      "nodeId": "48",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 6
+    }
+  ],
+  "warmupParams": {
+    "loadimage_image_10": "asset:naive_drawing.png"
+  }
+}

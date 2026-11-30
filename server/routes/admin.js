@@ -115,6 +115,7 @@ function mergeEditData(detected, exposedParameters) {
                 optionsDir: found.optionsDir,
                 optionsFilter: found.optionsFilter,
                 optionsExclude: found.optionsExclude,
+                noneLabel: found.noneLabel,
                 camera: found.camera,
                 min: found.min,
                 max: found.max,
@@ -641,6 +642,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             const check = validateSuite(suite, registry);
             if (check.errors.length) return res.status(400).json({ error: 'the suite has errors', errors: check.errors, warnings: check.warnings });
         }
+        // The sweep fills the card as a training run does: one at a time.
+        const trainingRefusal = runtime?.training ? await runtime.training.servingBlocker() : null;
+        if (trainingRefusal) return res.status(409).json({ error: trainingRefusal, code: 'training' });
         const out = await sw.start({ ids: Array.isArray(req.body?.ids) ? req.body.ids : undefined, suite });
         res.status(out.ok ? 200 : 409).json(out);
     });
@@ -1237,7 +1241,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
 
     // adminGate: it switches what every student is booking, and from admin mode
     // it restarts the server.
-    router.post('/activate-workflow', adminGate, express.json(), (req, res) => {
+    router.post('/activate-workflow', adminGate, express.json(), async (req, res) => {
         try {
             const { workflowId } = req.body || {};
             if (!workflowId) return res.status(400).json({ error: 'workflowId required' });
@@ -1248,6 +1252,12 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             const prev = configManager.load().config;
             const prevId = prev.workflows.activeWorkflowId;
             const prevMode = prev.mode;
+            // ★ Never start serving beside a LoRA training run (up to 21 GB of the card): the
+            // training ComfyUI must be stopped first, in the Training tab.
+            if (prevMode !== 'student' && runtime?.training) {
+                const blocked = await runtime.training.servingBlocker();
+                if (blocked) return res.status(409).json({ error: blocked, code: 'training' });
+            }
             console.log(`[Admin] activate-workflow: ${prevId || '(none)'} → ${workflowId}  (mode: ${prevMode} → student)`);
             console.log(`[Admin]   name="${entry.summary?.name}"  category=${entry.summary?.category}  exposedParams=${entry.effective?.exposedParameters?.length ?? '?'}`);
             // Say so if scheduled jobs exist for the previous workflow: closing its

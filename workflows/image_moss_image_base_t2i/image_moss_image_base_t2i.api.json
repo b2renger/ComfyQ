@@ -219,7 +219,7 @@
       "start_percent": 0,
       "end_percent": 0.5,
       "model": [
-        "101",
+        "900",
         0
       ]
     },
@@ -232,7 +232,7 @@
     "inputs": {
       "switch": true,
       "on_false": [
-        "101",
+        "900",
         0
       ],
       "on_true": [
@@ -299,6 +299,20 @@
     "class_type": "MOSSImageLayoutPrompt",
     "_meta": {
       "title": "MOSS-Image Layout Prompt"
+    }
+  },
+  "900": {
+    "inputs": {
+      "lora_name": "",
+      "strength_model": 1,
+      "model": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA (optional; left empty, ComfyQ takes it out of the graph)"
     }
   }
 }

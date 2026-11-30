@@ -19,6 +19,18 @@ check('another error in the decoder passes through verbatim', () => {
     const raw = 'CUDA out of memory. Tried to allocate 2.00 GiB';
     assert.strictEqual(humanizeFailure(raw, 'VSRDecode'), raw);
 });
+const RAW_NO_UV = 'BakeTextureFromViews: mesh has no UVs. Connect the UV-unwrapped mesh that was rendered.\n';
+check('a mesh without UVs in the texture bake points at the unwrap card', () => {
+    const m = humanizeFailure(RAW_NO_UV, 'BakeTextureFromViews');
+    assert.ok(/no UV map/.test(m) && /Prepare a 3D model for texturing/.test(m), m);
+});
+check('the same words from another node pass through verbatim', () => {
+    assert.strictEqual(humanizeFailure(RAW_NO_UV, 'SaveGLB'), RAW_NO_UV.trim());
+});
+check('another error in the bake passes through verbatim', () => {
+    const raw = 'CUDA out of memory. Tried to allocate 2.00 GiB';
+    assert.strictEqual(humanizeFailure(raw, 'BakeTextureFromViews'), raw);
+});
 check('an unknown error is never swallowed', () => {
     assert.strictEqual(humanizeFailure('something new', 'SaveVideo'), 'something new');
 });

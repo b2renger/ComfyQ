@@ -322,6 +322,11 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
             if (!c.serving && sweepBlocksRestart(runtime)) {
                 return res.status(409).json({ error: SWEEP_RUNNING_MESSAGE });
             }
+            // Nor beside a LoRA training run, which can hold 21 GB of the card.
+            if (!c.serving && runtime?.training) {
+                const trainingRefusal = await runtime.training.servingBlocker();
+                if (trainingRefusal) return res.status(409).json({ error: trainingRefusal, code: 'training' });
+            }
             const lanesRefusal = extraLanesMessage();
             if (lanesRefusal) return res.status(409).json({ error: lanesRefusal, code: 'lanes-open' });
             const built = buildPlan(req, c.queue);

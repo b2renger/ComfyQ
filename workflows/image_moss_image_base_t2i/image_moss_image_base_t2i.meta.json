@@ -4,7 +4,7 @@
   "name": "MOSS-Image Base — text to image, with an optional box layout",
   "title": "Place characters with boxes",
   "summary": "The same box-layout picture maker in its raw, untuned form: draw where each character, object and caption goes and describe the whole picture. For neater text pick the other box-layout card, \"Place text and objects with boxes\" (MOSS-Image SFT); this one is the version style add-ons are made for.",
-  "description": "MOSS-Image, a 5B text-to-image model with strong text rendering and layout control, running the BASE checkpoint — no post-training, so it groups text less neatly than the SFT box-layout card (on the same layout it followed the boxes as well, a little flatter), and it is the one community LoRAs are trained on.\n\nWrite a long, concrete caption rather than a few keywords — the model was trained on 200–500 word descriptions. Open with the medium and subject (\"Studio photograph of …\", \"Grunge event poster: …\"), then pose, setting, framing, light and tone. Put every word that must appear in the picture in double quotes; use a real line break where the text should break.\n\n★ Layout (optional): press **Compose layout** under the Layout field to draw boxes on a canvas shaped like your aspect ratio. Each box is an object or a piece of text with its own description; tick “Character” on a box that holds a person or creature. Add the background first and the foreground last. Left empty, the prompt is used on its own. Layout control is experimental in MOSS-Image itself.\n\n“Improve my prompt with AI” rewrites the overall caption with the model's own text encoder (the boxes are left untouched). It adds about a minute and a half; or write the full caption yourself.\n\nSettings: 25 steps / CFG 2.5 is a fast setting; the official one is 50 steps / CFG 3. Skip-layer guidance sharpens detail but can over-bake anime styles. Best sizes are 1, 1.5 or 2 megapixels.",
+  "description": "MOSS-Image, a 5B text-to-image model with strong text rendering and layout control, running the BASE checkpoint — no post-training, so it groups text less neatly than the SFT box-layout card (on the same layout it followed the boxes as well, a little flatter), and it is the one community LoRAs are trained on.\n\nWrite a long, concrete caption rather than a few keywords — the model was trained on 200–500 word descriptions. Open with the medium and subject (\"Studio photograph of …\", \"Grunge event poster: …\"), then pose, setting, framing, light and tone. Put every word that must appear in the picture in double quotes; use a real line break where the text should break.\n\n★ Layout (optional): press **Compose layout** under the Layout field to draw boxes on a canvas shaped like your aspect ratio. Each box is an object or a piece of text with its own description; tick “Character” on a box that holds a person or creature. Add the background first and the foreground last. Left empty, the prompt is used on its own. Layout control is experimental in MOSS-Image itself.\n\n“Improve my prompt with AI” rewrites the overall caption with the model's own text encoder (the boxes are left untouched). It adds about a minute and a half; or write the full caption yourself.\n\nSettings: 25 steps / CFG 2.5 is a fast setting; the official one is 50 steps / CFG 3. Skip-layer guidance sharpens detail but can over-bake anime styles. Best sizes are 1, 1.5 or 2 megapixels.\n\nLoRA (optional): this is the model LoRAs are trained on. Pick one from the LoRA menu (its file name starts with `moss_`) and write its trigger word in your prompt; \"No LoRA\" runs the card as before. Tested 2026-11-19 with a product LoRA trained in ComfyQ's training install: the product learned by step 500-750, with some of its colours spilling into other scenes at full strength.",
   "category": "t2i",
   "tags": [
     "moss-image",
@@ -12,7 +12,8 @@
     "typography",
     "layout",
     "bounding-boxes",
-    "base"
+    "base",
+    "lora"
   ],
   "promptGuides": [
     {
@@ -97,6 +98,58 @@
       "order": 3
     },
     {
+      "key": "lora_900",
+      "nodeId": "900",
+      "field": "lora_name",
+      "type": "lora",
+      "label": "LoRA (optional: a product, character or style trained on MOSS-Image; type its trigger word in your prompt)",
+      "default": "",
+      "noneLabel": "No LoRA",
+      "optionsDir": "loras",
+      "optionsFilter": "moss_",
+      "optionsExclude": [
+        "moss_image_color_depth_control.safetensors"
+      ],
+      "required": false,
+      "whenEmpty": "unlink",
+      "whenEmptySet": [
+        {
+          "nodeId": "115",
+          "field": "model",
+          "value": [
+            "101",
+            0
+          ]
+        },
+        {
+          "nodeId": "132",
+          "field": "on_false",
+          "value": [
+            "101",
+            0
+          ]
+        }
+      ],
+      "order": 4
+    },
+    {
+      "key": "lora_strength_900",
+      "nodeId": "900",
+      "field": "strength_model",
+      "type": "number",
+      "label": "LoRA strength",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "required": false,
+      "disabledWhen": {
+        "param": "lora_900",
+        "equals": ""
+      },
+      "order": 5
+    },
+    {
       "key": "aspect_ratio_19",
       "nodeId": "19",
       "field": "aspect_ratio",
@@ -114,7 +167,7 @@
         "21:9 (Ultrawide)"
       ],
       "required": true,
-      "order": 4
+      "order": 6
     },
     {
       "key": "megapixels_19",
@@ -127,7 +180,7 @@
       "max": 4,
       "step": 0.25,
       "required": true,
-      "order": 5
+      "order": 7
     },
     {
       "key": "negative_105",
@@ -137,7 +190,7 @@
       "label": "Negative prompt",
       "default": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact",
       "required": false,
-      "order": 6
+      "order": 8
     },
     {
       "key": "slg_132",
@@ -147,7 +200,7 @@
       "label": "Skip-layer guidance (sharper detail; can over-bake anime styles)",
       "default": true,
       "required": false,
-      "order": 7
+      "order": 9
     },
     {
       "key": "steps_107",
@@ -160,7 +213,7 @@
       "max": 60,
       "step": 1,
       "required": true,
-      "order": 8
+      "order": 10
     },
     {
       "key": "cfg_107",
@@ -173,7 +226,7 @@
       "max": 6,
       "step": 0.5,
       "required": true,
-      "order": 9
+      "order": 11
     },
     {
       "key": "seed_107",
@@ -186,7 +239,7 @@
       "max": 999999999999999,
       "step": 1,
       "required": true,
-      "order": 10
+      "order": 12
     }
   ],
   "warmupParams": {}

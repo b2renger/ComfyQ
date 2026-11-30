@@ -5,7 +5,7 @@ const sm = require('../queue/jobStateMachine');
 const { isAuthorizedForJob, isAccessLocked, verifyAccessToken } = require('../auth/authGate');
 const { resolveOutputPath } = require('../executor/outputCollector');
 const ingredientsStore = require('../storage/ingredientsStore');
-const { listModelFiles, withoutExcluded, prettyModelLabel } = require('../workflows/modelOptions');
+const { listModelFiles, withoutExcluded, loraChoices } = require('../workflows/modelOptions');
 
 const HEARTBEAT_MS = 5000;
 
@@ -601,16 +601,13 @@ class RealtimeBus {
             // finds nothing (dir missing off-rig), keep the default selectable
             // so the field never renders empty.
             if (p.type === 'lora') {
-                let files = withoutExcluded(listModelFiles(comfyRoot, p.optionsDir || 'loras', p.optionsFilter || ''), p.optionsExclude);
-                if (!files.length && p.default) files = [p.default];
-                else if (p.default && !files.includes(p.default)) files = [p.default, ...files];
-                entry.options = files;
+                const files = withoutExcluded(listModelFiles(comfyRoot, p.optionsDir || 'loras', p.optionsFilter || ''), p.optionsExclude);
                 // Show a linked trigger word next to the LoRA it belongs to.
                 const hints = (p.linkedValues || []).find(l => l.map && Object.values(l.map).some(v => typeof v === 'string' && v));
-                entry.optionLabels = files.map(f => {
-                    const hint = hints && typeof hints.map[f] === 'string' && hints.map[f] ? ` — ${hints.map[f]}` : '';
-                    return prettyModelLabel(f) + hint;
-                });
+                const choices = loraChoices(p, files,
+                    f => (hints && typeof hints.map[f] === 'string' && hints.map[f] ? ` — ${hints.map[f]}` : ''));
+                entry.options = choices.options;
+                entry.optionLabels = choices.labels;
             }
             out[p.key] = entry;
         }

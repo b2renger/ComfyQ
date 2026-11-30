@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "utility_rmbg3_remove_background",
+  "name": "RMBG 3.0 — background removal with a soft matte (glass, hair, liquids)",
+  "title": "Remove the background, glass and hair included",
+  "summary": "Give it a picture and get the subject cut out on transparency, with see-through parts (glass, water, veils, hair) kept see-through, plus the background with the subject removed. About 30 seconds.",
+  "description": "RMBG 3.0 (BRIA, CC BY-NC 4.0: non-commercial use) paints a soft grey alpha matte instead of a hard mask, so glass, liquid, veils and fine hair keep real transparency. It runs on ComfyUI's built-in nodes, on a FLUX.2-based image model guided by a written instruction.\n\nTwo pictures come back: the cut-out (the subject on a transparent background, a PNG at the picture's own size) and the background with the subject removed.\n\nBy default a vision model (Qwen3-VL 4B) looks at the picture and writes the matting instruction itself. Say what the subject is made of in the note to steer it: on a still life of dried flowers in a glass vase it kept the glass and the water see-through, and dropped the fallen leaves and petals as background until the note asked for them (\"a clear glass vase with water and dried hydrangeas, a lemon half, and the fallen leaves and petals: keep all of them\"). Switched off, a fixed instruction keeps everything in front and makes the glass less see-through. On a 2048-pixel portrait the hair edge came out clean.\n\nGlass or a veil that comes back solid: describe it in the note and raise \"See-through boost\" to 1.5-2. Grey haze in the background: tick \"Hard edges\". Experimental.",
+  "category": "preprocessor",
+  "experimental": true,
+  "tags": [
+    "rmbg",
+    "background removal",
+    "matting",
+    "cut-out",
+    "alpha",
+    "transparency",
+    "image"
+  ],
+  "thumbnail": null,
+  "author": "Template - ComfyUI (BRIA RMBG 3.0)",
+  "version": "1.0.0",
+  "workflowFile": "utility_rmbg3_remove_background.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 16,
+    "models": [
+      {
+        "type": "unet",
+        "file": "rmbg3_int8_convrot.safetensors",
+        "url": "https://huggingface.co/briaai/RMBG-3.0-Comfy/resolve/main/diffusion_models/rmbg3_int8_convrot.safetensors",
+        "source": "https://huggingface.co/briaai/RMBG-3.0-Comfy"
+      },
+      {
+        "type": "clip",
+        "file": "qwen3vl_4b_int8_convrot.safetensors",
+        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+        "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy"
+      },
+      {
+        "type": "vae",
+        "file": "flux2-vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/flux2-dev"
+      }
+    ]
+  },
+  "estimatedDurationSec": 30,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_10",
+      "nodeId": "10",
+      "field": "image",
+      "type": "image",
+      "label": "Picture",
+      "default": "",
+      "maxInputEdge": 2048,
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "comfyswitchnode_switch_659",
+      "nodeId": "659",
+      "field": "switch",
+      "type": "checkbox",
+      "label": "Let the AI write the cut-out instruction from the picture (best for glass and see-through parts)",
+      "default": true,
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "primitivestringmultiline_value_679",
+      "nodeId": "679",
+      "field": "value",
+      "type": "textarea",
+      "label": "What the subject is made of, and what to keep (optional; e.g. \"clear glass bottle, paper label, metal cap\")",
+      "default": "",
+      "required": false,
+      "order": 2,
+      "disabledWhen": {
+        "param": "comfyswitchnode_switch_659",
+        "equals": false
+      }
+    },
+    {
+      "key": "ksampler_cfg_505",
+      "nodeId": "505",
+      "field": "cfg",
+      "type": "number",
+      "label": "See-through boost (1 = standard; 1.5-2 when glass or a veil comes back solid)",
+      "default": 1,
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "required": false,
+      "order": 3
+    },
+    {
+      "key": "comfyswitchnode_switch_663",
+      "nodeId": "663",
+      "field": "switch",
+      "type": "checkbox",
+      "label": "Hard edges (no see-through parts; clears grey haze)",
+      "default": false,
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "growmask_expand_648",
+      "nodeId": "648",
+      "field": "expand",
+      "type": "number",
+      "label": "Grow (+) or shrink (-) the cut-out edge, in pixels",
+      "default": 0,
+      "min": -20,
+      "max": 20,
+      "step": 1,
+      "required": false,
+      "order": 5
+    }
+  ],
+  "warmupParams": {
+    "loadimage_image_10": "asset:withered_hydrangeas_still_life_vintage_lit.png"
+  }
+}

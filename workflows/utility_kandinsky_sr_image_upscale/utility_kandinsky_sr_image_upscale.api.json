@@ -1,0 +1,134 @@
+{
+  "1": {
+    "inputs": {
+      "image": ""
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "2": {
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size"
+    }
+  },
+  "3": {
+    "inputs": {
+      "value": 1024
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Longest input side for this factor (ComfyQ sets it from the factor: 1024 for x4, 2048 for x2)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "expression": "max(a, b) > c",
+      "values.a": [
+        "2",
+        0
+      ],
+      "values.b": [
+        "2",
+        1
+      ],
+      "values.c": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Input too large for this factor?"
+    }
+  },
+  "5": {
+    "inputs": {
+      "longer_edge": [
+        "3",
+        0
+      ],
+      "images": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "ResizeImagesByLongerEdge",
+    "_meta": {
+      "title": "Shrink to the longest side for this factor"
+    }
+  },
+  "6": {
+    "inputs": {
+      "switch": [
+        "4",
+        2
+      ],
+      "on_false": [
+        "1",
+        0
+      ],
+      "on_true": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Shrink only when too large"
+    }
+  },
+  "7": {
+    "inputs": {
+      "download_if_missing": true,
+      "precision": "bf16",
+      "attention": "auto",
+      "torch_compile": false
+    },
+    "class_type": "FLKandinskySRModelLoader",
+    "_meta": {
+      "title": "FL Kandinsky SR Model Loader"
+    }
+  },
+  "8": {
+    "inputs": {
+      "model": [
+        "7",
+        0
+      ],
+      "images": [
+        "6",
+        0
+      ],
+      "upscale_factor": "4",
+      "creativity": 4,
+      "overlap": 0.25,
+      "tile_batch_size": 1
+    },
+    "class_type": "FLKandinskySRUpscale",
+    "_meta": {
+      "title": "FL Kandinsky SR Upscale"
+    }
+  },
+  "9": {
+    "inputs": {
+      "filename_prefix": "kandinsky_sr/image",
+      "images": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image"
+    }
+  }
+}

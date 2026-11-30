@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Power, Save, ArrowLeft, Upload, RefreshCw, Settings, KeyRound, CheckCircle2, AlertTriangle, Pencil, Trash2, OctagonAlert, ShieldCheck, XCircle, RotateCcw, Eraser, History, Server, Globe, Square, HardDrive, ScanSearch, Lock, LockOpen, Gauge, Clapperboard, Table2, ListChecks, Sparkles, Wrench } from 'lucide-react';
+import { Power, Save, ArrowLeft, Upload, RefreshCw, Settings, KeyRound, CheckCircle2, AlertTriangle, Pencil, Trash2, OctagonAlert, ShieldCheck, XCircle, RotateCcw, Eraser, History, Server, Globe, Square, HardDrive, ScanSearch, Lock, LockOpen, Gauge, Clapperboard, Table2, ListChecks, Sparkles, Wrench, GraduationCap } from 'lucide-react';
 import WorkflowSelector from '../components/WorkflowSelector';
 import WorkflowMetaEditor from '../components/admin/WorkflowMetaEditor';
 import StoryboardUpload from '../components/admin/StoryboardUpload';
@@ -12,6 +12,7 @@ import LibrarySweep from '../components/admin/LibrarySweep';
 import ModelQuarantine from '../components/admin/ModelQuarantine';
 import NodePacks from '../components/admin/NodePacks';
 import InstallUpdates from '../components/admin/InstallUpdates';
+import LoraTraining from '../components/admin/LoraTraining';
 import Modal from '../components/ui/Modal';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -27,6 +28,7 @@ import LinkOut from '../components/ui/ExternalLink';
 const ADMIN_TABS = [
     { key: 'workflows', label: 'Workflows', icon: Sparkles },
     { key: 'batches', label: 'Batches', icon: Clapperboard },
+    { key: 'training', label: 'Training', icon: GraduationCap },
     { key: 'server', label: 'Manage server', icon: ShieldCheck },
     { key: 'comfyui', label: 'Manage ComfyUI', icon: Server },
     { key: 'maintenance', label: 'Maintenance', icon: Wrench },
@@ -1637,6 +1639,12 @@ const AdminConfig = () => {
 
                 <NodePacks headers={adminHeaders()} onToast={showToast} />
                 </>
+            )}
+
+            {/* LoRA training on the separate training ComfyUI (owner, 2026-11-27: "lets try to
+                build that in the admin panel and see how it goes"). Experimental. */}
+            {tab === 'training' && (
+                <LoraTraining headers={adminHeaders()} onToast={showToast} />
             )}
 
             {tab === 'maintenance' && (

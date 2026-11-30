@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "utility_kandinsky_sr_image_upscale",
+  "name": "Kandinsky ImageSR 2.0 — image upscale ×2 / ×4 (up to 4K)",
+  "title": "Enlarge a picture 2× or 4×, in seconds",
+  "summary": "Give it a picture, even a small, noisy or blocky one, and get it back 2 or 4 times bigger with the detail rebuilt, in about 15 seconds. No prompt.",
+  "description": "Kandinsky ImageSR 2.0 (Kandinsky Lab, MIT licence) rebuilds a picture 2 or 4 times larger in a single step, with no prompt and no seed: the same picture always gives the same result. It works in 1024-pixel tiles blended together, so any shape works. It runs through the ComfyUI-FL-KandinskySR node pack.\n\nThe result is at most 4096 pixels on its longer side: at ×4 a picture larger than 1024 pixels is first shrunk to 1024, at ×2 one larger than 2048 is shrunk to 2048.\n\nOn a noisy, blocky 1024-pixel phone photo of a cat it removed the JPEG blocks and drew real fur strands, ear hairs and sharp eyes at 4096 pixels in 15 seconds, much sharper than *Rebuild a photo's detail, fast · SeedVR2 7B* on the same input. Small print is not read back: a label's letters come out as invented, letter-like shapes.\n\n\"Creativity\" (0 to 8) sets how much detail it invents: lower stays closer to the input, higher draws finer strands and texture. 4 is the model's own default. Experimental.",
+  "category": "i2i",
+  "experimental": true,
+  "tags": [
+    "kandinsky",
+    "upscale",
+    "super-resolution",
+    "restore",
+    "image",
+    "4k",
+    "one-step"
+  ],
+  "thumbnail": null,
+  "author": "ComfyUI-FL-KandinskySR (filliptm), Kandinsky Lab",
+  "version": "1.0.0",
+  "workflowFile": "utility_kandinsky_sr_image_upscale.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 16,
+    "models": [
+      {
+        "type": "other",
+        "file": "Kandinsky-ImageSR-2.0 (a folder in models/kandinsky_sr: transformer in 3 shards, 9.6 GB, and the FLUX.1 VAE, 160 MB)",
+        "auto": true,
+        "source": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
+        "note": "Downloaded by the FL Kandinsky SR Model Loader on first run, at revision 7d5b5ed, into models/kandinsky_sr/Kandinsky-ImageSR-2.0/. Needs the ComfyUI-FL-KandinskySR node pack (github.com/filliptm/ComfyUI-FL-KandinskySR), installed separately."
+      }
+    ]
+  },
+  "estimatedDurationSec": 15,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_1",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "Picture to enlarge",
+      "default": "",
+      "maxInputEdge": 2048,
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "upscale_factor_8",
+      "nodeId": "8",
+      "field": "upscale_factor",
+      "type": "select",
+      "label": "Enlarge (×4 up to 1024 px in, ×2 up to 2048 px in)",
+      "default": "4",
+      "options": [
+        "4",
+        "2"
+      ],
+      "optionLabels": [
+        "×4",
+        "×2"
+      ],
+      "linkedValues": [
+        {
+          "nodeId": "3",
+          "field": "value",
+          "map": {
+            "4": 1024,
+            "2": 2048
+          }
+        }
+      ],
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "creativity_8",
+      "nodeId": "8",
+      "field": "creativity",
+      "type": "number",
+      "label": "Creativity (0 = closest to the input, 8 = most invented detail)",
+      "default": 4,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "required": false,
+      "order": 2
+    }
+  ],
+  "warmupParams": {
+    "loadimage_image_1": "asset:Tree.png"
+  }
+}

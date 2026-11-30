@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "id": "3d_ultratex_texture_3d_model",
+  "name": "UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)",
+  "title": "Paint a 3D model from a picture",
+  "summary": "Give it a 3D model that has a UV map and a picture of how the object should look, and get the model back textured all round, with colour, metal and roughness maps. About 40 seconds.",
+  "description": "UltraTex (SIGGRAPH Asia 2026) on ComfyUI's built-in nodes: the model is rendered from six sides (four around it, plus top and bottom), FLUX.2 Klein base 9B wearing the UltraTex LoRAs paints those views to match your picture, and the views are baked into the model's own UV map: the colour (albedo) in one pass, metal and roughness in another. You get a textured GLB and the three maps as 4096-pixel PNGs. Licence: FLUX non-commercial.\n\nThe model must already have a UV map: a mesh from *Prepare a 3D model for texturing · UV unwrap & bake AO* or from *Turn a picture into textured 3D · Pixal3D / TRELLIS.2* works; an STL or a raw scan has none, and the run stops with that message. The picture lands on the front view, so say how the object sits in it: straight on, or turned three-quarters with its front towards the left or the right of the picture. The model's front is the side facing +Z (the usual front of a Blender OBJ or GLB export).\n\nOn the template's frog knight (a three-quarter picture) the lotus on the shield, the striped trousers, the rivets and the gloves came out sharp on every side; on the low-poly desk lamp of the industrial examples, a straight-on picture of its terracotta and sage green version gave the same colours all round and a braided cable, the cable browner than in the picture. ComfyUI's template framed the model with the 3D viewer's default camera, which leaves a small model tiny in the views; this card frames the camera on the model itself. Seeds change surface detail only. Experimental.",
+  "category": "3d",
+  "experimental": true,
+  "tags": [
+    "ultratex",
+    "texture",
+    "pbr",
+    "3d",
+    "uv",
+    "flux2",
+    "klein"
+  ],
+  "thumbnail": null,
+  "author": "Template - ComfyUI (UltraTex)",
+  "version": "1.0.0",
+  "workflowFile": "3d_ultratex_texture_3d_model.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 16,
+    "models": [
+      {
+        "type": "unet",
+        "file": "flux-2-klein-base-9b_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/UltraTex/resolve/main/diffusion_models/flux-2-klein-base-9b_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/UltraTex"
+      },
+      {
+        "type": "lora",
+        "file": "flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/UltraTex/resolve/main/loras/flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/UltraTex"
+      },
+      {
+        "type": "lora",
+        "file": "ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/UltraTex/resolve/main/loras/ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/UltraTex"
+      },
+      {
+        "type": "lora",
+        "file": "ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/UltraTex/resolve/main/loras/ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/UltraTex"
+      },
+      {
+        "type": "other",
+        "file": "flux-2-klein-9b_empty_prompt.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/UltraTex/resolve/main/embeddings/flux-2-klein-9b_empty_prompt.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/UltraTex"
+      },
+      {
+        "type": "vae",
+        "file": "ultratex_flux2_vae_fp32.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/UltraTex/resolve/main/vae/ultratex_flux2_vae_fp32.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/UltraTex"
+      },
+      {
+        "type": "other",
+        "file": "birefnet.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/BiRefNet"
+      }
+    ]
+  },
+  "estimatedDurationSec": 40,
+  "exposedParameters": [
+    {
+      "key": "load3dadvanced_model_file_234",
+      "nodeId": "234",
+      "field": "model_file",
+      "type": "model3d",
+      "label": "3D model with a UV map (GLB, GLTF or OBJ)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "loadimage_image_14",
+      "nodeId": "14",
+      "field": "image",
+      "type": "image",
+      "label": "Picture of the object as it should look",
+      "default": "",
+      "required": true,
+      "order": 1
+    },
+    {
+      "key": "createcamerainfo_yaw_300",
+      "nodeId": "300",
+      "field": "mode.yaw",
+      "type": "select",
+      "label": "How the object sits in the picture",
+      "default": "45",
+      "options": [
+        "45",
+        "0",
+        "-45"
+      ],
+      "optionLabels": [
+        "Turned three-quarters, its front towards the left of the picture (seen a little from above)",
+        "Straight on, facing the camera",
+        "Turned three-quarters, its front towards the right of the picture (seen a little from above)"
+      ],
+      "linkedValues": [
+        {
+          "nodeId": "300",
+          "field": "mode.pitch",
+          "map": {
+            "0": 15,
+            "45": 35,
+            "-45": 35
+          }
+        }
+      ],
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "ksampler_seed_20",
+      "nodeId": "20",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed (changes surface detail only)",
+      "default": 1,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 3
+    }
+  ],
+  "warmupParams": {
+    "load3dadvanced_model_file_234": "asset:sir_frog.obj",
+    "loadimage_image_14": "asset:sir_frog.png"
+  }
+}

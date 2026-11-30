@@ -174,6 +174,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                     optionsDir: p.type === 'lora' ? (p.optionsDir || undefined) : undefined,
                     optionsFilter: p.type === 'lora' ? (p.optionsFilter || undefined) : undefined,
                     optionsExclude: p.type === 'lora' ? p.optionsExclude : undefined,
+                    noneLabel: p.type === 'lora' ? p.noneLabel : undefined,
                     // A `camera` param's axes + targets say how THIS graph is
                     // told a camera position. Dropping them on a re-save would
                     // leave a widget that writes nothing.
@@ -617,6 +618,8 @@ const StudentPreview = ({ params, headers }) => {
                 let labels = got?.labels || [];
                 if (!files.length && p.default) { files = [p.default]; labels = [p.default]; }
                 else if (p.default && !files.includes(p.default)) { files = [p.default, ...files]; labels = [p.default, ...labels]; }
+                // Same rule as the server's loraChoices: a LoRA the card may run without.
+                if (p.noneLabel != null) { files = ['', ...files]; labels = [p.noneLabel, ...labels]; }
                 options = files;
                 optionLabels = labels;
             }

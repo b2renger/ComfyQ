@@ -62,4 +62,16 @@ function withoutExcluded(files, exclude) {
     return files.filter(f => !out.has(f.toLowerCase()));
 }
 
-module.exports = { listModelFiles, withoutExcluded, prettyModelLabel };
+// What a `lora` param's menu offers, given the installed files of its family:
+// the meta default kept selectable (off-rig, or a file not installed yet) and,
+// for a param that may be left without a LoRA (`noneLabel`), '' first.
+// Returns { options, labels }; `hint(file)` adds text after a file's label.
+function loraChoices(p, files, hint = () => '') {
+    let options = files.filter(f => f !== '');
+    if (p.default && !options.includes(p.default)) options = [p.default, ...options];
+    if (p.noneLabel != null) options = ['', ...options];
+    const labels = options.map(f => (f === '' ? p.noneLabel : prettyModelLabel(f) + hint(f)));
+    return { options, labels };
+}
+
+module.exports = { listModelFiles, withoutExcluded, prettyModelLabel, loraChoices };
