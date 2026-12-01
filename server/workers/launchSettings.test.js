@@ -5,7 +5,7 @@
 const assert = require('assert');
 const os = require('os');
 const path = require('path');
-const { runningLaunch, launchDrift } = require('./launchSettings');
+const { runningLaunch, launchDrift, reserveVramGb, DEFAULT_RESERVE_VRAM_GB } = require('./launchSettings');
 const { LocalComfyUIWorker } = require('./localComfyUIWorker');
 
 let fails = 0;
@@ -86,7 +86,7 @@ const want = (o = {}) => ({ use_sage_attention: false, fp16_accumulation: true, 
     //               ComfyUI started with exactly these settings; pass the old
     //               argv to play a kill that was refused.
     const makeWorker = ({ cfg = {}, running, owned, relaunched }) => {
-        const settings = { use_sage_attention: false, fp16_accumulation: true, ...cfg };
+        const settings = { use_sage_attention: false, fp16_accumulation: true, reserve_vram: false, ...cfg };
         const w = new LocalComfyUIWorker({
             comfyConfig: {
                 api_host: '127.0.0.1', api_port: 59917, lan_access: true,
@@ -96,7 +96,8 @@ const want = (o = {}) => ({ use_sage_attention: false, fp16_accumulation: true, 
             queueConfig: { inputRetentionMinutes: 30 },
         });
         const fresh = relaunched || argv(...(settings.use_sage_attention ? ['--use-sage-attention'] : []),
-            ...(settings.fp16_accumulation ? ['--fast', 'fp16_accumulation'] : []));
+            ...(settings.fp16_accumulation ? ['--fast', 'fp16_accumulation'] : []),
+            ...(reserveVramGb(settings) ? ['--reserve-vram', String(reserveVramGb(settings))] : []));
         let answering = running;
         const calls = [];
         w.rest.ping = async () => ({ system: { argv: answering } });
@@ -202,6 +203,56 @@ const want = (o = {}) => ({ use_sage_attention: false, fp16_accumulation: true, 
         const r = await w.ensureLaunchSettings();
         assert.strictEqual(r.replaced, true);
         assert.strictEqual(calls[0], 'stop');
+    });
+
+    // --- VRAM reserve (2026-11-30): on by default, a launch setting like the others ---
+    await test('reserve: on by default, off only when the config says so, the amount from the config', async () => {
+        assert.strictEqual(reserveVramGb({}), DEFAULT_RESERVE_VRAM_GB);
+        assert.strictEqual(reserveVramGb({ reserve_vram: true, reserve_vram_gb: 2 }), 2);
+        assert.strictEqual(reserveVramGb({ reserve_vram: false, reserve_vram_gb: 2 }), null);
+        assert.strictEqual(reserveVramGb({ reserve_vram: true, reserve_vram_gb: 'x' }), DEFAULT_RESERVE_VRAM_GB);
+    });
+
+    await test('reserve: read from the argv, compared only when the caller asks', async () => {
+        assert.strictEqual(runningLaunch(argv('--reserve-vram', '1.5')).reserveVramGb, 1.5);
+        assert.strictEqual(runningLaunch(argv()).reserveVramGb, null);
+        assert.deepStrictEqual(launchDrift(want(), runningLaunch(argv('--fast', 'fp16_accumulation'))), [],
+            'a caller that says nothing about the reserve is not told about it');
+        const d = launchDrift(want({ reserveVramGb: 1.5 }), runningLaunch(argv('--fast', 'fp16_accumulation')));
+        assert.deepStrictEqual(d.map(x => [x.key, x.breaks]), [['reserve_vram', false]], 'missing reserve: a difference that does not break output');
+        assert.deepStrictEqual(launchDrift(want({ reserveVramGb: 1.5 }), runningLaunch(argv('--fast', 'fp16_accumulation', '--reserve-vram', '1.5'))), []);
+        assert.strictEqual(launchDrift(want({ reserveVramGb: null }), runningLaunch(argv('--fast', 'fp16_accumulation', '--reserve-vram', '1.5'))).length, 1,
+            'turned off since: also a difference');
+    });
+
+    await test('reserve: the worker starts ComfyUI with it by default', async () => {
+        const w = new LocalComfyUIWorker({
+            comfyConfig: { api_host: '127.0.0.1', api_port: 59918, root_path: ROOT, python_executable: path.join(os.tmpdir(), 'python.exe') },
+            queueConfig: { inputRetentionMinutes: 30 },
+        });
+        assert.strictEqual(w.process.reserveVramGb, DEFAULT_RESERVE_VRAM_GB);
+    });
+
+    await test('reserve: turned on since, on a ComfyUI ComfyQ started → relaunched, and says why', async () => {
+        const { w, calls } = makeWorker({ cfg: { reserve_vram: true, reserve_vram_gb: 1.5 }, running: argv('--fast', 'fp16_accumulation'), owned: true });
+        const r = await w.ensureLaunchSettings();
+        assert.strictEqual(r.replaced, true);
+        assert.strictEqual(calls[0], 'stop');
+        assert.ok(r.drift.some(d => d.key === 'reserve_vram'));
+    });
+
+    await test('reserve: the same difference on a ComfyUI started by hand → left alone', async () => {
+        const { w, calls } = makeWorker({ cfg: { reserve_vram: true, reserve_vram_gb: 1.5 }, running: argv('--fast', 'fp16_accumulation'), owned: false });
+        const r = await w.ensureLaunchSettings();
+        assert.strictEqual(r.replaced, false);
+        assert.deepStrictEqual(calls, []);
+    });
+
+    await test('reserve: already running with it → nothing restarts', async () => {
+        const { w, calls } = makeWorker({ cfg: { reserve_vram: true, reserve_vram_gb: 1.5 }, running: argv('--fast', 'fp16_accumulation', '--reserve-vram', '1.5'), owned: true });
+        const r = await w.ensureLaunchSettings();
+        assert.strictEqual(r.replaced, false);
+        assert.deepStrictEqual(calls, []);
     });
 
     await test('worker: ComfyUI not answering → nothing compared, nothing restarted', async () => {

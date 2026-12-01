@@ -356,7 +356,7 @@ const entry = { id: 'edit', effective: { exposedParameters: [
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-suite-'));
         const write = (name, text) => { const f = path.join(tmp, name); fs.writeFileSync(f, text); return f; };
         const t2i = 'image_flux3_klein_distilled_t2i';
-        const edit = 'image_edit_minimax_h3_image_edit';
+        const edit = 'image_qwen_image_2_1_image_edit';
         const editKey = real.get(edit).effective.exposedParameters.find(p => p.type === 'image').key;
         const textKey = real.get(t2i).effective.exposedParameters.find(p => p.type === 'textarea').key;
         const ok = loadSuite(write('chain.suite.csv',

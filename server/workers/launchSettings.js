@@ -18,6 +18,16 @@ function listensToAll(bind) {
     return String(bind || '').split(',').some(h => h.trim() === '0.0.0.0' || h.trim() === '::');
 }
 
+// The --reserve-vram a ComfyUI should be started with, in GB, or null for none.
+// On unless the config says `reserve_vram: false`; a config read without its
+// schema defaults (a test, an old file) gets the default amount.
+const DEFAULT_RESERVE_VRAM_GB = 1.5;
+function reserveVramGb(comfyConfig) {
+    if (!comfyConfig || comfyConfig.reserve_vram === false) return null;
+    const gb = Number(comfyConfig.reserve_vram_gb);
+    return Number.isFinite(gb) && gb > 0 ? gb : DEFAULT_RESERVE_VRAM_GB;
+}
+
 // What a running ComfyUI was started with, from its argv. null when ComfyUI
 // does not report one (nothing can be compared, so nothing is called different).
 function runningLaunch(argv) {
@@ -30,7 +40,9 @@ function runningLaunch(argv) {
     // folder is the install it runs from. A relative one says nothing.
     const main = args[0];
     const root = /main\.py$/i.test(main) && path.isAbsolute(main) ? path.dirname(main) : null;
-    return { flags: flagsFromArgv(args), bind, root };
+    const r = args.indexOf('--reserve-vram');
+    const reserve = r >= 0 ? Number(args[r + 1]) : NaN;
+    return { flags: flagsFromArgv(args), bind, root, reserveVramGb: Number.isFinite(reserve) && reserve > 0 ? reserve : null };
 }
 
 function samePath(a, b) {
@@ -71,6 +83,20 @@ function launchDrift(wanted, running) {
             });
         }
     }
+    // Only compared when the caller says what it wants (`reserveVramGb` present,
+    // null meaning "none"). Not breaking: without the reserve ComfyUI runs, with
+    // less room left for the screens.
+    if ('reserveVramGb' in wanted) {
+        const want = wanted.reserveVramGb || null;
+        const has = running.reserveVramGb || null;
+        if (Math.abs((want || 0) - (has || 0)) > 0.01) {
+            out.push({
+                key: 'reserve_vram', label: 'VRAM reserve', wanted: want, running: has, breaks: false,
+                text: has ? `it keeps ${has} GB of VRAM free, and the settings say ${want ? want + ' GB' : 'none'}`
+                    : `it keeps no extra VRAM free, and the settings reserve ${want} GB`,
+            });
+        }
+    }
     if (wanted.rootPath && running.root && !samePath(wanted.rootPath, running.root)) {
         out.push({
             key: 'root_path', label: 'install', wanted: wanted.rootPath, running: running.root, breaks: false,
@@ -80,4 +106,4 @@ function launchDrift(wanted, running) {
     return out;
 }
 
-module.exports = { runningLaunch, launchDrift, listensToAll };
+module.exports = { runningLaunch, launchDrift, listensToAll, reserveVramGb, DEFAULT_RESERVE_VRAM_GB };

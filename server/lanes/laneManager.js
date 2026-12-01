@@ -1,6 +1,7 @@
 const path = require('path');
 const { LocalComfyUIWorker } = require('../workers/localComfyUIWorker');
 const { JobExecutor } = require('../executor/jobExecutor');
+const { reserveVramGb } = require('../workers/launchSettings');
 const { effectiveComfyConfig } = require('../workers/perfFlags');
 const { estimateWorkflowVram } = require('../workflows/vramEstimate');
 const launcher = require('../workers/comfyLauncher');
@@ -389,6 +390,7 @@ class LaneManager {
         const wanted = effectiveComfyConfig(this._config().comfy_ui, this.registry.get(workflowId)?.meta || null);
         worker.process.useSageAttention = !!wanted.use_sage_attention;
         worker.process.fp16Accumulation = !!wanted.fp16_accumulation;
+        worker.process.reserveVramGb = reserveVramGb(wanted);
         await worker.ensureLaunchSettings();
         lane.ranWorkflowId = workflowId;
     }

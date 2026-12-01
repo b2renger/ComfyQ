@@ -51,14 +51,15 @@ launcher.recordEvent = ({ port, pid, event }) => {
     events.push(event);
     if ((event === 'stop' || event === 'exit') && registry[String(port)]?.pid === pid) delete registry[String(port)];
 };
-launcher.launchDetached = async () => { const pid = 5000 + launches.length; alive.add(pid); return { pid }; };
+let lastLaunch = null;
+launcher.launchDetached = async (opts) => { lastLaunch = opts; const pid = 5000 + launches.length; alive.add(pid); return { pid }; };
 launcher.killPid = async (pid) => { kills.push(pid); alive.delete(pid); return true; };
 launcher.pidsOnPort = async () => listening;
 
-function makeProcess({ answering = () => false, bound = () => false, userDir = null } = {}) {
+function makeProcess({ answering = () => false, bound = () => false, userDir = null, reserveVramGb = null } = {}) {
     const p = new ComfyProcess({
         rootPath: root, pythonExecutable: python, host: '127.0.0.1', port: 59999,
-        userDir, managerOffline: false,
+        userDir, managerOffline: false, reserveVramGb,
     });
     p.isApiResponsive = async () => answering();
     p.isPortBound = async () => bound();
@@ -77,6 +78,17 @@ function makeProcess({ answering = () => false, bound = () => false, userDir = n
             assert.deepStrictEqual(r, { external: false });
             assert.strictEqual(launches.length, 1);
             assert.ok(p.owned);
+        });
+
+        await test('the VRAM reserve reaches the command line, and only when set', async () => {
+            reset();
+            await makeProcess({ reserveVramGb: 1.5 }).start();
+            const args = (lastLaunch?.args || []).map(String);
+            const i = args.indexOf('--reserve-vram');
+            assert.ok(i > 0 && args[i + 1] === '1.5', `--reserve-vram 1.5 in ${JSON.stringify(args)}`);
+            reset();
+            await makeProcess().start();
+            assert.ok(!(lastLaunch?.args || []).map(String).includes('--reserve-vram'), 'none without a reserve');
         });
 
         await test('our own ComfyUI still booting → no second launch', async () => {

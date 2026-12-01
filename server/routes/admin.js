@@ -184,7 +184,10 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     // password set the gate lets everything through, so first-run setup works.
     router.put('/comfy', adminGate, express.json(), (req, res) => {
         try {
-            const { root_path, python_executable, output_dir, api_host, api_port, lan_access, autoStart, vramBudgetGb, installation_type, assets_dir, use_sage_attention, fp16_accumulation } = req.body || {};
+            const { root_path, python_executable, output_dir, api_host, api_port, lan_access, autoStart, vramBudgetGb, installation_type, assets_dir, use_sage_attention, fp16_accumulation, reserve_vram, reserve_vram_gb } = req.body || {};
+            if (reserve_vram_gb !== undefined && !(Number.isFinite(Number(reserve_vram_gb)) && Number(reserve_vram_gb) >= 0.5 && Number(reserve_vram_gb) <= 8)) {
+                return res.status(400).json({ error: 'reserve_vram_gb must be a number of GB between 0.5 and 8' });
+            }
             configManager.update(c => {
                 if (root_path !== undefined) c.comfy_ui.root_path = root_path;
                 if (python_executable !== undefined) c.comfy_ui.python_executable = python_executable;
@@ -199,12 +202,27 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 // they're part of the spawn signature, so Restart picks them up.
                 if (use_sage_attention !== undefined) c.comfy_ui.use_sage_attention = !!use_sage_attention;
                 if (fp16_accumulation !== undefined) c.comfy_ui.fp16_accumulation = !!fp16_accumulation;
+                // VRAM kept free for Windows and the screens: also a launch setting.
+                if (reserve_vram !== undefined) c.comfy_ui.reserve_vram = !!reserve_vram;
+                if (reserve_vram_gb !== undefined) c.comfy_ui.reserve_vram_gb = Number(reserve_vram_gb);
                 // Calibration media directory lives under config.assets (not comfy_ui).
                 // Editable here so admins can repoint it when the drive letter changes.
                 if (assets_dir !== undefined) { c.assets = c.assets || {}; c.assets.dir = assets_dir; }
                 return c;
             });
             res.json({ ok: true });
+        } catch (e) { res.status(400).json({ error: e.message }); }
+    });
+
+    // Student pages: whether an idle tab parks itself ("Tab paused", Resume).
+    // Live: every open tab gets it with the next state broadcast, sent now.
+    router.put('/students', adminGate, express.json(), (req, res) => {
+        try {
+            const { park_idle_tabs } = req.body || {};
+            if (typeof park_idle_tabs !== 'boolean') return res.status(400).json({ error: 'park_idle_tabs must be a boolean' });
+            configManager.update(c => { c.server = c.server || {}; c.server.park_idle_tabs = park_idle_tabs; return c; });
+            try { runtime?.bus?.broadcast(); } catch { /* admin mode: no student bus */ }
+            res.json({ ok: true, park_idle_tabs });
         } catch (e) { res.status(400).json({ error: e.message }); }
     });
 

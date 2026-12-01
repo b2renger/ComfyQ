@@ -31,7 +31,7 @@ const BOOT_PATIENCE_MS = 10 * 60 * 1000;
 class ComfyProcess extends EventEmitter {
     constructor({ rootPath, pythonExecutable, host, bindHost, port, installationType, onMilestone,
         useSageAttention = false, fp16Accumulation = false,
-        userDir = null, tempDir = null, vramHeadroomGb = null, managerOffline = true }) {
+        userDir = null, tempDir = null, vramHeadroomGb = null, reserveVramGb = null, managerOffline = true }) {
         super();
         this.rootPath = rootPath;
         this.pythonExecutable = pythonExecutable;
@@ -53,6 +53,8 @@ class ComfyProcess extends EventEmitter {
         this.tempDir = tempDir || null;
         // GB this instance keeps free for the others sharing the card.
         this.vramHeadroomGb = vramHeadroomGb || null;
+        // GB kept free for Windows and the screens (--reserve-vram), null for none.
+        this.reserveVramGb = Number(reserveVramGb) > 0 ? Number(reserveVramGb) : null;
         // Keep ComfyUI-Manager from fetching from the internet at start (see spawn).
         this.managerOffline = managerOffline !== false;
         // The PID of the ComfyUI we own — spawned by this ComfyQ or adopted
@@ -316,6 +318,9 @@ class ComfyProcess extends EventEmitter {
         // Pass the single feature by name — bare `--fast` enables everything in
         // the PerformanceFeature enum, which ComfyUI itself calls untested.
         if (this.fp16Accumulation) comfyArgs.push('--fast', 'fp16_accumulation');
+        // VRAM ComfyUI leaves for Windows and the screens (Manage ComfyUI →
+        // Startup options; on by default since 2026-11-30).
+        if (this.reserveVramGb) comfyArgs.push('--reserve-vram', String(this.reserveVramGb));
         // A second lane's ComfyUI runs from the same install but must not share
         // its user or temp directory: the user dir holds a sqlite database that
         // ComfyUI locks exclusively (a second process exits immediately), and

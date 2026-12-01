@@ -1,6 +1,6 @@
 const { Worker } = require('./workerInterface');
 const { ComfyProcess, killProcessOnPort } = require('./comfyProcess');
-const { runningLaunch, launchDrift } = require('./launchSettings');
+const { runningLaunch, launchDrift, reserveVramGb } = require('./launchSettings');
 const { ComfyRestClient } = require('./comfyRestClient');
 const { ComfyWsClient } = require('./comfyWsClient');
 const { InputUploader, PLACEHOLDER_IMAGE } = require('./inputUploader');
@@ -86,7 +86,8 @@ class LocalComfyUIWorker extends Worker {
             // startup, so sharing either one breaks the other lane.
             userDir: comfyConfig.user_dir || null,
             tempDir: comfyConfig.temp_dir || null,
-            vramHeadroomGb: comfyConfig.vram_headroom_gb || null
+            vramHeadroomGb: comfyConfig.vram_headroom_gb || null,
+            reserveVramGb: reserveVramGb(comfyConfig)
         });
         // Extra main.py arguments — only the lane integration test uses this
         // (--cpu on throwaway ports); a rig's config never sets it.
@@ -312,6 +313,7 @@ class LocalComfyUIWorker extends Worker {
             fp16_accumulation: this.process.fp16Accumulation,
             bindHost: this.process.bindHost,
             rootPath: this.process.rootPath,
+            reserveVramGb: this.process.reserveVramGb,
         };
         const drift = launchDrift(wanted, runningLaunch(argv));
         if (drift.length === 0) return { replaced: false, drift };

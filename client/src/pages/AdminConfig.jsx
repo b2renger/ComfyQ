@@ -423,6 +423,34 @@ const AdminConfig = () => {
         } catch (e) { showToast(e.message, 'err'); }
     };
 
+    // VRAM reserve amount: saved when the field is left (the checkbox goes through togglePerfFlag).
+    const saveReserveGb = async (value) => {
+        const gb = Number(String(value).replace(',', '.'));
+        if (!Number.isFinite(gb) || gb < 0.5 || gb > 8) { showToast('Enter a number of GB between 0.5 and 8', 'err'); return; }
+        if (gb === (config?.comfy_ui?.reserve_vram_gb ?? 1.5)) return;
+        try {
+            const res = await fetch(`${SERVER_URL}/admin/comfy`, {
+                method: 'PUT', headers: adminHeaders(), body: JSON.stringify({ reserve_vram_gb: gb })
+            });
+            if (!res.ok) throw new Error((await res.json()).error || 'Failed to save the VRAM reserve');
+            setConfig(c => ({ ...c, comfy_ui: { ...(c?.comfy_ui || {}), reserve_vram_gb: gb } }));
+            showToast(`VRAM reserve set to ${gb} GB — ` + (config?.mode === 'student'
+                ? 'applies at the next switch to another workflow or the next ComfyQ restart'
+                : 'restart ComfyUI to apply'));
+        } catch (e) { showToast(e.message, 'err'); }
+    };
+
+    const toggleParkIdleTabs = async (enabled) => {
+        try {
+            const res = await fetch(`${SERVER_URL}/admin/students`, {
+                method: 'PUT', headers: adminHeaders(), body: JSON.stringify({ park_idle_tabs: enabled })
+            });
+            if (!res.ok) throw new Error((await res.json()).error || 'Failed to save');
+            setConfig(c => ({ ...c, server: { ...(c?.server || {}), park_idle_tabs: enabled } }));
+            showToast(enabled ? 'Idle student tabs will pause after 5 minutes' : 'Student tabs no longer pause when idle');
+        } catch (e) { showToast(e.message, 'err'); }
+    };
+
     const resetPathsToDefaults = async () => {
         try {
             const res = await fetch(`${SERVER_URL}/admin/default-paths`);
@@ -1194,6 +1222,22 @@ const AdminConfig = () => {
                             Changing or removing the password disconnects anyone already connected with the old one.
                         </p>
                     )}
+                    <label className="flex items-start gap-2.5 cursor-pointer mt-4 pt-3 border-t border-border">
+                        <input
+                            type="checkbox"
+                            checked={config?.server?.park_idle_tabs === true}
+                            onChange={(e) => toggleParkIdleTabs(e.target.checked)}
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                        />
+                        <span className="text-sm text-white">
+                            Pause idle student tabs
+                            <span className="block text-xs text-muted">
+                                A student tab with nothing of its own queued pauses after 5 idle minutes ("Tab paused",
+                                with a Resume button), to save the server's work when many tabs stay open. Off by default;
+                                applies to open tabs straight away.
+                            </span>
+                        </span>
+                    </label>
                 </Card>
                 <Card>
                     <h2 className="text-lg font-semibold flex items-center gap-2 mb-3"><KeyRound size={18} /> Admin password</h2>
@@ -1573,9 +1617,38 @@ const AdminConfig = () => {
                                 </span>
                             </span>
                         </label>
+                        <label className="flex items-start gap-2.5 cursor-pointer mt-2.5">
+                            <input
+                                type="checkbox"
+                                checked={config?.comfy_ui?.reserve_vram ?? true}
+                                onChange={(e) => togglePerfFlag('reserve_vram', e.target.checked, 'VRAM reserve')}
+                                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                            />
+                            <span className="text-sm text-white">
+                                Keep VRAM free for Windows and the screens
+                                <span className="block text-xs text-muted">
+                                    Adds <code>--reserve-vram</code>. On by default. When this card also drives the
+                                    screens, a job that fills it completely can stall the GPU; ComfyUI alone keeps only
+                                    0.7 GB free on Windows. The heaviest video jobs run a little slower with it.
+                                </span>
+                            </span>
+                        </label>
+                        <div className="flex items-center gap-2 mt-1.5 ml-[26px]">
+                            <input
+                                type="number" min="0.5" max="8" step="0.5"
+                                aria-label="GB of VRAM kept free"
+                                key={config?.comfy_ui?.reserve_vram_gb ?? 1.5}
+                                defaultValue={config?.comfy_ui?.reserve_vram_gb ?? 1.5}
+                                disabled={config?.comfy_ui?.reserve_vram === false}
+                                onBlur={(e) => saveReserveGb(e.target.value)}
+                                onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                                className="w-20 rounded-lg border border-border bg-surface px-2 py-1 text-sm disabled:opacity-50"
+                            />
+                            <span className="text-xs text-muted">GB kept free</span>
+                        </div>
                         <p className="text-[11px] text-muted mt-2.5">
-                            Both are global and off by default. If output quality or stability changes, turn them off and
-                            restart to rule them out.
+                            The two speed-ups are global and off by default. If output quality or stability changes, turn
+                            them off and restart to rule them out.
                         </p>
                     </div>
 

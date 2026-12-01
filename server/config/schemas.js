@@ -235,7 +235,11 @@ const AppConfig = z.object({
     mode: z.enum(['admin', 'student']),
     server: z.object({
         port: z.number().int().positive().default(3000),
-        host: z.string().default('0.0.0.0')
+        host: z.string().default('0.0.0.0'),
+        // A student tab with nothing of its own pending used to park itself after
+        // five idle minutes ("Tab paused", click Resume). Off by default since
+        // 2026-11-30 (owner); an admin can turn it back on under Manage server.
+        park_idle_tabs: z.boolean().default(false)
     }),
     comfy_ui: z.object({
         installation_type: z.enum(['portable', 'system']).default('system'),
@@ -263,6 +267,13 @@ const AppConfig = z.object({
         //     so we pass ONLY this one feature, never bare --fast)
         use_sage_attention: z.boolean().default(false),
         fp16_accumulation: z.boolean().default(false),
+        // ★ VRAM kept free for Windows and the screens (2026-11-30). On this rig
+        // the card that computes also drives the display, and a long video job
+        // filled it to 31.5 of 32.6 GB before the GPU stopped answering (twice).
+        // ComfyUI's own default keeps 0.7 GB on Windows. Passed as
+        // --reserve-vram, which both ComfyUI's loader and DynamicVRAM (aimdo) read.
+        reserve_vram: z.boolean().default(true),
+        reserve_vram_gb: z.number().min(0.5).max(8).default(1.5),
         // ★ A HuggingFace access token, for the gated repos. Eight of this
         // library's download links answer 401 without one (FLUX.2, LTX-2.5),
         // and a token is per-account, so it belongs in the machine's config

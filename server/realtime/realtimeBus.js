@@ -565,6 +565,8 @@ class RealtimeBus {
             benchmark_ms: benchmarkMs,
             machine,
             connected_users: Array.from(this.connectedUsers.values()),
+            // Page behaviour an admin sets for every tab (Manage server).
+            settings: { parkIdleTabs: cfg.server?.park_idle_tabs === true },
             jobs,
             workflow: { parameter_map },
             workflow_info,

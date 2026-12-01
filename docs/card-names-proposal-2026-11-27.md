@@ -40,13 +40,13 @@ Nothing is renamed yet. This file is the proposal to review; strike or rewrite a
 | image_flux3_klein_t2i · FLUX.3 Klein | Make a picture, slower but finer | Make a picture from words — finer, slower | words (boxes optional) |
 | image_flux2_klein_9b_t2i · Flux2 Klein 9B | Make a true-to-life photo | Make a photo-real picture from words | words |
 | image_p_h3_t2i · P-H3-Image | Make a large, detailed picture | Make a picture from words — 4 MP | words |
-| image_minimax_h3_image_t2i · MiniMax-H3-Image | Make a very large, detailed picture | Make a picture from words — up to 16 MP | words |
+| ~~image_minimax_h3_image_t2i · MiniMax-H3-Image~~ (card deleted 2026-11-30) | Make a very large, detailed picture | Make a picture from words — up to 16 MP | words |
 | image_qwen_image_2_1_t2i · Qwen Image 2.1 | Draw busy scenes exactly as described | Make a detailed scene from words, small text included | words |
 | image_qwen_image_2_1_t2i_fix · Qwen Image 2.1 + Fix LoRA | Crisper close-ups from words, slower | Make a close-up from words — crisper, slower | words |
 | image_ideogram4_t2i · Ideogram 4.0 | Design a poster with exact words | Make a poster from words, text spelled exactly | words and boxes |
 | image_krea2_turbo_t2i_lora · Krea 2 Turbo | Pick a style, make a picture | Make a picture from words in a preset style | words, a style from the list |
 | image_krea2_turbo_style_reference · Krea 2 Turbo | Copy the style of a picture | Make a picture from words in the style of your pictures | words, 1-3 pictures |
-| image_minimax_h3_t2i · MiniMax H3 | Make a cinematic film still | Make a film still from words | words |
+| ~~image_minimax_h3_t2i · MiniMax H3~~ (card deleted 2026-11-30) | Make a cinematic film still | Make a film still from words | words |
 | image_moss_image_t2i · MOSS-Image SFT | Place text and objects with boxes | Make a picture from words and boxes — neat text | words, boxes optional, a LoRA optional |
 | image_moss_image_base_t2i · MOSS-Image Base | Place characters with boxes | Make a picture from words and boxes — base model ⇄ | words, boxes optional, a LoRA optional |
 | image_qwen_image_2512_360_panorama · Qwen-Image 2512 | Make a 360° look-around panorama | Make a 360° panorama from words | words |
@@ -60,7 +60,7 @@ Nothing is renamed yet. This file is the proposal to review; strike or rewrite a
 |---|---|---|---|
 | image_edit_flux3_klein_distilled_image_edit · FLUX.3 Klein distilled | Edit a picture in seconds | Edit a picture with words — fast | a picture, words |
 | image_edit_flux3_klein_image_edit · FLUX.3 Klein | Edit a picture, slower but finer | Edit a picture with words — finer, slower | a picture, words |
-| image_edit_minimax_h3_image_edit · MiniMax-H3-Image | Edit a picture, large and sharp | Edit a picture with words — 4 MP result | a picture, words |
+| ~~image_edit_minimax_h3_image_edit · MiniMax-H3-Image~~ (card deleted 2026-11-30) | Edit a picture, large and sharp | Edit a picture with words — 4 MP result | a picture, words |
 | image_p_h3_image_edit · P-H3-Image | Change a picture by asking | Edit a picture with words — same size ⇄ | a picture, words (say what stays) |
 | image_edit_bernini_r_image_editing · Wan 2.2 Bernini-R | Change or remove things by asking | Edit a picture with words: add or remove things | a picture, words |
 | image_edit_flux2_klein_9b_image_edit · Flux2 Klein 9B | Restyle a picture, keep its layout | Restyle a picture with words, keep its layout | a picture, words |

@@ -20,6 +20,8 @@ const REORDER_TIMEOUT_MS = 10000;
 // a few idle minutes: it says so first, then tries to close (which only works
 // for a tab that was opened by script) and otherwise drops the connection and
 // unmounts the UI until someone clicks Resume.
+// ★ Only when the admin turns it on (Manage server → Student access; the state
+// carries `settings.parkIdleTabs`). Off by default since 2026-11-30.
 const IDLE_PARK_MS = 5 * 60 * 1000;
 const IDLE_WARN_MS = 30 * 1000;
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
@@ -374,8 +376,10 @@ export const SocketProvider = ({ children, onAccessDenied }) => {
         return () => { for (const ev of ACTIVITY_EVENTS) window.removeEventListener(ev, bump); };
     }, []);
 
+    const parkIdleTabs = state.settings?.parkIdleTabs === true;
     useEffect(() => {
         if (paused) return;
+        if (!parkIdleTabs) { setParkWarning(0); return; }
         const tick = () => {
             // A booking form with something in it, or a job of ours still to
             // come, means this tab is in use — keep it.
@@ -400,7 +404,7 @@ export const SocketProvider = ({ children, onAccessDenied }) => {
         };
         const id = setInterval(tick, 1000);
         return () => clearInterval(id);
-    }, [paused, parkSession]);
+    }, [paused, parkSession, parkIdleTabs]);
 
     const removeToast = useCallback((id) => {
         setToasts(prev => prev.filter(t => t.id !== id));

@@ -144,6 +144,24 @@ const srv = app.listen(0, async () => {
         r = await call('GET', '/mode');
         check('and the server is still answering afterwards', r.status === 200);
 
+        // ---------------------------------- idle tab parking (2026-11-30) ----
+        console.log('\nstudent tabs pause when idle only if the admin says so');
+        const broadcasts = [];
+        runtime.bus = { broadcast: () => broadcasts.push(1) };
+        r = await call('PUT', '/students', { body: { park_idle_tabs: 'yes' }, pw: PW });
+        check('a value that is not a boolean is refused', r.status === 400, String(r.status));
+        check('and nothing was saved', stored.server?.park_idle_tabs === undefined, JSON.stringify(stored.server));
+        r = await call('PUT', '/students', { body: { park_idle_tabs: true }, pw: PW });
+        check('turned on: saved', r.status === 200 && stored.server?.park_idle_tabs === true, `${r.status} ${JSON.stringify(stored.server)}`);
+        check('and every open tab is told at once', broadcasts.length === 1, String(broadcasts.length));
+        r = await call('PUT', '/students', { body: { park_idle_tabs: false }, pw: PW });
+        check('turned off again', r.status === 200 && stored.server.park_idle_tabs === false);
+        delete runtime.bus;
+        r = await call('PUT', '/comfy', { body: { reserve_vram_gb: 20 }, pw: PW });
+        check('a VRAM reserve outside 0.5-8 GB is refused', r.status === 400, String(r.status));
+        r = await call('PUT', '/comfy', { body: { reserve_vram: false, reserve_vram_gb: 2 }, pw: PW });
+        check('the reserve and its amount are saved', r.status === 200 && stored.comfy_ui?.reserve_vram === false && stored.comfy_ui?.reserve_vram_gb === 2, JSON.stringify(stored.comfy_ui));
+
         // ------------------------------------------ quarantine restore ----
         console.log('\na restore names a file IN the quarantine');
         for (const body of [{ batch: '..', rel: 'models/x.safetensors' }, { batch: 'a/b', rel: 'models/x' },

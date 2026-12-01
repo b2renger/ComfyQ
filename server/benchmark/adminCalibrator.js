@@ -4,6 +4,7 @@ const { killProcessOnPort } = require('../workers/comfyProcess');
 const { BenchmarkService } = require('./benchmarkService');
 const { ensureInstalled: ensureOpenerInstalled } = require('../comfyui/openerExtension');
 const { effectiveComfyConfig, runningPerfFlags, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
+const { reserveVramGb } = require('../workers/launchSettings');
 
 // After this much idle time, release the calibration ComfyUI's VRAM (but keep
 // the process up so a follow-up calibrate — or a switch to student mode, which
@@ -71,7 +72,7 @@ class AdminCalibrator {
     }
 
     _flagSig(cfg) {
-        return `sage=${!!cfg.use_sage_attention}|fp16acc=${!!cfg.fp16_accumulation}`;
+        return `sage=${!!cfg.use_sage_attention}|fp16acc=${!!cfg.fp16_accumulation}|reserve=${reserveVramGb(cfg) || 0}`;
     }
 
     _comfySig(cfg) {
