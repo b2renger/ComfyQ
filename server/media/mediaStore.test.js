@@ -40,6 +40,8 @@ fs.mkdirSync(path.join(output, 'audio'), { recursive: true });
 fs.mkdirSync(path.join(comfyRoot, 'temp'), { recursive: true });
 fs.mkdirSync(path.join(comfyRoot, 'output_old'), { recursive: true });
 fs.writeFileSync(path.join(output, 'pic.png'), 'png');
+fs.mkdirSync(path.join(output, 'svg'), { recursive: true });
+fs.writeFileSync(path.join(output, 'svg', 'drawing_00001_.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
 fs.writeFileSync(path.join(output, 'audio', 'track.mp3'), 'mp3');
 fs.writeFileSync(path.join(comfyRoot, 'output_old', 'secret.png'), 'secret');
 fs.writeFileSync(path.join(comfyRoot, 'config.json'), '{}');
@@ -78,6 +80,18 @@ const srv = app.listen(0, async () => {
         check('/media/_any still serves (through /media/:kind)', r.status === 200, String(r.status));
         r = await fetch(`${base}/media/video/pic.png`);
         check('/media/<another kind> is served too, as before', r.status === 200, String(r.status));
+        // Control first: a picture carries no policy, so the SVG check below cannot pass
+        // on a header every file gets.
+        r = await fetch(`${base}/images/pic.png`);
+        check('a picture is served without a content policy', !r.headers.get('content-security-policy'));
+        r = await fetch(`${base}/images/svg/drawing_00001_.svg`);
+        const csp = r.headers.get('content-security-policy') || '';
+        check('an SVG is served as image/svg+xml', r.status === 200 && /^image\/svg\+xml/.test(r.headers.get('content-type') || ''), r.headers.get('content-type'));
+        check('an SVG is served with a policy that blocks its scripts',
+            /default-src 'none'/.test(csp) && /\bsandbox\b/.test(csp) && !/script-src/.test(csp)
+            && r.headers.get('x-content-type-options') === 'nosniff', csp);
+        r = await fetch(`${base}/download/svg/drawing_00001_.svg`);
+        check('a downloaded SVG carries the policy too', /default-src 'none'/.test(r.headers.get('content-security-policy') || ''));
         r = await fetch(`${base}/download/pic.png`);
         check('/download sends it as an attachment', r.status === 200 && /attachment/.test(r.headers.get('content-disposition') || ''));
         r = await fetch(`${base}/images/${encodeURIComponent(path.join(comfyRoot, 'output_old', 'secret.png'))}`);

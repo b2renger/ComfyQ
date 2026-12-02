@@ -168,5 +168,11 @@
     "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Pixel-Spatial-Upscaler/resolve/main/ltx-2.5-22b-ic-lora-pixel-spatial-upscaler-x2-1.0.safetensors",
     "source": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Pixel-Spatial-Upscaler",
     "note": "Lightricks' Pixel Spatial Upscaler adapter, and NOT the DEBLUR-trigger LoRA its template's note links to: that repo (LTX-2.3-22b-IC-LoRA-Deblur) only holds ltx-2.3-22b-ic-lora-deblur-0.9. Gated, so a token is needed."
+  },
+  "unlimited_svg_bf16.safetensors": {
+    "url": "https://huggingface.co/nynxz/Unlimited-SVG/resolve/main/text_encoders/unlimited_svg_bf16.safetensors",
+    "source": "https://huggingface.co/nynxz/Unlimited-SVG",
+    "note": "Baidu Unlimited-SVG (MIT) repacked for ComfyUI by the ComfyUI-UnlimitedSVG node pack's author (experts stacked, tokenizer embedded; 6.67 GB, sha256 336dc224...aa4c, checked 2026-12-02). Goes in models/text_encoders. Needs the node pack github.com/Nynxz/ComfyUI-UnlimitedSVG (pinned at b33d9f0), installed separately.",
+    "_why": "Baidu's own checkpoint (huggingface.co/baidu/Unlimited-SVG) is transformers remote code; this repack is what the native ComfyUI pack loads through Load CLIP."
   }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { isVideo, isModel3d, isSplat, isAudio, getImageUrl } from '../../utils/api';
+import { isVideo, isModel3d, isSplat, isAudio, isSvg, getImageUrl } from '../../utils/api';
 import { Play, Sparkles, FileText, Box } from 'lucide-react';
 import ModelViewer from './ModelViewer';
 import AudioPlayer from './AudioPlayer';
@@ -109,7 +109,7 @@ const MediaPreview = ({ filename, className = '', alt = 'Preview', showPlayIcon 
             src={url}
             alt={alt}
             loading="lazy"
-            className={`w-full h-full object-cover ${className}`}
+            className={`w-full h-full object-cover ${isSvg(filename) ? 'bg-white' : ''} ${className}`}
         />
     );
 };

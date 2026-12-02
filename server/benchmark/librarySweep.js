@@ -419,7 +419,18 @@ class LibrarySweep {
             // A suite run that changes a setting which drives the cost (a shorter
             // clip, a smaller size) asks for its runtime to be kept too: its
             // timing would describe a job nobody books by default.
-            const prevRuntime = entry.runtime && (entry.runtime.source === 'manual' || run?.keepRuntime) ? entry.runtime : null;
+            // ★ Read at the moment the run starts, not from the plan: a card's default
+            // row earlier in the same run may have just calibrated it. And a kept run
+            // on a card with NO calibration removes the one it wrote: on 2026-12-02 the
+            // new Unlimited-SVG card's @photo variant (146 s) became its calibration,
+            // because the plan's snapshot had no runtime to put back.
+            let runtimeBefore = entry.runtime || null;
+            try {
+                const live = typeof this.registry.get === 'function' ? this.registry.get(entry.id) : null;
+                if (live && 'runtime' in live) runtimeBefore = live.runtime || null;
+            } catch { /* the plan's copy */ }
+            const prevRuntime = runtimeBefore && (runtimeBefore.source === 'manual' || run?.keepRuntime) ? runtimeBefore : null;
+            const dropRuntime = !runtimeBefore && !!run?.keepRuntime;
 
             const rec = {
                 id: run?.id || entry.id,
@@ -484,6 +495,9 @@ class LibrarySweep {
                 if (prevRuntime) {
                     this.registry.writeRuntime(entry.id, prevRuntime);
                     rec.runtimeKept = 'manual timings restored';
+                } else if (dropRuntime && typeof this.registry.removeRuntime === 'function') {
+                    this.registry.removeRuntime(entry.id);
+                    rec.runtimeKept = "the card had no calibration before this run, so this run's timing was not kept";
                 }
             } catch (e) {
                 rec.error = e.message;

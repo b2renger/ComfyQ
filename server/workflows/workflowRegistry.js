@@ -296,6 +296,15 @@ class WorkflowRegistry {
         this.mtimes.delete(id);
     }
 
+    // A card back to "not calibrated": what a kept suite run leaves on a card that
+    // had no runtime.json before it (LibrarySweep).
+    removeRuntime(id) {
+        const paths = this._bundlePaths(id);
+        if (fs.existsSync(paths.runtimePath)) fs.unlinkSync(paths.runtimePath);
+        this.cache.delete(id);
+        this.mtimes.delete(id);
+    }
+
 }
 
 module.exports = { WorkflowRegistry };

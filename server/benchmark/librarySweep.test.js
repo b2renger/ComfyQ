@@ -506,6 +506,53 @@ console.log('\na resume takes the suite\'s tail by run, not by card');
     sweep.clear();
 }
 
+console.log('\na kept run keeps the calibration the card has WHEN it runs');
+{
+    // ★ 2026-12-02: a new card (no runtime.json) ran its default row, then a kept
+    // @photo variant, in one suite run. The variant restored the PLAN's snapshot,
+    // which had no runtime, so its own 146 s stayed as the card's calibration.
+    // Here the calibrator writes runtime.json the way the real one does.
+    const runtimes = new Map();
+    const fresh = entry('fresh');
+    const registry = {
+        list: () => [fresh],
+        get: (id) => (id === 'fresh' ? { ...fresh, runtime: runtimes.get(id) || null } : undefined),
+        writeRuntime: (id, rt) => runtimes.set(id, rt),
+        removeRuntime: (id) => runtimes.delete(id),
+    };
+    let n = 0;
+    const calibrator = {
+        calibrate: async (id) => {
+            const rt = { estimatedDurationSec: ++n === 1 ? 25 : 146, source: 'benchmark' };
+            registry.writeRuntime(id, rt);
+            return rt;
+        },
+    };
+    const mk = () => new LibrarySweep({ registry, calibrator: () => calibrator,
+        config: () => ({ comfy_ui: { root_path: root, output_dir: outDir } }), mode: () => 'admin', dataDir });
+    const runs = [
+        { workflow: 'fresh', id: 'fresh', stage: 'S', params: {} },
+        { workflow: 'fresh', id: 'fresh@photo', variant: 'photo', stage: 'S', params: {}, keepRuntime: true },
+    ];
+    let sweep = mk();
+    await sweep.start({ suite: { name: 't', runs } });
+    for (let i = 0; i < 100 && sweep.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+    ok('the default row\'s timing is the calibration left behind, not the variant\'s',
+        runtimes.get('fresh')?.estimatedDurationSec === 25);
+    sweep.clear();
+
+    // The other branch: a kept run alone on a card with no calibration must leave
+    // it uncalibrated, and say so.
+    runtimes.clear(); n = 1;
+    sweep = mk();
+    await sweep.start({ suite: { name: 't', runs: [runs[1]] } });
+    for (let i = 0; i < 100 && sweep.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+    const row = sweep.status().results.find(x => x.id === 'fresh@photo');
+    ok('a kept run on an uncalibrated card leaves it uncalibrated', !runtimes.has('fresh'));
+    ok('...and the row says why', /no calibration before this run/.test(row?.runtimeKept || ''));
+    sweep.clear();
+}
+
 console.log('\nthe recorder\'s absence must be visible, not read as "nothing was opened"');
     {
         // ★ With no log on disk, "0 models opened" and "we were not recording" look

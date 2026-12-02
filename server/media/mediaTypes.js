@@ -12,6 +12,11 @@ const KIND_BY_EXT = {
     // `.ply` is intentionally left under model3d above: it's ambiguous (mesh PLY
     // vs splat PLY); TripoSplat's headline splat ships as `.spz`.
     '.spz': 'splat', '.splat': 'splat', '.ksplat': 'splat',
+    // A vector drawing (Unlimited-SVG, through ComfyUI's Save SVG). Its own kind, not
+    // 'image': an 'image' output can be chained into a later job's LoadImage, which
+    // cannot read SVG. The client shows it with an <img>, where its scripts never run;
+    // mediaStore serves it with a CSP so they do not run when it is opened directly.
+    '.svg': 'svg',
     '.json': 'json'
 };
 

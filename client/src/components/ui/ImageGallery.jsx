@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Maximize2 } from 'lucide-react';
-import { getImageUrl, getDownloadUrl } from '../../utils/api';
+import { getImageUrl, getDownloadUrl, isSvg } from '../../utils/api';
 import ImageZoomViewer from './ImageZoomViewer';
 
 // Multi-image gallery for jobs that emit N images (Qwen multi-angle, batch
@@ -37,7 +37,7 @@ const ImageGallery = ({ images }) => {
                     alt={cur.label || `View ${i + 1}`}
                     onClick={(e) => { e.stopPropagation(); setZoom(true); }}
                     title="Click to inspect at full size"
-                    className="max-w-full max-h-full object-contain cursor-zoom-in"
+                    className={`max-w-full max-h-full object-contain cursor-zoom-in ${isSvg(cur.filename) ? 'bg-white' : ''}`}
                 />
 
                 {cur.label && (
@@ -85,7 +85,7 @@ const ImageGallery = ({ images }) => {
                         title={im.label || undefined}
                         className={`shrink-0 w-14 h-14 rounded overflow-hidden border-2 transition-colors ${k === i ? 'border-primary' : 'border-transparent hover:border-white/30'}`}
                     >
-                        <img src={getImageUrl(im.filename)} alt={im.label || `View ${k + 1}`} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(im.filename)} alt={im.label || `View ${k + 1}`} className={`w-full h-full object-cover ${isSvg(im.filename) ? 'bg-white' : ''}`} />
                     </button>
                 ))}
             </div>

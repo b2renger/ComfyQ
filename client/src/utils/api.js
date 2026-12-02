@@ -35,7 +35,9 @@ export const getIngredientsUrl = (jobId) => withAccessToken(`${SERVER_URL}/jobs/
 
 // Media type helpers
 const VIDEO_EXTENSIONS = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mkv'];
-const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
+// `svg` is a picture for display (an <img> draws it, and runs none of its scripts) and
+// download; the server gives it its own kind so it is never chained into LoadImage.
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
 const MODEL3D_EXTENSIONS = ['glb', 'gltf'];
 // Gaussian-splat container formats handled by SplatViewer (Spark), not GLTFLoader.
 const SPLAT_EXTENSIONS = ['spz', 'splat', 'ksplat'];
@@ -62,6 +64,10 @@ export const isModel3d = (filename) => MODEL3D_EXTENSIONS.includes(extOf(filenam
 // Gaussian splat — rendered by SplatViewer (Spark). `.spz` is what TripoSplat
 // ships as its headline splat; `.splat`/`.ksplat` are also recognised.
 export const isSplat = (filename) => SPLAT_EXTENSIONS.includes(extOf(filename));
+
+// A vector drawing: shown like a picture, on a light backdrop (its transparent parts
+// would otherwise read as black).
+export const isSvg = (filename) => extOf(filename) === 'svg';
 
 // Audio — rendered by AudioPlayer (<audio> element).
 export const isAudio = (filename) => AUDIO_EXTENSIONS.includes(extOf(filename));

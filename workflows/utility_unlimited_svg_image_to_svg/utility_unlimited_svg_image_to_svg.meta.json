@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "utility_unlimited_svg_image_to_svg",
+  "name": "Unlimited-SVG — redraw a picture as an editable SVG",
+  "title": "Redraw a picture as an editable SVG",
+  "summary": "Give it a picture (a logo, an icon, a drawing, a chart or a photo) and get it back as an SVG: the same picture redrawn as vector shapes you can edit, recolour and scale without blur. About 25 seconds for a simple drawing, a few minutes for a photo.",
+  "description": "Unlimited-SVG (Baidu, MIT licence) is a vision-language model that looks at a picture and writes SVG code for it: shapes, colours and text you can open and edit in Illustrator, Inkscape or Figma. It runs through the ComfyUI-UnlimitedSVG node pack (Nynxz), loaded with ComfyUI's own Load CLIP node.\n\nOne .svg file comes back, cropped to the picture's shape. Like ComfyUI's pictures, the file also carries the settings that made it, in a metadata block a vector editor ignores.\n\n\"Kind of picture\": Clean (the default) traces exactly, and the same picture always gives the same SVG: use it for logos, icons, flat drawings, diagrams and charts. Busy is for photos, paintings and dense pictures: it draws more freely, the seed gives another version, and it does not get stuck repeating itself.\n\nOn a child's painted drawing it took 25 seconds and gave back every flat shape in the right colour; a wink came back as an open eye. On a cartoon figure holding a grey gift box, the box came back yellow. A photo of a red sports car became a flat-colour illustration in about 2 minutes, simpler than the photo. Dense generative line art (thousands of thin lines around a small label) is beyond it: Clean looped for 4 minutes writing the same letters, Busy gave a few loose outlines in 6.\n\nTime grows with the detail: it writes 55 to 80 pieces of SVG code a second here, and stops at 30,000 (about 7 minutes). Experimental.",
+  "category": "i2i",
+  "experimental": true,
+  "tags": [
+    "unlimited-svg",
+    "svg",
+    "vector",
+    "vectorize",
+    "trace",
+    "logo",
+    "icon",
+    "illustration",
+    "image"
+  ],
+  "thumbnail": null,
+  "author": "ComfyUI-UnlimitedSVG (Nynxz), Baidu",
+  "version": "1.0.0",
+  "workflowFile": "utility_unlimited_svg_image_to_svg.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 12,
+    "models": [
+      {
+        "type": "clip",
+        "file": "unlimited_svg_bf16.safetensors",
+        "url": "https://huggingface.co/nynxz/Unlimited-SVG/resolve/main/text_encoders/unlimited_svg_bf16.safetensors",
+        "source": "https://huggingface.co/nynxz/Unlimited-SVG",
+        "note": "Baidu Unlimited-SVG (MIT) repacked for ComfyUI by the ComfyUI-UnlimitedSVG node pack's author (experts stacked, tokenizer embedded; 6.67 GB, sha256 336dc224...aa4c, checked 2026-12-02). Goes in models/text_encoders. Needs the node pack github.com/Nynxz/ComfyUI-UnlimitedSVG (pinned at b33d9f0), installed separately."
+      }
+    ]
+  },
+  "estimatedDurationSec": 26,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_1",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "Picture to redraw (a logo, icon, drawing, diagram, chart or photo)",
+      "default": "",
+      "maxInputEdge": 2048,
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "unlimitedsvg_imagetosvg_temperature_3",
+      "nodeId": "3",
+      "field": "temperature",
+      "type": "select",
+      "label": "Kind of picture",
+      "default": "0",
+      "options": [
+        "0",
+        "0.6"
+      ],
+      "optionLabels": [
+        "Clean: a logo, icon, flat drawing, diagram or chart (exact shapes; the same picture always gives the same SVG)",
+        "Busy: a photo, a painting or a dense drawing (looser, and does not get stuck repeating itself)"
+      ],
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "unlimitedsvg_imagetosvg_seed_3",
+      "nodeId": "3",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed (changes the result only for a busy picture)",
+      "default": 42,
+      "order": 2
+    }
+  ],
+  "warmupParams": {
+    "loadimage_image_1": "asset:naive_drawing.png"
+  }
+}

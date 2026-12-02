@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut, Maximize2, Scan, Download, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getImageUrl, getDownloadUrl } from '../../utils/api';
+import { getImageUrl, getDownloadUrl, isSvg } from '../../utils/api';
 
 // Full-size image inspector — a near-fullscreen pan/zoom overlay so designers
 // can check details (grain, edges, text) at 1:1 pixels BEFORE downloading.
@@ -212,7 +212,7 @@ const ImageZoomViewer = ({ images = [], index = 0, onIndexChange, onClose }) => 
                             imageRendering: t.s > 1.5 ? 'pixelated' : 'auto',
                             visibility: nat ? 'visible' : 'hidden'
                         }}
-                        className="absolute top-0 left-0 max-w-none"
+                        className={`absolute top-0 left-0 max-w-none ${isSvg(cur.filename) ? 'bg-white' : ''}`}
                     />
                 )}
 

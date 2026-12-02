@@ -206,6 +206,31 @@ def describe_mesh(path):
     return out
 
 
+SVG_SHAPES = {'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'image', 'use'}
+
+
+def describe_svg(path):
+    """A vector drawing (Unlimited-SVG). Unreadable XML or a drawing with no shape
+    is flagged; whether it looks like its picture is a human's job."""
+    import xml.etree.ElementTree as ET
+    out = {'kind': 'svg', 'flags': []}
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as e:
+        out['flags'].append('unparsable')
+        out['error'] = f'ParseError: {e}'
+        return out
+    tag = lambda el: el.tag.rsplit('}', 1)[-1]
+    shapes = sum(1 for el in root.iter() if tag(el) in SVG_SHAPES)
+    out['shapes'] = shapes
+    out['viewBox'] = root.get('viewBox')
+    if tag(root) != 'svg':
+        out['flags'].append('not-an-svg-root')
+    if shapes == 0:
+        out['flags'].append('no-shapes')
+    return out
+
+
 def describe(path):
     rec = {'path': path}
     try:
@@ -225,6 +250,8 @@ def describe(path):
             rec.update(describe_audio(path))
         elif ext in MESH_EXT:
             rec.update(describe_mesh(path))
+        elif ext == '.svg':
+            rec.update(describe_svg(path))
         else:
             rec['kind'] = 'other'
             rec['flags'] = []

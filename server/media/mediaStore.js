@@ -60,6 +60,9 @@ function _findInRoots(roots, fileRel) {
     return null;
 }
 
+// Styles and embedded pictures only: no script, no fetch, no frame, no form.
+const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox";
+
 function makeRouter(comfyConfig) {
     const router = express.Router();
     const outputDir = comfyConfig.output_dir;
@@ -83,8 +86,15 @@ function makeRouter(comfyConfig) {
         const found = _findInRoots(roots, filename) || _findInRoots(laneTempRoots(), filename);
         if (!found) return res.status(404).send('Not found');
         const { abs, immutable } = found;
-        const { mime } = classify(abs);
+        const { mime, kind } = classify(abs);
         res.type(mime);
+        // ★ An SVG is a document: one a model wrote can carry a <script>, which runs on
+        // ComfyQ's origin when the file is opened in its own tab. Inside an <img> scripts
+        // never run; this policy covers the direct open and the download preview.
+        if (kind === 'svg') {
+            res.setHeader('Content-Security-Policy', SVG_CSP);
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+        }
         res.setHeader('Cache-Control', immutable ? IMMUTABLE_CACHE : TEMP_CACHE);
         const wantDownload = req.query.download === '1' || req.path.startsWith('/download');
         if (wantDownload) {
@@ -108,4 +118,4 @@ function makeRouter(comfyConfig) {
     return router;
 }
 
-module.exports = { makeRouter, KIND_BY_EXT, _resolveSafe, LANES_DIR };
+module.exports = { makeRouter, KIND_BY_EXT, _resolveSafe, LANES_DIR, SVG_CSP };

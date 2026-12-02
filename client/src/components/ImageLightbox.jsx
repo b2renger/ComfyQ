@@ -10,7 +10,7 @@ import ImageGallery from './ui/ImageGallery';
 import ImageZoomViewer from './ui/ImageZoomViewer';
 import PanoramaViewer from './ui/PanoramaViewer';
 import { useSocket } from '../context/SocketContext';
-import { SERVER_URL, getImageUrl, getDownloadUrl, getIngredientsUrl, isVideo, isModel3d, isSplat, isAudio, isImage } from '../utils/api';
+import { SERVER_URL, getImageUrl, getDownloadUrl, getIngredientsUrl, isVideo, isModel3d, isSplat, isAudio, isImage, isSvg } from '../utils/api';
 import { accessHeaders } from '../utils/access';
 import { liveParamMap, labelMapFromExposed } from '../utils/paramLabels';
 import { isSeedParam } from '../utils/seedParam';
@@ -228,7 +228,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                                     if (h > 0 && Math.abs(w / h - 2) < 0.01) setWideJob(job.id);
                                 }}
                                 title="Click to inspect at full size"
-                                className="w-full h-full object-contain cursor-zoom-in"
+                                className={`w-full h-full object-contain cursor-zoom-in ${isSvg(job.result_filename) ? 'bg-white' : ''}`}
                             />
                         )}
                     </div>
