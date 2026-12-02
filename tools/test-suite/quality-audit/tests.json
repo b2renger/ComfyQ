@@ -1,0 +1,514 @@
+{
+ "about": "Quality audit: cards that do the same job, given the same tests (define.py writes this file).",
+ "groups": [
+  "Text to picture",
+  "Edit a picture by words",
+  "Enlarge and restore a picture",
+  "Remove the background",
+  "Restyle a video after a style picture",
+  "Text to video"
+ ],
+ "tests": [
+  {
+   "group": "Text to picture",
+   "id": "p1",
+   "title": "Hands, close-up photo",
+   "look": "Ten fingers in the right places, believable skin and clay; no extra or fused fingers.",
+   "prompt": "A close-up photograph of an elderly potter's hands shaping a wet clay bowl on a spinning wheel: both hands and all ten fingers clearly visible, wet grey clay on her knuckles, her face in soft focus behind, warm window light from the left, natural skin texture with fine creases.",
+   "score": null,
+   "runs": {
+    "image_flux2_klein_9b_t2i": {
+     "run": "image_flux2_klein_9b_t2i@qa-p1"
+    },
+    "image_flux3_klein_distilled_t2i": {
+     "run": "image_flux3_klein_distilled_t2i@qa-p1"
+    },
+    "image_flux3_klein_t2i": {
+     "run": "image_flux3_klein_t2i@qa-p1"
+    },
+    "image_qwen_image_2_1_t2i": {
+     "run": "image_qwen_image_2_1_t2i@qa-p1"
+    },
+    "image_qwen_image_2_1_t2i_fix": {
+     "run": "image_qwen_image_2_1_t2i_fix@qa-p1"
+    },
+    "image_p_h3_t2i": {
+     "run": "image_p_h3_t2i@qa-p1"
+    },
+    "image_krea2_turbo_t2i_lora": {
+     "run": "image_krea2_turbo_t2i_lora@qa-p1"
+    },
+    "image_moss_image_t2i": {
+     "run": "image_moss_image_t2i@qa-p1"
+    }
+   }
+  },
+  {
+   "group": "Text to picture",
+   "id": "p2",
+   "title": "Counting and placement",
+   "look": "Exactly 3 red apples left, 2 green pears right, a blue mug centre, a yellow pencil above it.",
+   "prompt": "A top-down photograph of a plain white table with exactly three red apples on the left side, exactly two green pears on the right side, one blue ceramic mug in the centre, and one yellow pencil lying horizontally above the mug. Soft daylight, nothing else on the table.",
+   "score": {
+    "kind": "count",
+    "expect": {
+     "apples": 3,
+     "pears": 2,
+     "mug": "blue",
+     "pencil": "yes"
+    },
+    "question": "Look at the picture and answer on four lines, nothing else: 1. the number of red apples, 2. the number of green pears, 3. the colour of the mug, 4. yes or no: is there a yellow pencil?"
+   },
+   "runs": {
+    "image_flux2_klein_9b_t2i": {
+     "run": "image_flux2_klein_9b_t2i@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-flux2-klein-9b-t2i"
+    },
+    "image_flux3_klein_distilled_t2i": {
+     "run": "image_flux3_klein_distilled_t2i@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-flux3-klein-distilled-t2i"
+    },
+    "image_flux3_klein_t2i": {
+     "run": "image_flux3_klein_t2i@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-flux3-klein-t2i"
+    },
+    "image_qwen_image_2_1_t2i": {
+     "run": "image_qwen_image_2_1_t2i@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-qwen-image-2-1-t2i"
+    },
+    "image_qwen_image_2_1_t2i_fix": {
+     "run": "image_qwen_image_2_1_t2i_fix@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-qwen-image-2-1-t2i-fix"
+    },
+    "image_p_h3_t2i": {
+     "run": "image_p_h3_t2i@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-p-h3-t2i"
+    },
+    "image_krea2_turbo_t2i_lora": {
+     "run": "image_krea2_turbo_t2i_lora@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-krea2-turbo-t2i-lora"
+    },
+    "image_moss_image_t2i": {
+     "run": "image_moss_image_t2i@qa-p2",
+     "judge": "describe_gemma4_image_description@qa-p2-moss-image-t2i"
+    }
+   }
+  },
+  {
+   "group": "Text to picture",
+   "id": "p3",
+   "title": "Exact text",
+   "look": "Every word as written, including the comma, the colon and the dash.",
+   "prompt": "A minimalist poster on off-white paper. At the top, the headline 'OPEN STUDIO' in large black bold capitals. In the middle, a single red circle. At the bottom, two lines of smaller black text: 'Friday 14 March, 18:00' and 'Atelier 3B — all welcome'.",
+   "score": {
+    "kind": "text",
+    "expect": [
+     "OPEN STUDIO",
+     "Friday 14 March, 18:00",
+     "Atelier 3B — all welcome"
+    ],
+    "question": "Copy every piece of text visible in this picture exactly as written, one line per line of text, keeping capitals, accents and punctuation. Write nothing else."
+   },
+   "runs": {
+    "image_flux2_klein_9b_t2i": {
+     "run": "image_flux2_klein_9b_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-flux2-klein-9b-t2i"
+    },
+    "image_flux3_klein_distilled_t2i": {
+     "run": "image_flux3_klein_distilled_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-flux3-klein-distilled-t2i"
+    },
+    "image_flux3_klein_t2i": {
+     "run": "image_flux3_klein_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-flux3-klein-t2i"
+    },
+    "image_qwen_image_2_1_t2i": {
+     "run": "image_qwen_image_2_1_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-qwen-image-2-1-t2i"
+    },
+    "image_qwen_image_2_1_t2i_fix": {
+     "run": "image_qwen_image_2_1_t2i_fix@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-qwen-image-2-1-t2i-fix"
+    },
+    "image_p_h3_t2i": {
+     "run": "image_p_h3_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-p-h3-t2i"
+    },
+    "image_krea2_turbo_t2i_lora": {
+     "run": "image_krea2_turbo_t2i_lora@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-krea2-turbo-t2i-lora"
+    },
+    "image_moss_image_t2i": {
+     "run": "image_moss_image_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-moss-image-t2i"
+    },
+    "image_ideogram4_t2i": {
+     "run": "image_ideogram4_t2i@qa-p3",
+     "judge": "describe_gemma4_image_description@qa-p3-ideogram4-t2i"
+    }
+   }
+  },
+  {
+   "group": "Edit a picture by words",
+   "id": "e1",
+   "title": "Local change, everything else kept",
+   "look": "Only the wooden frame turns red; the cane, the background and the light do not move.",
+   "prompt": "Paint the wooden frame of the chair bright red. Keep the cane seat and back, the white background, the shadows and the lighting exactly the same.",
+   "input": "file:6504516c0115ed9b83b2d82e1d94c4ec.webp",
+   "score": {
+    "kind": "preserve",
+    "ask": "colour",
+    "question": "What colour is the wooden frame of the chair? Answer with one colour word."
+   },
+   "runs": {
+    "image_edit_bernini_r_image_editing": {
+     "run": "image_edit_bernini_r_image_editing@qa-e1",
+     "judge": "describe_gemma4_image_description@qa-e1-bernini-r-image-editing"
+    },
+    "image_edit_flux2_klein_9b_image_edit": {
+     "run": "image_edit_flux2_klein_9b_image_edit@qa-e1",
+     "judge": "describe_gemma4_image_description@qa-e1-flux2-klein-9b-image-edit"
+    },
+    "image_edit_flux3_klein_distilled_image_edit": {
+     "run": "image_edit_flux3_klein_distilled_image_edit@qa-e1",
+     "judge": "describe_gemma4_image_description@qa-e1-flux3-klein-distilled-image-edit"
+    },
+    "image_edit_flux3_klein_image_edit": {
+     "run": "image_edit_flux3_klein_image_edit@qa-e1",
+     "judge": "describe_gemma4_image_description@qa-e1-flux3-klein-image-edit"
+    },
+    "image_p_h3_image_edit": {
+     "run": "image_p_h3_image_edit@qa-e1",
+     "judge": "describe_gemma4_image_description@qa-e1-p-h3-image-edit"
+    },
+    "image_qwen_image_2_1_image_edit": {
+     "run": "image_qwen_image_2_1_image_edit@qa-e1",
+     "judge": "describe_gemma4_image_description@qa-e1-qwen-image-2-1-image-edit"
+    }
+   }
+  },
+  {
+   "group": "Edit a picture by words",
+   "id": "e2",
+   "title": "Remove objects",
+   "look": "The crates are gone and the grass is filled convincingly; every figurine stays.",
+   "prompt": "Remove the small wooden crates from the grass and fill the grass where they stood. Keep the figurines, the stage, the building and everything else exactly the same.",
+   "input": "file:PXL_20240628_084847386.jpg | scale(0.5)",
+   "score": {
+    "kind": "preserve",
+    "ask": "crates",
+    "question": "Are there small wooden crates or boxes standing on the grass? Answer yes or no, then how many."
+   },
+   "runs": {
+    "image_edit_bernini_r_image_editing": {
+     "run": "image_edit_bernini_r_image_editing@qa-e2",
+     "judge": "describe_gemma4_image_description@qa-e2-bernini-r-image-editing"
+    },
+    "image_edit_flux2_klein_9b_image_edit": {
+     "run": "image_edit_flux2_klein_9b_image_edit@qa-e2",
+     "judge": "describe_gemma4_image_description@qa-e2-flux2-klein-9b-image-edit"
+    },
+    "image_edit_flux3_klein_distilled_image_edit": {
+     "run": "image_edit_flux3_klein_distilled_image_edit@qa-e2",
+     "judge": "describe_gemma4_image_description@qa-e2-flux3-klein-distilled-image-edit"
+    },
+    "image_edit_flux3_klein_image_edit": {
+     "run": "image_edit_flux3_klein_image_edit@qa-e2",
+     "judge": "describe_gemma4_image_description@qa-e2-flux3-klein-image-edit"
+    },
+    "image_p_h3_image_edit": {
+     "run": "image_p_h3_image_edit@qa-e2",
+     "judge": "describe_gemma4_image_description@qa-e2-p-h3-image-edit"
+    },
+    "image_qwen_image_2_1_image_edit": {
+     "run": "image_qwen_image_2_1_image_edit@qa-e2",
+     "judge": "describe_gemma4_image_description@qa-e2-qwen-image-2-1-image-edit"
+    }
+   }
+  },
+  {
+   "group": "Edit a picture by words",
+   "id": "e3",
+   "title": "Restyle, layout kept",
+   "look": "A real watercolour look, with the cat, the plant and the door where they were.",
+   "prompt": "Turn into a loose watercolour painting on paper. Keep the composition, the cat's pose and every object in its place.",
+   "input": "file:Mariette1.jpg | scale(0.5)",
+   "score": {
+    "kind": "structure"
+   },
+   "runs": {
+    "image_edit_bernini_r_image_editing": {
+     "run": "image_edit_bernini_r_image_editing@qa-e3"
+    },
+    "image_edit_flux2_klein_9b_image_edit": {
+     "run": "image_edit_flux2_klein_9b_image_edit@qa-e3"
+    },
+    "image_edit_flux3_klein_distilled_image_edit": {
+     "run": "image_edit_flux3_klein_distilled_image_edit@qa-e3"
+    },
+    "image_edit_flux3_klein_image_edit": {
+     "run": "image_edit_flux3_klein_image_edit@qa-e3"
+    },
+    "image_p_h3_image_edit": {
+     "run": "image_p_h3_image_edit@qa-e3"
+    },
+    "image_qwen_image_2_1_image_edit": {
+     "run": "image_qwen_image_2_1_image_edit@qa-e3"
+    }
+   }
+  },
+  {
+   "group": "Enlarge and restore a picture",
+   "id": "u1",
+   "title": "Fur",
+   "look": "Single hairs, whiskers and the eye; no invented texture on the tiles.",
+   "input": "file:Mariette1.jpg | crop(0.203704, 0.203704, 0.796296, 0.796296) | scale(0.25) | jpeg(75)",
+   "score": {
+    "kind": "reference",
+    "source": "Mariette1.jpg",
+    "box": [
+     0.203704,
+     0.203704,
+     0.796296,
+     0.796296
+    ]
+   },
+   "runs": {
+    "utility_kandinsky_sr_image_upscale": {
+     "run": "utility_kandinsky_sr_image_upscale@qa-u1"
+    },
+    "utility_pid_image_upscale": {
+     "run": "utility_pid_image_upscale@qa-u1"
+    },
+    "utility_seedvr2_4k_upscale": {
+     "run": "utility_seedvr2_4k_upscale@qa-u1"
+    },
+    "utility_seedvr2_7b_int8_image_upscale": {
+     "run": "utility_seedvr2_7b_int8_image_upscale@qa-u1"
+    },
+    "utility_qwen_2511_unblur_upscale": {
+     "run": "utility_qwen_2511_unblur_upscale@qa-u1"
+    }
+   }
+  },
+  {
+   "group": "Enlarge and restore a picture",
+   "id": "u2",
+   "title": "Fine model detail",
+   "look": "Figurines' faces and hands, the crates, the stage edges; no smearing, no invented shapes.",
+   "input": "file:PXL_20240628_084847386.jpg | crop(0.24902, 0.166667, 0.75098, 0.833333) | scale(0.25) | jpeg(75)",
+   "score": {
+    "kind": "reference",
+    "source": "PXL_20240628_084847386.jpg",
+    "box": [
+     0.24902,
+     0.166667,
+     0.75098,
+     0.833333
+    ]
+   },
+   "runs": {
+    "utility_kandinsky_sr_image_upscale": {
+     "run": "utility_kandinsky_sr_image_upscale@qa-u2"
+    },
+    "utility_pid_image_upscale": {
+     "run": "utility_pid_image_upscale@qa-u2"
+    },
+    "utility_seedvr2_4k_upscale": {
+     "run": "utility_seedvr2_4k_upscale@qa-u2"
+    },
+    "utility_seedvr2_7b_int8_image_upscale": {
+     "run": "utility_seedvr2_7b_int8_image_upscale@qa-u2"
+    },
+    "utility_qwen_2511_unblur_upscale": {
+     "run": "utility_qwen_2511_unblur_upscale@qa-u2"
+    }
+   }
+  },
+  {
+   "group": "Remove the background",
+   "id": "s1",
+   "title": "Chair on grass (true matte)",
+   "look": "The holes in the caning are see-through; legs and armrests complete; no grass kept.",
+   "input": "file:quality-audit/seg_chair_grass.png",
+   "score": {
+    "kind": "matte",
+    "gt": "quality-audit/seg_chair_grass.gt.png"
+   },
+   "runs": {
+    "utility_rmbg3_remove_background": {
+     "run": "utility_rmbg3_remove_background@qa-s1"
+    },
+    "utility_image_segment_wevisone_vl": {
+     "run": "utility_image_segment_wevisone_vl@qa-s1"
+    }
+   }
+  },
+  {
+   "group": "Remove the background",
+   "id": "s2",
+   "title": "Chair on scale model (true matte)",
+   "look": "The same chair in front of a busier background.",
+   "input": "file:quality-audit/seg_chair_towers.png",
+   "score": {
+    "kind": "matte",
+    "gt": "quality-audit/seg_chair_towers.gt.png"
+   },
+   "runs": {
+    "utility_rmbg3_remove_background": {
+     "run": "utility_rmbg3_remove_background@qa-s2"
+    },
+    "utility_image_segment_wevisone_vl": {
+     "run": "utility_image_segment_wevisone_vl@qa-s2"
+    }
+   }
+  },
+  {
+   "group": "Remove the background",
+   "id": "s3",
+   "title": "Glass vase",
+   "look": "Glass and water see-through, petals and leaves kept.",
+   "input": "file:withered_hydrangeas_still_life_vintage_lit.png",
+   "score": null,
+   "runs": {
+    "utility_rmbg3_remove_background": {
+     "run": "utility_rmbg3_remove_background@qa-s3"
+    },
+    "utility_image_segment_wevisone_vl": {
+     "run": "utility_image_segment_wevisone_vl@qa-s3"
+    }
+   }
+  },
+  {
+   "group": "Remove the background",
+   "id": "s4",
+   "title": "Long fur",
+   "look": "Every whisker and the fur edge, no floor tiles kept.",
+   "input": "file:Mariette1.jpg | scale(0.5)",
+   "score": null,
+   "runs": {
+    "utility_rmbg3_remove_background": {
+     "run": "utility_rmbg3_remove_background@qa-s4"
+    },
+    "utility_image_segment_wevisone_vl": {
+     "run": "utility_image_segment_wevisone_vl@qa-s4"
+    }
+   }
+  },
+  {
+   "group": "Restyle a video after a style picture",
+   "id": "r1",
+   "title": "Crayon drawing",
+   "look": "The crayon look holds on every frame, the dancer and the moves stay readable, no flicker.",
+   "input": "file:idv2v_demo_source.mp4",
+   "style": "file:naive_drawing.png",
+   "score": {
+    "kind": "restyle"
+   },
+   "runs": {
+    "video_edit_ltx2_3_restyle_iclora": {
+     "run": "video_edit_ltx2_3_restyle_iclora@qa-r1"
+    },
+    "video_edit_ltx2_5_restyle_iclora": {
+     "run": "video_edit_ltx2_5_restyle_iclora@qa-r1"
+    },
+    "video_edit_minimax_h3_style_transfer": {
+     "run": "video_edit_minimax_h3_style_transfer@qa-r1"
+    },
+    "video_edit_wan_idv2v_restyle_hires": {
+     "run": "video_edit_wan_idv2v_restyle_hires@qa-r1"
+    }
+   }
+  },
+  {
+   "group": "Restyle a video after a style picture",
+   "id": "r2",
+   "title": "Claymation",
+   "look": "A plasticine look on the dancer and the set, same moves, no flicker.",
+   "input": "file:3044160-uhd_3840_2160_24fps_5_1.mp4 | vscale(0.25)",
+   "style": "file:01-portrait_remix.png",
+   "score": {
+    "kind": "restyle"
+   },
+   "runs": {
+    "video_edit_ltx2_3_restyle_iclora": {
+     "run": "video_edit_ltx2_3_restyle_iclora@qa-r2"
+    },
+    "video_edit_ltx2_5_restyle_iclora": {
+     "run": "video_edit_ltx2_5_restyle_iclora@qa-r2"
+    },
+    "video_edit_minimax_h3_style_transfer": {
+     "run": "video_edit_minimax_h3_style_transfer@qa-r2"
+    },
+    "video_edit_wan_idv2v_restyle_hires": {
+     "run": "video_edit_wan_idv2v_restyle_hires@qa-r2"
+    }
+   }
+  },
+  {
+   "group": "Text to video",
+   "id": "v1",
+   "title": "Three shots, timed cuts",
+   "look": "Cuts near 2.0 s and 3.5 s, the same cyclist in each shot, the sounds asked for.",
+   "prompt": "Live-action film footage in three shots. A wide shot of a young cyclist in a yellow raincoat riding along a canal at sunrise, mist on the water. At two seconds, a hard cut to a low close-up of the bicycle's front wheel splashing through a puddle on the cobblestones. At three and a half seconds, a hard cut to a medium shot of the cyclist stopping in front of a small bakery and smiling at the camera. Tyres hiss on wet stone, birds sing, and a bicycle bell rings at the end.",
+   "score": {
+    "kind": "cuts",
+    "expect": [
+     2.0,
+     3.5
+    ]
+   },
+   "runs": {
+    "video_ltx2_5_t2v": {
+     "run": "video_ltx2_5_t2v@qa-v1"
+    },
+    "video_minimax_h3_t2v_turbo": {
+     "run": "video_minimax_h3_t2v_turbo@qa-v1"
+    },
+    "video_minimax_h3_t2v_2k": {
+     "run": "video_minimax_h3_t2v_2k@qa-v1"
+    },
+    "video_fastvideo_fasth3_t2v": {
+     "run": "video_fastvideo_fasth3_t2v@qa-v1"
+    },
+    "video_pika_h3_flex_t2v": {
+     "run": "video_pika_h3_flex_t2v@qa-v1"
+    }
+   }
+  },
+  {
+   "group": "Text to video",
+   "id": "v2",
+   "title": "Speech and a sign",
+   "look": "The line spoken and in sync with her lips; the sign reads ARCHIVES.",
+   "prompt": "Live-action film footage. A medium close-up of a librarian in her fifties with grey hair and round glasses, standing in front of a wooden door with a brass sign that reads \"ARCHIVES\". She looks into the camera and says clearly: \"The archive opens at nine.\" Then she smiles. Quiet room tone and a clock ticking.",
+   "score": {
+    "kind": "sign",
+    "expect": "ARCHIVES",
+    "question": "What word is written on the sign on the door? Answer with the word only."
+   },
+   "runs": {
+    "video_ltx2_5_t2v": {
+     "run": "video_ltx2_5_t2v@qa-v2",
+     "judge": "describe_gemma4_video_description@qa-v2-ltx2-5-t2v"
+    },
+    "video_minimax_h3_t2v_turbo": {
+     "run": "video_minimax_h3_t2v_turbo@qa-v2",
+     "judge": "describe_gemma4_video_description@qa-v2-minimax-h3-t2v-turbo"
+    },
+    "video_minimax_h3_t2v_2k": {
+     "run": "video_minimax_h3_t2v_2k@qa-v2",
+     "judge": "describe_gemma4_video_description@qa-v2-minimax-h3-t2v-2k"
+    },
+    "video_fastvideo_fasth3_t2v": {
+     "run": "video_fastvideo_fasth3_t2v@qa-v2",
+     "judge": "describe_gemma4_video_description@qa-v2-fastvideo-fasth3-t2v"
+    },
+    "video_pika_h3_flex_t2v": {
+     "run": "video_pika_h3_flex_t2v@qa-v2",
+     "judge": "describe_gemma4_video_description@qa-v2-pika-h3-flex-t2v"
+    }
+   }
+  }
+ ]
+}

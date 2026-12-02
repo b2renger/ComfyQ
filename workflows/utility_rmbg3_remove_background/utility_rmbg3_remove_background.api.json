@@ -210,7 +210,7 @@
         0
       ],
       "alpha": [
-        "648",
+        "681",
         0
       ]
     },
@@ -417,6 +417,18 @@
       "title": "Text ( (User guide))",
       "cnr_id": "comfy-core",
       "ver": "0.46.4"
+    }
+  },
+  "681": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "536",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Background mask (inverse of the cut-out mask)"
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "id": "a2312635-c221-4e85-bf0e-975c3f27947b",
   "revision": 0,
-  "last_node_id": 680,
-  "last_link_id": 31,
+  "last_node_id": 681,
+  "last_link_id": 33,
   "nodes": [
     {
       "id": 680,
@@ -809,7 +809,8 @@
           "name": "MASK",
           "type": "MASK",
           "links": [
-            14
+            14,
+            32
           ]
         }
       ],
@@ -844,7 +845,7 @@
           "localized_name": "alpha",
           "name": "alpha",
           "type": "MASK",
-          "link": 18
+          "link": 33
         }
       ],
       "outputs": [
@@ -909,8 +910,7 @@
           "name": "MASK",
           "type": "MASK",
           "links": [
-            16,
-            18
+            16
           ]
         }
       ],
@@ -1712,6 +1712,45 @@
       "widgets_values_named": {
         "value": ""
       }
+    },
+    {
+      "id": 681,
+      "type": "InvertMask",
+      "pos": [
+        5300,
+        210
+      ],
+      "size": [
+        140,
+        26
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.46.4",
+        "Node name for S&R": "InvertMask"
+      },
+      "title": "Background mask (inverse of the cut-out mask)"
     }
   ],
   "links": [
@@ -1852,14 +1891,6 @@
       "IMAGE"
     ],
     [
-      18,
-      648,
-      0,
-      647,
-      1,
-      "MASK"
-    ],
-    [
       19,
       663,
       0,
@@ -1962,6 +1993,22 @@
       678,
       0,
       "STRING"
+    ],
+    [
+      32,
+      536,
+      0,
+      681,
+      0,
+      "MASK"
+    ],
+    [
+      33,
+      681,
+      0,
+      647,
+      1,
+      "MASK"
     ]
   ],
   "groups": [],
