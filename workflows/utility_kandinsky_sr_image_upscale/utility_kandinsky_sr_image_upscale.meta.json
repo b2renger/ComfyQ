@@ -6,7 +6,6 @@
   "summary": "Give it a picture, even a small, noisy or blocky one, and get it back 2 or 4 times bigger with the detail rebuilt, in about 15 seconds. No prompt.",
   "description": "Kandinsky ImageSR 2.0 (Kandinsky Lab, MIT licence) rebuilds a picture 2 or 4 times larger in a single step, with no prompt and no seed: the same picture always gives the same result. It works in 1024-pixel tiles blended together, so any shape works. It runs through the ComfyUI-FL-KandinskySR node pack.\n\nThe result is at most 4096 pixels on its longer side: at ×4 a picture larger than 1024 pixels is first shrunk to 1024, at ×2 one larger than 2048 is shrunk to 2048.\n\nOn a noisy, blocky 1024-pixel phone photo of a cat it removed the JPEG blocks and drew real fur strands, ear hairs and sharp eyes at 4096 pixels in 15 seconds, much sharper than *Rebuild a photo's detail, fast · SeedVR2 7B* on the same input. Small print is not read back: a label's letters come out as invented, letter-like shapes.\n\n\"Creativity\" (0 to 8) sets how much detail it invents: lower stays closer to the input, higher draws finer strands and texture. 4 is the model's own default. Experimental.",
   "category": "i2i",
-  "experimental": true,
   "tags": [
     "kandinsky",
     "upscale",
@@ -66,8 +65,8 @@
           "nodeId": "3",
           "field": "value",
           "map": {
-            "4": 1024,
-            "2": 2048
+            "2": 2048,
+            "4": 1024
           }
         }
       ],

@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "id": "video_ltx2_5_systms_face_morph",
+  "name": "LTX 2.5 IC-LoRA + SYSTMS-Pose — expression pictures as key poses to video (+ audio)",
+  "title": "Animate a portrait between expression pictures",
+  "summary": "Upload a portrait and two to four pictures of faces pulling expressions (yours, photographed, or anyone's): the portrait goes from its own face through each expression in turn, at the times you set, in a video with sound. Use your own characters, or people who agreed.",
+  "description": "Each expression picture is mapped as 308 face points (Sapiens2) and retargeted onto the portrait's proportions, so any face can lend its expressions; the portrait moves from its own expression (key 0) to expression 1, 2, … (SYSTMS Keypose Morph).\n\n\"Key times\" sets when each key is reached: frame numbers at 24 fps, one more than the number of pictures because the portrait itself is the first key (\"0, 24, 48, 72\" = the portrait, then one expression per second with 3 pictures), or relative weights (\"1, 0.5, 2\"); empty spaces them evenly over the length. \"Hold\" keeps each pose still for a share of its slot before moving on; \"Then\" plays once, comes back to the portrait, or goes there and back. Bared teeth read as an open mouth (the points do not see teeth).\n\nDescribe the person, the place, the light and the sound in the prompt, not the expression. The video starts on your portrait and is rendered by LTX 2.5 with the union-control IC-LoRA in two passes (8 steps at the working resolution, then a 2× pass) at 24 fps, with a fresh soundtrack. \"Control strength\" says how closely the video follows the face guide. One face seen from the front works best.\n\n★ The face-mapping model is Meta's Sapiens2, whose licence forbids surveillance, biometric identification and making a real person appear to do something they did not do. The portrait must be your own drawing, painting or generated character, or someone who gave their consent.",
+  "category": "i2v",
+  "tags": [
+    "ltx",
+    "ltx2.5",
+    "ic-lora",
+    "union-control",
+    "systms-pose",
+    "sapiens2",
+    "face",
+    "portrait",
+    "video",
+    "audio",
+    "keyposes",
+    "expression",
+    "morph"
+  ],
+  "promptGuides": [
+    {
+      "label": "LTX union control (depth / canny / pose) — Lightricks",
+      "url": "https://docs.ltx.io/open-source-model/feature-guides/structural-control/union-control",
+      "tip": "Describe the person, the place, the light and the sound; the expression comes from the template."
+    },
+    {
+      "label": "LTX prompting guide",
+      "url": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide"
+    }
+  ],
+  "thumbnail": null,
+  "author": "Lightricks (LTX 2.5), SYSTMS (ComfyUI-SYSTMS-Pose), kijai (ComfyUI-Sapiens2)",
+  "version": "1.0.0",
+  "experimental": true,
+  "workflowFile": "video_ltx2_5_systms_face_morph.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "clip",
+        "file": "gemma4_e2b_it_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_e2b_it_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/gemma-4"
+      },
+      {
+        "type": "clip",
+        "file": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-audio-vae-bf16.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-video-vae-bf16.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "lora",
+        "file": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/main/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control"
+      },
+      {
+        "type": "other",
+        "file": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "other",
+        "file": "sapiens2_1b_pose.safetensors",
+        "note": "Meta Sapiens2 1B pose (308 keypoints; 6.08 GB, sha256 2dab7014...af969f, checked 2026-12-08). Goes in models/sapiens2. Read by the node pack github.com/kijai/ComfyUI-Sapiens2 (pinned at 5090003); the face cards also need github.com/systms-ai/ComfyUI-SYSTMS-Pose (pinned at ccf6f4b), and the keyframe card github.com/b2renger/ComfyUI-Face-Keyframes (pinned at 2c39b0e). Sapiens2 licence: no surveillance, no biometric identification, no impersonation or deepfakes.",
+        "url": "https://huggingface.co/facebook/sapiens2-pose-1b/resolve/main/sapiens2_1b_pose.safetensors",
+        "source": "https://huggingface.co/facebook/sapiens2-pose-1b"
+      }
+    ],
+    "disabledPerfFlags": []
+  },
+  "estimatedDurationSec": 60,
+  "hiddenOutputNodes": [
+    "9941"
+  ],
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_2004",
+      "nodeId": "2004",
+      "field": "image",
+      "type": "image",
+      "label": "Portrait (one face, seen from the front)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "loadimage_image_9981",
+      "nodeId": "9981",
+      "field": "image",
+      "type": "image",
+      "label": "Expression 1",
+      "default": "",
+      "required": true,
+      "order": 1
+    },
+    {
+      "key": "loadimage_image_9982",
+      "nodeId": "9982",
+      "field": "image",
+      "type": "image",
+      "label": "Expression 2",
+      "default": "",
+      "required": true,
+      "order": 2
+    },
+    {
+      "key": "loadimage_image_9983",
+      "nodeId": "9983",
+      "field": "image",
+      "type": "image",
+      "label": "Expression 3, optional",
+      "default": "",
+      "required": false,
+      "order": 3,
+      "whenEmpty": "unlink"
+    },
+    {
+      "key": "loadimage_image_9984",
+      "nodeId": "9984",
+      "field": "image",
+      "type": "image",
+      "label": "Expression 4, optional",
+      "default": "",
+      "required": false,
+      "order": 4,
+      "whenEmpty": "unlink"
+    },
+    {
+      "key": "systmsposefacemorph_key_timing_9942",
+      "nodeId": "9942",
+      "field": "key_timing",
+      "type": "text",
+      "label": "Key times (frames at 24 fps, the portrait first: \"0, 24, 48, 72\"; empty = evenly spaced)",
+      "default": "",
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "systmsposefacemorph_ease_9942",
+      "nodeId": "9942",
+      "field": "ease",
+      "type": "select",
+      "label": "Between poses",
+      "default": "ease_in_out_cubic",
+      "options": [
+        "ease_in_out_cubic",
+        "ease_in_out_sine",
+        "ease_in_out_expo",
+        "snappy_overshoot",
+        "anticipate_overshoot",
+        "ease_out_cubic",
+        "ease_in_cubic",
+        "step_hold",
+        "linear"
+      ],
+      "optionLabels": [
+        "Ease in and out (cubic)",
+        "Ease in and out (gentle)",
+        "Ease in and out (sharp)",
+        "Snappy, overshooting",
+        "Anticipate, then overshoot",
+        "Fast start, soft landing",
+        "Soft start, fast end",
+        "Jump from pose to pose",
+        "Straight (linear)"
+      ],
+      "required": false,
+      "order": 6
+    },
+    {
+      "key": "systmsposefacemorph_hold_ratio_9942",
+      "nodeId": "9942",
+      "field": "hold_ratio",
+      "type": "number",
+      "label": "Hold (share of each slot spent still on the pose)",
+      "default": 0.25,
+      "min": 0,
+      "max": 0.9,
+      "step": 0.05,
+      "required": false,
+      "order": 7
+    },
+    {
+      "key": "systmsposefacemorph_loop_mode_9942",
+      "nodeId": "9942",
+      "field": "loop_mode",
+      "type": "select",
+      "label": "Then",
+      "default": "once",
+      "options": [
+        "once",
+        "loop_closed",
+        "ping_pong"
+      ],
+      "optionLabels": [
+        "Stop on the last expression",
+        "Come back to the portrait",
+        "Go through them and back"
+      ],
+      "required": false,
+      "order": 8
+    },
+    {
+      "key": "systmsposefacemorph_expression_strength_9942",
+      "nodeId": "9942",
+      "field": "expression_strength",
+      "type": "number",
+      "label": "How strong the expressions are (1 = as in the pictures)",
+      "default": 1,
+      "min": 0.5,
+      "max": 2.5,
+      "step": 0.05,
+      "required": false,
+      "order": 9
+    },
+    {
+      "key": "primitivestringmultiline_value_5508",
+      "nodeId": "5508",
+      "field": "value",
+      "type": "textarea",
+      "label": "Prompt (the person, the place, the light, the sound)",
+      "default": "A close-up portrait comes to life, the camera holds still, soft natural light, the background stays as it is. Quiet room tone and a soft breath.",
+      "required": true,
+      "order": 10
+    },
+    {
+      "key": "comfyswitchnode_switch_5556",
+      "nodeId": "5556",
+      "field": "switch",
+      "type": "checkbox",
+      "label": "Enhance prompt with AI",
+      "default": false,
+      "required": false,
+      "order": 11
+    },
+    {
+      "key": "ltxaddvideoicloraguide_strength_5012",
+      "nodeId": "5012",
+      "field": "strength",
+      "type": "number",
+      "label": "Control strength (how closely the face follows the expression)",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "required": false,
+      "order": 12
+    },
+    {
+      "key": "primitivefloat_value_9920",
+      "nodeId": "9920",
+      "field": "value",
+      "type": "number",
+      "label": "Length (seconds)",
+      "default": 4,
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "required": false,
+      "order": 13
+    },
+    {
+      "key": "primitiveint_value_9910",
+      "nodeId": "9910",
+      "field": "value",
+      "type": "number",
+      "label": "Working resolution (short side, multiple of 64 — the final video is 2× this)",
+      "default": 512,
+      "min": 256,
+      "max": 640,
+      "step": 64,
+      "required": false,
+      "order": 14
+    },
+    {
+      "key": "randomnoise_noise_seed_4832",
+      "nodeId": "4832",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 15
+    }
+  ],
+  "warmupParams": {
+    "loadimage_image_2004": "asset:suite-inputs/painted_portrait.png",
+    "loadimage_image_9981": "asset:suite-inputs/actor_expr_grimace.png",
+    "loadimage_image_9982": "asset:suite-inputs/actor_expr_surprise.png"
+  },
+  "guidePreview": {
+    "node": "9943",
+    "output": 1,
+    "fps": 24,
+    "background": "2004"
+  }
+}

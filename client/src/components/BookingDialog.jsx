@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Modal from './ui/Modal';
 import Button from './ui/Button';
-import { Sparkles, Clock, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Sparkles, Clock, AlertTriangle, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import { useSocket } from '../context/SocketContext';
 import { SERVER_URL, getInputUrl } from '../utils/api';
 import { accessHeaders } from '../utils/access';
@@ -124,6 +124,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             title: selectedLane.title, summary: selectedLane.summary,
             description: selectedLane.description, category: selectedLane.category,
             promptGuides: selectedLane.promptGuides,
+            guidePreview: !!selectedLane.guide_preview,
         }
         : state.workflow_info;
     const [scheduledTime, setScheduledTime] = useState(initialTime);
@@ -136,6 +137,9 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     const [uploadError, setUploadError] = useState(''); // server-side upload rejection (too big / HEIC)
     const [recallNote, setRecallNote] = useState('');   // a reused file that is no longer on the machine
     const submitting = useRef(false);                   // one booking per click
+    // A few-second look at the guide (face dots over the portrait) before booking,
+    // for cards whose meta declares one (POST /preview/guide).
+    const [guide, setGuide] = useState({ loading: false, url: null, error: '', seconds: null });
 
     // Preview URLs we created, revoked when replaced / on close, so a recalled
     // 200 MB video isn't held in memory for the rest of the session.
@@ -282,25 +286,10 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         }
     };
 
-    const submitBooking = async () => {
-
-        // Check for the media uploads this booking needs (optional ones only
-        // while their toggle switches them on) and say which are missing —
-        // returning silently leaves the Start button looking broken.
-        const map = paramMap || {};
-        const missingMedia = Object.entries(map)
-            .filter(([, v]) => MEDIA_TYPES.includes(v.type) && isMediaNeeded(v, formParams, map))
-            .filter(([key]) => !mediaFiles[key] && !recalledMedia[key]);
-        if (missingMedia.length > 0) {
-            setUploadError(`Please add: ${missingMedia.map(([key, v]) => v.label || key).join(' · ')}`);
-            return;
-        }
-
-        setIsUploading(true);
-        setUploadError('');
+    // Upload what the form holds that the machine does not have yet.
+    // -> { [paramKey]: comfyFilename } or null (the error is already shown).
+    const uploadMediaFiles = async () => {
         const uploadedFilenames = {};
-
-        // Upload all media files
         for (const [key, file] of Object.entries(mediaFiles)) {
             const formData = new FormData();
             formData.append('file', file); // Use 'file' as per updated server route
@@ -317,18 +306,68 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                 if (!response.ok) {
                     const data = await response.json().catch(() => ({}));
                     setUploadError(`${fieldLabel}: ${data.error || 'upload was rejected by the server.'}`);
-                    setIsUploading(false);
-                    return;
+                    return null;
                 }
                 const data = await response.json();
                 uploadedFilenames[key] = data.filename;
             } catch (error) {
                 console.error(`Upload failed for ${key}:`, error);
                 setUploadError(`${fieldLabel}: upload failed — check your connection and try again.`);
-                setIsUploading(false);
-                return;
+                return null;
             }
         }
+        return uploadedFilenames;
+    };
+
+    // The media this form still needs (optional ones only while switched on).
+    const missingMediaLabels = () => {
+        const map = paramMap || {};
+        return Object.entries(map)
+            .filter(([, v]) => MEDIA_TYPES.includes(v.type) && isMediaNeeded(v, formParams, map))
+            .filter(([key]) => !mediaFiles[key] && !recalledMedia[key])
+            .map(([key, v]) => v.label || key);
+    };
+
+    const previewGuide = async () => {
+        if (guide.loading || isUploading) return;
+        const missing = missingMediaLabels();
+        if (missing.length > 0) { setGuide({ loading: false, url: null, error: `Add first: ${missing.join(' · ')}`, seconds: null }); return; }
+        setGuide({ loading: true, url: null, error: '', seconds: null });
+        setUploadError('');
+        const uploaded = await uploadMediaFiles();
+        if (!uploaded) { setGuide({ loading: false, url: null, error: '', seconds: null }); return; }
+        // Uploaded once: the booking reuses these instead of sending them again.
+        if (Object.keys(uploaded).length) { setRecalledMedia(prev => ({ ...prev, ...uploaded })); setMediaFiles({}); }
+        const params = { ...formParams, ...recalledMedia, ...uploaded };
+        try {
+            const r = await fetch(`${SERVER_URL}/preview/guide`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...accessHeaders() },
+                body: JSON.stringify({ workflowId, paramValues: params }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok || !data.url) { setGuide({ loading: false, url: null, error: data.error || 'The preview did not come back.', seconds: null }); return; }
+            setGuide({ loading: false, url: `${SERVER_URL}${data.url}`, error: '', seconds: data.seconds ?? null });
+        } catch {
+            setGuide({ loading: false, url: null, error: 'The preview failed: check your connection.', seconds: null });
+        }
+    };
+
+    const submitBooking = async () => {
+
+        // Check for the media uploads this booking needs (optional ones only
+        // while their toggle switches them on) and say which are missing —
+        // returning silently leaves the Start button looking broken.
+        const missingMedia = missingMediaLabels();
+        if (missingMedia.length > 0) {
+            setUploadError(`Please add: ${missingMedia.join(' · ')}`);
+            return;
+        }
+
+        setIsUploading(true);
+        setUploadError('');
+        const uploadedFilenames = await uploadMediaFiles();
+        if (!uploadedFilenames) { setIsUploading(false); return; }
 
         // Prepare final params. recalledMedia carries comfy filenames reused
         // from a prior job (no re-upload); a freshly uploaded file for the same
@@ -543,6 +582,26 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                     <div className="flex items-start gap-2 text-danger text-xs font-medium bg-danger/10 p-2.5 rounded-lg border border-danger/20">
                         <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                         <span>{uploadError}</span>
+                    </div>
+                )}
+
+                {wfInfo?.guidePreview && (
+                    <div className="space-y-2 bg-background/50 border border-border rounded-lg p-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button variant="ghost" type="button" icon={Eye} onClick={previewGuide} disabled={guide.loading || isUploading}>
+                                {guide.loading ? 'Drawing the guide…' : guide.url ? 'Preview again' : 'Preview the face guide'}
+                            </Button>
+                            <span className="text-[11px] text-muted flex-1 min-w-[12rem]">
+                                The face dots the video model will follow, drawn over your portrait in a few seconds, before you book the render.
+                            </span>
+                        </div>
+                        {guide.error && <p className="text-xs text-danger">{guide.error}</p>}
+                        {guide.url && (
+                            <div className="space-y-1">
+                                <video key={guide.url} src={guide.url} autoPlay loop muted playsInline controls className="w-full max-h-72 rounded bg-black object-contain" />
+                                <p className="text-[11px] text-muted">The guide only, not the result{guide.seconds != null ? ` (${guide.seconds} s)` : ''}: the video model follows the mouth, brows and head closely, the eyelids loosely.</p>
+                            </div>
+                        )}
                     </div>
                 )}
 

@@ -19,7 +19,7 @@ const CATEGORIES = [
     { value: 'other', label: 'Other' }
 ];
 
-const PARAM_TYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'image', 'video', 'audio', 'mask', 'model3d', 'lora', 'camera'];
+const PARAM_TYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'image', 'video', 'audio', 'mask', 'model3d', 'lora', 'camera', 'keyframes'];
 
 // Field names that are usually infrastructure, not student-facing.
 const INFRASTRUCTURE_FIELDS = new Set([
@@ -179,6 +179,9 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                     // told a camera position. Dropping them on a re-save would
                     // leave a widget that writes nothing.
                     camera: p.type === 'camera' ? (p.camera || undefined) : undefined,
+                    // The keyframe studio's clip-length and picture params: dropping
+                    // them on a re-save would leave a timeline that ignores the length.
+                    keyframes: p.type === 'keyframes' ? (p.keyframes || undefined) : undefined,
                     min: p.min,
                     max: p.max,
                     step: p.step,
@@ -486,7 +489,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                                                     </div>
                                                     <div className="md:col-span-4 space-y-1">
                                                         <label className="text-[10px] uppercase tracking-wider text-muted font-semibold">Default</label>
-                                                        {p.type === 'textarea' ? (
+                                                        {(p.type === 'textarea' || p.type === 'keyframes') ? (
                                                             <textarea value={p.default ?? ''}
                                                                 disabled={!p.enabled}
                                                                 onChange={e => updateParam(idx, { default: e.target.value })}
@@ -635,6 +638,8 @@ const StudentPreview = ({ params, headers }) => {
                 maxInputEdge: p.maxInputEdge,
                 disabledWhen: p.disabledWhen,
                 format: p.format,
+                camera: p.camera,
+                keyframes: p.keyframes,
                 required: p.required,
                 field: p.field,        // needed for seed detection
                 order: i,

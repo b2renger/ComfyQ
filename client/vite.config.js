@@ -54,6 +54,8 @@ export default defineConfig({
       // Storyboard batch upload (parse / preview / queue a whole document).
       '/storyboard':   { target: BACKEND, changeOrigin: true, xfwd: true, secure: false },
       '/jobs':         { target: BACKEND, changeOrigin: true, xfwd: true, secure: false },
+      // A card's guide (face dots) drawn before booking (server/routes/preview.js).
+      '/preview':      { target: BACKEND, changeOrigin: true, xfwd: true, secure: false },
       '/upload':       { target: BACKEND, changeOrigin: true, xfwd: true, secure: false },
       '/upload-image': { target: BACKEND, changeOrigin: true, xfwd: true, secure: false },
       '/input-media':  { target: BACKEND, changeOrigin: true, xfwd: true, secure: false },

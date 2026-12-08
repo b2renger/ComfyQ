@@ -95,7 +95,12 @@ async function validateSelects({ apiWorkflow, exposedParameters, paramValues, re
             errors.push(
                 `"${p.label || p.key}" is set to ${JSON.stringify(value)}, which this ComfyUI's ` +
                 `${classType} does not offer. Valid values: ${options.join(', ')}. ` +
-                `Fix the "${p.field}" option list in the workflow's meta.json.`
+                // Two causes look the same from here: a meta listing a value the node
+                // never had, or a node pack updated on disk while this ComfyUI still
+                // runs the version it loaded at start (2026-12-08: a new ease in
+                // ComfyUI-Face-Keyframes, ComfyUI not restarted). Name both.
+                `Either restart ComfyUI (a node pack updated since it started is not loaded yet), ` +
+                `or fix the "${p.field}" option list in the workflow's meta.json.`
             );
         }
     }

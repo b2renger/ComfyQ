@@ -29,7 +29,13 @@ const ParamType = z.enum([
     // into a CameraAngle node, or the nearest label from a list the meta
     // supplies (the 2.1 bundle's 12 compass points). One control, two
     // vocabularies -- see server/workers/cameraAngle.js.
-    'camera'
+    'camera',
+    // 'keyframes' is face/head keyframe TEXT for the ComfyUI-Face-Keyframes node
+    // ("smile: 0s 0, 1s 1 linear, 3s 0"), edited in the keyframe studio instead of
+    // typed. Its wire value is that text, so materialize / recall / calibration
+    // treat it as a string; only the widget differs (KeyframeStudio.jsx), and
+    // `keyframes` below says which param holds the clip length.
+    'keyframes'
 ]);
 
 const ExposedParameter = z.object({
@@ -61,6 +67,18 @@ const ExposedParameter = z.object({
     noneLabel: z.string().optional(),
     // For `camera` params: the axes the widget offers and how this graph is
     // told about them. A target without `sectors`/`terms` gets the number.
+    // For `keyframes` params: the number param holding the clip length in
+    // seconds (the studio's timeline follows it; `seconds` when the length is
+    // fixed), the frame rate, and the portrait param whose picture the studio
+    // shows behind its face sketch.
+    keyframes: z.object({
+        lengthParam: z.string().optional(),
+        seconds: z.number().positive().optional(),
+        fps: z.number().positive().optional(),
+        pictureParam: z.string().optional(),
+        // the select holding the default ease, so the sketch eases as the node will
+        easeParam: z.string().optional()
+    }).optional(),
     camera: z.object({
         axes: z.record(z.object({
             min: z.number().optional(), max: z.number().optional(), step: z.number().optional(),
@@ -213,6 +231,22 @@ const WorkflowMeta = z.object({
         disabledPerfFlags: z.array(z.enum(['use_sage_attention', 'fp16_accumulation'])).default([])
     }).default({ minVRAM: 0, models: [], disabledPerfFlags: [] }),
     estimatedDurationSec: z.number().positive().default(60),
+    // Ids of nodes whose UI pictures are previews, not results: a node inside
+    // the graph that reports an image of its own and has no switch to stop it
+    // (SYSTMS Face Bank shows the face it cropped). A student's job drops what
+    // these nodes report; the sweep never saw them (it reads the output folder).
+    hiddenOutputNodes: z.array(z.string()).default([]),
+    // A quick look at the guide one node draws (face dots over the portrait),
+    // before booking: the card's own graph cut down to that node and saved as a
+    // short video (workers/guidePreview.js, POST /preview/guide). `output` is the
+    // node's output index, `background` the node whose picture goes behind it.
+    guidePreview: z.object({
+        node: z.string(),
+        output: z.number().int().nonnegative().default(0),
+        fps: z.number().positive().default(24),
+        background: z.string().optional(),
+        backgroundInput: z.string().optional()
+    }).optional(),
     exposedParameters: z.array(ExposedParameter).default([]),
     warmupParams: z.record(z.any()).default({})
 });

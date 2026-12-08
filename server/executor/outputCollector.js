@@ -108,13 +108,17 @@ function _collectText(nodeId, nodeOutputs, results, seen, skip) {
     }
 }
 
-function collectFromHistory(historyEntry, comfyConfig) {
+// `hiddenNodes`: ids from a card's `hiddenOutputNodes` (meta). Everything those
+// nodes report is a preview, not a result, and is skipped before any pass, so
+// it also never counts as "a file beside this text" in _keepResultText.
+function collectFromHistory(historyEntry, comfyConfig, { hiddenNodes = [] } = {}) {
     if (!historyEntry || !historyEntry.outputs) return [];
     const out = [];
     const seenText = new Set();
     const seenAbs = new Set();
     const mediaStrings = new Set();
-    const nodes = Object.entries(historyEntry.outputs);
+    const hidden = new Set(hiddenNodes.map(String));
+    const nodes = Object.entries(historyEntry.outputs).filter(([nodeId]) => !hidden.has(String(nodeId)));
     // Pass 1 — proper {filename, subfolder, type} media records.
     for (const [nodeId, nodeOutputs] of nodes) _walk(nodeOutputs, nodeId, out);
     // A record can ALSO carry its absolute path (VHS_VideoCombine adds `fullpath`),

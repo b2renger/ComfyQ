@@ -71,4 +71,22 @@ ok('a missing history entry yields nothing', collectFromHistory(null).length ===
         resolveOutputPath({ ...rec, type: 'output' }, { root_path: root, output_dir: path.join(root, 'output'), temp_dir: lane }) === path.join(root, 'output', 'p.png'));
 }
 
+console.log('\na card\'s hiddenOutputNodes are previews, not results');
+{
+    // video_ltx2_5_systms_face_expressions: SYSTMS Face Bank (9941, inside the
+    // graph) reports the face it cropped as a temp picture beside the video.
+    const history = { outputs: {
+        '4852': { images: [{ filename: 'v.mp4', subfolder: 'video', type: 'output' }], animated: [true] },
+        '9941': { images: [{ filename: 'systms_pose_bank_323cfabe_000.png', subfolder: '', type: 'temp' }] },
+    } };
+    ok('without the meta field the preview is collected (what the field exists for)',
+        collectFromHistory(history).length === 2);
+    const out = collectFromHistory(history, null, { hiddenNodes: ['9941'] });
+    ok('with it only the video is left', out.length === 1 && out[0].nodeId === '4852');
+    ok('a numeric id matches too', collectFromHistory(history, null, { hiddenNodes: [9941] }).length === 1);
+    // A hidden node's text no longer counts as a file beside a caption.
+    const t = collectFromHistory({ outputs: { ...img('9', 'pose.png'), ...texts('4', ['3']) } }, null, { hiddenNodes: ['9'] });
+    ok('text left alone once the hidden picture is skipped is kept as the answer', textsOf(t)[0] === '3');
+}
+
 console.log(`\noutputCollector: all ${pass} checks passed`);

@@ -45,6 +45,7 @@ const storyboardRoutes = require('./routes/storyboard');
 const mediaStore = require('./media/mediaStore');
 const federationRoutes = require('./routes/federation');
 const trainingRoutes = require('./routes/training');
+const previewRoutes = require('./routes/preview');
 const { TrainingService } = require('./training/trainingService');
 const { detectSystemInfo } = require('./federation/systemInfo');
 const { StatusBeacon } = require('./federation/beacon');
@@ -531,6 +532,9 @@ async function main() {
     // discoverable through the gated socket, and gating them would break
     // <img>/<video> tags, which can't send an auth header.
     app.use('/jobs', access, jobRoutes.makeRouter({ queue, comfyConfig: config.comfy_ui, registry }));
+    // A few-second look at a card's guide (face dots) before booking: the card's
+    // own graph cut down to the guide, on its lane, only while that lane is idle.
+    app.use('/preview', access, previewRoutes.makeRouter({ lanes, registry, comfyConfig: config.comfy_ui }));
     app.use(access, uploadRoutes.makeRouter({ comfyConfig: config.comfy_ui }));
     // (media serving is mounted earlier, for both modes — see the note there)
 

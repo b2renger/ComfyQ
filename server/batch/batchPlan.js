@@ -95,7 +95,7 @@ function readValue(raw, p, env) {
     let v = raw;
     if (/^text:/i.test(v)) {
         const name = v.slice(5).trim();
-        if (!['textarea', 'text'].includes(p.type)) return { error: `"${v}": a text file can only fill a text field, and this one is a ${p.type}.` };
+        if (!['textarea', 'text', 'keyframes'].includes(p.type)) return { error: `"${v}": a text file can only fill a text field, and this one is a ${p.type}.` };
         const bad = unsafeName(name);
         if (bad) return { error: `"${v}": ${bad}` };
         const text = env.readText ? env.readText(name) : null;
@@ -330,7 +330,7 @@ function planBatch(text, registry, env = {}) {
             }
             if (isSeed(p)) { err(rec.row, column, `Use the "seed" column for the seed.`); r.ok = false; continue; }
             // "empty" sets a text field to nothing; an empty cell leaves the card's default.
-            if (/^empty$/i.test(raw.trim()) && ['textarea', 'text'].includes(p.type)) { r.values[p.key] = ''; continue; }
+            if (/^empty$/i.test(raw.trim()) && ['textarea', 'text', 'keyframes'].includes(p.type)) { r.values[p.key] = ''; continue; }
             const got = readValue(raw.trim(), p, env);
             if (got.error) { err(rec.row, column, got.error); r.ok = false; continue; }
             r.values[p.key] = got.value;

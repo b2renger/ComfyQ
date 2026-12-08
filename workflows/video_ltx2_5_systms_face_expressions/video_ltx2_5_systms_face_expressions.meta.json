@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "id": "video_ltx2_5_systms_face_expressions",
+  "name": "LTX 2.5 IC-LoRA + SYSTMS-Pose — portrait to face-expression video (+ audio)",
+  "title": "Make a portrait pull a face",
+  "summary": "Upload a portrait and pick an expression (a wink, a goofy cross-eyed face, singing vibrato…): the face performs it in a short video with sound, while the picture stays as it is. Use your own characters, or people who agreed.",
+  "description": "The face in your portrait is found and mapped as 308 points (Sapiens2), an expression template from SYSTMS-Pose animates those points (eyebrows, eyelids, pupils, lips, cheeks and nose move; the head does not turn), and the moving points are drawn as a face guide. LTX 2.5 with the union-control IC-LoRA then makes a video that starts on your portrait and follows the guide, with a fresh soundtrack.\n\nThe template adds its own description to your prompt (\"Their face performs an emphatic exaggerated one-eyed wink…\"), so describe the person, the place, the light and the sound, not the expression. A sound with a visible source (steam, rain) tends to appear in the picture too. \"How strong the expression is\" scales the movement of the points; \"Length of one cycle\", \"Playback\", \"Direction\" and \"Start\" shape its timing (a template is a piece of code, not a list of keyframes: to place each movement yourself, use \"Animate a portrait from typed keyframes\"); \"Control strength\" says how closely the video follows them. The guide is followed loosely: a wink can become a squint of both eyes, and the cross-eyed template widens the eyes more than it crosses them.\n\nOne face seen from the front works best; a face in profile or behind large glasses gives a weak guide. The video is rendered in two passes (8 steps at the working resolution, then a 2× pass) at 24 fps; length and resolution drive the time.\n\n★ The face-mapping model is Meta's Sapiens2, whose licence forbids surveillance, biometric identification and making a real person appear to do something they did not do. Animate your own drawings, paintings and generated characters, or people who gave their consent.",
+  "category": "i2v",
+  "tags": [
+    "ltx",
+    "ltx2.5",
+    "ic-lora",
+    "union-control",
+    "systms-pose",
+    "sapiens2",
+    "face",
+    "expression",
+    "portrait",
+    "video",
+    "audio"
+  ],
+  "promptGuides": [
+    {
+      "label": "LTX union control (depth / canny / pose) — Lightricks",
+      "url": "https://docs.ltx.io/open-source-model/feature-guides/structural-control/union-control",
+      "tip": "Describe the person, the place, the light and the sound; the expression comes from the template."
+    },
+    {
+      "label": "LTX prompting guide",
+      "url": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide"
+    }
+  ],
+  "thumbnail": null,
+  "author": "Lightricks (LTX 2.5), SYSTMS (ComfyUI-SYSTMS-Pose), kijai (ComfyUI-Sapiens2)",
+  "version": "1.0.0",
+  "experimental": true,
+  "workflowFile": "video_ltx2_5_systms_face_expressions.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "clip",
+        "file": "gemma4_e2b_it_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_e2b_it_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/gemma-4"
+      },
+      {
+        "type": "clip",
+        "file": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-audio-vae-bf16.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-video-vae-bf16.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "lora",
+        "file": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/main/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control"
+      },
+      {
+        "type": "other",
+        "file": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "other",
+        "file": "sapiens2_1b_pose.safetensors",
+        "note": "Meta Sapiens2 1B pose (308 keypoints; 6.08 GB, sha256 2dab7014...af969f, checked 2026-12-08). Goes in models/sapiens2. Read by the node pack github.com/kijai/ComfyUI-Sapiens2 (pinned at 5090003); the face cards also need github.com/systms-ai/ComfyUI-SYSTMS-Pose (pinned at ccf6f4b), and the keyframe card github.com/b2renger/ComfyUI-Face-Keyframes (pinned at 2c39b0e). Sapiens2 licence: no surveillance, no biometric identification, no impersonation or deepfakes.",
+        "url": "https://huggingface.co/facebook/sapiens2-pose-1b/resolve/main/sapiens2_1b_pose.safetensors",
+        "source": "https://huggingface.co/facebook/sapiens2-pose-1b"
+      }
+    ],
+    "disabledPerfFlags": []
+  },
+  "estimatedDurationSec": 70,
+  "hiddenOutputNodes": [
+    "9941"
+  ],
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_2004",
+      "nodeId": "2004",
+      "field": "image",
+      "type": "image",
+      "label": "Portrait (one face, seen from the front)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "systmsposefacefx_motion_9942",
+      "nodeId": "9942",
+      "field": "motion",
+      "type": "select",
+      "label": "Expression",
+      "default": "strong_wink",
+      "options": [
+        "strong_wink",
+        "eyebrow_wave_wink",
+        "vocal_vibrato_trill",
+        "mouth_wave",
+        "rodent_chew_circle",
+        "crossed_eyes_goofy",
+        "wall_eyed_derp",
+        "inhale_squash_pop",
+        "soundwave_ripple",
+        "bass_shockwave",
+        "audio_eq_face",
+        "rubber_vortex"
+      ],
+      "optionLabels": [
+        "A big wink and a grin",
+        "Eyebrows wave across, each eye winks in turn",
+        "Singing vibrato: the mouth trills",
+        "The mouth ripples sideways like a wave",
+        "Nibbling like a rabbit, nose twitching",
+        "Goofy cross-eyed face",
+        "Eyes roll apart, chameleon style",
+        "A big breath in, squash, then pop",
+        "The whole face ripples like a sound wave",
+        "A bass-drop shockwave spreads from the mouth",
+        "Face zones bounce like a music equaliser",
+        "Rubber-face swirl"
+      ],
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "primitivestringmultiline_value_5508",
+      "nodeId": "5508",
+      "field": "value",
+      "type": "textarea",
+      "label": "Prompt (the person, the place, the light, the sound)",
+      "default": "A close-up portrait comes to life, the camera holds still, soft natural light, the background stays as it is. Quiet room tone and a soft breath.",
+      "required": true,
+      "order": 2
+    },
+    {
+      "key": "comfyswitchnode_switch_5556",
+      "nodeId": "5556",
+      "field": "switch",
+      "type": "checkbox",
+      "label": "Enhance prompt with AI",
+      "default": false,
+      "required": false,
+      "order": 3
+    },
+    {
+      "key": "systmsposefacefx_amplitude_9942",
+      "nodeId": "9942",
+      "field": "amplitude",
+      "type": "number",
+      "label": "How strong the expression is",
+      "default": 1.25,
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "systmsposefacefx_cycle_frames_9942",
+      "nodeId": "9942",
+      "field": "cycle_frames",
+      "type": "number",
+      "label": "Length of one cycle (frames at 24 fps: 24 = one second)",
+      "default": 24,
+      "min": 8,
+      "max": 96,
+      "step": 2,
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "systmsposefacefx_playback_9942",
+      "nodeId": "9942",
+      "field": "playback",
+      "type": "select",
+      "label": "Playback",
+      "default": "loop",
+      "options": [
+        "loop",
+        "ping_pong",
+        "once"
+      ],
+      "optionLabels": [
+        "Repeat",
+        "Back and forth",
+        "Once, then hold"
+      ],
+      "required": false,
+      "order": 6
+    },
+    {
+      "key": "systmsposefacefx_direction_9942",
+      "nodeId": "9942",
+      "field": "direction",
+      "type": "select",
+      "label": "Direction of waves and ripples",
+      "default": "left_to_right",
+      "options": [
+        "left_to_right",
+        "right_to_left",
+        "center_out",
+        "outside_in"
+      ],
+      "optionLabels": [
+        "Left to right",
+        "Right to left",
+        "From the centre outwards",
+        "From the edges inwards"
+      ],
+      "required": false,
+      "order": 7
+    },
+    {
+      "key": "systmsposefacefx_start_frame_9942",
+      "nodeId": "9942",
+      "field": "start_frame",
+      "type": "number",
+      "label": "Start the expression this many frames into its cycle",
+      "default": 0,
+      "min": 0,
+      "max": 96,
+      "step": 1,
+      "required": false,
+      "order": 8
+    },
+    {
+      "key": "ltxaddvideoicloraguide_strength_5012",
+      "nodeId": "5012",
+      "field": "strength",
+      "type": "number",
+      "label": "Control strength (how closely the face follows the expression)",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "required": false,
+      "order": 9
+    },
+    {
+      "key": "primitivefloat_value_9920",
+      "nodeId": "9920",
+      "field": "value",
+      "type": "number",
+      "label": "Length (seconds)",
+      "default": 4,
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "required": false,
+      "order": 10
+    },
+    {
+      "key": "primitiveint_value_9910",
+      "nodeId": "9910",
+      "field": "value",
+      "type": "number",
+      "label": "Working resolution (short side, multiple of 64 — the final video is 2× this)",
+      "default": 512,
+      "min": 256,
+      "max": 640,
+      "step": 64,
+      "required": false,
+      "order": 11
+    },
+    {
+      "key": "randomnoise_noise_seed_4832",
+      "nodeId": "4832",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 12
+    }
+  ],
+  "warmupParams": {
+    "loadimage_image_2004": "asset:suite-inputs/painted_portrait.png"
+  },
+  "guidePreview": {
+    "node": "9943",
+    "output": 1,
+    "fps": 24,
+    "background": "2004"
+  }
+}

@@ -1,0 +1,1167 @@
+{
+  "1241": {
+    "class_type": "LTXVConditioning",
+    "inputs": {
+      "frame_rate": [
+        "9922",
+        0
+      ],
+      "positive": [
+        "2483",
+        0
+      ],
+      "negative": [
+        "2612",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVConditioning"
+    }
+  },
+  "2004": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "2483": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": [
+        "5556",
+        0
+      ],
+      "clip": [
+        "5606",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)"
+    }
+  },
+  "2612": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": [
+        "5509",
+        0
+      ],
+      "clip": [
+        "5606",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)"
+    }
+  },
+  "3059": {
+    "class_type": "EmptyLTXVLatentVideo",
+    "inputs": {
+      "width": [
+        "9933",
+        0
+      ],
+      "height": [
+        "9933",
+        1
+      ],
+      "length": [
+        "9921",
+        1
+      ],
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "EmptyLTXVLatentVideo"
+    }
+  },
+  "3159": {
+    "class_type": "LTXVImgToVideoInplace",
+    "inputs": {
+      "strength": 1,
+      "bypass": [
+        "5019",
+        0
+      ],
+      "vae": [
+        "5601",
+        0
+      ],
+      "image": [
+        "4990",
+        0
+      ],
+      "latent": [
+        "3059",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVImgToVideoInplace"
+    }
+  },
+  "3980": {
+    "class_type": "LTXVEmptyLatentAudio",
+    "inputs": {
+      "frames_number": [
+        "9921",
+        1
+      ],
+      "frame_rate": [
+        "9923",
+        0
+      ],
+      "batch_size": 1,
+      "audio_vae": [
+        "5600",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXV Empty Latent Audio"
+    }
+  },
+  "4528": {
+    "class_type": "LTXVConcatAVLatent",
+    "inputs": {
+      "video_latent": [
+        "5012",
+        2
+      ],
+      "audio_latent": [
+        "3980",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Concat AV Latent"
+    }
+  },
+  "4828": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "5607",
+        0
+      ],
+      "positive": [
+        "5012",
+        0
+      ],
+      "negative": [
+        "5012",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "CFG Guider"
+    }
+  },
+  "4829": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "4832",
+        0
+      ],
+      "guider": [
+        "4828",
+        0
+      ],
+      "sampler": [
+        "4831",
+        0
+      ],
+      "sigmas": [
+        "4984",
+        0
+      ],
+      "latent_image": [
+        "4528",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "4831": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler_ancestral"
+    },
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "4832": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    },
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "4845": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": {
+      "av_latent": [
+        "4829",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Separate AV Latent"
+    }
+  },
+  "4848": {
+    "class_type": "LTXVAudioVAEDecode",
+    "inputs": {
+      "samples": [
+        "4973",
+        1
+      ],
+      "audio_vae": [
+        "5600",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXV Audio VAE Decode"
+    }
+  },
+  "4849": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": [
+        "9922",
+        0
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "images": [
+        "5538",
+        0
+      ],
+      "audio": [
+        "4848",
+        0
+      ],
+      "chroma_subsampling": "auto"
+    },
+    "_meta": {
+      "title": "Create Video"
+    }
+  },
+  "4852": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/LTX_2.5_face",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "4849",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Video"
+    }
+  },
+  "4964": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "5607",
+        0
+      ],
+      "positive": [
+        "5549",
+        0
+      ],
+      "negative": [
+        "5549",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "CFG Guider"
+    }
+  },
+  "4967": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    },
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "4969": {
+    "class_type": "LTXVConcatAVLatent",
+    "inputs": {
+      "video_latent": [
+        "4970",
+        0
+      ],
+      "audio_latent": [
+        "4845",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Concat AV Latent"
+    }
+  },
+  "4970": {
+    "class_type": "LTXVImgToVideoInplace",
+    "inputs": {
+      "strength": 1,
+      "bypass": [
+        "5019",
+        0
+      ],
+      "vae": [
+        "5601",
+        0
+      ],
+      "image": [
+        "4990",
+        0
+      ],
+      "latent": [
+        "4975",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVImgToVideoInplace"
+    }
+  },
+  "4971": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "4967",
+        0
+      ],
+      "guider": [
+        "4964",
+        0
+      ],
+      "sampler": [
+        "4976",
+        0
+      ],
+      "sigmas": [
+        "4985",
+        0
+      ],
+      "latent_image": [
+        "4969",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "4973": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": {
+      "av_latent": [
+        "4971",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Separate AV Latent"
+    }
+  },
+  "4975": {
+    "class_type": "LTXVLatentUpsampler",
+    "inputs": {
+      "samples": [
+        "5549",
+        2
+      ],
+      "upscale_model": [
+        "5604",
+        0
+      ],
+      "vae": [
+        "5601",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVLatentUpsampler"
+    }
+  },
+  "4976": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "4984": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+    },
+    "_meta": {
+      "title": "ManualSigmas"
+    }
+  },
+  "4985": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "0.85, 0.7250, 0.4219, 0.0"
+    },
+    "_meta": {
+      "title": "ManualSigmas"
+    }
+  },
+  "4990": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "resize_type": "scale longer dimension",
+      "resize_type.longer_size": 1536,
+      "scale_method": "lanczos",
+      "input": [
+        "2004",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Resize Image/Mask"
+    }
+  },
+  "5012": {
+    "class_type": "LTXAddVideoICLoRAGuide",
+    "inputs": {
+      "frame_idx": 0,
+      "strength": 1,
+      "latent_downscale_factor": [
+        "5607",
+        1
+      ],
+      "crop": "disabled",
+      "use_tiled_encode": false,
+      "tile_size": 256,
+      "tile_overlap": 64,
+      "positive": [
+        "9005",
+        0
+      ],
+      "negative": [
+        "9005",
+        1
+      ],
+      "vae": [
+        "5601",
+        0
+      ],
+      "latent": [
+        "3159",
+        0
+      ],
+      "image": [
+        "9944",
+        0
+      ],
+      "use_streaming": false,
+      "tile_frames": 97
+    },
+    "_meta": {
+      "title": "🅛🅣🅧 Add Video IC-LoRA Guide"
+    }
+  },
+  "5019": {
+    "class_type": "ComfyNotNode",
+    "inputs": {
+      "value": [
+        "5506",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Not (use image > bypass_i2v)"
+    }
+  },
+  "5504": {
+    "class_type": "GemmaAPITextEncode",
+    "inputs": {
+      "api_key": "",
+      "prompt": [
+        "9951",
+        0
+      ],
+      "enhance_prompt": false,
+      "ckpt_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+    },
+    "_meta": {
+      "title": "🅛🅣🅧 Gemma API Text Encode - POSITIVE"
+    }
+  },
+  "5505": {
+    "class_type": "GemmaAPITextEncode",
+    "inputs": {
+      "api_key": "",
+      "prompt": [
+        "5509",
+        0
+      ],
+      "enhance_prompt": false,
+      "ckpt_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+    },
+    "_meta": {
+      "title": "🅛🅣🅧 Gemma API Text Encode - NEGATIVE"
+    }
+  },
+  "5506": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": true
+    },
+    "_meta": {
+      "title": "Boolean"
+    }
+  },
+  "5508": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "A close-up portrait comes to life, the camera holds still, soft natural light, the background stays as it is. Quiet room tone and a soft breath."
+    },
+    "_meta": {
+      "title": "Prompt (positive)"
+    }
+  },
+  "5509": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": ""
+    },
+    "_meta": {
+      "title": "Prompt (negative)"
+    }
+  },
+  "5538": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 128,
+      "temporal_overlap": 32,
+      "samples": [
+        "4973",
+        0
+      ],
+      "vae": [
+        "5601",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAE Decode (Tiled)"
+    }
+  },
+  "5546": {
+    "class_type": "TextGenerateLTX2Prompt",
+    "inputs": {
+      "prompt": [
+        "9951",
+        0
+      ],
+      "max_length": 600,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.01,
+      "sampling_mode.top_k": 0,
+      "sampling_mode.top_p": 1,
+      "sampling_mode.min_p": 0,
+      "sampling_mode.repetition_penalty": 1.15,
+      "sampling_mode.seed": 457289196,
+      "sampling_mode.presence_penalty": 0,
+      "thinking": false,
+      "use_default_template": true,
+      "clip": [
+        "5605",
+        0
+      ],
+      "image": [
+        "4990",
+        0
+      ],
+      "mtp": "auto"
+    },
+    "_meta": {
+      "title": "Positive prompt + image enhancer - TextGenerateLTX2Prompt"
+    }
+  },
+  "5549": {
+    "class_type": "LTXVCropGuides",
+    "inputs": {
+      "positive": [
+        "5012",
+        0
+      ],
+      "negative": [
+        "5012",
+        1
+      ],
+      "latent": [
+        "4845",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVCropGuides"
+    }
+  },
+  "5555": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "5506",
+        0
+      ],
+      "on_false": [
+        "9004",
+        0
+      ],
+      "on_true": [
+        "5546",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "If/Else Switch"
+    }
+  },
+  "5556": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": false,
+      "on_false": [
+        "9951",
+        0
+      ],
+      "on_true": [
+        "5555",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "If/Else Switch"
+    }
+  },
+  "5557": {
+    "class_type": "StringContains",
+    "inputs": {
+      "string": "",
+      "substring": "ltxv_",
+      "case_sensitive": true
+    },
+    "_meta": {
+      "title": "has ltxv api key?"
+    }
+  },
+  "5558": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "5557",
+        0
+      ],
+      "on_false": [
+        "1241",
+        0
+      ],
+      "on_true": [
+        "5504",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "positive conditioning source - If/Else Switch"
+    }
+  },
+  "5560": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "5557",
+        0
+      ],
+      "on_false": [
+        "1241",
+        1
+      ],
+      "on_true": [
+        "5505",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "negative conditioning source - If/Else Switch"
+    }
+  },
+  "5600": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ltx-2.5-audio-vae-bf16.safetensors"
+    },
+    "_meta": {
+      "title": "Load VAE - Audio"
+    }
+  },
+  "5601": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ltx-2.5-video-vae-bf16.safetensors"
+    },
+    "_meta": {
+      "title": "Load VAE - Video"
+    }
+  },
+  "5602": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "5604": {
+    "class_type": "LatentUpscaleModelLoader",
+    "inputs": {
+      "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+    },
+    "_meta": {
+      "title": "Load Latent Upscale Model"
+    }
+  },
+  "5605": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "gemma4_e2b_it_bf16.safetensors",
+      "type": "ltxv",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Load CLIP - Text Enhancer"
+    }
+  },
+  "5606": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+      "type": "ltxv",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Load CLIP - Text Encoder"
+    }
+  },
+  "5607": {
+    "class_type": "LTXICLoRALoaderModelOnly",
+    "inputs": {
+      "lora_name": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+      "strength_model": 1,
+      "model": [
+        "5602",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "🅛🅣🅧 IC-LoRA Loader Model Only"
+    }
+  },
+  "9004": {
+    "class_type": "TextGenerateLTX2Prompt",
+    "inputs": {
+      "prompt": [
+        "9951",
+        0
+      ],
+      "max_length": 600,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.01,
+      "sampling_mode.top_k": 0,
+      "sampling_mode.top_p": 1,
+      "sampling_mode.min_p": 0,
+      "sampling_mode.repetition_penalty": 1.15,
+      "sampling_mode.seed": 457289196,
+      "sampling_mode.presence_penalty": 0,
+      "thinking": false,
+      "use_default_template": true,
+      "clip": [
+        "5605",
+        0
+      ],
+      "mtp": "auto"
+    },
+    "_meta": {
+      "title": "Positive prompt (t2v) enhancer - TextGenerateLTX2Prompt"
+    }
+  },
+  "9005": {
+    "class_type": "LTXVConditioning",
+    "inputs": {
+      "frame_rate": [
+        "9922",
+        0
+      ],
+      "positive": [
+        "5558",
+        0
+      ],
+      "negative": [
+        "5560",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVConditioning"
+    }
+  },
+  "9910": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 512
+    },
+    "_meta": {
+      "title": "Working resolution (ComfyQ: drives the resize + the annotator)"
+    }
+  },
+  "9921": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "round(a / b * 24 / 8) * 8 + 1",
+      "values.a": [
+        "9973",
+        2
+      ],
+      "values.b": [
+        "9972",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Frames (8k+1 at 24 fps)"
+    }
+  },
+  "9922": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 24
+    },
+    "_meta": {
+      "title": "Frame rate"
+    }
+  },
+  "9923": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 24
+    },
+    "_meta": {
+      "title": "Frame rate (int)"
+    }
+  },
+  "9930": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "resize_type": "scale shorter dimension",
+      "resize_type.shorter_size": [
+        "9910",
+        0
+      ],
+      "scale_method": "lanczos",
+      "input": [
+        "2004",
+        0
+      ]
+    }
+  },
+  "9931": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "a*32",
+      "values.a": [
+        "5607",
+        1
+      ]
+    }
+  },
+  "9932": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "resize_type": "scale to multiple",
+      "resize_type.multiple": [
+        "9931",
+        1
+      ],
+      "scale_method": "lanczos",
+      "input": [
+        "9930",
+        0
+      ]
+    }
+  },
+  "9933": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "9932",
+        0
+      ]
+    }
+  },
+  "9940": {
+    "class_type": "Sapiens2Loader",
+    "inputs": {
+      "checkpoint": "sapiens2_1b_pose.safetensors"
+    }
+  },
+  "9941": {
+    "class_type": "SystmsPoseFaceBank",
+    "inputs": {
+      "crop_mode": "auto_pad_tight",
+      "pupil_mode": "derive_from_iris",
+      "score_floor": 0.3,
+      "sapiens2_model": [
+        "9940",
+        0
+      ],
+      "target_image": [
+        "2004",
+        0
+      ],
+      "expression_images.image_1": [
+        "9972",
+        0
+      ]
+    }
+  },
+  "9942": {
+    "class_type": "SystmsPoseFaceMorph",
+    "inputs": {
+      "pose_bank": [
+        "9941",
+        0
+      ],
+      "total_frames": [
+        "9921",
+        1
+      ],
+      "include_target_as_first": true,
+      "loop_mode": "once",
+      "ease": "linear",
+      "hold_ratio": 0,
+      "speed": 1,
+      "adapt_mode": "proportion_retarget",
+      "expression_strength": 1.25,
+      "size_mode": "from_target_image",
+      "overshoot": 0,
+      "feature_lag_frames": 0,
+      "keep_ref_roll": 0,
+      "width": 832,
+      "height": 480,
+      "face_scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "key_timing": "",
+      "phase_mode": "normalized_0_1",
+      "start_frame": 0,
+      "custom_ease_curve": {
+        "__type__": "CURVE",
+        "__value__": {
+          "0": {
+            "0": 0,
+            "1": 0
+          },
+          "1": {
+            "0": 1,
+            "1": 1
+          }
+        }
+      }
+    },
+    "_meta": {
+      "title": "Face Keypose Morph (one pose per video frame)"
+    }
+  },
+  "9943": {
+    "class_type": "SystmsPoseDrawSapiens2",
+    "inputs": {
+      "draw_region": "face_only",
+      "point_radius": 2.5,
+      "scale_radius_to_res": true,
+      "score_threshold": 0.25,
+      "pupil_mode": "derive_from_iris",
+      "bg_opacity": 0.45,
+      "keypoints": [
+        "9962",
+        0
+      ]
+    }
+  },
+  "9944": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": [
+        "9933",
+        0
+      ],
+      "height": [
+        "9933",
+        1
+      ],
+      "crop": "disabled",
+      "image": [
+        "9943",
+        0
+      ]
+    }
+  },
+  "9951": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "5508",
+        0
+      ],
+      "string_b": "",
+      "delimiter": ""
+    },
+    "_meta": {
+      "title": "Prompt"
+    }
+  },
+  "9962": {
+    "class_type": "SystmsPoseAttachHead",
+    "inputs": {
+      "mode": "relative_to_frame0",
+      "groove_style": "nod_and_sway",
+      "groove_yaw_deg": 12,
+      "groove_pitch_deg": 6,
+      "groove_roll_deg": 6,
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "roll_deg": 0,
+      "bob_x": 0,
+      "bob_y": 0,
+      "roll_strength": 1,
+      "yaw_pitch_strength": 1,
+      "translation_strength": 0.75,
+      "scale_strength": 0.5,
+      "length_match": "stretch",
+      "smoothing": 0.35,
+      "depth_strength": 1,
+      "invert_depth": false,
+      "reconstruct_hidden_ear": true,
+      "hide_occluded_ear": true,
+      "mix": 1,
+      "start_frame": 0,
+      "face_pose": [
+        "9942",
+        0
+      ],
+      "driving_pose": [
+        "9974",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Attach Head Motion"
+    }
+  },
+  "9969": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 4
+    },
+    "_meta": {
+      "title": "Seconds of the video used"
+    }
+  },
+  "9970": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": ""
+    },
+    "_meta": {
+      "title": "Actor's video"
+    }
+  },
+  "9971": {
+    "class_type": "Video Slice",
+    "inputs": {
+      "video": [
+        "9970",
+        0
+      ],
+      "start_time": 0,
+      "duration": [
+        "9969",
+        0
+      ],
+      "strict_duration": false
+    }
+  },
+  "9972": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "9971",
+        0
+      ]
+    }
+  },
+  "9973": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "9972",
+        0
+      ]
+    }
+  },
+  "9974": {
+    "class_type": "Sapiens2Pose",
+    "inputs": {
+      "image": [
+        "9972",
+        0
+      ],
+      "sapiens2_model": [
+        "9940",
+        0
+      ],
+      "output_format": "raw_308",
+      "include_face": true,
+      "frames_per_batch": 8
+    },
+    "_meta": {
+      "title": "Actor's head pose"
+    }
+  }
+}

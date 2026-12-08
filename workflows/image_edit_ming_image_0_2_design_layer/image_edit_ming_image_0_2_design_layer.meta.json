@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "image_edit_ming_image_0_2_design_layer",
+  "name": "Ming-Image 0.2 Design-Layer — picture to transparent layers",
+  "title": "Split a picture into editable layers",
+  "summary": "Upload a poster, an illustration or a layout and choose how many layers you want: you get each element (title, text blocks, logo, objects) as its own transparent PNG, plus a clean background, ready to rearrange in Photoshop or Figma.",
+  "description": "Ming-Image 0.2 Design-Layer (inclusionAI) looks at your picture and repaints it as a stack of separate RGBA layers. Layer 1 is the front-most element and the last layer is the background, filled in where the other elements stood. Stacked back in that order, the layers give your picture again.\n\nLeave \"Layer descriptions\" empty and the model picks the layers itself. For control, describe one layer per line, front to back, the way the model was trained: \"Layer 1: The huge white capitals \\\"LUMIÈRE\\\" on two lines.\" … \"Layer 6: The night-blue background with diagonal light beams, with no text.\" Give as many lines as the number of layers; one visual block per layer works best (two blocks in one line can push everything after it down a slot). Very small elements (a tiny logo) may stay in the background.\n\nThe picture is worked at about 1 megapixel (the vendor's 1024 bucket), keeping its shape, 12 steps at CFG 2. Each extra layer adds time. Good inputs: flat graphic design, posters, illustrations, UI mock-ups, characters on a plain backdrop. Photos work less cleanly.",
+  "category": "image-edit",
+  "tags": [
+    "ming-image",
+    "layers",
+    "decompose",
+    "rgba",
+    "transparent",
+    "poster",
+    "graphic-design"
+  ],
+  "promptGuides": [
+    {
+      "label": "Ming-Image 0.2 Design-Layer — model card",
+      "url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer",
+      "tip": "One line per layer, front to back: \"Layer 1: …\", the background last."
+    },
+    {
+      "label": "Sample layer prompts (poster, bounding boxes, character rigging)",
+      "url": "https://github.com/inclusionAI/Ming-Image/tree/main/assets/layer_samples"
+    }
+  ],
+  "thumbnail": null,
+  "author": "inclusionAI (Ming-Image), Comfy-Org (ComfyUI repack)",
+  "version": "1.0.0",
+  "experimental": true,
+  "workflowFile": "image_edit_ming_image_0_2_design_layer.api.json",
+  "apiFormat": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "ming_image_0.2_design_layer_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_layer_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Ming-Image",
+        "note": "inclusionAI Ming-Image 0.2 Design-Layer (MIT), Comfy-Org's int8 repack (6.18 GB, sha256 b5fab386...dd5b86f, checked 2026-12-08). Goes in models/diffusion_models. Runs on ComfyUI core nodes (TextEncodeMingImageEdit, since 0.47); original weights: huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer."
+      },
+      {
+        "type": "clip",
+        "file": "ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Ming-Image",
+        "note": "The Ling-mini 2.0 encoder fine-tuned with the Design-Layer model (19.5 GB, sha256 7fa50b3b...253edca, checked 2026-12-08). Goes in models/text_encoders; loaded by CLIPLoader with type qwen_image."
+      },
+      {
+        "type": "vae",
+        "file": "ming_image_vae_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Ming-Image",
+        "note": "Ming-Image VAE, 4-channel (RGBA) input (254 MB, sha256 7f5bed40...0b90a, checked 2026-12-08). Goes in models/vae."
+      }
+    ],
+    "disabledPerfFlags": []
+  },
+  "estimatedDurationSec": 140,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_1",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "Picture to split",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "primitivestring_value_20",
+      "nodeId": "20",
+      "field": "value",
+      "type": "select",
+      "label": "Number of layers (the background counts as one)",
+      "default": "5",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "required": false,
+      "order": 1,
+      "linkedValues": [
+        {
+          "nodeId": "9",
+          "field": "length",
+          "map": {
+            "2": 9,
+            "3": 13,
+            "4": 17,
+            "5": 21,
+            "6": 25,
+            "7": 29,
+            "8": 33
+          }
+        }
+      ]
+    },
+    {
+      "key": "primitivestringmultiline_value_21",
+      "nodeId": "21",
+      "field": "value",
+      "type": "textarea",
+      "label": "Layer descriptions, optional (one line per layer, front to back: \"Layer 1: …\")",
+      "default": "",
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "randomnoise_noise_seed_14",
+      "nodeId": "14",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 3
+    }
+  ],
+  "warmupParams": {}
+}

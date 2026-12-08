@@ -174,5 +174,25 @@
     "source": "https://huggingface.co/nynxz/Unlimited-SVG",
     "note": "Baidu Unlimited-SVG (MIT) repacked for ComfyUI by the ComfyUI-UnlimitedSVG node pack's author (experts stacked, tokenizer embedded; 6.67 GB, sha256 336dc224...aa4c, checked 2026-12-02). Goes in models/text_encoders. Needs the node pack github.com/Nynxz/ComfyUI-UnlimitedSVG (pinned at b33d9f0), installed separately.",
     "_why": "Baidu's own checkpoint (huggingface.co/baidu/Unlimited-SVG) is transformers remote code; this repack is what the native ComfyUI pack loads through Load CLIP."
+  },
+  "sapiens2_1b_pose.safetensors": {
+    "url": "https://huggingface.co/facebook/sapiens2-pose-1b/resolve/main/sapiens2_1b_pose.safetensors",
+    "source": "https://huggingface.co/facebook/sapiens2-pose-1b",
+    "note": "Meta Sapiens2 1B pose (308 keypoints; 6.08 GB, sha256 2dab7014...af969f, checked 2026-12-08). Goes in models/sapiens2. Read by the node pack github.com/kijai/ComfyUI-Sapiens2 (pinned at 5090003); the face cards also need github.com/systms-ai/ComfyUI-SYSTMS-Pose (pinned at ccf6f4b), and the keyframe card github.com/b2renger/ComfyUI-Face-Keyframes (pinned at 2c39b0e). Sapiens2 licence: no surveillance, no biometric identification, no impersonation or deepfakes."
+  },
+  "ming_image_0.2_design_layer_int8_convrot.safetensors": {
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_layer_int8_convrot.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Ming-Image",
+    "note": "inclusionAI Ming-Image 0.2 Design-Layer (MIT), Comfy-Org's int8 repack (6.18 GB, sha256 b5fab386...dd5b86f, checked 2026-12-08). Goes in models/diffusion_models. Runs on ComfyUI core nodes (TextEncodeMingImageEdit, since 0.47); original weights: huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer."
+  },
+  "ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors": {
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Ming-Image",
+    "note": "The Ling-mini 2.0 encoder fine-tuned with the Design-Layer model (19.5 GB, sha256 7fa50b3b...253edca, checked 2026-12-08). Goes in models/text_encoders; loaded by CLIPLoader with type qwen_image."
+  },
+  "ming_image_vae_bf16.safetensors": {
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Ming-Image",
+    "note": "Ming-Image VAE, 4-channel (RGBA) input (254 MB, sha256 7f5bed40...0b90a, checked 2026-12-08). Goes in models/vae."
   }
 }

@@ -181,7 +181,7 @@ const SettingField = ({ setting, value, onChange, onRemove, problem }) => {
                 min={setting.min ?? undefined} max={setting.max ?? undefined} step={setting.step ?? 'any'}
                 onChange={e => onChange(e.target.value)} />
         );
-    } else if (setting.type === 'textarea') {
+    } else if (setting.type === 'textarea' || setting.type === 'keyframes') {
         control = <textarea rows={2} className={`${fieldCls(problem)} resize-y`} value={value} placeholder={def.slice(0, 200)} onChange={e => onChange(e.target.value)} />;
     } else {
         control = <input className={fieldCls(problem)} value={value} placeholder={def.slice(0, 120)} onChange={e => onChange(e.target.value)} />;

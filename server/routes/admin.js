@@ -117,6 +117,7 @@ function mergeEditData(detected, exposedParameters) {
                 optionsExclude: found.optionsExclude,
                 noneLabel: found.noneLabel,
                 camera: found.camera,
+                keyframes: found.keyframes,
                 min: found.min,
                 max: found.max,
                 step: found.step,

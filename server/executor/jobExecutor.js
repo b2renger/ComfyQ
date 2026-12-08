@@ -419,7 +419,8 @@ class JobExecutor {
         try { this.queue.transitionStatus(jobId, sm.STATES.COLLECTING_OUTPUTS); }
         catch { /* ok if already collected */ }
 
-        const raw = oc.collectFromHistory(entry, this.comfyConfig);
+        const hiddenNodes = this.registry.get(this.queue.get(jobId)?.workflowId)?.meta?.hiddenOutputNodes || [];
+        const raw = oc.collectFromHistory(entry, this.comfyConfig, { hiddenNodes });
         const enriched = oc.enrich(raw, this.comfyConfig);
         // Fold any ComfyUI subfolder into `filename` so it's an output-root-
         // relative path (e.g. "audio/track_001.mp3"). The media route serves by

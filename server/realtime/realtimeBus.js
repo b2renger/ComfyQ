@@ -511,6 +511,7 @@ class RealtimeBus {
             description: entry.summary.description,
             category: entry.summary.category,
             promptGuides: entry.summary.promptGuides || [],
+            guidePreview: !!entry.meta?.guidePreview,
             samplesPerSec: entry.summary.samplesPerSec,
             estimatedDurationSec: entry.summary.estimatedDurationSec
         } : { id: null, name: 'No workflow configured', description: '', category: 'other', promptGuides: [], samplesPerSec: null, estimatedDurationSec: null };
@@ -546,6 +547,7 @@ class RealtimeBus {
                 description: usable ? entry.summary.description : '',
                 category: usable ? entry.summary.category : 'other',
                 promptGuides: usable ? (entry.summary.promptGuides || []) : [],
+                guide_preview: usable ? !!entry.meta?.guidePreview : false,
                 estimatedDurationSec: usable ? entry.summary.estimatedDurationSec : null,
                 samplesPerSec: usable ? entry.summary.samplesPerSec : null,
                 parameter_map: usable
@@ -595,6 +597,7 @@ class RealtimeBus {
                 disabledWhen: p.disabledWhen,
                 format: p.format,
                 camera: p.camera,
+                keyframes: p.keyframes,
                 required: p.required
             };
             // A `lora` param's dropdown is filled at broadcast time by scanning

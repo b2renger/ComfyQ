@@ -3,6 +3,7 @@ import { Dices } from 'lucide-react';
 import MediaCaptureField from './capture/MediaCaptureField';
 import MaskDrawField from './capture/MaskDrawField';
 import CameraAngleField from './capture/CameraAngleField';
+import KeyframeStudio from './capture/KeyframeStudio';
 import { IdeogramPromptTools, MossLayoutTools } from './capture/IdeogramComposer';
 
 import { isSeedParam, randomSeed } from '../utils/seedParam';
@@ -221,6 +222,28 @@ const DynamicParamFields = ({
                             previewUrl={subjectPreview}
                             disabled={disabled}
                             onChange={(v) => setVal(key, v)}
+                        />
+                    );
+                }
+
+                // Face/head keyframes — a timeline studio whose value is the
+                // keyframe text the ComfyUI-Face-Keyframes node reads. Its clip
+                // length, default ease and picture come from sibling params named
+                // in `config.keyframes`. See capture/KeyframeStudio.jsx.
+                if (type === 'keyframes') {
+                    const kc = config.keyframes || {};
+                    const len = kc.lengthParam ? Number(values[kc.lengthParam] ?? paramMap[kc.lengthParam]?.default) : kc.seconds;
+                    return (
+                        <KeyframeStudio
+                            key={key}
+                            label={label}
+                            value={values[key] ?? config.default ?? ''}
+                            onChange={(v) => setVal(key, v)}
+                            seconds={len || kc.seconds || 4}
+                            fps={kc.fps || 24}
+                            ease={(kc.easeParam && (values[kc.easeParam] ?? paramMap[kc.easeParam]?.default)) || 'smooth'}
+                            pictureUrl={(kc.pictureParam && mediaPreviews[kc.pictureParam]) || subjectPreview}
+                            disabled={disabled}
                         />
                     );
                 }
