@@ -1,0 +1,127 @@
+{
+ "schemaVersion": 1,
+ "id": "3d_blip3d_text_to_model",
+ "name": "BLIP-3D · text to PBR 3D model (non-commercial)",
+ "title": "Describe an object, get a textured 3D model",
+ "summary": "Describe an object, its parts, colours and materials, and get a 3D model with colour, metal and roughness maps in about half a minute. Non-commercial use only.",
+ "description": "BLIP-3D (Salesforce AI Research, December 2026) turns a short description into a 3D model (.glb) with PBR materials: base colour, metallic and roughness. Name the object, then its parts and what each is made of: \"a red wooden chair with a woven rattan seat\". It runs through our own node pack github.com/b2renger/ComfyUI-BLIP-3D, which packages BLIP-3D's published inference code for ComfyUI.\n\nOnce loaded it takes about 25 seconds per model (the first run of a session adds about 40 seconds of loading).\n\n\"A red wooden chair with a woven rattan seat\" gave a red frame with a woven seat and back, the weave visible; the rattan came out salmon-pink rather than natural tan, coloured by the red.\n\n\"Seed\" picks another version of the same description. \"Face count\" is the polygon budget of the exported model. \"Texture size\" sets the colour, metal and roughness maps.\n\nBLIP-3D is licensed CC BY-NC 4.0 by Salesforce: non-commercial use only, and what it makes carries the same restriction (fine for class work, not for a client or a product you sell). Experimental.",
+ "category": "3d",
+ "tags": [
+  "blip-3d",
+  "blip3d",
+  "3d",
+  "text-to-3d",
+  "mesh",
+  "glb",
+  "pbr",
+  "textured-mesh",
+  "trellis2",
+  "non-commercial"
+ ],
+ "thumbnail": null,
+ "author": "BLIP-3D (Salesforce AI Research), ComfyUI-BLIP-3D (b2renger)",
+ "version": "1.0.0",
+ "workflowFile": "3d_blip3d_text_to_model.api.json",
+ "apiFormat": true,
+ "experimental": true,
+ "requirements": {
+  "minVRAM": 12,
+  "models": [
+   {
+    "type": "other",
+    "file": "BLIP-3D (a folder in models/blip3d: ss_ema, shape_ema and tex_ema, 20 GB)",
+    "source": "https://huggingface.co/weikaih/BLIP-3D",
+    "note": "The three flows of BLIP-3D (Salesforce AI Research, CC BY-NC 4.0), downloaded whole into models/blip3d/BLIP-3D/. Read by our node pack github.com/b2renger/ComfyUI-BLIP-3D (pinned at 4db3283), installed separately."
+   },
+   {
+    "type": "other",
+    "file": "Qwen3-VL-2B-Instruct (a folder in models/blip3d, 4.3 GB)",
+    "source": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct",
+    "note": "At revision 89644892, the one BLIP-3D was trained against, in models/blip3d/Qwen3-VL-2B-Instruct/."
+   },
+   {
+    "type": "other",
+    "file": "dinov3-vitl16-pretrain-lvd1689m (a folder in models/facebook, 1.2 GB)",
+    "source": "https://huggingface.co/camenduru/dinov3-vitl16-pretrain-lvd1689m",
+    "note": "DINOv3 ViT-L/16, shared with the ComfyUI-Trellis2 pack, in models/facebook/dinov3-vitl16-pretrain-lvd1689m/."
+   },
+   {
+    "type": "other",
+    "file": "shape_dec_next_dc_f16c32_fp16.safetensors",
+    "source": "https://huggingface.co/microsoft/TRELLIS.2-4B",
+    "note": "TRELLIS.2 shape decoder (with its .json), in models/microsoft/TRELLIS.2-4B/ckpts/."
+   },
+   {
+    "type": "other",
+    "file": "tex_dec_next_dc_f16c32_fp16.safetensors",
+    "source": "https://huggingface.co/microsoft/TRELLIS.2-4B",
+    "note": "TRELLIS.2 material decoder (with its .json), in models/microsoft/TRELLIS.2-4B/ckpts/."
+   },
+   {
+    "type": "other",
+    "file": "ss_dec_conv3d_16l8_fp16.safetensors",
+    "source": "https://huggingface.co/microsoft/TRELLIS-image-large",
+    "note": "TRELLIS sparse-structure decoder (with its .json), in models/microsoft/TRELLIS-image-large/ckpts/."
+   }
+  ]
+ },
+ "estimatedDurationSec": 25,
+ "exposedParameters": [
+  {
+   "key": "blip3dtextto3d_prompt_5",
+   "nodeId": "5",
+   "field": "prompt",
+   "type": "textarea",
+   "label": "Describe the object: its parts, colours and materials",
+   "default": "a red wooden chair with a woven rattan seat",
+   "required": true,
+   "order": 0
+  },
+  {
+   "key": "blip3dtextto3d_seed_5",
+   "nodeId": "5",
+   "field": "seed",
+   "type": "number",
+   "label": "Seed (each seed gives a different object)",
+   "default": 0,
+   "min": 0,
+   "max": 2147483647,
+   "step": 1,
+   "required": false,
+   "order": 1
+  },
+  {
+   "key": "blip3dtextto3d_faces_5",
+   "nodeId": "5",
+   "field": "faces",
+   "type": "number",
+   "label": "Face count of the model (lower = lighter file)",
+   "default": 200000,
+   "min": 10000,
+   "max": 2000000,
+   "step": 10000,
+   "required": false,
+   "order": 2
+  },
+  {
+   "key": "blip3dtextto3d_texture_size_5",
+   "nodeId": "5",
+   "field": "texture_size",
+   "type": "select",
+   "label": "Texture size (colour, metal and roughness maps)",
+   "default": "2048",
+   "options": [
+    "1024",
+    "2048",
+    "4096"
+   ],
+   "optionLabels": [
+    "1024 px",
+    "2048 px",
+    "4096 px"
+   ],
+   "required": false,
+   "order": 3
+  }
+ ]
+}

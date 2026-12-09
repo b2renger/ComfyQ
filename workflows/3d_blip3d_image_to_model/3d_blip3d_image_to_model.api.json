@@ -1,0 +1,10 @@
+{
+  "1": {"class_type": "LoadImage", "inputs": {"image": "example.png"}, "_meta": {"title": "Object picture"}},
+  "11": {"class_type": "LoadImage", "inputs": {"image": "example.png"}, "_meta": {"title": "View 2 (optional)"}},
+  "12": {"class_type": "LoadImage", "inputs": {"image": "example.png"}, "_meta": {"title": "View 3 (optional)"}},
+  "13": {"class_type": "LoadImage", "inputs": {"image": "example.png"}, "_meta": {"title": "View 4 (optional)"}},
+  "2": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}, "_meta": {"title": "Load Background Removal Model"}},
+  "4": {"class_type": "BLIP3DLoader", "inputs": {"model": "BLIP-3D", "text_encoder": "Qwen3-VL-2B-Instruct", "offload": true}, "_meta": {"title": "BLIP-3D Loader"}},
+  "5": {"class_type": "BLIP3DImageTo3D", "inputs": {"blip3d": ["4", 0], "image": ["1", 0], "bg_removal_model": ["2", 0], "image_2": ["11", 0], "image_3": ["12", 0], "image_4": ["13", 0], "seed": 0, "structure_steps": 24, "shape_steps": 24, "material_steps": 24, "faces": 200000, "texture_size": "2048"}, "_meta": {"title": "BLIP-3D Image to 3D"}},
+  "6": {"class_type": "SaveGLB", "inputs": {"mesh": ["5", 0], "filename_prefix": "3d/blip3d", "image": ""}, "_meta": {"title": "Save 3D Model"}}
+}

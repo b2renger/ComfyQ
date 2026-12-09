@@ -1,0 +1,5 @@
+{
+  "4": {"class_type": "BLIP3DLoader", "inputs": {"model": "BLIP-3D", "text_encoder": "Qwen3-VL-2B-Instruct", "offload": true}, "_meta": {"title": "BLIP-3D Loader"}},
+  "5": {"class_type": "BLIP3DTextTo3D", "inputs": {"blip3d": ["4", 0], "prompt": "a red wooden chair with a woven rattan seat", "seed": 0, "structure_steps": 24, "shape_steps": 24, "material_steps": 24, "faces": 200000, "texture_size": "2048"}, "_meta": {"title": "BLIP-3D Text to 3D"}},
+  "6": {"class_type": "SaveGLB", "inputs": {"mesh": ["5", 0], "filename_prefix": "3d/blip3d", "image": ""}, "_meta": {"title": "Save 3D Model"}}
+}
