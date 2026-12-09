@@ -125,6 +125,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             description: selectedLane.description, category: selectedLane.category,
             promptGuides: selectedLane.promptGuides,
             guidePreview: !!selectedLane.guide_preview,
+            textDraft: selectedLane.text_draft || null,
         }
         : state.workflow_info;
     const [scheduledTime, setScheduledTime] = useState(initialTime);
@@ -140,6 +141,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     // A few-second look at the guide (face dots over the portrait) before booking,
     // for cards whose meta declares one (POST /preview/guide).
     const [guide, setGuide] = useState({ loading: false, url: null, error: '', seconds: null });
+    // A drafted text field (Gemma's layer lines on the Ming-Image card, POST /preview/text).
+    const [draft, setDraft] = useState({ loading: false, error: '' });
 
     // Preview URLs we created, revoked when replaced / on close, so a recalled
     // 200 MB video isn't held in memory for the rest of the session.
@@ -353,6 +356,32 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         }
     };
 
+    const draftText = async () => {
+        const td = wfInfo?.textDraft;
+        if (!td || draft.loading || isUploading) return;
+        const missing = missingMediaLabels();
+        if (missing.length > 0) { setDraft({ loading: false, error: `Add first: ${missing.join(' · ')}` }); return; }
+        setDraft({ loading: true, error: '' });
+        setUploadError('');
+        const uploaded = await uploadMediaFiles();
+        if (!uploaded) { setDraft({ loading: false, error: '' }); return; }
+        if (Object.keys(uploaded).length) { setRecalledMedia(prev => ({ ...prev, ...uploaded })); setMediaFiles({}); }
+        const params = { ...formParams, ...recalledMedia, ...uploaded };
+        try {
+            const r = await fetch(`${SERVER_URL}/preview/text`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...accessHeaders() },
+                body: JSON.stringify({ workflowId, paramValues: params }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok || !data.text) { setDraft({ loading: false, error: data.error || 'The draft did not come back.' }); return; }
+            setFormParams(prev => ({ ...prev, [data.fillParam || td.fillParam]: data.text }));
+            setDraft({ loading: false, error: '' });
+        } catch {
+            setDraft({ loading: false, error: 'The draft failed: check your connection.' });
+        }
+    };
+
     const submitBooking = async () => {
 
         // Check for the media uploads this booking needs (optional ones only
@@ -475,6 +504,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             recalledMedia={recalledMedia}
             mediaChangeHandler={handleMediaChange}
             mediaRemoveHandler={handleMediaRemove}
+            textDraft={wfInfo?.textDraft ? { ...wfInfo.textDraft, loading: draft.loading, error: draft.error, onDraft: draftText } : null}
         />
     );
 

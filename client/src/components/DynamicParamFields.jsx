@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dices } from 'lucide-react';
+import { Dices, Wand2 } from 'lucide-react';
 import MediaCaptureField from './capture/MediaCaptureField';
 import MaskDrawField from './capture/MaskDrawField';
 import CameraAngleField from './capture/CameraAngleField';
@@ -126,6 +126,9 @@ const DynamicParamFields = ({
     recalledMedia = {},
     mediaChangeHandler,
     mediaRemoveHandler,
+    // { fillParam, label, loading, error, onDraft } — a button under that text
+    // field which drafts its content (the booking form's POST /preview/text).
+    textDraft = null,
 }) => {
     if (!paramMap) return null;
     const setVal = (key, value) => onValueChange && onValueChange(key, value);
@@ -327,6 +330,19 @@ const DynamicParamFields = ({
                                 onChange={(e) => setVal(key, e.target.value)}
                                 placeholder={`Enter ${label}...`}
                             />
+                            {textDraft && textDraft.fillParam === key && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button type="button" onClick={textDraft.onDraft} disabled={disabled || textDraft.loading}
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-surface disabled:opacity-50">
+                                        <Wand2 size={13} /> {textDraft.loading ? 'Reading the picture…' : textDraft.label}
+                                    </button>
+                                    <span className="text-[11px] text-muted flex-1 min-w-[12rem]">
+                                        {textDraft.error
+                                            ? <span className="text-danger">{textDraft.error}</span>
+                                            : textDraft.loading ? 'About 20 to 40 seconds. It replaces what is in the box.' : 'Fills the box from your picture; edit it before you book. It replaces what is in the box.'}
+                                    </span>
+                                </div>
+                            )}
                             {ideogram && (
                                 <IdeogramPromptTools
                                     value={values[key] || ''}

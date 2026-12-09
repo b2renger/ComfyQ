@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, User, Clock, Sparkles, RotateCw, Wand2, Box, Copy, Check, Package, Maximize2, Globe, Image as ImageIcon } from 'lucide-react';
+import { Download, User, Clock, Sparkles, RotateCw, Wand2, Box, Copy, Check, Package, Maximize2, Globe, Image as ImageIcon, Layers } from 'lucide-react';
 import Modal from './ui/Modal';
 import Button from './ui/Button';
 import { copyToClipboard } from '../utils/clipboard';
@@ -9,6 +9,7 @@ import AudioPlayer from './ui/AudioPlayer';
 import ImageGallery from './ui/ImageGallery';
 import ImageZoomViewer from './ui/ImageZoomViewer';
 import PanoramaViewer from './ui/PanoramaViewer';
+import LayerComposer from './LayerComposer';
 import { useSocket } from '../context/SocketContext';
 import { SERVER_URL, getImageUrl, getDownloadUrl, getIngredientsUrl, isVideo, isModel3d, isSplat, isAudio, isImage, isSvg } from '../utils/api';
 import { accessHeaders } from '../utils/access';
@@ -52,6 +53,8 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     // Both are keyed by job id so they reset when the lightbox shows another job.
     const [wideJob, setWideJob] = useState(null);
     const [panoJob, setPanoJob] = useState(null);
+    // "Arrange layers" for a card whose outputs are RGBA layers (meta resultViewer: 'layers').
+    const [arrangeJob, setArrangeJob] = useState(null);
     // Field labels for the Relaunch info panel. A served workflow's come from
     // its lane's parameter_map; any other's are fetched once per workflow id
     // (the library list carries no parameters). See utils/paramLabels.js.
@@ -137,6 +140,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     const galleryImages = imageOutputs.map(o => ({ filename: o.filename, label: deriveViewLabel(o.filename) }));
     // The plain <img> branch below (one image, no 3D/audio/video/text result).
     const isSingleImage = !is3D && !isAud && !isVid && !isMultiImage && isImage(job.result_filename);
+    const isLayerJob = isMultiImage && workflowsById?.[jobWorkflowId]?.resultViewer === 'layers';
 
     // Text-output jobs (Gemma describe / captioning) have no media file — the
     // result is an inline string. Render it as a readable, copyable panel.
@@ -236,6 +240,18 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                     {/* Inspect at full size — designers check detail here before
                         downloading. Only for the plain single-image case; the
                         multi-image gallery ships its own zoom button. */}
+                    {isLayerJob && (
+                        <button
+                            onClick={() => setArrangeJob(job.id)}
+                            title="See every layer in place, and move, scale or rotate each one"
+                            className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black/60 hover:bg-primary hover:text-on-primary text-white backdrop-blur-md border border-white/10 text-xs transition-colors"
+                        >
+                            <Layers size={14} /> Arrange layers
+                        </button>
+                    )}
+                    {isLayerJob && arrangeJob === job.id && (
+                        <LayerComposer files={imageOutputs.map(o => o.filename)} jobId={job.id} onClose={() => setArrangeJob(null)} />
+                    )}
                     {isWide && (
                         <button
                             onClick={() => setPanoJob(showPano ? null : job.id)}

@@ -54,4 +54,23 @@ function buildGuidePreviewGraph({ apiWorkflow, exposedParameters = [], paramValu
     return wf;
 }
 
-module.exports = { buildGuidePreviewGraph, ancestors };
+/**
+ * A draft of a text field from the card's own graph: the same steps, cut at the
+ * node that writes the text (Gemma's layer lines, `meta.textDraft.node`), whose
+ * output a PreviewAny reports. The booking form puts the answer in the field.
+ */
+function buildTextDraftGraph({ apiWorkflow, exposedParameters = [], paramValues = {}, draft, materialize }) {
+    if (!draft || draft.node == null) throw new Error('this card has no text draft');
+    const pruned = unlinkEmptyMedia({ apiWorkflow, exposedParameters, paramValues });
+    const branched = applyWhenEmptySet({ apiWorkflow: pruned.workflow, exposedParameters, paramValues });
+    const full = materialize(branched.workflow);
+    const nodeId = String(draft.node);
+    if (!full[nodeId]) throw new Error(`the draft node ${nodeId} is not in this card's graph`);
+    const wf = {};
+    for (const id of ancestors(full, nodeId)) wf[id] = full[id];
+    const ids = Object.keys(full).map(Number).filter(Number.isFinite);
+    wf[String(Math.max(90000, ...ids) + 1)] = { class_type: 'PreviewAny', inputs: { source: [nodeId, Number(draft.output) || 0] } };
+    return wf;
+}
+
+module.exports = { buildGuidePreviewGraph, buildTextDraftGraph, ancestors };

@@ -236,6 +236,20 @@ const WorkflowMeta = z.object({
     // (SYSTMS Face Bank shows the face it cropped). A student's job drops what
     // these nodes report; the sweep never saw them (it reads the output folder).
     hiddenOutputNodes: z.array(z.string()).default([]),
+    // How a finished job's outputs are best looked at, when it is not one picture
+    // after another. 'layers': the outputs are RGBA layers, the first in front and
+    // the last the background (Ming-Image Design-Layer); the result viewer offers
+    // "Arrange layers" (client/src/components/LayerComposer.jsx).
+    resultViewer: z.enum(['layers']).optional(),
+    // A button beside one text field that drafts its content from the card's own
+    // graph cut at `node` (Gemma's layer lines on the Ming-Image card), via
+    // POST /preview/text. `fillParam` is the field it fills, `label` the button.
+    textDraft: z.object({
+        node: z.string(),
+        output: z.number().int().nonnegative().default(0),
+        fillParam: z.string(),
+        label: z.string().default('Draft it')
+    }).optional(),
     // A quick look at the guide one node draws (face dots over the portrait),
     // before booking: the card's own graph cut down to that node and saved as a
     // short video (workers/guidePreview.js, POST /preview/guide). `output` is the

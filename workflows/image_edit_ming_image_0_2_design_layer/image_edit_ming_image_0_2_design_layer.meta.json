@@ -3,8 +3,8 @@
   "id": "image_edit_ming_image_0_2_design_layer",
   "name": "Ming-Image 0.2 Design-Layer — picture to transparent layers",
   "title": "Split a picture into editable layers",
-  "summary": "Upload a poster, an illustration or a layout and choose how many layers you want: you get each element (title, text blocks, logo, objects) as its own transparent PNG, plus a clean background, ready to rearrange in Photoshop or Figma.",
-  "description": "Ming-Image 0.2 Design-Layer (inclusionAI) looks at your picture and repaints it as a stack of separate RGBA layers. Layer 1 is the front-most element and the last layer is the background, filled in where the other elements stood. Stacked back in that order, the layers give your picture again.\n\nLeave \"Layer descriptions\" empty and the model picks the layers itself. For control, describe one layer per line, front to back, the way the model was trained: \"Layer 1: The huge white capitals \\\"LUMIÈRE\\\" on two lines.\" … \"Layer 6: The night-blue background with diagonal light beams, with no text.\" Give as many lines as the number of layers; one visual block per layer works best (two blocks in one line can push everything after it down a slot). Very small elements (a tiny logo) may stay in the background.\n\nThe picture is worked at about 1 megapixel (the vendor's 1024 bucket), keeping its shape, 12 steps at CFG 2. Each extra layer adds time. Good inputs: flat graphic design, posters, illustrations, UI mock-ups, characters on a plain backdrop. Photos work less cleanly.",
+  "summary": "Upload a poster, an illustration or a layout and choose how many layers you want: you get each element (title, text blocks, logo, objects) as its own transparent PNG, plus a clean background. Rearrange them right in the result (Arrange layers) and save the new picture, or take the layers to Photoshop or Figma.",
+  "description": "Ming-Image 0.2 Design-Layer (inclusionAI) looks at your picture and repaints it as a stack of separate RGBA layers. Layer 1 is the front-most element and the last layer is the background, filled in where the other elements stood. Stacked back in that order, the layers give your picture again.\n\nOpen a result and press \"Arrange layers\": every layer is shown in place, and each can be moved, scaled, rotated, hidden or sent forward and back; \"Save picture\" writes the new arrangement as a PNG at full size.\n\nThe layers come out best when each one is described, one line per layer, front to back, the way the model was trained: \"Layer 1: The huge white capitals \\\"LUMIÈRE\\\" on two lines.\" … \"Layer 6: The night-blue background with diagonal light beams, with no text.\" \"Draft the layers with Gemma\" (under the box) has Gemma 4 look at your picture and write those lines in 20 to 40 seconds: read them, fix what it got wrong (a missed logo, a word split in two), then book. Leave the box empty and Gemma writes them inside the job instead (turn that off to let Ming choose the layers alone); the request Ming received comes back with the layers, to copy, edit and run again. One visual block per line works best (two blocks in one line can push everything after it down a slot), and very small elements (a tiny logo) may stay in the background.\n\nThe picture is worked at about 1 megapixel (the vendor's 1024 bucket), keeping its shape, 12 steps at CFG 2. Each extra layer adds time. Good inputs: flat graphic design, posters, illustrations, UI mock-ups, characters on a plain backdrop. Photos work less cleanly.",
   "category": "image-edit",
   "tags": [
     "ming-image",
@@ -55,6 +55,12 @@
         "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors",
         "source": "https://huggingface.co/Comfy-Org/Ming-Image",
         "note": "Ming-Image VAE, 4-channel (RGBA) input (254 MB, sha256 7f5bed40...0b90a, checked 2026-12-08). Goes in models/vae."
+      },
+      {
+        "type": "clip",
+        "file": "gemma4_e4b_it_fp8_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_e4b_it_fp8_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/gemma-4"
       }
     ],
     "disabledPerfFlags": []
@@ -110,10 +116,20 @@
       "nodeId": "21",
       "field": "value",
       "type": "textarea",
-      "label": "Layer descriptions, optional (one line per layer, front to back: \"Layer 1: …\")",
+      "label": "Layer descriptions (one line per layer, front to back: \"Layer 1: …\"; empty = Gemma writes them)",
       "default": "",
       "required": false,
       "order": 2
+    },
+    {
+      "key": "primitiveboolean_value_30",
+      "nodeId": "30",
+      "field": "value",
+      "type": "checkbox",
+      "label": "When the box is empty, Gemma describes the layers",
+      "default": true,
+      "required": false,
+      "order": 3
     },
     {
       "key": "randomnoise_noise_seed_14",
@@ -126,8 +142,14 @@
       "max": 4294967295,
       "step": 1,
       "required": false,
-      "order": 3
+      "order": 4
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {},
+  "resultViewer": "layers",
+  "textDraft": {
+    "node": "45",
+    "fillParam": "primitivestringmultiline_value_21",
+    "label": "Draft the layers with Gemma"
+  }
 }

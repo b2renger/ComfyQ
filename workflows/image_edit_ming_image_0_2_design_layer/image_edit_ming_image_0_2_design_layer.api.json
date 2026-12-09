@@ -327,7 +327,7 @@
         0
       ],
       "string_b": [
-        "26",
+        "32",
         0
       ],
       "delimiter": "\n"
@@ -353,7 +353,7 @@
     "class_type": "ComfySwitchNode",
     "inputs": {
       "switch": [
-        "28",
+        "33",
         0
       ],
       "on_false": [
@@ -364,6 +364,193 @@
         "27",
         0
       ]
+    }
+  },
+  "30": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": true
+    },
+    "_meta": {
+      "title": "Gemma describes the layers when the box is empty"
+    }
+  },
+  "31": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "30",
+        0
+      ],
+      "on_true": [
+        "45",
+        0
+      ],
+      "on_false": [
+        "46",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Gemma or nothing"
+    }
+  },
+  "32": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "28",
+        0
+      ],
+      "on_true": [
+        "26",
+        0
+      ],
+      "on_false": [
+        "31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Your description, else Gemma's"
+    }
+  },
+  "33": {
+    "class_type": "RegexMatch",
+    "inputs": {
+      "string": [
+        "32",
+        0
+      ],
+      "regex_pattern": "\\S",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false
+    },
+    "_meta": {
+      "title": "A description at all?"
+    }
+  },
+  "34": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "The request Ming received"
+    }
+  },
+  "40": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "gemma4_e4b_it_fp8_scaled.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Gemma 4 E4B (reads the picture)"
+    }
+  },
+  "41": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": "You are preparing a layer decomposition of this picture for a design tool. Split it into exactly",
+      "string_b": [
+        "20",
+        0
+      ],
+      "delimiter": " "
+    }
+  },
+  "42": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "41",
+        0
+      ],
+      "string_b": "layers and describe them, one line each, from the front-most to the back, in this form:\nLayer 1: ...\nLayer 2: ...\nRules:\n- One visual block per layer: a title, one line or block of text, a logo, an object, a person, or a group of small matching objects.\n- Quote every piece of text exactly as written in the picture, and give its colour and lettering (for example: the huge bold condensed white capitals \"LUMIÈRE\").\n- Say where each element sits (top, centre, bottom left...).\n- The last layer is always the background: describe its colours, gradients, light and texture, and end it with \"with no text\".\n- If there are more elements than layers, group the smallest ones; if there are fewer, describe the largest elements first and keep the background last.\nWrite only the layer lines, nothing before or after.",
+      "delimiter": " "
+    }
+  },
+  "43": {
+    "class_type": "TextGenerate",
+    "inputs": {
+      "prompt": [
+        "42",
+        0
+      ],
+      "max_length": 700,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.3,
+      "sampling_mode.top_k": 64,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.seed": 0,
+      "sampling_mode.presence_penalty": 0,
+      "thinking": false,
+      "use_default_template": true,
+      "clip": [
+        "40",
+        0
+      ],
+      "image": [
+        "2",
+        0
+      ],
+      "mtp": "auto"
+    },
+    "_meta": {
+      "title": "Gemma: describe the layers"
+    }
+  },
+  "44": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "43",
+        0
+      ],
+      "regex_pattern": "[*#_`]+",
+      "replace": "",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "No markdown"
+    }
+  },
+  "45": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "44",
+        0
+      ],
+      "regex_pattern": "Layer\\s+\\d+\\s*:[^\\n]+",
+      "mode": "All Matches",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "Only the \"Layer k:\" lines"
+    }
+  },
+  "46": {
+    "class_type": "PrimitiveString",
+    "inputs": {
+      "value": ""
+    },
+    "_meta": {
+      "title": "No description"
     }
   }
 }

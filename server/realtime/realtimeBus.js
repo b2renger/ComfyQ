@@ -512,6 +512,7 @@ class RealtimeBus {
             category: entry.summary.category,
             promptGuides: entry.summary.promptGuides || [],
             guidePreview: !!entry.meta?.guidePreview,
+            textDraft: entry.meta?.textDraft ? { fillParam: entry.meta.textDraft.fillParam, label: entry.meta.textDraft.label } : null,
             samplesPerSec: entry.summary.samplesPerSec,
             estimatedDurationSec: entry.summary.estimatedDurationSec
         } : { id: null, name: 'No workflow configured', description: '', category: 'other', promptGuides: [], samplesPerSec: null, estimatedDurationSec: null };
@@ -548,6 +549,7 @@ class RealtimeBus {
                 category: usable ? entry.summary.category : 'other',
                 promptGuides: usable ? (entry.summary.promptGuides || []) : [],
                 guide_preview: usable ? !!entry.meta?.guidePreview : false,
+                text_draft: usable && entry.meta?.textDraft ? { fillParam: entry.meta.textDraft.fillParam, label: entry.meta.textDraft.label } : null,
                 estimatedDurationSec: usable ? entry.summary.estimatedDurationSec : null,
                 samplesPerSec: usable ? entry.summary.samplesPerSec : null,
                 parameter_map: usable

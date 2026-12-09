@@ -44,6 +44,21 @@ console.log('expression pictures card: an empty slot is unlinked as in a job');
     ok('the Face Bank no longer names them', !('expression_images.image_3' in g['9941'].inputs) && !('expression_images.image_4' in g['9941'].inputs));
 }
 
+console.log('text draft: the Ming-Image card, cut at Gemma\'s layer lines');
+{
+    const { buildTextDraftGraph } = require('./guidePreview');
+    const { api, meta } = load('image_edit_ming_image_0_2_design_layer');
+    ok('the card declares a text draft that fills the description box', meta.textDraft && meta.textDraft.fillParam === 'primitivestringmultiline_value_21' && meta.exposedParameters.some(p => p.key === meta.textDraft.fillParam));
+    const values = { loadimage_image_1: 'poster.png', primitivestring_value_20: '4' };
+    const g = buildTextDraftGraph({ apiWorkflow: api, exposedParameters: meta.exposedParameters, paramValues: values, draft: meta.textDraft, materialize: materializeFor(meta, values) });
+    const classes = Object.values(g).map(x => x.class_type);
+    ok('keeps the picture, Gemma and the line extraction', ['LoadImage', 'CLIPLoader', 'TextGenerate', 'RegexExtract'].every(c => classes.includes(c)));
+    ok('drops Ming (no UNETLoader, no sampler, no SaveImage)', !classes.includes('UNETLoader') && !classes.includes('SamplerCustomAdvanced') && !classes.includes('SaveImage'));
+    ok('the chosen number of layers reaches Gemma\'s instruction', g['20'].inputs.value === '4' && g['1'].inputs.image === 'poster.png');
+    const prev = Object.values(g).find(x => x.class_type === 'PreviewAny');
+    ok('a PreviewAny reports the extracted lines', prev && prev.inputs.source[0] === '45');
+}
+
 console.log('refusals');
 {
     const { api, meta } = load('video_ltx2_5_systms_face_keyframes');

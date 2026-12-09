@@ -189,6 +189,8 @@ class WorkflowRegistry {
                 category: merged.category,
                 tags: merged.tags,
                 promptGuides: merged.promptGuides || [],
+                // 'layers' -> the result viewer offers "Arrange layers" (meta.resultViewer)
+                resultViewer: meta.resultViewer || null,
                 thumbnail: merged.thumbnail,
                 estimatedDurationSec: runtime?.estimatedDurationSec ?? merged.estimatedDurationSec,
                 samplesPerSec: runtime?.samplesPerSec ?? null,
