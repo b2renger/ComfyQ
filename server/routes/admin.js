@@ -227,6 +227,26 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         } catch (e) { res.status(400).json({ error: e.message }); }
     });
 
+    // Starred cards in the admin library. One card per call, so two open admin
+    // tabs never overwrite each other's list. An id with no bundle is accepted
+    // (the library ignores it): a card deleted and re-added keeps its star.
+    router.put('/favorites', adminGate, express.json(), (req, res) => {
+        try {
+            const { workflowId, favorite } = req.body || {};
+            if (typeof workflowId !== 'string' || !workflowId.trim()) return res.status(400).json({ error: 'workflowId must be a non-empty string' });
+            if (typeof favorite !== 'boolean') return res.status(400).json({ error: 'favorite must be a boolean' });
+            let favorites = [];
+            configManager.update(c => {
+                c.workflows = c.workflows || {};
+                const list = (Array.isArray(c.workflows.favorites) ? c.workflows.favorites : []).filter(id => id !== workflowId);
+                if (favorite) list.push(workflowId);
+                c.workflows.favorites = favorites = list;
+                return c;
+            });
+            res.json({ ok: true, favorites });
+        } catch (e) { res.status(400).json({ error: e.message }); }
+    });
+
     // Federation: toggle this machine's presence on the LAN status beacon.
     // Takes effect live (the beacon re-reads enabled state each tick; kick()
     // sends one immediately so enabling shows up right away in the monitor).

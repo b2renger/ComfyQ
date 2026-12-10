@@ -1,0 +1,144 @@
+{
+ "schemaVersion": 1,
+ "id": "image_edit_ideogram4_6_image_edit",
+ "name": "Ideogram 4.6 · image edit (non-commercial)",
+ "title": "Edit a picture by saying what to change; the rest stays as it was",
+ "summary": "Upload a picture and say what to change; Ideogram 4.6 changes only that and puts back every pixel you did not ask to change. Add up to two more pictures to take an object or a look from. Non-commercial licence.",
+ "description": "Ideogram 4.6 dev (Ideogram, December 2026) image editing, run on ComfyUI's own nodes (ComfyUI 0.48): int8 model, Qwen3-VL-8B text encoder, FLUX.2 VAE, 12 steps. About a minute per edit.\n\n**Magic Prompt** (on by default) looks at your pictures and turns your request into the edit instructions the model was trained on: what changes, what stays the same, in which picture. They come back as text under the result. Say what must not move (\"keep her face and the background unchanged\"), put words to write in quotes, and refer to the extra pictures as \"image 2\" and \"image 3\" (\"the jacket from image 2\").\n\n**Snapback** (on by default) then compares the result with your picture and puts back every pixel the edit did not really change, so faces, text and backgrounds do not drift, even over several edits in a row. Turn it off for a change of the whole picture (a season, a style), where it can undo part of a subtle change.\n\nMeasured here: a banner reading \"OPEN STUDIO 2027\" was hung on a school atrium wall, spelled right, with the rest of the photo identical; ski goggles from a second picture replaced a woman's glasses with her face untouched; a road at sunset became a snowy evening with the road and the hills where they were. The result keeps your picture's size (up to the upload limit).\n\nIdeogram 4.6 dev is under the Ideogram 4.6 Non-Commercial licence: class work is fine; commercial use only for a business under US$1M yearly revenue, and the licence also covers what you may do with the pictures. Experimental.",
+ "category": "image-edit",
+ "tags": [
+  "ideogram",
+  "ideogram4.6",
+  "image-edit",
+  "reference",
+  "snapback",
+  "magic-prompt",
+  "non-commercial"
+ ],
+ "promptGuides": [
+  {
+   "label": "Ideogram 4.6 dev model card and prompting guide",
+   "url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev"
+  },
+  {
+   "label": "Ideogram 4.6 code and docs",
+   "url": "https://github.com/ideogram-oss/ideogram4.6"
+  }
+ ],
+ "thumbnail": null,
+ "author": "Ideogram (Ideogram 4.6 dev); ComfyUI template",
+ "version": "1.0.0",
+ "workflowFile": "image_edit_ideogram4_6_image_edit.api.json",
+ "apiFormat": true,
+ "experimental": true,
+ "requirements": {
+  "minVRAM": 16,
+  "models": [
+   {
+    "type": "unet",
+    "file": "ideogram_4.6_int8_convrot.safetensors",
+    "source": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+    "note": "Gated: accept the Ideogram 4.6 Non-Commercial licence on Hugging Face, then download with a token. In models/diffusion_models/."
+   },
+   {
+    "type": "clip",
+    "file": "qwen3vl_8b_int8_convrot.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+   },
+   {
+    "type": "lora",
+    "file": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+    "source": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+    "note": "The Magic Prompt LoRA for the Qwen3-VL-8B text encoder (gated, same licence). In models/loras/."
+   },
+   {
+    "type": "vae",
+    "file": "flux2-vae.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/flux2-dev",
+    "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"
+   }
+  ]
+ },
+ "estimatedDurationSec": 60,
+ "exposedParameters": [
+  {
+   "key": "loadimage_image_55",
+   "nodeId": "55",
+   "field": "image",
+   "type": "image",
+   "label": "Picture to edit",
+   "default": "",
+   "required": true,
+   "order": 0
+  },
+  {
+   "key": "prompt_5",
+   "nodeId": "5",
+   "field": "value",
+   "type": "textarea",
+   "label": "Describe the change, and say what must stay the same",
+   "default": "Make it a snowy winter day: snow on the ground and on every surface where it would settle, a soft white sky. Keep everything else where it is, with the same framing.",
+   "required": true,
+   "order": 1
+  },
+  {
+   "key": "loadimage_image_64",
+   "nodeId": "64",
+   "field": "image",
+   "type": "image",
+   "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+   "required": false,
+   "whenEmpty": "unlink",
+   "order": 2
+  },
+  {
+   "key": "loadimage_image_65",
+   "nodeId": "65",
+   "field": "image",
+   "type": "image",
+   "label": "Reference picture 3 (optional): \"image 3\" in your text",
+   "required": false,
+   "whenEmpty": "unlink",
+   "order": 3
+  },
+  {
+   "key": "magic_prompt_6",
+   "nodeId": "6",
+   "field": "value",
+   "type": "checkbox",
+   "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+   "default": true,
+   "required": false,
+   "order": 4
+  },
+  {
+   "key": "snapback_66",
+   "nodeId": "66",
+   "field": "value",
+   "type": "checkbox",
+   "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+   "default": true,
+   "required": false,
+   "order": 5
+  },
+  {
+   "key": "seed_20",
+   "nodeId": "20",
+   "field": "value",
+   "type": "number",
+   "label": "Seed (each seed gives another version)",
+   "default": 42,
+   "min": 0,
+   "max": 2147483647,
+   "step": 1,
+   "required": false,
+   "order": 6
+  }
+ ],
+ "warmupParams": {
+  "loadimage_image_55": "asset:agora_ecole_de_design1.jpg",
+  "loadimage_image_64": null,
+  "loadimage_image_65": null
+ }
+}

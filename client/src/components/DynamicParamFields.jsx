@@ -304,7 +304,7 @@ const DynamicParamFields = ({
                 // `flux3-layout` is that form for FLUX.3 Klein (boxes cited as
                 // <obj_N>), drawn over the uploaded picture on an edit card.
                 if (type === 'textarea' || key === 'prompt') {
-                    const ideogram = config.format === 'ideogram4-caption';
+                    const ideogram = config.format === 'ideogram4-caption' || config.format === 'ideogram46-caption';
                     const flux3Layout = config.format === 'flux3-layout';
                     const mossLayout = config.format === 'moss-layout' || flux3Layout;
                     const aspectKey = (ideogram || mossLayout)
@@ -350,6 +350,7 @@ const DynamicParamFields = ({
                                     disabled={disabled}
                                     label={label}
                                     aspectOption={aspectKey ? (values[aspectKey] ?? paramMap[aspectKey]?.default) : null}
+                                    variant={config.format === 'ideogram46-caption' ? 'ideogram46' : 'ideogram'}
                                 />
                             )}
                             {mossLayout && (

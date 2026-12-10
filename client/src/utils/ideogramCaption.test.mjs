@@ -175,6 +175,13 @@ for (const [name, caption] of [['photo', photoCaption], ['art', artCaption]]) {
     empty.compositional_deconstruction.elements = [];
     ok(checkCaption(empty).some(w => /No elements yet/.test(w)), 'an empty element list is reported');
 
+    // Ideogram 4.6 (lenient) renders both: only Ideogram 4's warnings are dropped.
+    eq(checkCaption(noBox, { lenient: true }), [], 'Ideogram 4.6: an element with no box is fine');
+    eq(checkCaption(empty, { lenient: true }), [], 'Ideogram 4.6: an empty element list is fine');
+    const inverted = JSON.parse(JSON.stringify(photoCaption));
+    inverted.compositional_deconstruction.elements[0].bbox = [900, 100, 100, 900];
+    ok(checkCaption(inverted, { lenient: true }).some(w => /bbox min must be smaller than max/.test(w)), 'Ideogram 4.6: a broken box is still reported');
+
     const badBox = JSON.parse(JSON.stringify(photoCaption));
     badBox.compositional_deconstruction.elements[0].bbox = [700, 300, 200, 700];
     ok(checkCaption(badBox).some(w => /bbox min must be smaller than max/.test(w)), 'an inverted box is reported');
@@ -200,6 +207,33 @@ eq(readPrompt('[1, 2').kind, 'broken');
 eq(readPrompt(JSON.stringify(photoCaption)).kind, 'object');
 eq(readPrompt('[1, 2]').kind, 'other-json');
 eq(readPrompt('"just a string"').kind, 'other-json');
+
+// ── A caption pasted with something around it (2026-12-10) ───────────────────
+// Copied from a job's window (shown in quotes), a chat (a ``` fence), a
+// settings.json (an escaped string), a word processor (curly quotes), a note.
+{
+    const indented = formatCaption(photoCaption);
+    const wrapped = {
+        'the quotes around it': `"${indented}"`,
+        'the quotes around it, collapsed': `"${indented.replace(/\s+/g, ' ')}"`,
+        'a fence': '```json\n' + indented + '\n```',
+        'a label': 'Prompt: ' + JSON.stringify(photoCaption) + '  (seed 42)',
+        'an escaped string': JSON.stringify(JSON.stringify(photoCaption)),
+        'curly quotes': (() => { let n = 0; return JSON.stringify(photoCaption).replace(/"/g, () => (n++ % 2 ? '”' : '“')); })(),
+    };
+    for (const [how, text] of Object.entries(wrapped)) {
+        const r = readPrompt(text);
+        eq(r.kind, 'object', `${how}: read as a caption`);
+        eq(r.value, photoCaption, `${how}: the same caption`);
+        ok(typeof r.recovered === 'string' && r.recovered.length > 0, `${how}: says what was taken off (${r.recovered})`);
+    }
+    // A clean caption is not 'recovered'.
+    eq(readPrompt(indented).recovered, undefined, 'a clean caption needs no recovery');
+    // Plain text with braces is still plain text, and JSON of another shape stays what it was.
+    eq(readPrompt('A poster with {"a": 1} printed on it').kind, 'plain', 'braces in plain text are not a caption');
+    eq(readPrompt('"just a string"').kind, 'other-json', 'a JSON string that holds no caption');
+    eq(readPrompt('{"high_level_description": "x"').kind, 'broken', 'broken JSON stays broken');
+}
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 eq(normalizeHex('#abc'), '#AABBCC');

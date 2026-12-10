@@ -8,6 +8,8 @@
 //   picture when sent compact. Students paste and edit indented JSON, so valid
 //   JSON is compacted here, just before it goes into the graph. Anything that
 //   doesn't parse (plain text, broken JSON) is sent unchanged.
+//   ideogram46-caption — the same caption for Ideogram 4.6, compacted the same
+//   way (its own docs serialize with separators=(",", ":")).
 //   moss-layout — the boxes for ComfyUI's Create Bounding Boxes node, which
 //   reads a JSON list of elements. The composer writes the list indented; it
 //   is compacted here. The booking form also accepts {elements: [...]} or a
@@ -29,7 +31,7 @@ function formatMossLayout(value) {
 
 function formatPromptValue(value, format) {
     if (typeof value === 'string' && (format === 'moss-layout' || format === 'flux3-layout')) return formatMossLayout(value);
-    if (format !== 'ideogram4-caption' || typeof value !== 'string') return value;
+    if ((format !== 'ideogram4-caption' && format !== 'ideogram46-caption') || typeof value !== 'string') return value;
     const trimmed = value.trim();
     if (!trimmed.startsWith('{')) return value;
     try {

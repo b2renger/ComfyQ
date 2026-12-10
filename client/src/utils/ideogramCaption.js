@@ -46,18 +46,66 @@ export const aspectFromOption = (option) => {
     return w > 0 && h > 0 ? w / h : 1;
 };
 
+// JSON pasted from somewhere else often carries what that place put around it
+// (2026-12-10, the owner: a composed caption pasted back could not be
+// re-edited). A job's window showed its prompt in quotes, "{ … }"; a chat
+// wraps it in a ```json fence; a settings.json holds it as an escaped string;
+// a word processor curls the quotes; a note puts "Prompt:" before it. Tries
+// each way of taking that off and keeps the first value `accept` agrees is the
+// kind of JSON this box holds, so plain text that happens to contain braces is
+// never taken for a caption. Returns { value, fix } (fix: what was taken off,
+// in words; '' when nothing was) or null.
+const tryParse = (s) => { try { return { ok: true, value: JSON.parse(s) }; } catch (e) { return { ok: false, error: e.message }; } };
+export const recoverJson = (text, accept) => {
+    const raw = String(text ?? '').trim();
+    if (!raw) return null;
+    const seen = new Set();
+    const candidates = [];
+    const add = (s, fix) => { s = s.trim(); if (s && !seen.has(s)) { seen.add(s); candidates.push([s, fix]); } };
+    add(raw, '');
+    const fence = raw.match(/^```[\w-]*\s*([\s\S]*?)\s*```$/);
+    if (fence) add(fence[1], 'the ``` code fence around it');
+    if (raw.length > 2 && /^["“”«']/.test(raw) && /["“”»']$/.test(raw)) add(raw.slice(1, -1), 'the quotes around it');
+    const open = raw.search(/[{[]/);
+    const close = Math.max(raw.lastIndexOf('}'), raw.lastIndexOf(']'));
+    if (open >= 0 && close > open && (open > 0 || close < raw.length - 1)) add(raw.slice(open, close + 1), 'the text around it');
+    const tryOne = (s, fix) => {
+        const p = tryParse(s);
+        if (!p.ok) return null;
+        if (accept(p.value)) return { value: p.value, fix };
+        // A JSON string holding the JSON: a settings.json, a log line.
+        if (typeof p.value === 'string' && p.value.trim()) {
+            return tryOne(p.value.trim(), fix ? `${fix} and its escaping` : 'its escaping (it was a JSON string)');
+        }
+        return null;
+    };
+    for (const [s, fix] of candidates) { const r = tryOne(s, fix); if (r) return r; }
+    // Last: straight quotes for curly ones. Only now, since it would also
+    // straighten quotes a description meant to keep.
+    for (const [s, fix] of candidates) {
+        if (!/[“”„]/.test(s)) continue;
+        const r = tryOne(s.replace(/[“”„]/g, '"'), fix ? `${fix} and its curly quotes` : 'its curly quotes');
+        if (r) return r;
+    }
+    return null;
+};
+
+const isCaptionObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && looksLikeCaption(v);
+
 // What the text in a prompt box is: an Ideogram caption object, JSON of some
-// other shape, broken JSON, or plain text.
+// other shape, broken JSON, or plain text. A caption wrapped in something (see
+// recoverJson) reads as the caption, with `recovered` saying what was around
+// it: the box still holds the wrapping and the card's graph reads the box as
+// it is, so the form offers to clean it up.
 export const readPrompt = (text) => {
     const raw = String(text ?? '');
     if (!raw.trim()) return { kind: 'empty' };
-    try {
-        const value = JSON.parse(raw);
-        if (value && typeof value === 'object' && !Array.isArray(value)) return { kind: 'object', value };
-        return { kind: 'other-json', value };
-    } catch (e) {
-        return /^\s*[{[]/.test(raw) ? { kind: 'broken', error: e.message } : { kind: 'plain' };
-    }
+    const p = tryParse(raw);
+    if (p.ok && p.value && typeof p.value === 'object' && !Array.isArray(p.value)) return { kind: 'object', value: p.value };
+    const rec = recoverJson(raw, isCaptionObject);
+    if (rec) return { kind: 'object', value: rec.value, recovered: rec.fix };
+    if (p.ok) return { kind: 'other-json', value: p.value };
+    return /^\s*[{[]/.test(raw) ? { kind: 'broken', error: p.error } : { kind: 'plain' };
 };
 
 const outOfOrder = (keys, expected) => {
@@ -75,14 +123,17 @@ const checkPalette = (palette, max, where, warnings) => {
 };
 
 // Warnings for a parsed caption — empty when it matches the schema.
-export const checkCaption = (caption) => {
+// `lenient` is Ideogram 4.6, which renders box-less elements and an empty
+// element list (its own Magic Prompt writes captions with no bbox at all):
+// the warnings that exist only because Ideogram 4 blocked those are dropped.
+export const checkCaption = (caption, { lenient = false } = {}) => {
     const warnings = [];
     if (!caption || typeof caption !== 'object' || Array.isArray(caption)) {
         return ['The prompt must be a JSON object.'];
     }
     const keys = Object.keys(caption);
     const unknown = keys.filter(k => !TOP_KEYS.includes(k));
-    if (unknown.length) warnings.push(`Unknown top-level keys: ${unknown.join(', ')} — Ideogram 4 only knows ${TOP_KEYS.join(', ')}`);
+    if (unknown.length) warnings.push(`Unknown top-level keys: ${unknown.join(', ')} — Ideogram only knows ${TOP_KEYS.join(', ')}`);
     if (outOfOrder(keys, TOP_KEYS)) warnings.push(`Top-level keys should be in the order ${TOP_KEYS.join(' → ')}`);
     if (!caption.high_level_description) warnings.push('Add a high_level_description (strongly recommended).');
 
@@ -114,7 +165,7 @@ export const checkCaption = (caption) => {
     // Boxes are what keep Ideogram's safety filter quiet. Measured on the rig
     // (2026-09-17, one benign prompt, 5 seeds): no box at all → blocked 5/5;
     // one box on the subject → 0/5. Worth a warning, not just a nicety.
-    if (Array.isArray(comp.elements) && comp.elements.length === 0) {
+    if (Array.isArray(comp.elements) && comp.elements.length === 0 && !lenient) {
         warnings.push('No elements yet — add at least one, with a box, or the safety filter will very likely block the image.');
     }
     if (!('background' in comp)) warnings.push('compositional_deconstruction is missing "background"');
@@ -135,7 +186,7 @@ export const checkCaption = (caption) => {
         else if (outOfOrder(ek, expected)) warnings.push(`${where}: keys should be in the order ${expected.join(' → ')}`);
         if (el.type === 'text' && typeof el.text !== 'string') warnings.push(`${where}: a text element needs "text" (the words to render)`);
         if (!el.desc) warnings.push(`${where}: add a "desc"`);
-        if (el.bbox === undefined) {
+        if (el.bbox === undefined && !lenient) {
             warnings.push(`${where}: no box — draw one on the canvas. Captions whose elements have no box are the ones the safety filter blocks.`);
         }
         if (el.bbox !== undefined) {

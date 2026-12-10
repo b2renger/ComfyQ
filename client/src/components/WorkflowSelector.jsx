@@ -4,7 +4,7 @@ import {
     RefreshCw, ChevronRight, Sparkles, Clock,
     Pencil, Trash2, Gauge, Cpu, FileText, Wrench, Search, X,
     ExternalLink, Power, Radio, Square, Brush, Film, FlaskConical, ShieldCheck, MemoryStick
-, PackageX } from 'lucide-react';
+, PackageX, Star } from 'lucide-react';
 import Card from './ui/Card';
 import Badge from './ui/Badge';
 import { SERVER_URL } from '../utils/api';
@@ -145,7 +145,8 @@ const MissingPackChip = ({ classes, packs, source }) => {
 };
 
 const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowId, activeWorkflowId, onSelect, onEdit, onDelete, onCalibrate, calibratingIds = new Set(), onOpenInComfy, openingComfyId = null, onActivate, activatingId = null, canActivate = true, onDeactivate, deactivating = false, serving = false, onValidate, validatingId = null,
-    lanes = [], laneFit = {}, onServeAlongside = null, serveAlongsideId = null, onCloseLane = null, closingLaneId = null, onSweepRunning = null }) => {
+    lanes = [], laneFit = {}, onServeAlongside = null, serveAlongsideId = null, onCloseLane = null, closingLaneId = null, onSweepRunning = null,
+    favorites = [], onToggleFavorite = null }) => {
     const [workflows, setWorkflows] = useState([]);
     // This machine's card, so "17.3 GB" can be judged against what it has —
     // the same workflow is comfortable on a 96 GB card and impossible on 24.
@@ -157,6 +158,15 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
     // Status filter, independent of the type group: narrow the library to the
     // experimental (built but not yet hand-tested) bundles.
     const [onlyExperimental, setOnlyExperimental] = useState(false);
+    // Only the cards the admin starred; remembered per browser, since it is a
+    // view of the list, not a setting (the stars themselves are per machine).
+    const [onlyFavorites, setOnlyFavorites] = useState(() => {
+        try { return localStorage.getItem('comfyq.library.onlyFavorites') === '1'; } catch { return false; }
+    });
+    useEffect(() => {
+        try { localStorage.setItem('comfyq.library.onlyFavorites', onlyFavorites ? '1' : '0'); } catch { /* private mode */ }
+    }, [onlyFavorites]);
+    const favoriteSet = new Set(favorites);
     const [query, setQuery] = useState('');
     const [selectedWorkflow, setSelectedWorkflow] = useState(null);
 
@@ -256,10 +266,12 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
         return terms.every(t => hay.includes(t));
     };
     const searchedAll = usable.filter(matchesQuery);
-    const experimentalCount = searchedAll.filter(w => w.experimental).length;
-    // The experimental toggle applies before the group chips so their counts
-    // describe what's actually listed.
-    const searched = onlyExperimental ? searchedAll.filter(w => w.experimental) : searchedAll;
+    const favoriteCount = searchedAll.filter(w => favoriteSet.has(w.id)).length;
+    const experimentalCount = searchedAll.filter(w => w.experimental && (!onlyFavorites || favoriteSet.has(w.id))).length;
+    // The favourite and experimental toggles apply before the group chips so
+    // their counts describe what's actually listed; the two combine (AND).
+    const searchedFav = onlyFavorites ? searchedAll.filter(w => favoriteSet.has(w.id)) : searchedAll;
+    const searched = onlyExperimental ? searchedFav.filter(w => w.experimental) : searchedFav;
     const filtered = selectedGroup === 'all' ? searched : searched.filter(w => groupOf(w.category) === selectedGroup);
     // Only show chips for groups that have a match under the current search, with counts.
     const availableGroups = GROUPS
@@ -361,11 +373,24 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                         </button>
                     );
                 })}
+                {onToggleFavorite && (
+                    <button
+                        type="button"
+                        onClick={() => setOnlyFavorites(v => !v)}
+                        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors sm:ml-auto
+                            ${onlyFavorites ? 'border-primary bg-primary/15 text-primary' : 'border-border bg-surface text-muted hover:text-white hover:border-primary/40'}`}
+                        title={onlyFavorites ? 'Show every workflow again' : (favoriteCount ? 'Show only the cards you starred' : 'Star a card (☆ on the card) to list it here')}
+                    >
+                        <Star size={14} className={onlyFavorites ? 'fill-current' : ''} />
+                        <span>Favourites</span>
+                        <span className={onlyFavorites ? 'text-primary/70' : 'text-muted/60'}>{favoriteCount}</span>
+                    </button>
+                )}
                 {(experimentalCount > 0 || onlyExperimental) && (
                     <button
                         type="button"
                         onClick={() => setOnlyExperimental(v => !v)}
-                        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors sm:ml-auto
+                        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${onToggleFavorite ? '' : 'sm:ml-auto'}
                             ${onlyExperimental ? 'border-warning bg-warning/15 text-warning' : 'border-warning/30 bg-surface text-warning/80 hover:border-warning/60'}`}
                         title={onlyExperimental ? 'Show every workflow again' : 'Show only experimental workflows (built but not yet validated by hand)'}
                     >
@@ -381,11 +406,14 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                     <Search className="w-8 h-8 mx-auto mb-3 opacity-50" />
                     <p className="text-sm">
                         No workflows match{query ? <> “<span className="text-foreground">{query.trim()}</span>”</> : ''}
-                        {selectedGroup !== 'all' ? ' in this category' : ''}{onlyExperimental ? ' among experimental workflows' : ''}.
+                        {selectedGroup !== 'all' ? ' in this category' : ''}{onlyFavorites ? ' among your favourites' : ''}{onlyExperimental ? ' among experimental workflows' : ''}.
                     </p>
-                    {(query || selectedGroup !== 'all' || onlyExperimental) && (
+                    {onlyFavorites && favoriteCount === 0 && !query && (
+                        <p className="text-xs mt-1">No card is starred yet: show every workflow, then click the ☆ beside a card's name.</p>
+                    )}
+                    {(query || selectedGroup !== 'all' || onlyExperimental || onlyFavorites) && (
                         <button
-                            onClick={() => { setQuery(''); setSelectedGroup('all'); setOnlyExperimental(false); }}
+                            onClick={() => { setQuery(''); setSelectedGroup('all'); setOnlyExperimental(false); setOnlyFavorites(false); }}
                             className="mt-3 text-primary text-sm hover:underline"
                         >
                             Clear filters
@@ -469,7 +497,20 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                                         <h4 className={`font-medium truncate ${isSelected ? 'text-primary' : 'text-foreground'}`} title={w.name || w.title}>{w.name || w.title}</h4>
                                         {w.title && w.title !== w.name && <p className="text-[11px] text-muted truncate" title={`Students see: ${w.title}`}>{w.title}</p>}
                                     </div>
-                                    {isSelected && <ChevronRight size={16} className="text-primary flex-shrink-0" />}
+                                    <div className="flex items-center gap-1 flex-shrink-0">
+                                        {onToggleFavorite && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); onToggleFavorite(w.id); }}
+                                                className={`p-0.5 rounded transition-colors ${favoriteSet.has(w.id) ? 'text-warning' : 'text-muted/50 hover:text-warning'}`}
+                                                title={favoriteSet.has(w.id) ? 'Remove from favourites' : 'Add to favourites'}
+                                                aria-pressed={favoriteSet.has(w.id)}
+                                            >
+                                                <Star size={15} className={favoriteSet.has(w.id) ? 'fill-current' : ''} />
+                                            </button>
+                                        )}
+                                        {isSelected && <ChevronRight size={16} className="text-primary" />}
+                                    </div>
                                 </div>
                                 {w.experimental && (
                                     <span

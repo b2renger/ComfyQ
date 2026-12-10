@@ -50,4 +50,22 @@ assert.ok(bad.some(w => /Box 1: a text box needs the words/.test(w)), 'text with
 assert.ok(bad.some(w => /Box 1: add a description/.test(w)), 'no description');
 assert.ok(bad.some(w => /Box 2: the box's min/.test(w)), 'inverted box');
 
+// A layout pasted with quotes or a fence around it is read, and the status says
+// so and offers the clean text (2026-12-10).
+{
+    const list = [{ type: 'obj', bbox: [100, 100, 500, 500], desc: 'a chair' }];
+    for (const text of [`"${JSON.stringify(list, null, 2)}"`, '```json\n' + JSON.stringify(list) + '\n```', JSON.stringify(JSON.stringify(list))]) {
+        const r = readLayout(text);
+        assert.strictEqual(r.kind, 'list', `read: ${text.slice(0, 20)}`);
+        assert.deepStrictEqual(r.elements, list);
+        assert.ok(r.recovered, 'says what was taken off');
+        const st = describeLayout(text);
+        assert.deepStrictEqual(JSON.parse(st.cleanup), list, 'Clean up gives the layout alone');
+    }
+    assert.strictEqual(readLayout(JSON.stringify(list)).recovered, undefined, 'a clean layout needs no recovery');
+    // A saved file with the character numbers beside the boxes.
+    const saved = readLayout(JSON.stringify({ elements: list, character_boxes: '1' }));
+    assert.strictEqual(saved.kind, 'list'); assert.strictEqual(saved.value.character_boxes, '1');
+}
+
 console.log('mossLayout: all checks passed');

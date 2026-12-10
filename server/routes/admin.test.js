@@ -157,6 +157,21 @@ const srv = app.listen(0, async () => {
         r = await call('PUT', '/students', { body: { park_idle_tabs: false }, pw: PW });
         check('turned off again', r.status === 200 && stored.server.park_idle_tabs === false);
         delete runtime.bus;
+
+        // ---------------------------------------- starred cards (2026-12-10) ----
+        console.log('\nthe admin stars cards, one at a time');
+        r = await call('PUT', '/favorites', { body: { workflowId: 'wf_a', favorite: 'yes' }, pw: PW });
+        check('a favourite that is not a boolean is refused', r.status === 400, String(r.status));
+        r = await call('PUT', '/favorites', { body: { favorite: true }, pw: PW });
+        check('no card named: refused', r.status === 400, String(r.status));
+        await call('PUT', '/favorites', { body: { workflowId: 'wf_a', favorite: true }, pw: PW });
+        await call('PUT', '/favorites', { body: { workflowId: 'wf_b', favorite: true }, pw: PW });
+        r = await call('PUT', '/favorites', { body: { workflowId: 'wf_a', favorite: true }, pw: PW });
+        check('starred twice, listed once', JSON.stringify(stored.workflows?.favorites) === '["wf_b","wf_a"]', JSON.stringify(stored.workflows?.favorites));
+        r = await call('PUT', '/favorites', { body: { workflowId: 'wf_b', favorite: false }, pw: PW });
+        check('unstarred: gone, the other kept, the list answered',
+            r.status === 200 && JSON.stringify(stored.workflows.favorites) === '["wf_a"]' && JSON.stringify((await r.json()).favorites) === '["wf_a"]',
+            `${r.status} ${JSON.stringify(stored.workflows.favorites)}`);
         r = await call('PUT', '/comfy', { body: { reserve_vram_gb: 20 }, pw: PW });
         check('a VRAM reserve outside 0.5-8 GB is refused', r.status === 400, String(r.status));
         r = await call('PUT', '/comfy', { body: { reserve_vram: false, reserve_vram_gb: 2 }, pw: PW });

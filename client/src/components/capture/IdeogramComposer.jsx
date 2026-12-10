@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {
     X, Check, Plus, Type, Box, Trash2, ChevronUp, ChevronDown, LayoutTemplate,
     AlertTriangle, CheckCircle2, Camera, Palette, Maximize, Minimize, User,
+    Eraser, Copy, Download, FolderOpen,
 } from 'lucide-react';
 import {
     readPrompt, checkCaption, captionToModel, modelToCaption, formatCaption, emptyModel,
@@ -12,6 +13,7 @@ import {
 import {
     readLayout, layoutToElements, elementsToLayout, formatLayout, checkLayout, describeLayout,
 } from '../../utils/mossLayout';
+import { copyToClipboard } from '../../utils/clipboard';
 
 // Visual composer for Ideogram 4's structured JSON prompt.
 //
@@ -19,7 +21,11 @@ import {
 // canvas to place an object or a piece of text, describe it, pick colors, fill
 // in the style and background. Apply writes a caption in Ideogram's exact
 // schema and key order back into the prompt box. Rendered by DynamicParamFields
-// for any textarea param whose meta says `"format": "ideogram4-caption"`.
+// for any textarea param whose meta says `"format": "ideogram4-caption"`, and
+// as `variant="ideogram46"` for `"format": "ideogram46-caption"`: the same
+// caption for Ideogram 4.6, which also reads plain text (its Magic Prompt
+// rewrites it) and does not block box-less elements, so the warnings that
+// exist only because Ideogram 4 blocked those are left out.
 //
 // `variant="moss"` reuses the canvas for MOSS-Image's layout field
 // (`"format": "moss-layout"`): the same boxes, but only the boxes — the overall
@@ -36,9 +42,37 @@ const colorAt = (i) => ELEMENT_COLORS[i % ELEMENT_COLORS.length];
 // ---------------------------------------------------------------------------
 // Status of the prompt box, shown under it in the booking form.
 
-export const describePrompt = (text) => {
+export const describePrompt = (text, variant = 'ideogram') => {
     const r = readPrompt(text);
     if (r.kind === 'empty') return { level: 'none' };
+    if (r.recovered) {
+        // A caption with something around it: the composer reads it, but the
+        // card's graph reads the box as written (4.6: not starting with "{"
+        // sends it through Magic Prompt; 4.0: not JSON, likely blocked).
+        return {
+            level: 'warn', short: `Caption pasted with ${r.recovered}`,
+            detail: variant === 'ideogram46'
+                ? 'As it is, the card would treat it as plain text and rewrite it with Magic Prompt. Clean up keeps the caption alone (the composer reads it either way).'
+                : 'As it is, Ideogram 4 would not read it as a caption. Clean up keeps the caption alone (the composer reads it either way).',
+            cleanup: formatCaption(r.value),
+        };
+    }
+    if (variant === 'ideogram46') {
+        // The card's graph sends any text that starts with "{" as written and
+        // runs everything else through Magic Prompt.
+        if (r.kind === 'plain') {
+            return { level: 'ok', short: 'Plain text ✓', detail: 'Magic Prompt turns it into Ideogram’s caption. To place each element yourself, open the composer.' };
+        }
+        if (r.kind === 'broken') {
+            return { level: 'error', short: 'Not valid JSON', detail: `${r.error}. Text that starts with “{” is sent as written, without Magic Prompt: fix the JSON, or write plain text instead.` };
+        }
+        if (r.kind !== 'object' || !looksLikeCaption(r.value)) {
+            return { level: 'warn', short: 'Not Ideogram’s JSON format', detail: 'JSON is sent as written, without Magic Prompt. Open the composer to turn it into a caption, or write plain text instead.' };
+        }
+        const w46 = checkCaption(r.value, { lenient: true });
+        if (w46.length === 0) return { level: 'ok', short: 'Ideogram caption ✓ (sent as written, without Magic Prompt)' };
+        return { level: 'warn', short: `${w46.length} format issue${w46.length === 1 ? '' : 's'}`, detail: w46.join('\n') };
+    }
     if (r.kind === 'broken') {
         return { level: 'error', short: 'Not valid JSON', detail: `${r.error}. Ideogram 4 will most likely return “Image blocked by safety filter”.` };
     }
@@ -144,7 +178,7 @@ const loadPrompt = (value) => {
     const r = readPrompt(value);
     const model = emptyModel();
     if (r.kind === 'object' && looksLikeCaption(r.value)) {
-        return { model: captionToModel(r.value), notice: '' };
+        return { model: captionToModel(r.value), notice: r.recovered ? `Read the caption from what was pasted, without ${r.recovered}. Apply writes it back clean.` : '' };
     }
     if (r.kind === 'object' || r.kind === 'other-json') {
         model.highLevel = typeof r.value === 'string' ? r.value : flattenToText(r.value);
@@ -166,7 +200,7 @@ const loadLayout = (value, characters) => {
     const model = emptyModel();
     if (r.kind === 'list') {
         model.elements = layoutToElements(r.elements, characters);
-        return { model, notice: '' };
+        return { model, notice: r.recovered ? `Read the boxes from what was pasted, without ${r.recovered}. Apply writes them back clean.` : '' };
     }
     if (r.kind === 'broken' || r.kind === 'other') {
         return { model, notice: `The layout field doesn’t hold a list of boxes (${r.error}), so the composer starts empty. The field stays unchanged until you press Apply.` };
@@ -182,6 +216,7 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
     // the flux3 form drops both and labels boxes the way the prompt cites them.
     const flux3 = variant === 'flux3';
     const moss = variant === 'moss' || flux3;
+    const v46 = variant === 'ideogram46';
     const [initial] = useState(() => (moss ? loadLayout(value, characters) : loadPrompt(value)));
     const [model, setModel] = useState(initial.model);
     const [selectedId, setSelectedId] = useState(initial.model.elements[0]?.id ?? null);
@@ -323,7 +358,7 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
     // ---- output -----------------------------------------------------------
     const caption = useMemo(() => (moss ? null : modelToCaption(model)), [model, moss]);
     const layout = useMemo(() => (moss ? elementsToLayout(model.elements) : null), [model, moss]);
-    const warnings = useMemo(() => (moss ? checkLayout(layout.list) : checkCaption(caption)), [moss, layout, caption]);
+    const warnings = useMemo(() => (moss ? checkLayout(layout.list) : checkCaption(caption, { lenient: v46 })), [moss, layout, caption, v46]);
     const outputText = moss ? (formatLayout(layout.list) || '(empty — no layout)') : formatCaption(caption);
     const selected = model.elements.find(el => el.id === selectedId) || null;
 
@@ -331,6 +366,51 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
         if (moss) onApply(formatLayout(layout.list), layout.characters);
         else onApply(formatCaption(caption));
         onClose();
+    };
+
+    // ---- export / import (2026-12-10) -------------------------------------
+    // The layout as a file or on the clipboard, and back: the owner wanted to
+    // keep a composed layout and rebuild it later. The text is what Apply
+    // writes, so it also pastes straight into a prompt box. A MOSS layout with
+    // character boxes travels as { elements, character_boxes }, since those
+    // numbers live in a separate field and would otherwise be lost.
+    const fileRef = useRef(null);
+    const exportText = moss
+        ? (variant === 'moss' && layout.characters
+            ? JSON.stringify({ elements: layout.list, character_boxes: layout.characters }, null, 2)
+            : formatLayout(layout.list))
+        : formatCaption(caption);
+    const exportName = flux3 ? 'flux3-layout.json' : moss ? 'moss-layout.json' : v46 ? 'ideogram46-caption.json' : 'ideogram-caption.json';
+    const copyOut = async () => {
+        const ok = await copyToClipboard(exportText);
+        setNotice(ok ? 'Copied. Paste it into this card’s prompt box (or a text file) to rebuild this layout later.' : 'The browser refused to copy; use Save instead.');
+    };
+    const saveOut = () => {
+        const url = URL.createObjectURL(new Blob([exportText], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = exportName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const openFile = async (file) => {
+        if (!file) return;
+        let text = '';
+        try { text = await file.text(); } catch { setNotice(`Could not read ${file.name}.`); return; }
+        if (moss) {
+            const r = readLayout(text);
+            if (r.kind !== 'list') { setNotice(`${file.name} doesn’t hold a list of boxes, so nothing was loaded.`); return; }
+            const chars = typeof r.value?.character_boxes === 'string' ? r.value.character_boxes : '';
+            const elements = layoutToElements(r.elements, chars);
+            setModel(m => ({ ...m, elements }));
+            setSelectedId(elements[0]?.id ?? null);
+        } else {
+            const r = readPrompt(text);
+            if (r.kind !== 'object' || !looksLikeCaption(r.value)) { setNotice(`${file.name} doesn’t hold an Ideogram caption, so nothing was loaded.`); return; }
+            const next = captionToModel(r.value);
+            setModel(next);
+            setSelectedId(next.elements[0]?.id ?? null);
+        }
+        setNotice(`Loaded ${file.name}. Apply writes it into the ${moss ? 'layout field' : 'prompt box'}.`);
     };
 
     const boxStyle = ([y1, x1, y2, x2]) => ({
@@ -349,6 +429,22 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                     Canvas {backgroundUrl ? 'shaped like your picture' : (aspectOption || '1:1')} · drag on the canvas to add an element · Delete removes the selected one
                 </span>
                 <div className="ml-auto flex items-center gap-2">
+                    <div className="flex items-center gap-1 mr-1">
+                        <button type="button" onClick={copyOut} title="Copy this layout as JSON, to paste into a prompt box later"
+                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted hover:text-foreground hover:bg-surface">
+                            <Copy size={13} /> Copy
+                        </button>
+                        <button type="button" onClick={saveOut} title={`Download this layout as ${exportName}`}
+                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted hover:text-foreground hover:bg-surface">
+                            <Download size={13} /> Save
+                        </button>
+                        <button type="button" onClick={() => fileRef.current?.click()} title="Load a layout saved earlier (a .json file); replaces what is on the canvas"
+                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted hover:text-foreground hover:bg-surface">
+                            <FolderOpen size={13} /> Open
+                        </button>
+                        <input ref={fileRef} type="file" accept=".json,.txt,application/json,text/plain" className="hidden"
+                            onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+                    </div>
                     <button
                         type="button"
                         onClick={onClose}
@@ -542,7 +638,9 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                             ) : (
                                 <p className="text-xs text-muted">
                                     Draw a box on the canvas, or use Add object / Add text. Put every word to render in its own text element.
-                                    <span className="block mt-1 text-amber-500">Give every element a box: prompts whose elements have no box are the ones Ideogram blocks with its gray “safety filter” picture.</span>
+                                    {v46
+                                        ? <span className="block mt-1">Give an element a box to decide where it goes; without one, Ideogram places it.</span>
+                                        : <span className="block mt-1 text-amber-500">Give every element a box: prompts whose elements have no box are the ones Ideogram blocks with its gray “safety filter” picture.</span>}
                                 </p>
                             )
                         ) : (
@@ -624,11 +722,11 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                                     {selected.bbox ? (
                                         <>
                                             <span className="font-mono">box [{selected.bbox.join(', ')}]</span>
-                                            <button type="button" onClick={() => updateElement(selected.id, { bbox: null })} className="ml-auto underline hover:text-foreground" title="Let the model decide where it goes — more likely to be blocked by the safety filter">No position</button>
+                                            <button type="button" onClick={() => updateElement(selected.id, { bbox: null })} className="ml-auto underline hover:text-foreground" title={v46 ? 'Let the model decide where it goes' : 'Let the model decide where it goes — more likely to be blocked by the safety filter'}>No position</button>
                                         </>
                                     ) : (
                                         <>
-                                            <span className="text-amber-500">No box — likely to be blocked.</span>
+                                            {v46 ? <span>No box: the model decides where it goes.</span> : <span className="text-amber-500">No box — likely to be blocked.</span>}
                                             <button type="button" onClick={() => updateElement(selected.id, { bbox: [300, 300, 700, 700] })} className="ml-auto underline hover:text-foreground">Place on canvas</button>
                                         </>
                                     )}
@@ -641,7 +739,7 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                     <Section
                         icon={warnings.length ? AlertTriangle : CheckCircle2}
                         title="Check"
-                        right={warnings.length === 0 ? <span className="text-[11px] text-success font-semibold">{flux3 ? 'Ready for FLUX.3' : moss ? 'Ready for MOSS-Image' : 'Matches Ideogram 4’s format'}</span> : null}
+                        right={warnings.length === 0 ? <span className="text-[11px] text-success font-semibold">{flux3 ? 'Ready for FLUX.3' : moss ? 'Ready for MOSS-Image' : v46 ? 'Matches Ideogram 4.6’s format' : 'Matches Ideogram 4’s format'}</span> : null}
                     >
                         {warnings.length > 0 && (
                             <ul className="space-y-1">
@@ -666,9 +764,9 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
 
 // The composer's entry point in the booking form: a "Compose" button and the
 // prompt's format status, placed under the prompt box.
-export const IdeogramPromptTools = ({ value, onChange, disabled, aspectOption, label }) => {
+export const IdeogramPromptTools = ({ value, onChange, disabled, aspectOption, label, variant = 'ideogram' }) => {
     const [open, setOpen] = useState(false);
-    const status = useMemo(() => describePrompt(value), [value]);
+    const status = useMemo(() => describePrompt(value, variant), [value, variant]);
     const close = useCallback(() => setOpen(false), []);
     const tone = {
         ok: 'text-success',
@@ -692,9 +790,17 @@ export const IdeogramPromptTools = ({ value, onChange, disabled, aspectOption, l
                         {status.short}
                     </span>
                     {status.detail && <span className="block text-muted whitespace-pre-line">{status.detail}</span>}
+                    {status.cleanup && (
+                        <button type="button" disabled={disabled} onClick={() => onChange(status.cleanup)}
+                            className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border text-[11px] text-foreground hover:bg-surface disabled:opacity-40"
+                            title="Replace the prompt box's text with the JSON alone">
+                            <Eraser size={11} /> Clean up
+                        </button>
+                    )}
                 </div>
             )}
             {open && <IdeogramComposer
+                variant={variant}
                 value={value}
                 aspectOption={aspectOption}
                 label={label}
@@ -734,6 +840,13 @@ export const MossLayoutTools = ({ value, onChange, characters, onCharacters, dis
                     {status.short}
                 </span>
                 {status.detail && <span className="block text-muted whitespace-pre-line">{status.detail}</span>}
+                {status.cleanup && (
+                    <button type="button" disabled={disabled} onClick={() => onChange(status.cleanup)}
+                        className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border text-[11px] text-foreground hover:bg-surface disabled:opacity-40"
+                        title="Replace the field's text with the layout alone">
+                        <Eraser size={11} /> Clean up
+                    </button>
+                )}
             </div>
             {open && <IdeogramComposer
                 variant={variant}

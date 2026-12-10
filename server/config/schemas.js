@@ -136,10 +136,14 @@ const ExposedParameter = z.object({
     //   Create Bounding Boxes node. The booking form adds the composer in its
     //   boxes-only form (it also fills the card's `character_boxes` param);
     //   the worker sends the list compacted.
+    //   ideogram46-caption — the same caption for Ideogram 4.6, which also reads
+    //   plain text (its Magic Prompt rewrites it): the same composer and
+    //   compaction, without Ideogram 4's "blocked" warnings, which do not hold
+    //   on 4.6 (measured 2026-12-09: prose and box-less captions both render).
     //   flux3-layout — the same list of boxes, for FLUX.3 Klein's layout prompt
     //   (Flux3LayoutPrompt cites box N as <obj_N>). Composer without characters
     //   or palettes, which that node does not use; compacted the same way.
-    format: z.enum(['ideogram4-caption', 'moss-layout', 'flux3-layout']).optional(),
+    format: z.enum(['ideogram4-caption', 'ideogram46-caption', 'moss-layout', 'flux3-layout']).optional(),
     // What to do when an optional media param is left empty. The default fills a
     // neutral placeholder, which the graph must hide behind a switch; 'unlink'
     // removes the loader and every link to it, which is what an AUTOGROW
@@ -350,8 +354,12 @@ const AppConfig = z.object({
         // own lane with its own ComfyUI. Remembered so a restart — nodemon, a
         // crash, a reboot — brings the machine back serving everything it was,
         // instead of silently dropping to one model mid-class.
-        extraLaneWorkflowIds: z.array(z.string()).default([])
-    }).default({ dir: './workflows', activeWorkflowId: null, extraLaneWorkflowIds: [] }),
+        extraLaneWorkflowIds: z.array(z.string()).default([]),
+        // Cards the admin starred in the library (2026-12-10), so the library can
+        // show only those. Per machine, not per browser: the panel is opened from
+        // localhost and from the LAN address, two origins with two localStorages.
+        favorites: z.array(z.string()).default([])
+    }).default({ dir: './workflows', activeWorkflowId: null, extraLaneWorkflowIds: [], favorites: [] }),
     // Directory of sample media (images / videos / audio) used to auto-calibrate
     // workflows without any admin upload: the BenchmarkService picks a file
     // matching each exposed input's type and feeds it through a real calibration

@@ -21,6 +21,9 @@ assert.strictEqual(formatPromptValue('a cat on a sofa', 'ideogram4-caption'), 'a
 assert.strictEqual(formatPromptValue('{ "a": 1, }', 'ideogram4-caption'), '{ "a": 1, }');
 assert.strictEqual(formatPromptValue('[1, 2]', 'ideogram4-caption'), '[1, 2]');
 assert.strictEqual(formatPromptValue(42, 'ideogram4-caption'), 42);
+// Ideogram 4.6's format compacts the same way and leaves prose alone.
+assert.strictEqual(formatPromptValue(pretty, 'ideogram46-caption'), compact);
+assert.strictEqual(formatPromptValue('a cat on a sofa', 'ideogram46-caption'), 'a cat on a sofa');
 
 // Applied by the materializer to the param's node field.
 const worker = Object.create(LocalComfyUIWorker.prototype);

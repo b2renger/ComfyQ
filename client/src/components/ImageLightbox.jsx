@@ -48,6 +48,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     // Gallery tab for 3D jobs that ship both a splat and a mesh (TripoSplat).
     const [view, setView] = useState('splat'); // 'splat' | 'mesh'
     const [copied, setCopied] = useState(false); // transient "Copied!" feedback for text jobs
+    const [promptCopied, setPromptCopied] = useState(false);
     const [zoom, setZoom] = useState(false);     // full-size pan/zoom inspector (single-image jobs)
     // A single 2:1 picture can be an equirectangular panorama: offer a 360° view.
     // Both are keyed by job id so they reset when the lightbox shows another job.
@@ -296,10 +297,32 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
 
                         <div className="p-4 bg-white/5 rounded-xl border border-white/10 space-y-4">
                             <div className="space-y-1">
-                                <label className="text-[10px] text-muted uppercase font-bold tracking-wider">Prompt</label>
-                                <p className="text-sm text-slate-200 leading-relaxed italic">
-                                    {displayPrompt ? `"${displayPrompt}"` : <span className="text-muted not-italic">No prompt entered</span>}
-                                </p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <label className="text-[10px] text-muted uppercase font-bold tracking-wider">Prompt</label>
+                                    {/* The exact text, so a composed JSON caption pastes back
+                                        into a prompt box and the composer rebuilds its layout
+                                        (2026-12-10: copying the shown text took the quotes along). */}
+                                    {displayPrompt && (
+                                        <button
+                                            onClick={async () => {
+                                                const ok = await copyToClipboard(displayPrompt);
+                                                if (ok) { setPromptCopied(true); setTimeout(() => setPromptCopied(false), 1500); }
+                                            }}
+                                            title="Copy the prompt exactly as it was booked"
+                                            className="inline-flex items-center gap-1 text-[10px] text-muted hover:text-white"
+                                        >
+                                            {promptCopied ? <Check size={12} /> : <Copy size={12} />}{promptCopied ? 'Copied' : 'Copy'}
+                                        </button>
+                                    )}
+                                </div>
+                                {displayPrompt && /^\s*[{[]/.test(displayPrompt) ? (
+                                    // JSON (a composed caption, a layout): shown as written, no quotes added.
+                                    <pre className="text-xs text-slate-200 font-mono whitespace-pre-wrap break-words max-h-60 overflow-y-auto custom-scrollbar">{displayPrompt}</pre>
+                                ) : (
+                                    <p className="text-sm text-slate-200 leading-relaxed italic">
+                                        {displayPrompt ? `"${displayPrompt}"` : <span className="text-muted not-italic">No prompt entered</span>}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="grid grid-cols-2 gap-4 pt-2">

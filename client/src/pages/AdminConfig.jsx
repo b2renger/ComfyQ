@@ -21,6 +21,7 @@ import ThemeToggle from '../components/ui/ThemeToggle';
 import { SERVER_URL } from '../utils/api';
 import { diagFetch } from '../utils/diag';
 import { useComfyOpener } from '../hooks/useComfyOpener';
+import { reserveStudentTab, waitForStudentMode, STUDENT_TAB, studentUrl } from '../utils/studentTab';
 import LinkOut from '../components/ui/ExternalLink';
 
 // The admin panel's four jobs, in the order an admin needs them: what this
@@ -663,10 +664,35 @@ const AdminConfig = () => {
         }
     };
 
+    // Starred cards (config.workflows.favorites, per machine). Shown at once,
+    // then replaced by the list the server answers; put back on a refusal.
+    const [favorites, setFavorites] = useState(null);
+    const favoriteList = favorites ?? config?.workflows?.favorites ?? [];
+    const toggleFavorite = async (workflowId) => {
+        const before = favoriteList;
+        const favorite = !before.includes(workflowId);
+        setFavorites(favorite ? [...before, workflowId] : before.filter(id => id !== workflowId));
+        try {
+            const res = await fetch(`${SERVER_URL}/admin/favorites`, {
+                method: 'PUT', headers: adminHeaders(),
+                body: JSON.stringify({ workflowId, favorite })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Could not save the favourite');
+            setFavorites(data.favorites || []);
+        } catch (e) {
+            setFavorites(before);
+            showToast(e.message, 'err');
+        }
+    };
+
     const activate = async (workflowId) => {
         const id = workflowId || pickedWorkflow?.id;
         if (!id) return;
         setActivatingId(id);
+        // The student page opens in its own tab; this one stays the admin
+        // panel. Reserved now, inside the click, or a popup blocker eats it.
+        const studentTab = reserveStudentTab(id);
         try {
             const res = await fetch(`${SERVER_URL}/admin/activate-workflow`, {
                 method: 'POST', headers: adminHeaders(),
@@ -678,16 +704,27 @@ const AdminConfig = () => {
                 // Already serving: the server switched the main lane in place —
                 // no restart, the other lanes untouched, the panel stays here.
                 showToast(`Switching to “${id}” — no restart; the lanes card updates when it is ready.`);
+                studentTab.send();
                 setActivatingId(null);
                 refreshLanes();
                 setTimeout(refreshLanes, 4000);
                 setTimeout(() => { refreshLanes(); reloadConfig({ drafts: false }); }, 12000);
                 return;
             }
-            showToast(`Activating “${id}” and switching to student mode…`);
-            // Server will exit; nodemon will restart. Reload after a moment.
-            setTimeout(() => window.location.assign('/user'), 2000);
+            showToast(studentTab.blocked
+                ? `Activating “${id}” — the browser blocked the student tab; use “Student page” once it is serving.`
+                : `Activating “${id}” — the student page opens in its own tab when the server is ready…`);
+            // The server exits and nodemon restarts it in student mode. Wait
+            // for that, then send the student tab there and reload this panel
+            // in place (its state is the admin-mode server's).
+            const outcome = await waitForStudentMode();
+            if (outcome === 'student') studentTab.send();
+            else studentTab.fail(outcome === 'admin'
+                ? 'the server came back in admin mode'
+                : 'the server did not answer within six minutes');
+            window.location.reload();
         } catch (e) {
+            studentTab.release();
             showToast(e.message, 'err');
             setActivatingId(null);
         }
@@ -803,6 +840,7 @@ const AdminConfig = () => {
 
     const serveAlongside = async (workflowId) => {
         setServeAlongsideId(workflowId);
+        const studentTab = reserveStudentTab(workflowId);
         showToast('Starting a second ComfyUI for this workflow — this takes a minute…');
         try {
             const res = await fetch(`${SERVER_URL}/admin/lanes`, {
@@ -812,7 +850,9 @@ const AdminConfig = () => {
             const body = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(body.error || 'Could not start the lane');
             showToast(`Now serving “${body.lane?.name || workflowId}” in parallel on port ${body.lane?.port}.`);
+            studentTab.send();
         } catch (e) {
+            studentTab.release();
             showToast(e.message, 'err');
         } finally {
             setServeAlongsideId(null);
@@ -992,7 +1032,9 @@ const AdminConfig = () => {
                 <div className="flex items-center gap-2">
                     <ThemeToggle />
                     {config.mode === 'student' && (
-                        <Button variant="ghost" onClick={() => window.location.assign('/user')} icon={ArrowLeft}>Back to user</Button>
+                        <Button variant="ghost" icon={GraduationCap}
+                            title="Open the student page in its own tab (the same one serving opens), and keep this panel"
+                            onClick={() => window.open(studentUrl(config.workflows.activeWorkflowId), STUDENT_TAB)}>Student page</Button>
                     )}
                     {config.mode === 'student' && (
                         <Button variant="secondary" onClick={resetToAdmin} icon={Power}>Reset to admin</Button>
@@ -1106,6 +1148,8 @@ const AdminConfig = () => {
                         onCloseLane={closeLane}
                         closingLaneId={closingLaneId}
                         onSweepRunning={setSweepRunning}
+                        favorites={favoriteList}
+                        onToggleFavorite={toggleFavorite}
                     />
                     <div className="mt-6 flex items-center justify-end gap-2 flex-wrap">
                         {pickedWorkflow && <span className="text-xs text-muted mr-auto">Selected: <code>{pickedWorkflow.id}</code></span>}

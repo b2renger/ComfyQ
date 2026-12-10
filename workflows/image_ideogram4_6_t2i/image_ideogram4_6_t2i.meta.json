@@ -1,0 +1,133 @@
+{
+ "schemaVersion": 1,
+ "id": "image_ideogram4_6_t2i",
+ "name": "Ideogram 4.6 · text to image (non-commercial)",
+ "title": "Make a poster with exact words, from one sentence",
+ "summary": "Describe the poster in a sentence, with the words to print in quotes, and Ideogram 4.6 lays it out and spells every word right. Or place each element yourself with Compose visually. Non-commercial licence.",
+ "description": "Ideogram 4.6 dev (Ideogram, December 2026), run on ComfyUI's own nodes (ComfyUI 0.48): int8 model, Qwen3-VL-8B text encoder, FLUX.2 VAE, 12 steps.\n\nTwo ways to prompt it. Write plain text, and **Magic Prompt** (Qwen3-VL-8B with Ideogram's Magic Prompt LoRA) rewrites it into the detailed JSON caption the model reads; the caption it wrote comes back under the picture, so you can copy it, fix it and send it again. It takes about 2½ minutes on top of the 20 seconds of the picture itself, and it adds things: from \"a poster for a student design show called \"OPEN STUDIO\", 12–14 June\" it added an opening time, a gallery number and a school name. Or click **Compose visually** and draw a box for each piece of text and each object, the same composer as the Ideogram 4.0 card (Design a poster with exact words · Ideogram 4.0): a caption that starts with \"{\" skips Magic Prompt and is sent as written, in about 25 seconds. Measured here: every element landed in its box and every word, accents included, was spelled exactly.\n\nTurning Magic Prompt off with plain text is fast but poor: on a short prompt the title came out right and the rest of the poster filled with made-up, misspelled text. Unlike Ideogram 4.0, plain text and elements without a box did not come back as a gray \"blocked\" picture in any of our runs.\n\nSize: 2 megapixels by default (1184 × 1760 at 2:3, 1088 × 1920 at 9:16), up to 4. \"Seed\" changes the picture and, with Magic Prompt, the rewrite too.\n\nIdeogram 4.6 dev is under the Ideogram 4.6 Non-Commercial licence: class work is fine; commercial use only for a business under US$1M yearly revenue, and the licence also covers what you may do with the pictures. Experimental.",
+ "category": "t2i",
+ "tags": [
+  "ideogram",
+  "ideogram4.6",
+  "t2i",
+  "typography",
+  "poster",
+  "magic-prompt",
+  "non-commercial"
+ ],
+ "promptGuides": [
+  {
+   "label": "Ideogram 4.6 dev model card and prompting guide",
+   "url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev"
+  },
+  {
+   "label": "Ideogram 4.6 code and docs",
+   "url": "https://github.com/ideogram-oss/ideogram4.6"
+  }
+ ],
+ "thumbnail": null,
+ "author": "Ideogram (Ideogram 4.6 dev); ComfyUI template",
+ "version": "1.0.0",
+ "workflowFile": "image_ideogram4_6_t2i.api.json",
+ "apiFormat": true,
+ "experimental": true,
+ "requirements": {
+  "minVRAM": 16,
+  "models": [
+   {
+    "type": "unet",
+    "file": "ideogram_4.6_int8_convrot.safetensors",
+    "source": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+    "note": "Gated: accept the Ideogram 4.6 Non-Commercial licence on Hugging Face, then download with a token. In models/diffusion_models/."
+   },
+   {
+    "type": "clip",
+    "file": "qwen3vl_8b_int8_convrot.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+   },
+   {
+    "type": "lora",
+    "file": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+    "source": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+    "note": "The Magic Prompt LoRA for the Qwen3-VL-8B text encoder (gated, same licence). In models/loras/."
+   },
+   {
+    "type": "vae",
+    "file": "flux2-vae.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/flux2-dev",
+    "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"
+   }
+  ]
+ },
+ "estimatedDurationSec": 60,
+ "exposedParameters": [
+  {
+   "key": "prompt_5",
+   "nodeId": "5",
+   "field": "value",
+   "type": "textarea",
+   "label": "Describe the picture (put the exact words in quotes and say where they go), or lay it out with Compose visually",
+   "default": "Fashion poster. Tight waist-up beauty portrait, head turned 20 degrees to her left, chin lifted slightly, camera at chest height and slightly below the chin, face lit straight on. Narrow opaque black cat-eye sunglasses sitting high on the nose bridge, small gap at the cheek, eyes not visible. Glossy tomato-red lips slightly parted with a crisp highlight, freckles across nose and cheeks, porcelain skin with visible pores. Copper-ginger hair in loose waves falling on both shoulders, one chunky oversized gold hoop earring on the visible ear catching warm light. Wide-brim black leather hat worn high so the brow and sunglasses stay fully lit, brim tilted a few degrees, soft edge shadow on the cheek only. Flat crimson backdrop brightening to orange at the lower right; a huge ghosted serif wordmark \"IDEOGRAM\" spans behind her head at eye level, cropped hard by the left and right frame edges, only a step darker than the backdrop. Top right small cream numerals stack \"19.00\" over \"17.08\". Bottom right a thin outlined horizontal bar reads \"OPEN-WEIGHT MODEL\", directly beneath it a huge blocky condensed orange \"IDEOGRAM\" flush to the right edge with a tiny cream \"4.6\" cropped at the bottom. Barcode at the bottom left, no caption under it. A few thin white orbit ellipses and small four-point sparkles scattered sparsely. Hard warm flash key from the front right, black fill, high contrast, glossy print, heavy film grain. Ink #14110F, cream #F2EFE9, tomato #D6402C, orange #F26B1D.",
+   "required": true,
+   "order": 0,
+   "format": "ideogram46-caption"
+  },
+  {
+   "key": "magic_prompt_6",
+   "nodeId": "6",
+   "field": "value",
+   "type": "checkbox",
+   "label": "Magic Prompt: Ideogram rewrites your description into the detailed caption it reads (about 2½ minutes more). A caption from Compose visually is always sent as it is.",
+   "default": true,
+   "required": false,
+   "order": 1
+  },
+  {
+   "key": "aspect_ratio",
+   "nodeId": "16",
+   "field": "aspect_ratio",
+   "type": "select",
+   "label": "Aspect ratio",
+   "default": "2:3 (Portrait Photo)",
+   "options": [
+    "1:1 (Square)",
+    "2:3 (Portrait Photo)",
+    "3:2 (Photo)",
+    "3:4 (Portrait Standard)",
+    "4:3 (Standard)",
+    "9:16 (Portrait Widescreen)",
+    "16:9 (Widescreen)",
+    "21:9 (Ultrawide)"
+   ],
+   "required": false,
+   "order": 2
+  },
+  {
+   "key": "megapixels",
+   "nodeId": "16",
+   "field": "megapixels",
+   "type": "number",
+   "label": "Size in megapixels (2 = 1184 × 1760 at 2:3)",
+   "default": 2,
+   "min": 1,
+   "max": 4,
+   "step": 0.5,
+   "required": false,
+   "order": 3
+  },
+  {
+   "key": "seed_20",
+   "nodeId": "20",
+   "field": "value",
+   "type": "number",
+   "label": "Seed (each seed gives another picture and another rewrite)",
+   "default": 42,
+   "min": 0,
+   "max": 2147483647,
+   "step": 1,
+   "required": false,
+   "order": 4
+  }
+ ]
+}

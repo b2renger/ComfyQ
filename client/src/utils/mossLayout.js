@@ -13,7 +13,7 @@
 // valid 'bbox'" otherwise. An empty layout is an empty string, and the layout
 // node then passes the prompt through unchanged.
 
-import { normalizeHex, newElement, MAX_ELEMENT_COLORS } from './ideogramCaption.js';
+import { normalizeHex, newElement, MAX_ELEMENT_COLORS, recoverJson } from './ideogramCaption.js';
 
 const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
 const clampCoord = (n) => Math.max(0, Math.min(1000, Math.round(Number(n) || 0)));
@@ -25,15 +25,20 @@ export const parseCharacters = (text) => new Set((String(text || '').match(/\d+/
 export const readLayout = (text) => {
     const raw = String(text ?? '').trim();
     if (!raw) return { kind: 'empty', elements: [] };
-    let value;
-    try { value = JSON.parse(raw); } catch (e) { return { kind: 'broken', error: e.message }; }
     // Accept a bare list, {elements: […]}, or a whole Ideogram caption.
-    const list = Array.isArray(value) ? value
+    const listOf = (value) => (Array.isArray(value) ? value
         : Array.isArray(value?.elements) ? value.elements
         : Array.isArray(value?.compositional_deconstruction?.elements) ? value.compositional_deconstruction.elements
-        : null;
-    if (!list) return { kind: 'other', error: 'expected a list of boxes' };
-    return { kind: 'list', elements: list };
+        : null);
+    let value;
+    let error = '';
+    try { value = JSON.parse(raw); } catch (e) { error = e.message; }
+    const list = error ? null : listOf(value);
+    if (list) return { kind: 'list', elements: list, value };
+    // Pasted with something around it (quotes, a fence, escaping): see recoverJson.
+    const rec = recoverJson(raw, v => !!listOf(v));
+    if (rec) return { kind: 'list', elements: listOf(rec.value), value: rec.value, recovered: rec.fix };
+    return error ? { kind: 'broken', error } : { kind: 'other', error: 'expected a list of boxes' };
 };
 
 // Raw elements (+ the character numbers) → the composer's element model.
@@ -93,6 +98,13 @@ export const describeLayout = (text) => {
     if (r.kind === 'empty') return { level: 'none', short: 'No layout — the prompt is used on its own' };
     if (r.kind === 'broken') return { level: 'error', short: 'Not valid JSON', detail: `${r.error}. The job would fail — open the composer, or clear the field.` };
     if (r.kind === 'other') return { level: 'error', short: 'Not a layout', detail: 'The field must hold a list of boxes. Open the composer to draw them.' };
+    if (r.recovered) {
+        return {
+            level: 'error', short: `Pasted with ${r.recovered}`,
+            detail: 'The job would fail on it as it is. Clean up keeps the layout alone (the composer reads it too).',
+            cleanup: JSON.stringify(r.value, null, 2),
+        };
+    }
     const warnings = checkLayout(r.elements);
     const n = r.elements.length;
     if (!warnings.length) return { level: 'ok', short: `${n} box${n === 1 ? '' : 'es'} ✓` };
