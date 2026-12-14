@@ -29,21 +29,21 @@
   "models": [
    {
     "type": "other",
-    "file": "BLIP-3D (a folder in models/blip3d: ss_ema, shape_ema and tex_ema, 20 GB)",
+    "file": "blip3d/BLIP-3D",
     "source": "https://huggingface.co/weikaih/BLIP-3D",
-    "note": "The three flows of BLIP-3D (Salesforce AI Research, CC BY-NC 4.0), downloaded whole into models/blip3d/BLIP-3D/. Read by our node pack github.com/b2renger/ComfyUI-BLIP-3D (pinned at 4db3283), installed separately."
+    "note": "A folder: ss_ema, shape_ema and tex_ema, 20 GB. The three flows of BLIP-3D (Salesforce AI Research, CC BY-NC 4.0), downloaded whole into models/blip3d/BLIP-3D/. Read by our node pack github.com/b2renger/ComfyUI-BLIP-3D (pinned at 4db3283), installed separately."
    },
    {
     "type": "other",
-    "file": "Qwen3-VL-2B-Instruct (a folder in models/blip3d, 4.3 GB)",
+    "file": "blip3d/Qwen3-VL-2B-Instruct",
     "source": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct",
-    "note": "At revision 89644892, the one BLIP-3D was trained against, in models/blip3d/Qwen3-VL-2B-Instruct/."
+    "note": "A folder, 4.3 GB. At revision 89644892, the one BLIP-3D was trained against, in models/blip3d/Qwen3-VL-2B-Instruct/."
    },
    {
     "type": "other",
-    "file": "dinov3-vitl16-pretrain-lvd1689m (a folder in models/facebook, 1.2 GB)",
+    "file": "facebook/dinov3-vitl16-pretrain-lvd1689m",
     "source": "https://huggingface.co/camenduru/dinov3-vitl16-pretrain-lvd1689m",
-    "note": "DINOv3 ViT-L/16, shared with the ComfyUI-Trellis2 pack, in models/facebook/dinov3-vitl16-pretrain-lvd1689m/."
+    "note": "A folder, 1.2 GB. DINOv3 ViT-L/16, shared with the ComfyUI-Trellis2 pack, in models/facebook/dinov3-vitl16-pretrain-lvd1689m/."
    },
    {
     "type": "other",

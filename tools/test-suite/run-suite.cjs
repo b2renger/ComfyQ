@@ -76,6 +76,18 @@ registry.discover();
 const suite = loadSuite(suiteArg, registry);
 const check = validateSuite(suite, registry);
 
+// ★ A speciality suite has its own report (server/data/specialities/<key>), where
+// its chained inputs come from and where seed_examples --speciality reads. Run
+// without --data-dir, it read the LIBRARY's report, found none of its earlier
+// results, skipped, and published its header over the library's report
+// (2026-12-14). Refuse before anything runs; --check reads no report.
+const specialityKey = /^speciality-([a-z][a-z-]*)$/.exec(suite.name || '')?.[1];
+if (specialityKey && !value('--data-dir') && !flag('--check')) {
+    console.error(`${suite.name} has its own report: add --data-dir server/data/specialities/${specialityKey} `
+        + '(or another folder for an experiment). Nothing was run.');
+    process.exit(1);
+}
+
 console.log(`suite      ${suite.name} — ${suite.runs.length} runs (${path.relative(REPO, suite.file)})`);
 for (const w of check.warnings) console.log(`  warning  ${w}`);
 for (const e of check.errors) console.log(`  ERROR    ${e}`);

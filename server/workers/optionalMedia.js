@@ -70,6 +70,13 @@ function fillOptionalImages({ exposedParameters = [], paramValues = {}, placehol
 // empty, every link pointing at its loader node is deleted, and the loader —
 // now feeding nothing — is dropped from the prompt.
 //
+// `unlinkWith: [nodeId, …]` names nodes that only make sense with that picture
+// and go with it, links included: a view's own background removal
+// (Direct3D-V3's left/back/right views). Left in the graph, such a node has
+// lost its required image and ComfyUI refuses the whole prompt. Named in the
+// meta rather than guessed: a node that loses a link may well be the consumer
+// whose input is optional, which must stay.
+//
 // Returns a NEW graph; the caller's is untouched.
 function unlinkEmptyMedia({ apiWorkflow, exposedParameters = [], paramValues = {} }) {
     const targets = exposedParameters.filter(p =>
@@ -78,15 +85,19 @@ function unlinkEmptyMedia({ apiWorkflow, exposedParameters = [], paramValues = {
 
     const wf = JSON.parse(JSON.stringify(apiWorkflow));
     const unlinked = [];
-    for (const p of targets) {
-        const nodeId = String(p.nodeId);
-        if (!wf[nodeId]) continue;
+    const drop = (nodeId) => {
+        if (!wf[nodeId]) return false;
         for (const node of Object.values(wf)) {
             for (const [field, value] of Object.entries(node.inputs || {})) {
                 if (Array.isArray(value) && String(value[0]) === nodeId) delete node.inputs[field];
             }
         }
         delete wf[nodeId];
+        return true;
+    };
+    for (const p of targets) {
+        if (!drop(String(p.nodeId))) continue;
+        for (const id of p.unlinkWith || []) drop(String(id));
         unlinked.push(p.key);
     }
     return { workflow: wf, unlinked };

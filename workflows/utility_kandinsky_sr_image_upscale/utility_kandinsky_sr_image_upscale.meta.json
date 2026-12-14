@@ -25,10 +25,10 @@
     "models": [
       {
         "type": "other",
-        "file": "Kandinsky-ImageSR-2.0 (a folder in models/kandinsky_sr: transformer in 3 shards, 9.6 GB, and the FLUX.1 VAE, 160 MB)",
+        "file": "kandinsky_sr/Kandinsky-ImageSR-2.0",
         "auto": true,
         "source": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
-        "note": "Downloaded by the FL Kandinsky SR Model Loader on first run, at revision 7d5b5ed, into models/kandinsky_sr/Kandinsky-ImageSR-2.0/. Needs the ComfyUI-FL-KandinskySR node pack (github.com/filliptm/ComfyUI-FL-KandinskySR), installed separately."
+        "note": "A folder: the transformer in 3 shards, 9.6 GB, and the FLUX.1 VAE, 160 MB. Downloaded by the FL Kandinsky SR Model Loader on first run, at revision 7d5b5ed, into models/kandinsky_sr/Kandinsky-ImageSR-2.0/. Needs the ComfyUI-FL-KandinskySR node pack (github.com/filliptm/ComfyUI-FL-KandinskySR), installed separately."
       }
     ]
   },

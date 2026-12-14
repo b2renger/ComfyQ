@@ -20,7 +20,7 @@ So **ID-V2V now runs on a stock ComfyUI**, and everything below that treats the 
 standing requirement is history. What changed in consequence:
 
 - The two bundles — [video_edit_wan_idv2v_restyle_compare](../workflows/video_edit_wan_idv2v_restyle_compare/)
-  and [video_edit_wan_idv2v_restyle_hires](../workflows/video_edit_wan_idv2v_restyle_hires/) —
+  and `video_edit_wan_idv2v_restyle_hires` (deleted 2026-12-11: it lost the GPU in three full test runs; see PROJECT-HISTORY) —
   **exist and work.** The 2026-10-07 library sweep ran both clean: 81 frames at 24 fps,
   960×640 in 88 s and 960×960 in 188 s, which matches the estimates below almost exactly.
 - The **`requires-idv2v-patch` tag has been removed from both metas.** Any rig on ComfyUI

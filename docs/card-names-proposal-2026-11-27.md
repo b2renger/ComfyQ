@@ -149,7 +149,7 @@ All of these come with sound; the one silent video card says so.
 | video_edit_minimax_h3_style_transfer · MiniMax H3 Style Transfer | Restyle a video from a style picture | Restyle a video from a style picture ⇄ | a video, a style picture, words |
 | video_edit_ltx2_5_restyle_iclora · LTX 2.5 ReStyle IC-LoRA | Repaint a video after a style picture, sharper | Restyle a video from a style picture — 2× size ⇄ | a video, a style picture, words |
 | video_edit_ltx2_3_restyle_iclora · LTX 2.3 ReStyle IC-LoRA | Repaint a video after a style picture | Restyle a video from a style picture ⇄ | a video, a style picture, words |
-| video_edit_wan_idv2v_restyle_hires · Wan 2.1 ID-V2V | Restyle a video from one frame | Restyle a video from its repainted first frame | a video, its first frame repainted |
+| ~~video_edit_wan_idv2v_restyle_hires~~ (deleted 2026-12-11) · Wan 2.1 ID-V2V | Restyle a video from one frame | Restyle a video from its repainted first frame | a video, its first frame repainted |
 | video_edit_wan_idv2v_restyle_compare · Wan 2.1 ID-V2V | Test a restyle side by side | Restyle a video from its repainted first frame — side-by-side test | a video, its first frame repainted |
 | video_edit_ltx2_5_layout_to_render · LTX 2.5 Layout to Render ★ | Turn a 3D layout animation into a finished shot | Render a grey 3D animation from a look picture ⇄ | a grey 3D animation, its first frame as it should look, words |
 | video_edit_ltx2_3_3dreal_vid2vid · LTX 2.3 3DReal ★ | Turn a rough 3D render photoreal | Render a grey 3D animation from a look picture ⇄ | a grey 3D animation, its first frame as it should look, words |

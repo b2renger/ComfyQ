@@ -133,7 +133,7 @@ V2 = {
 
 # video restyle from a style picture
 R_CARDS = ['video_edit_ltx2_3_restyle_iclora', 'video_edit_ltx2_5_restyle_iclora',
-           'video_edit_minimax_h3_style_transfer', 'video_edit_wan_idv2v_restyle_hires']
+           'video_edit_minimax_h3_style_transfer']
 RESTYLES = [
     ('r1', 'Crayon drawing', 'file:idv2v_demo_source.mp4', 'file:naive_drawing.png',
      "children's crayon drawing style: flat bright colours, thick uneven outlines, no shading, simple shapes",
@@ -225,25 +225,20 @@ for tid, title, src, query, gt, look in SEGS:
         test['runs'][c] = {'run': rid}
     tests.append(test)
 
-# 5. video restyle from a style picture (Wan ID-V2V is given the first frame restyled after the same picture)
+# 5. video restyle from a style picture (the Wan ID-V2V card, given a first frame repainted by FLUX.2 Klein,
+#    was in this group until it was deleted on 2026-12-11)
 G = 'Restyle a video after a style picture'
 for tid, title, video, style, words, look in RESTYLES:
-    frame = row(f'image_edit_flux2_klein_9b_image_edit_ref@qa-{tid}-frame', 'image_edit_flux2_klein_9b_image_edit_ref',
-                f'5 {G}', 'The first frame for the ID-V2V card, repainted after the style picture.',
-                prompt=f'Repaint the first picture in the style of the second picture, {words}. Keep the person, the pose and the layout of the first picture.',
-                image=f'{video.split(" | ")[0]} | frame(0)' + (' | scale(0.25)' if 'vscale' in video else ''), image2=style, seed='42')
     test = {'group': G, 'id': tid, 'title': title, 'look': look, 'input': video, 'style': style,
             'score': {'kind': 'restyle'}, 'runs': {}}
     for c in R_CARDS:
         rid = f'{c}@qa-{tid}'
         if c == 'video_edit_minimax_h3_style_transfer':
             p = f'Re-render this video in the style of <Picture 1>: {words}.'
-        elif c == 'video_edit_wan_idv2v_restyle_hires':
-            p = f'A young woman dancing, rendered in {words}.'
         else:
             p = f'Make it {words}.'
         row(rid, c, f'5 {G}', look, prompt=p, video=video,
-            image=frame if c == 'video_edit_wan_idv2v_restyle_hires' else style, seed='42')
+            image=style, seed='42')
         test['runs'][c] = {'run': rid}
     tests.append(test)
 

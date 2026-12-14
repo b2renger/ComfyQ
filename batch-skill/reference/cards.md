@@ -11,7 +11,21 @@ columns work on every card. Inputs take a row id, `file:`, `folder:`, `job:` or 
 
 A storyboard (.md) uses only the six cards named in [workflows.md](workflows.md).
 
-## 3D (`3d`, 9)
+## 3D (`3d`, 10)
+
+### `3d_direct3d_v3_mesh_refine`
+
+**Add fine detail to a rough 3D model** · model: **Direct3D-V3 1.0 — refine a rough 3D model from one picture** · makes **model3d** · experimental
+
+Give it a rough 3D model and a picture of the object, and get the same model back with a cleaner, more detailed surface: folds, edges, small holes. Add pictures of its sides and back for the parts the front cannot see. Shape only, no colour. About 2 to 8 minutes, longer for a bulky object.
+
+> Direct3D-V3 (Comfy-Org's int8 repack of version 1.0, MIT licence) on ComfyUI's built-in nodes. Your model and picture go through three passes at 512, 1024 and 1536 (15 steps each, with a stronger guidance in the middle of each pass), and the surface is then rebuilt and reduced to the size you pick. You get a GLB of the shape alone, with no colour and no UV map: to paint it, prepare it with *Prepare a 3D model for texturing · UV unwrap & bake AO*, then *Paint a 3D model from a picture · UltraTex*. The model is the starting shape: a mesh from *Turn a picture into textured 3D in seconds · BLIP-3D* or *Turn a picture into textured 3D · Pixal3D / TRELLIS.2*, a scan, or your own blockout. Its front is the side facing +Z (the front these cards and a Blender OBJ or GLB export give). The picture must show that front: say whether it is straight on or turned three-quarters, and the card turns the model to match the picture before refining it, then turns the result back. A grey clay render or a normal map of the object gives the most detail; detail that exists only as colour in a photo (a printed pattern, a painted line) is mostly lost. Up to three more pictures help the surfaces the front cannot see: its left side, its back and its right side, each seen square on, at the same distance and in the same light as the front. They only make sense with a straight-on front picture, because they are read at right angles to it. On a character that *Turn a picture into textured 3D in seconds · BLIP-3D* built from a turnaround sheet, refining from the front alone turned the back of her rucksack into a flat panel with a blob for a handle; with her side (and its mirror image as the other side) and her back added, it has its handle loop, a rounded flap, seams and the curve of the zip, and her laces became loops. Every picture has its background removed. On the template's frog knight (a coarse, faceted mesh and a straight-on clay render) the facets became a smooth surface with folds and a fine grain in the scarf, the lips, the holes in the belt and the pouch. On the cane chair of *Turn a picture into textured 3D in seconds · BLIP-3D* with its own photo (turned three-quarters, its front towards the left), the wood came out cleaner with crisper edges and the cane of the back became a finer weave, but see-through detail like this is fragile: with the photo as WebP the middle of the back closed into a woven relief, open only towards one side, and the same photo saved as PNG (colours differing by about 1 in 255 once ComfyUI decodes them) gave an open weave across the whole back. The seat, seen almost edge-on in the photo, came out as a solid panel both times, and refined without saying how the chair sits in the photo the back came out solid. Experimental.
+
+Columns: `image` Picture of the object (a clay render or normal map gives the most detail) (image, required) · `image2` Optional: its left side, seen square on (the side on your right as you face it). Only with a straight-on picture above, at the same distance and in the same light (image, optional) · `image3` Optional: its back, seen square on. Only with a straight-on picture above, at the same distance and in the same light (image, optional) · `image4` Optional: its right side, seen square on (the side on your left as you face it). Only with a straight-on picture above, at the same distance and in the same light (image, optional) · `model3d` Rough 3D model to refine (GLB, GLTF or OBJ) (model3d, required)
+
+Settings (a column named by the key; empty keeps the default):
+  - `rotatemesh_angle_y_30` How the object sits in the picture — one of: 0, -45, 45; default 0
+  - `decimatemesh_target_face_count_21` Size of the result — one of: 500000, 2000000, 200000; default 500000
 
 ### `3d_blip3d_text_to_model`
 
@@ -814,7 +828,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a picture and say what to change; Ideogram 4.6 changes only that and puts back every pixel you did not ask to change. Add up to two more pictures to take an object or a look from. Non-commercial licence.
 
-> Ideogram 4.6 dev (Ideogram, December 2026) image editing, run on ComfyUI's own nodes (ComfyUI 0.48): int8 model, Qwen3-VL-8B text encoder, FLUX.2 VAE, 12 steps. About a minute per edit. **Magic Prompt** (on by default) looks at your pictures and turns your request into the edit instructions the model was trained on: what changes, what stays the same, in which picture. They come back as text under the result. Say what must not move ("keep her face and the background unchanged"), put words to write in quotes, and refer to the extra pictures as "image 2" and "image 3" ("the jacket from image 2"). **Snapback** (on by default) then compares the result with your picture and puts back every pixel the edit did not really change, so faces, text and backgrounds do not drift, even over several edits in a row. Turn it off for a change of the whole picture (a season, a style), where it can undo part of a subtle change. Measured here: a banner reading "OPEN STUDIO 2027" was hung on a school atrium wall, spelled right, with the rest of the photo identical; ski goggles from a second picture replaced a woman's glasses with her face untouched; a road at sunset became a snowy evening with the road and the hills where they were. The result keeps your picture's size (up to the upload limit). Ideogram 4.6 dev is under the Ideogram 4.6 Non-Commercial licence: class work is fine; commercial use only for a business under US$1M yearly revenue, and the licence also covers what you may do with the pictures. Experimental.
+> Ideogram 4.6 dev (Ideogram, December 2026) image editing, run on ComfyUI's own nodes (ComfyUI 0.48): int8 model, Qwen3-VL-8B text encoder, FLUX.2 VAE, 12 steps. About a minute per edit. **Magic Prompt** (on by default) looks at your pictures and turns your request into the edit instructions the model was trained on: what changes, what stays the same, in which picture. They come back as text under the result. Say what must not move ("keep her face and the background unchanged"), put words to write in quotes, and refer to the extra pictures as "image 2" and "image 3" ("the jacket from image 2"). **Snapback** (on by default) then compares the result with your picture and puts back every pixel the edit did not really change, so faces, text and backgrounds do not drift, even over several edits in a row. Turn it off for a change of the whole picture (a season, a style), where it can undo part of a subtle change. Measured here: a banner reading "OPEN STUDIO 2027" was hung on a school atrium wall, spelled right, with the rest of the photo identical; ski goggles from a second picture replaced a woman's glasses with her face untouched; a road at sunset became a snowy evening with the road and the hills where they were. With Snapback on, the result keeps your picture's size (up to the upload limit); with it off, the size is rounded to a multiple of 32 pixels (1152 × 864 for a 1170 × 878 photo). Ideogram 4.6 dev is under the Ideogram 4.6 Non-Commercial licence: class work is fine; commercial use only for a business under US$1M yearly revenue, and the licence also covers what you may do with the pictures. Experimental.
 
 Prompting: [Ideogram 4.6 dev model card and prompting guide](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) · [Ideogram 4.6 code and docs](https://github.com/ideogram-oss/ideogram4.6)
 
@@ -1508,7 +1522,7 @@ Settings (a column named by the key; empty keeps the default):
   - `resolutionselector_megapixels_13` Size in megapixels (1 = 1024×1024, 4 = native 2K) — 0.25…4, step 0.25; default 1
   - `ksampler_steps_459_458` Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower) — 10…50, step 1; default 20
 
-## Editing a video (`video-edit`, 20)
+## Editing a video (`video-edit`, 19)
 
 ### `video_edit_bernini_r_video_editing`
 
@@ -1764,22 +1778,6 @@ Settings (a column named by the key; empty keeps the default):
   - `primitivefloat_value_30` Duration (seconds from the start of the clip) — 2…8, step 1; default 5
   - `resizeimagemasknode_resize_type_megapixels_4` Size (megapixels; 0.5 is about 960×544) — 0.3…0.9, step 0.1; default 0.5
 
-### `video_edit_wan_idv2v_restyle_hires`
-
-**Restyle a video from one frame** · model: **Wan 2.1 ID-V2V — restyle a video from one keyframe** · makes **video**
-
-Repaint the first frame of your clip in any style, upload both, and get the whole clip back in that style at a larger size, with the same faces and movements. Use it for the final version once the side-by-side card, "Test a restyle side by side" (Wan 2.1 ID-V2V), has shown the look works.
-
-> Restyle a video while the people in it keep their face, expression and movement. Upload your source video and a stylized keyframe — the first frame of that same video, repainted in the look you want (make it with an image-edit workflow such as Flux Klein or Qwen Image-Edit, keeping the same framing). The whole clip is re-rendered in the keyframe's style and lighting. Add a short prompt describing what happens in the clip. Only the first 81 frames are used (about 3.4 s, read at 24 fps), so trim your video to the moment you want and make sure it is at least that long. The result has no sound. Width and height MUST match your video's shape, otherwise the picture gets cropped and the style transfer becomes much weaker: square 960×960, landscape 1280×704, portrait 704×1280 — or for a faster test 640×640, 832×480, 480×832. Bigger sizes look cleaner but take longer. Change the seed to re-roll. A run takes about 3 minutes at 960×960 (under 1½ minutes at 640×640).
-
-Prompting: [ID-V2V — restyle a video from one frame](https://github.com/Eyeline-Labs/ID-V2V)
-
-Columns: `prompt` (Prompt (describe what happens in the clip)) · `seed` · `image` Stylized keyframe (your video's first frame, repainted in the new style) (image, required) · `video` Source video (the first ~3.4 s / 81 frames are used) (video, required)
-
-Settings (a column named by the key; empty keeps the default):
-  - `primitiveint_value_245` Width (must match your video's shape) — 480…1280, step 16; default 960
-  - `primitiveint_value_246` Height — 480…1280, step 16; default 960
-
 ### `video_edit_ltx2_5_iclora_union_control`
 
 **Restyle a video, keep its layout** · model: **LTX 2.5 IC-LoRA — video to video (depth control + audio)** · makes **video**
@@ -1843,7 +1841,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Repaint the first frame of your clip in any style (with an image-editing card), upload both, and the whole clip is redrawn in that style while faces and movements stay. This version shows your painted frame and the original beside the result — the quick way to try a look.
 
-> Restyle a video while the people in it keep their face, expression and movement. Upload your source video and a stylized keyframe — the first frame of that same video, repainted in the look you want (make it with an image-edit workflow such as Flux Klein or Qwen Image-Edit, keeping the same framing). The whole clip is re-rendered in the keyframe's style and lighting. Add a short prompt describing what happens in the clip. Only the first 81 frames are used (about 3.4 s, read at 24 fps), so trim your video to the moment you want and make sure it is at least that long. The result has no sound. Width and height MUST match your video's shape, otherwise the picture gets cropped and the style transfer becomes much weaker: square 960×960, landscape 1280×704, portrait 704×1280 — or for a faster test 640×640, 832×480, 480×832. Bigger sizes look cleaner but take longer. Change the seed to re-roll. This version outputs a comparison video: the restyled result on the right, and a narrower column on the left with your keyframe above the original clip — the quickest way to check the style took and the faces survived (about 1½ minutes at 640×640). For a clean final video, use the "restyle a video from one keyframe" workflow.
+> Restyle a video while the people in it keep their face, expression and movement. Upload your source video and a stylized keyframe — the first frame of that same video, repainted in the look you want (make it with an image-edit workflow such as Flux Klein or Qwen Image-Edit, keeping the same framing). The whole clip is re-rendered in the keyframe's style and lighting. Add a short prompt describing what happens in the clip. Only the first 81 frames are used (about 3.4 s, read at 24 fps), so trim your video to the moment you want and make sure it is at least that long. The result has no sound. Width and height MUST match your video's shape, otherwise the picture gets cropped and the style transfer becomes much weaker: square 960×960, landscape 1280×704, portrait 704×1280 — or for a faster test 640×640, 832×480, 480×832. Bigger sizes look cleaner but take longer. Change the seed to re-roll. This version outputs a comparison video: the restyled result on the right, and a narrower column on the left with your keyframe above the original clip — the quickest way to check the style took and the faces survived (about 1½ minutes at 640×640). The result is always this comparison view: to keep the restyled clip alone, crop its right-hand part.
 
 Prompting: [ID-V2V — restyle a video from one frame](https://github.com/Eyeline-Labs/ID-V2V)
 

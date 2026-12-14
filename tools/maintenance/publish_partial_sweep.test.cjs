@@ -54,6 +54,16 @@ check('a row for a workflow deleted since is not carried', () => {
     assert.strictEqual(ids(r), 'a,b');
 });
 
+// 2026-12-11: rows are keyed <card>@<variant> for variant runs, and the
+// deleted-workflow check compared that whole id with the card folders, so
+// rescuing the second part of a suite run dropped nine clean variant rows of
+// the first part as if their cards had been deleted.
+check('a variant row (<card>@<variant>) of a card still here is carried; one of a deleted card is not', () => {
+    const prev = { results: [row('a'), row('a@v'), row('gone@v')] };
+    const r = buildReport({ lines: jsonl({ bundles: 2, ids: ['b', 'b@w'] }, ['b', 'b@w']), prev, libraryIds: LIB, jsonlName: 'x.jsonl', summarize });
+    assert.strictEqual(ids(r), 'a,a@v,b,b@w');
+});
+
 check('the fresh row wins over the published one for the same bundle', () => {
     const prev = { results: [{ ...row('a'), ok: false }] };
     const r = buildReport({ lines: jsonl({ bundles: 1 }, ['a']), prev, libraryIds: LIB, jsonlName: 'x.jsonl', summarize });

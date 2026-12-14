@@ -132,6 +132,42 @@ test('the caller\'s graph is not mutated', () => {
     assert.ok(g['2'] && g['3'], 'the original graph still has every loader');
 });
 
+// Direct3D-V3's extra views each pass through their own background removal.
+// The loader alone leaving would strand that node without its required image,
+// and ComfyUI refuses the whole prompt: `unlinkWith` takes it out too, and its
+// link into the conditioning's optional mask input.
+const viewGraph = () => ({
+    '1': { class_type: 'LoadImage', inputs: { image: 'front.png' } },
+    '2': { class_type: 'LoadBackgroundRemovalModel', inputs: {} },
+    '40': { class_type: 'LoadImage', inputs: { image: 'left.png' } },
+    '41': { class_type: 'RemoveBackground', inputs: { image: ['40', 0], bg_removal_model: ['2', 0] } },
+    '10': { class_type: 'Direct3DV3Conditioning', inputs: { front_image: ['1', 0], left_image: ['40', 0], left_mask: ['41', 0] } },
+});
+const viewParams = [
+    { key: 'left', nodeId: '40', field: 'image', type: 'image', required: false, whenEmpty: 'unlink', unlinkWith: ['41'] },
+];
+
+test('unlinkWith takes the view\'s own nodes out with its loader', () => {
+    const r = unlinkEmptyMedia({ apiWorkflow: viewGraph(), exposedParameters: viewParams, paramValues: {} });
+    assert.strictEqual(r.workflow['40'], undefined);
+    assert.strictEqual(r.workflow['41'], undefined, 'the background removal goes too');
+    assert.ok(r.workflow['2'], 'the shared model loader stays');
+    assert.deepStrictEqual(Object.keys(r.workflow['10'].inputs), ['front_image']);
+    assert.deepStrictEqual(r.unlinked, ['left']);
+});
+
+test('a filled view keeps its unlinkWith nodes', () => {
+    const r = unlinkEmptyMedia({ apiWorkflow: viewGraph(), exposedParameters: viewParams, paramValues: { left: 'l.png' } });
+    assert.ok(r.workflow['41']);
+    assert.deepStrictEqual(r.workflow['10'].inputs.left_mask, ['41', 0]);
+});
+
+test('unlinkWith survives the meta schema', () => {
+    const { ExposedParameter } = require('../config/schemas');
+    const parsed = ExposedParameter.parse({ ...viewParams[0], label: 'Left' });
+    assert.deepStrictEqual(parsed.unlinkWith, ['41']);
+});
+
 test('nothing to unlink returns the same graph object', () => {
     const g = refGraph();
     const r = unlinkEmptyMedia({ apiWorkflow: g, exposedParameters: refParams, paramValues: { img2: 'a', img3: 'b' } });

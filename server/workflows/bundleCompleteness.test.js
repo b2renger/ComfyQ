@@ -161,6 +161,35 @@ test('every declared model says where it comes from', () => {
         + '       node tools/model-provenance/harvest.cjs --write');
 });
 
+// ★ A declared model that is not a weight file but contains "/" is read by the
+// model usage scan (modelUsage.js, repoClaims) as a FOLDER path, and every file
+// under that folder counts as used by the bundle. A sentence there ("Kandinsky-
+// ImageSR-2.0 (a folder in models/kandinsky_sr: …)") is taken as a path too,
+// matches nothing, and the folder's weights read as unused: 9.6 GB of the
+// Kandinsky upscaler was offered for deletion on 2026-12-11. Write the folder as
+// a path under models/ ("kandinsky_sr/Kandinsky-ImageSR-2.0") and the prose in
+// `note`. A file the bundle does not name at all (auto-downloaded, no "/") is
+// not a claim and is left alone.
+const WEIGHT_FILE = /\.(safetensors|sft|ckpt|pt|pth|bin|gguf|onnx|pkl|npz)$/i;
+test('a declared model folder is a path the usage scan can claim', () => {
+    const bad = [];
+    for (const id of ids) {
+        const meta = readMetaFile(id);
+        for (const m of (meta?.requirements?.models || [])) {
+            const f = String(m.file || '').split('\\').join('/');
+            if (!f.includes('/') || WEIGHT_FILE.test(f)) continue;
+            if (/\s|[(),:]/.test(f)) bad.push(`${id} -> ${f}`);
+        }
+    }
+    assert.deepStrictEqual(bad, [],
+        `a folder must be written as a path relative to models/, without prose:\n       ${bad.join('\n       ')}\n`);
+});
+
+function readMetaFile(id) {
+    const mp = path.join(WORKFLOWS, id, `${id}.meta.json`);
+    return fs.existsSync(mp) ? JSON.parse(fs.readFileSync(mp, 'utf8')) : null;
+}
+
 const readMeta = (id) => {
     const mp = path.join(WORKFLOWS, id, `${id}.meta.json`);
     return fs.existsSync(mp) ? JSON.parse(fs.readFileSync(mp, 'utf8')) : null;
@@ -172,7 +201,7 @@ const readMeta = (id) => {
 // times a different job, a dangling preset value is dropped. Found 2026-11-05
 // when the meta editor's save renamed 186 hand-written keys in 31 bundles. A
 // renamed key must fail here rather than quietly switch a feature off.
-// linkedValues / whenEmptySet name graph nodes instead; a renumbered node
+// linkedValues / whenEmptySet / unlinkWith name graph nodes instead; a renumbered node
 // leaves them writing into nothing, so those ids are checked against the
 // api.json the same way.
 test('every key a meta refers to names one of its own exposed parameters', () => {
@@ -190,6 +219,9 @@ test('every key a meta refers to names one of its own exposed parameters', () =>
                 for (const l of list || []) {
                     if (!(l.nodeId in api)) dangling.push(`${id}: ${p.key}.${what} node "${l.nodeId}" (not in api.json)`);
                 }
+            }
+            for (const n of p.unlinkWith || []) {
+                if (!(n in api)) dangling.push(`${id}: ${p.key}.unlinkWith node "${n}" (not in api.json)`);
             }
         }
         for (const k of Object.keys(meta.warmupParams || {})) {

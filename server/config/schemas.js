@@ -150,6 +150,10 @@ const ExposedParameter = z.object({
     // reference slot (Qwen 2.1's images.image_N) needs — a placeholder there
     // would be used as a reference picture and change the result.
     whenEmpty: z.enum(['placeholder', 'unlink']).optional(),
+    // With 'unlink': nodes that go out of the graph with the loader, links
+    // included, because they only process that picture (a view's own
+    // background removal) and would be left without their required input.
+    unlinkWith: z.array(z.string().min(1)).optional(),
     // Node fields to set when this param is left EMPTY, so the graph can take
     // its other branch by itself instead of making the student flip a toggle
     // whose effect they cannot see. Measured case: the Qwen 2.1 edit with no

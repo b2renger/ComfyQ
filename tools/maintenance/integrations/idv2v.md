@@ -159,6 +159,8 @@ of 16.
 
 It is one now, twice: `workflows/video_edit_wan_idv2v_restyle_compare` and
 `workflows/video_edit_wan_idv2v_restyle_hires`, both run on a stock ComfyUI v0.38.0 or later.
+(2026-12-11: the hires bundle was deleted after it lost the GPU in three full test runs; the
+comparison card is the only one left. See PROJECT-HISTORY.)
 
 - The graph exports cleanly to API format — the width/height sources were deliberately built as
   real `PrimitiveInt` nodes rather than the frontend-only `PrimitiveNode`.

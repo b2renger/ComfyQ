@@ -68,7 +68,10 @@ function buildReport({ lines, prev, libraryIds, jsonlName, summarize }) {
             + 'every published row it did not redo is kept';
     }
     // A workflow deleted since has no row worth carrying (same rule as the server).
-    const carriedRows = prevRows.filter(r => !freshIds.has(r.id) && library.has(r.id) && keep(r));
+    // A variant run's row is keyed `<card>@<variant>`: judge it by its card, as
+    // LibrarySweep._merged does (`variantOf`, else the id before the '@').
+    const cardOf = (r) => r.variantOf || String(r.id).split('@')[0];
+    const carriedRows = prevRows.filter(r => !freshIds.has(r.id) && library.has(cardOf(r)) && keep(r));
     const results = [...carriedRows, ...fresh].sort((a, b) => String(a.id).localeCompare(String(b.id)));
 
     const times = (k) => results.map(r => Date.parse(r[k] || '')).filter(Number.isFinite);

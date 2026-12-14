@@ -129,6 +129,7 @@ function mergeEditData(detected, exposedParameters) {
                 // reference slot back into a black placeholder the
                 // model actually LOOKS at.
                 whenEmpty: found.whenEmpty,
+                unlinkWith: found.unlinkWith,
                 whenEmptySet: found.whenEmptySet,
                 format: found.format,
                 required: found.required ?? d.required,

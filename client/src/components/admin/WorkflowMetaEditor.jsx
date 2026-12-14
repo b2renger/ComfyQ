@@ -201,6 +201,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                     // does not break the job, it feeds the model a black
                     // placeholder as a reference picture and changes the result.
                     whenEmpty: p.whenEmpty,
+                    unlinkWith: p.unlinkWith,
                     whenEmptySet: p.whenEmptySet,
                     format: p.format,
                     required: p.required ?? false,
