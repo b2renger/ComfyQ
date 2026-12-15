@@ -4,6 +4,51 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-15: ComfyUI 0.49.0 is out; a nightly update-and-regression routine; compare_runs.py
+
+**Owner:** "What is new with 0.49 ? I think we should automatically check every night (from 2am to 7am) new comfyUI versions, check the new local template available and build new experimental cards if new workflows are available, test for regression, fix what need fixing with the new version. We should write a rule about this. For now we can schedule a cron job in this session for that to test how it is working."
+
+**ComfyUI v0.49.0** was tagged 2026-12-15 01:20 UTC. Not installed yet: the first nightly run does it.
+- It holds **both entries of `comfyui-waiting.json`**:
+  - the P-H3-Image fix (#18368, 9e5ee7619): the hand-applied line in `comfy/text_encoders/minimax.py` can now be stashed by the updater;
+  - Direct3D-V3 1.1 (#18397). Also in it: **top and bottom views** in Direct3D-V3 Conditioning (#18444), which our card does not expose yet.
+- **Changes that touch our cards:**
+  - CUDA graphs for LTXAV, Qwen Image 2.1 and Krea 2 (#17964);
+  - Krea 2 regression fixes, KV cache and training (#18459);
+  - SAM3: Detect now finds faces, plus the input range, position grid and SAM3.1 object pointers (#18394, #18453; the SAM3 video card);
+  - less dequantization (#18415);
+  - sampler step tensors freed earlier (#18354);
+  - cudaMallocAsync required for diffusion graphs (#18375);
+  - comfy-kitchen 0.2.44 (#18436), so the kitchen fixes must be re-applied (the updater does it);
+  - frontend 1.61.21, templates 0.11.135.
+- **New local features:**
+  - ACE Music V1 Flash;
+  - Seamless Tiling nodes for Flux, Ideogram, Krea, MOSS, Qwen Image, Z-Image and MiniMax Image (`Seemless Tiling`, `Seemless Tiling (VAE)`; no template);
+  - core Chat / Chat Input nodes;
+  - sparse attention on older GPUs;
+  - Create Camera Orbit takes a mesh;
+  - SaveLoRA reports its file.
+- **API-only:** FLUX 3.1 video (BFL), Kling 4.5, Meshy v2, GPT-6.3 Astra, Seed TTS 3. Seed3D 3.0 was added and then reverted in core, though its templates stayed.
+
+**Templates 0.11.130 → 0.11.135** add one local template, `audio_ace_music_flash` (CheckpointLoaderSimple, TextEncodeAceMusicFlash, AceMusicFlashGenerateABC, EmptyAceMusicFlashLatentAudio, KSampler, VAEDecodeAudio). The other additions are API templates: `3d_seed3d_3_0_*` (node `ByteDanceSeed3DImageToMesh`), `api_bfl_flux3_1_*`, `api_kling45_*` and `api_bytedance_seed_tts3`. Many local templates were modified; for 3D, Krea 2, Qwen and ACE Step these are probably metadata, not checked.
+
+**The nightly routine:**
+- The runbook is [docs/nightly-update.md](docs/nightly-update.md). Its rule is in CLAUDE.md (Conventions → Working here).
+- What it does: steps 0-7. It first decides whether the night can run, then checks for a release, finds the new local templates, updates, runs the regression, builds a card per template, makes the fixes that are allowed, and puts the machine back with a report.
+- Unattended it may change only bundles, suites, docs, `comfyui-waiting.json`, run the stable updater and restart ComfyUI. It never edits code, runs pip, updates packs, applies new ComfyUI patches, reseeds examples or commits.
+- A machine found serving idle lanes is reset to admin and put back on the same lanes. That follows the precedent of 2026-12-10.
+- It was found serving at 14:42 on 2026-12-14: *Add fine detail to a rough 3D model · Direct3D-V3 1.0*, one idle lane. No admin password is set, so the adminGate'd routes answer.
+- It runs as a Claude Code session cron job, daily at about 02:00. That lives only while this session stays open and idle, and expires after 30 days.
+
+**[tools/test-suite/compare_runs.py](tools/test-suite/compare_runs.py)** (new, read-only) is the comparison of 2026-12-10 made durable; that one was a scratch script and lost.
+- It compares two reports run by run on decoded content: pictures by pixels (PSNR), videos frame by frame plus their sound, audio by samples, EXR by float pixels, and text exactly. 3D results, splats and other files are compared by bytes.
+- Outputs are paired in order within each (kind, extension), because 0.47.1 reordered outputs.
+- It resolves an archive's ComfyUI-relative paths (`output/…`) through `config.json`.
+- **Checked:**
+  - 12-03 vs 12-10 industrial gives what 2026-12-10 recorded: FLUX.2 Klein 9B and Qwen 2511 SAME; FLUX.3 Klein, MOSS, Bernini-R, Pixal3D and the chains below them CHANGED; the LTX 2.5 clip's frames and sound changed.
+  - A doctored copy with two outputs swapped flags both rows; files that differ but decode the same read SAME.
+  - `--help` exits 2 without reading anything.
+
 ## 2026-12-14 c: Direct3D-V3, optional side and back pictures; an industrial lamp row; speciality runs need --data-dir
 
 The owner: "do the optional pictures and do the row so I can inspect results".

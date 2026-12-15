@@ -108,6 +108,7 @@ One line each; the story behind every rule is in PROJECT-HISTORY.md.
 
 **Working here**
 - Commit or push only when the owner asks. Work sequentially; no multi-agent workflow unless the owner asks for one in that request, with its cost stated first.
+- ★★ **Every night, 02:00 → 07:00: a new stable ComfyUI is installed, its new local templates become experimental cards, and the six specialities are rerun and compared** (owner, 2026-12-15). The runbook is [docs/nightly-update.md](docs/nightly-update.md): it says when the night must do nothing (a job, a batch or training running), what it may change unattended (bundles, suites, docs, the stable updater, a ComfyUI restart) and what waits for the owner (`server/`/`client/` code, pip, packs, new patches to ComfyUI, examples, commits). A machine found serving idle lanes is put back on the same lanes by 07:00. For now it runs as a Claude Code session cron job, so it runs only while that session stays open.
 - ★★ **Never edit `server/` while a long job runs.** nodemon restarts ComfyQ and clears in-memory state; it killed a sweep at bundle 32 of 61, and again at 37. The edit always feels too small to matter.
 - ★★★ A rule you wrote does not protect you: the guard has to fire at the moment of the action.
 - ★★★ Silence is only information if the silent path is the one you tested. A check that cannot run looks like a check that found nothing: no discarded stderr, loud failure, a fixture run first.

@@ -128,6 +128,17 @@ and the showcase's own `--replace` never removes them. Students see them as
 their field's examples in All jobs (*Examples for*, remembered in the browser).
 The keys and labels are in [client/src/utils/specialities.js](../../client/src/utils/specialities.js).
 
+**As a regression test.** The speciality seeds are pinned, so rerunning a suite
+into a scratch `--data-dir` after a ComfyUI update and comparing it with the live
+report shows what the update changed. [compare_runs.py](compare_runs.py) does that
+on decoded content: pixels, frames and samples, never bytes, because an MP3 or an
+EXR differs in bytes at every run. It reads archives in `results/` too. Run it with
+ComfyUI's `python_embeded`: `python.exe -s tools/test-suite/compare_runs.py <old report> <new report>`.
+It prints SAME, CHANGED (with the PSNR or the sample difference), NEW, GONE, FAIL
+or MISSING per run. 3D results are compared by bytes only: render them and look.
+The nightly routine ([docs/nightly-update.md](../../docs/nightly-update.md)) runs
+it after every update.
+
 ## The file
 
 ```jsonc
