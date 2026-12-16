@@ -4,7 +4,8 @@ import {
     RefreshCw, ChevronRight, Sparkles, Clock,
     Pencil, Trash2, Gauge, Cpu, FileText, Wrench, Search, X,
     ExternalLink, Power, Radio, Square, Brush, Film, FlaskConical, ShieldCheck, MemoryStick
-, PackageX, Star } from 'lucide-react';
+, PackageX, Star, CalendarPlus, ArrowUpDown } from 'lucide-react';
+import { SORT_ORDERS, ADDED_WITHIN, sortCards, addedWithin, addedLabel } from '../utils/librarySort';
 import Card from './ui/Card';
 import Badge from './ui/Badge';
 import { SERVER_URL } from '../utils/api';
@@ -167,6 +168,19 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
         try { localStorage.setItem('comfyq.library.onlyFavorites', onlyFavorites ? '1' : '0'); } catch { /* private mode */ }
     }, [onlyFavorites]);
     const favoriteSet = new Set(favorites);
+    // Order and "added" filter, remembered in this browser like the favourites toggle.
+    const [sortOrder, setSortOrder] = useState(() => {
+        try { return localStorage.getItem('comfyq.library.sort') || 'name'; } catch { return 'name'; }
+    });
+    const [addedDays, setAddedDays] = useState(() => {
+        try { return Number(localStorage.getItem('comfyq.library.addedDays')) || 0; } catch { return 0; }
+    });
+    useEffect(() => {
+        try {
+            localStorage.setItem('comfyq.library.sort', sortOrder);
+            localStorage.setItem('comfyq.library.addedDays', String(addedDays));
+        } catch { /* private mode */ }
+    }, [sortOrder, addedDays]);
     const [query, setQuery] = useState('');
     const [selectedWorkflow, setSelectedWorkflow] = useState(null);
 
@@ -249,12 +263,14 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
 
     const handleClick = (w) => fetchDetails(w.id);
 
-    // Alphabetical by the model's name (case-insensitive, natural-number order), the
-    // name the admin reads first, so one model's cards sit together; group filter +
-    // search derive from this order.
-    const usable = workflows
-        .filter(w => !w.unavailable)
-        .sort((a, b) => (a.name || a.title || a.id).localeCompare(b.name || b.title || b.id, undefined, { sensitivity: 'base', numeric: true }));
+    // By default alphabetical by the model's name (case-insensitive, natural-number
+    // order), the name the admin reads first, so one model's cards sit together; or
+    // by the date each card was added (utils/librarySort.js). Group filter + search
+    // derive from this order.
+    const usableAll = sortCards(workflows.filter(w => !w.unavailable), sortOrder);
+    // The "added" filter applies before everything else, so every count below
+    // describes the cards of that period.
+    const usable = usableAll.filter(w => addedWithin(w, addedDays));
     // Keyword search: every whitespace-separated term must appear somewhere in
     // the name / description / tags / category / id (AND match). Runs before the
     // group filter so the chip counts reflect the current search.
@@ -314,9 +330,23 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                 <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-primary" />
                     <h3 className="font-semibold">Select Workflow</h3>
-                    <Badge variant="default" className="ml-2">{usable.length}</Badge>
+                    <Badge variant="default" className="ml-2">{addedDays ? `${usable.length} of ${usableAll.length}` : usable.length}</Badge>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap justify-end">
+                    <label className="flex items-center gap-1 text-muted" title="Order of the cards: by model name, or by the date each card was added to the library">
+                        <ArrowUpDown size={14} />
+                        <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}
+                            className="bg-surface border border-border rounded-lg px-2 py-1 text-sm text-foreground focus:ring-2 focus:ring-primary/40 outline-none">
+                            {SORT_ORDERS.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+                        </select>
+                    </label>
+                    <label className="flex items-center gap-1 text-muted" title="Only the cards added to the library in this period (the date of the commit that added each card; for a card not committed yet, the date of its files)">
+                        <CalendarPlus size={14} />
+                        <select value={addedDays} onChange={(e) => setAddedDays(Number(e.target.value))}
+                            className={`bg-surface border rounded-lg px-2 py-1 text-sm focus:ring-2 focus:ring-primary/40 outline-none ${addedDays ? 'border-primary text-primary' : 'border-border text-foreground'}`}>
+                            {ADDED_WITHIN.map(o => <option key={o.days} value={o.days}>{o.label}</option>)}
+                        </select>
+                    </label>
                     <div className="flex bg-surface border border-border rounded-lg p-0.5">
                         <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-primary/20 text-primary' : 'text-muted hover:text-white'}`}>
                             <LayoutGrid size={16} />
@@ -406,14 +436,14 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                     <Search className="w-8 h-8 mx-auto mb-3 opacity-50" />
                     <p className="text-sm">
                         No workflows match{query ? <> “<span className="text-foreground">{query.trim()}</span>”</> : ''}
-                        {selectedGroup !== 'all' ? ' in this category' : ''}{onlyFavorites ? ' among your favourites' : ''}{onlyExperimental ? ' among experimental workflows' : ''}.
+                        {selectedGroup !== 'all' ? ' in this category' : ''}{onlyFavorites ? ' among your favourites' : ''}{onlyExperimental ? ' among experimental workflows' : ''}{addedDays ? ` added in the last ${addedDays} days` : ''}.
                     </p>
                     {onlyFavorites && favoriteCount === 0 && !query && (
                         <p className="text-xs mt-1">No card is starred yet: show every workflow, then click the ☆ beside a card's name.</p>
                     )}
-                    {(query || selectedGroup !== 'all' || onlyExperimental || onlyFavorites) && (
+                    {(query || selectedGroup !== 'all' || onlyExperimental || onlyFavorites || addedDays > 0) && (
                         <button
-                            onClick={() => { setQuery(''); setSelectedGroup('all'); setOnlyExperimental(false); setOnlyFavorites(false); }}
+                            onClick={() => { setQuery(''); setSelectedGroup('all'); setOnlyExperimental(false); setOnlyFavorites(false); setAddedDays(0); }}
                             className="mt-3 text-primary text-sm hover:underline"
                         >
                             Clear filters
@@ -528,6 +558,14 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                                         : 'Not yet calibrated — estimate from meta.json'}>
                                         <Clock size={12} />~{w.estimatedDurationSec}s {w.hasCalibration ? '' : '(uncalibrated)'}
                                     </span>
+                                    {(() => {
+                                        const added = addedLabel(w);
+                                        return added && (
+                                            <span className="flex items-center gap-1" title={added.title}>
+                                                <CalendarPlus size={12} />{added.text}{w.added.from === 'file' ? '*' : ''}
+                                            </span>
+                                        );
+                                    })()}
                                     <VramChip vram={w.vram} gpu={gpu} fit={anyLaneRunning ? fit : null} servedHere={!!lane} measured={w.calibration?.vramPeakGb || null} />
                                     <MissingPackChip
                                         classes={nodePackGaps?.missingByBundle?.[w.id]}

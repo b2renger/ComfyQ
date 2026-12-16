@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "audio_ace_music_v1_flash",
+  "name": "ACE Music V1 Flash · song from a description and lyrics",
+  "title": "Make a whole song, sung, from a description and lyrics",
+  "summary": "Describe the music (style, tempo, voice, instruments) and paste lyrics with [Verse] and [Chorus] tags: ACE Music V1 Flash writes a score, then performs it as a finished stereo song. Leave the lyrics empty for an instrumental.",
+  "description": "Two steps run inside the card. First a language model reads your description and lyrics and writes a plan (tempo, key, metre, language) and a score in ABC notation, two voices with chords. Then the music model performs that score as audio: one stereo MP3 at 48 kHz.\n\nDESCRIPTION is the sound, not the words: genre, tempo in BPM, key, the voice you want, the instruments, how the song builds. It must not be empty. If the lyrics are not in English, name their language in the description.\n\nLYRICS are sung as written; put the section tags ([Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge], [Outro]) on their own lines. Empty lyrics give an instrumental. Description and lyrics together: at most 4096 characters.\n\nLENGTH: \"Maximum length\" is a ceiling (up to 600 s); the song ends where its score ends, which can be shorter.\n\nSEED changes the tune and the performance together.\n\nLicence: ACE Music v1 Flash Community License. Credit \"ACE Music\" (acemusic.ai) wherever you share what you make. Do not imitate the voice of a real, identifiable singer, or present a result as a real person's performance, and do not use the results to train other AI models.\n\nExperimental.",
+  "category": "audio",
+  "tags": [
+    "audio",
+    "music",
+    "song",
+    "singing",
+    "lyrics",
+    "ace-music",
+    "text-to-music"
+  ],
+  "promptGuides": [
+    {
+      "label": "ACE Music V1 Flash model card",
+      "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+      "tip": "Describe the sound, not the words: genre, BPM, key, voice, instruments, structure. Tag lyric sections on their own lines; empty lyrics = instrumental."
+    }
+  ],
+  "thumbnail": null,
+  "author": "ACE Music (ACE Music V1 Flash); ComfyUI template",
+  "version": "1.0.0",
+  "workflowFile": "audio_ace_music_v1_flash.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 12,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "ace_music_v1_flash_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash"
+      }
+    ]
+  },
+  "exposedParameters": [
+    {
+      "key": "primitivestringmultiline_value_2",
+      "nodeId": "2",
+      "field": "value",
+      "type": "textarea",
+      "label": "Describe the music: genre, tempo, key, voice, instruments, how it builds",
+      "default": "A bright Japanese anime opening theme, J-pop meets J-rock hybrid, 172 BPM, 4/4, A major, Japanese-language vocals.\nLead is a youthful, clear female voice with a slight breathy edge, doubled in the choruses and joined by a small sing-along backing choir in the final chorus.\nInstrumentation: driving twin electric guitars with palm-muted eighth-note chugs, punchy hybrid drums, bright piano octaves, arpeggiated FM synth, glockenspiel sparkles, a string swell in the pre-chorus and a round electric bass locked to the kick.\nIntro: a lone detuned music box arpeggio over soft tape hiss, then a snare pickup launches the full band. Verses stay light with piano, bass and fingerpicked guitar. Pre-choruses add string swell and 16th-note hats. Choruses are full-band with an anthemic sing-along hook. Bridge drops to half-time with reverse cymbal and a filtered vocal, then the final chorus adds choir and a bell countermelody and ends on a sustained A chord with a short tape stop.\nProduction: glossy modern J-pop mix, wide guitars, tight low end, light sidechain pumping, restrained vocal reverb, tasteful rock drive only — no harsh distortion",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "primitivestringmultiline_value_3",
+      "nodeId": "3",
+      "field": "value",
+      "type": "textarea",
+      "label": "Lyrics ([Verse] / [Chorus] tags on their own lines; leave empty for an instrumental)",
+      "default": "[Intro]\n(music box)\n\n[Verse 1]\n夜のディスプレイ　カーソルが踊る\n四角いノードを　指でつないで\nプロンプトひとつ　書きかけては\n消して　また書く　魔法の呪文\n\n[Pre-Chorus]\nキューが回り出す　ドキドキの音\nシードを変えたら　何が生まれる？\n\n[Chorus]\nつながって　ひらけ！　ノードの海\n線と線が　光になる\nレンダリングの向こう側\nわたしだけの　世界が生まれてく\n\n[Verse 2]\nサンプラー回して　ステップ数えて\nCFG ちょっと　上げてみよう\nVAE くぐらせ　ぴかぴかの色\n失敗もぜんぶ　素材になるよ\n\n[Pre-Chorus]\nキューが回り出す　ドキドキの音\nシードを変えたら　何が生まれる？\n\n[Bridge]\n真っ白なキャンバス　ノイズの向こう\nまだ見ぬ絵が　手を振ってる\n\n[Final Chorus]\nつながって　ひらけ！　ノードの海\nぜんぶの線が　歌になる\n保存した PNG の中\n明日のわたしが　笑ってる\n\n[Outro]\nららら…",
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "primitivefloat_value_4",
+      "nodeId": "4",
+      "field": "value",
+      "type": "number",
+      "label": "Maximum length (seconds)",
+      "default": 60,
+      "min": 10,
+      "max": 600,
+      "step": 1,
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "seednode_seed_5",
+      "nodeId": "5",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 2147483647,
+      "step": 1,
+      "required": false,
+      "order": 3
+    }
+  ]
+}

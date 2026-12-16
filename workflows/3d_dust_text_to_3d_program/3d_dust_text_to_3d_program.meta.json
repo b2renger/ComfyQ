@@ -1,0 +1,175 @@
+{
+    "schemaVersion": 1,
+    "category": "3d",
+    "thumbnail": null,
+    "author": "Dust (Sandflow), comfyui-dust (Sandflow)",
+    "version": "1.0.0",
+    "apiFormat": true,
+    "experimental": true,
+    "promptGuides": [
+        {
+            "label": "Dust for ComfyUI: prompting (Sandflow)",
+            "url": "https://github.com/Sandflow-ai/comfyui-dust#prompting",
+            "tip": "Text: plain English that describes shapes, one sentence is enough (\"A coffee mug with a thick curved handle\"). Pictures: one whole object, centred, on a plain light background, seen from three-quarters above."
+        },
+        {
+            "label": "sand3d: the library the program is written in",
+            "url": "https://github.com/Sandflow-ai/sand3d"
+        },
+        {
+            "label": "Dust (Sandflow)",
+            "url": "https://sandflow.ai/dust/"
+        }
+    ],
+    "id": "3d_dust_text_to_3d_program",
+    "name": "Dust 9B · text to an editable sand3d 3D program (non-commercial)",
+    "title": "Describe an object, get a 3D model you can edit as code",
+    "summary": "Describe an object's shape in a sentence and get a 3D model built from simple coloured shapes, plus the short Python program that builds it, to change and run again. About 1 to 3 minutes. Non-commercial use only.",
+    "description": "Dust (Sandflow, December 2026) reads a short description of one object and writes a sand3d program, editable Python that builds the object from shapes; the program is then run to give a 3D model (.glb) with flat colours and materials, no image textures. Both come back: the model, and the program as a .txt file (\"Also saved\"), with the description Dust read at its top, which you can edit and run again with the sand3d library (github.com/Sandflow-ai/sand3d) in Blender's Python.\n\nWrite in English and describe shapes: \"A coffee mug with a thick curved handle\" is enough. For more control, write short blocks separated by a blank line: what it is for, its name, its shape, its style. To start from a loose idea, or in French, tick \"Rewrite my idea first\": Gemma 4 E2B turns it into those four blocks before Dust reads them.\n\n\"What kind of object\": an object made of parts, or one solid piece like a machined part. \"Length of its longest side\" gives the real size in millimetres when you know it. With \"Variation\" at 0 the same text always gives the same program; a few percent of programs do not build, and then raising it step by step (up to 0.6) gives another try. Things made of simple parts work best; animals, creatures and people rarely come out convincing.\n\nIt takes about 1 to 3 minutes, almost all of it Dust writing the program (about 8 tokens, pieces of words, a second); the rewrite is short next to that. \"An adjustable desk lamp: a heavy round base, two straight arm sections joined by round hinges, and a cone-shaped shade at the end, in matte sage green with brass hinges\" gave exactly that, with brass hinge discs. Say how parts sit: \"an L-shaped plate, 5 mm thick\" was drawn flat, while \"a horizontal base and a vertical upright at one end\" gave a real angle bracket (its stiffening rib still landed outside the angle). The rewrite knows what Gemma 4 E2B knows: a French bar stool came out right, an Italian moka pot as a plain cylinder with a spout.\n\n\"Dust model\": the 9B by default; the 4B takes a third to half less time and draws plainer shapes. On the same inputs it gave a stubbier teapot spout, a desk lamp with a flat base and two hinges instead of three, and the toy tractor with a round bonnet (and the wooden panel at the back, where the 9B put it on a side), plus a stray see-through plate.\n\nThe program is code written by a model, so it never runs inside ComfyUI: it is checked first (only sand3d and maths, no files, network or processes) and run in a throwaway process with time and memory limits.\n\nDust's weights are licensed CC BY-NC 4.0 by Sandflow: non-commercial use only (fine for class work, not for a client or a product you sell); the node pack is Apache-2.0. Experimental.",
+    "tags": [
+        "dust",
+        "sandflow",
+        "sand3d",
+        "3d",
+        "text-to-3d",
+        "cad",
+        "program",
+        "glb",
+        "non-commercial"
+    ],
+    "workflowFile": "3d_dust_text_to_3d_program.api.json",
+    "requirements": {
+        "minVRAM": 16,
+        "models": [
+            {
+                "type": "clip",
+                "file": "dust-research-v1-9b_int8_convrot.safetensors",
+                "note": "Dust research v1, 9B, int8 (Sandflow, CC BY-NC 4.0), 9.5 GB, in models/text_encoders/. Read by Sandflow's node pack, through our fork github.com/b2renger/comfyui-dust (Apache-2.0, pinned at 89630e9; one change: a portable executor), installed separately. The pack runs each program in its own executor (Python 3.13, Blender's bpy 5.2.5, sand3d 1.7.0), outside ComfyUI's environment: on the portable build it lives in python_dust\\ beside python_embeded\\ (1.2 GB) and moves with the drive; only a portable ComfyUI that lacks it builds it, once, from the internet (about 410 MB). It needs the Visual C++ Redistributable x64.",
+                "url": "https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-9b_int8_convrot.safetensors",
+                "source": "https://huggingface.co/Sandflow/dust-research-v1-comfyui"
+            },
+            {
+                "type": "clip",
+                "file": "gemma4_e2b_it_int8_convrot.safetensors",
+                "note": "Gemma 4 E2B instruct, int8, in models/text_encoders/: rewrites a loose idea, in any language, into the description Dust reads (only when that option is on).",
+                "url": "https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_e2b_it_int8_convrot.safetensors",
+                "source": "https://huggingface.co/Comfy-Org/gemma-4"
+            },
+            {
+                "type": "clip",
+                "file": "dust-research-v1-4b_int8_convrot.safetensors",
+                "note": "Dust research v1, 4B, int8 (Sandflow, CC BY-NC 4.0), 4.6 GB, in models/text_encoders/. The lighter choice of the card's \"Dust model\" menu (not the default); read by the same node pack and executor as the 9B.",
+                "url": "https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-4b_int8_convrot.safetensors",
+                "source": "https://huggingface.co/Sandflow/dust-research-v1-comfyui"
+            }
+        ]
+    },
+    "exposedParameters": [
+        {
+            "key": "prompt",
+            "nodeId": "13",
+            "field": "value",
+            "type": "textarea",
+            "label": "Describe the object: its parts and their shapes, in English",
+            "default": "A white ceramic teapot with a round body, a curved spout, a loop handle and a lid with a knob.",
+            "required": true,
+            "order": 0
+        },
+        {
+            "key": "improve_prompt",
+            "nodeId": "18",
+            "field": "switch",
+            "type": "checkbox",
+            "label": "Rewrite my idea first: a few words, in any language, become the English description Dust reads (Gemma 4 E2B)",
+            "default": false,
+            "order": 1
+        },
+        {
+            "key": "dustgenerate_form_5",
+            "nodeId": "5",
+            "field": "form",
+            "type": "select",
+            "label": "What kind of object",
+            "default": "parts",
+            "options": [
+                "parts",
+                "flat"
+            ],
+            "optionLabels": [
+                "An object made of parts (a lamp, a teapot, a toy)",
+                "A single solid part, like a CAD part (a bracket, a flange, a knob)"
+            ],
+            "linkedValues": [
+                {
+                    "nodeId": "6",
+                    "field": "strict_booleans",
+                    "map": {
+                        "parts": true,
+                        "flat": false
+                    }
+                }
+            ],
+            "required": false,
+            "order": 2
+        },
+        {
+            "key": "dustgenerate_largest_dimension_5",
+            "nodeId": "5",
+            "field": "largest_dimension",
+            "type": "number",
+            "label": "Length of its longest side, in millimetres (0 = Dust decides). It shapes the design; to only resize, scale the model afterwards",
+            "default": 0,
+            "min": 0,
+            "max": 100000,
+            "step": 1,
+            "required": false,
+            "order": 3
+        },
+        {
+            "key": "dustgenerate_temperature_5",
+            "nodeId": "5",
+            "field": "temperature",
+            "type": "number",
+            "label": "Variation (0 = the same program every time; if the program fails to build, raise it step by step, up to 0.6)",
+            "default": 0,
+            "min": 0,
+            "max": 0.6,
+            "step": 0.05,
+            "required": false,
+            "order": 4
+        },
+        {
+            "key": "dustgenerate_seed_5",
+            "nodeId": "5",
+            "field": "seed",
+            "type": "number",
+            "label": "Seed (only used when Variation is above 0)",
+            "default": 0,
+            "min": 0,
+            "max": 2147483647,
+            "step": 1,
+            "required": false,
+            "order": 5
+        },
+        {
+            "key": "cliploader_clip_name_4",
+            "nodeId": "4",
+            "field": "clip_name",
+            "type": "select",
+            "label": "Dust model",
+            "default": "dust-research-v1-9b_int8_convrot.safetensors",
+            "options": [
+                "dust-research-v1-9b_int8_convrot.safetensors",
+                "dust-research-v1-4b_int8_convrot.safetensors"
+            ],
+            "optionLabels": [
+                "9B: more detail (default)",
+                "4B: a third to half less time, plainer shapes"
+            ],
+            "required": false,
+            "order": 6
+        }
+    ],
+    "warmupParams": {},
+    "estimatedDurationSec": 154
+}

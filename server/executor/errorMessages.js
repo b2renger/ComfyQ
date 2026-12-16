@@ -57,6 +57,37 @@ const NO_UV_MESSAGE =
     'This 3D model has no UV map, so there is nowhere to paint the texture. Run it through ' +
     '"Prepare a 3D model for texturing" (UV unwrap & bake AO) first, then use that result here.';
 
+// Dust (Sandflow): the sand3d program the model wrote is run by Sand3D Execute,
+// which raises "Sand3D Execute: <STATUS>: <reason>\n\nstatus: …" followed by the
+// worker's log (wording read from real failures, comfyui-dust 89630e9,
+// 2026-12-16). A program that does not build is the model's draw, not the
+// student's input: another draw ("Variation" above 0) usually builds. Keyed on
+// the node AND the status; the reason (one line) is kept, so nothing is hidden.
+const DUST_NODE_RX = /^DustSand3DExecute$/;
+const DUST_STATUS_RX = /^Sand3D Execute: (ERR_[A-Z_]+): ([\s\S]*?)(?:\n\nstatus:|$)/;
+const DUST_RETRY = 'Raise "Variation" one step (0.1, then 0.2…) and run it again to get another program; '
+    + 'a simpler description or a clearer picture also helps.';
+
+function dustFailure(msg) {
+    const m = DUST_STATUS_RX.exec(msg);
+    if (!m) return null;
+    const status = m[1];
+    const reason = m[2].replace(/^Program refused before execution:\s*/i, '').replace(/\s+/g, ' ').trim().slice(0, 240);
+    if (['ERR_EXEC', 'ERR_POLICY', 'ERR_EXPORT'].includes(status)) {
+        return `Dust wrote a program that did not build into a 3D model (${reason}). `
+            + DUST_RETRY;
+    }
+    if (['ERR_TIMEOUT', 'ERR_LIMIT'].includes(status)) {
+        return `Dust wrote a program that took too long or too much memory to build, and it was stopped (${reason}). `
+            + DUST_RETRY;
+    }
+    if (['ERR_ENV', 'ERR_SANDBOX'].includes(status)) {
+        return 'The Dust executor on this machine (its own Python with Blender\'s bpy, in python_dust beside '
+            + `python_embeded) is not ready, so no program can be built. Please tell an admin. Detail: ${reason}`;
+    }
+    return null;
+}
+
 // message: the raw exception text from ComfyUI; nodeType: the failing node's
 // class_type (both available on the execution_error event and in history status).
 function humanizeFailure(message, nodeType) {
@@ -65,6 +96,10 @@ function humanizeFailure(message, nodeType) {
     if (SAGE_RX.test(msg)) return SAGE_MESSAGE;
     if (VSR_NODE_RX.test(node) && VSR_SQUARE_RX.test(msg)) return VSR_SQUARE_MESSAGE;
     if (NO_UV_NODE_RX.test(node) && NO_UV_MSG_RX.test(msg)) return NO_UV_MESSAGE;
+    if (DUST_NODE_RX.test(node)) {
+        const dust = dustFailure(msg);
+        if (dust) return dust;
+    }
     if (NO_AUDIO_MSG_RX.test(msg) || (NO_AUDIO_NODE_RX.test(node) && NONE_RX.test(msg) && !MEMORY_RX.test(msg))) {
         return NO_AUDIO_MESSAGE;
     }

@@ -1,0 +1,194 @@
+{
+    "schemaVersion": 1,
+    "category": "3d",
+    "thumbnail": null,
+    "author": "Dust (Sandflow), comfyui-dust (Sandflow)",
+    "version": "1.0.0",
+    "apiFormat": true,
+    "experimental": true,
+    "promptGuides": [
+        {
+            "label": "Dust for ComfyUI: prompting (Sandflow)",
+            "url": "https://github.com/Sandflow-ai/comfyui-dust#prompting",
+            "tip": "Text: plain English that describes shapes, one sentence is enough (\"A coffee mug with a thick curved handle\"). Pictures: one whole object, centred, on a plain light background, seen from three-quarters above."
+        },
+        {
+            "label": "sand3d: the library the program is written in",
+            "url": "https://github.com/Sandflow-ai/sand3d"
+        },
+        {
+            "label": "Dust (Sandflow)",
+            "url": "https://sandflow.ai/dust/"
+        }
+    ],
+    "id": "3d_dust_image_to_3d_program",
+    "name": "Dust 9B · pictures to an editable sand3d 3D program (non-commercial)",
+    "title": "Turn pictures of an object into a 3D model you can edit as code",
+    "summary": "Give it one to four pictures of one object and get a 3D model built from simple coloured shapes, plus the short Python program that builds it, to change and run again. About 1.5 to 5 minutes: the more detailed the object, the longer. Non-commercial use only.",
+    "description": "Dust (Sandflow, December 2026) looks at one to four pictures of an object and writes a short sand3d program, editable Python that builds the object from shapes; the program is then run to give a 3D model (.glb) with flat colours and materials, no image textures. Both come back: the model, and the program as a .txt file (\"Also saved\"), which you can edit and run again with the sand3d library (github.com/Sandflow-ai/sand3d) in Blender's Python.\n\nGive it the whole object, centred, on a plain light background, seen from three-quarters above; up to three more pictures of the same object from other sides help. Things made of simple parts (furniture, lamps, tools, toys, kitchenware) work best; animals, creatures and people rarely come out convincing, and busy photos fail more often.\n\n\"What kind of object\": an object made of parts, or one solid piece like a machined part. \"Length of its longest side\" gives the real size in millimetres when you know it. With \"Variation\" at 0 the same pictures always give the same program; a few percent of programs do not build, and then raising it step by step (up to 0.6) gives another try.\n\nIt takes 1.5 to 5 minutes, the longer the more detailed the object, almost all of it Dust writing the program (about 8 tokens, pieces of words, a second); building the model from it takes a second or two. Sandflow's teapot photo came back as a round body, curved spout, loop handle and a lid with a knob, in the photo's colour; a FLUX.2 Klein photo of a desk lamp as a black domed base, a thin stem, the cable and a tilted round head, coarser than a mesh of the same photo (*Turn a picture into textured 3D · Pixal3D*), but in separate, named parts.\n\nFrom one picture, Dust invents what it cannot see: a toy tractor's tow hook, hidden behind it, became a two-armed drawbar with a ball. Given three more views of the same tractor, made from that one picture by *See your subject from another angle · Qwen Image Edit 2511 Multiple Angles*, it came back as the single curved hook of the back view. More pictures do not make it slower: the time follows the length of the program Dust writes (4.5 minutes for the tractor from one picture, 4 from four, 2.5 for the teapot).\n\n\"Dust model\": the 9B by default; the 4B takes a third to half less time and draws plainer shapes. On the same inputs it gave a stubbier teapot spout, a desk lamp with a flat base and two hinges instead of three, and the toy tractor with a round bonnet (and the wooden panel at the back, where the 9B put it on a side), plus a stray see-through plate.\n\nThe program is code written by a model, so it never runs inside ComfyUI: it is checked first (only sand3d and maths, no files, network or processes) and run in a throwaway process with time and memory limits.\n\nDust's weights are licensed CC BY-NC 4.0 by Sandflow: non-commercial use only (fine for class work, not for a client or a product you sell); the node pack is Apache-2.0. Experimental.",
+    "tags": [
+        "dust",
+        "sandflow",
+        "sand3d",
+        "3d",
+        "image-to-3d",
+        "cad",
+        "program",
+        "glb",
+        "non-commercial"
+    ],
+    "workflowFile": "3d_dust_image_to_3d_program.api.json",
+    "requirements": {
+        "minVRAM": 12,
+        "models": [
+            {
+                "type": "clip",
+                "file": "dust-research-v1-9b_int8_convrot.safetensors",
+                "note": "Dust research v1, 9B, int8 (Sandflow, CC BY-NC 4.0), 9.5 GB, in models/text_encoders/. Read by Sandflow's node pack, through our fork github.com/b2renger/comfyui-dust (Apache-2.0, pinned at 89630e9; one change: a portable executor), installed separately. The pack runs each program in its own executor (Python 3.13, Blender's bpy 5.2.5, sand3d 1.7.0), outside ComfyUI's environment: on the portable build it lives in python_dust\\ beside python_embeded\\ (1.2 GB) and moves with the drive; only a portable ComfyUI that lacks it builds it, once, from the internet (about 410 MB). It needs the Visual C++ Redistributable x64.",
+                "url": "https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-9b_int8_convrot.safetensors",
+                "source": "https://huggingface.co/Sandflow/dust-research-v1-comfyui"
+            },
+            {
+                "type": "clip",
+                "file": "dust-research-v1-4b_int8_convrot.safetensors",
+                "note": "Dust research v1, 4B, int8 (Sandflow, CC BY-NC 4.0), 4.6 GB, in models/text_encoders/. The lighter choice of the card's \"Dust model\" menu (not the default); read by the same node pack and executor as the 9B.",
+                "url": "https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-4b_int8_convrot.safetensors",
+                "source": "https://huggingface.co/Sandflow/dust-research-v1-comfyui"
+            }
+        ]
+    },
+    "exposedParameters": [
+        {
+            "key": "loadimage_image_2",
+            "nodeId": "2",
+            "field": "image",
+            "type": "image",
+            "label": "Picture of the object: the whole object, centred, on a plain light background, seen from three-quarters above",
+            "default": "",
+            "required": true,
+            "order": 0
+        },
+        {
+            "key": "loadimage_image_12",
+            "nodeId": "12",
+            "field": "image",
+            "type": "image",
+            "label": "Optional: a second picture of the same object, from another side",
+            "required": false,
+            "whenEmpty": "unlink",
+            "order": 1
+        },
+        {
+            "key": "loadimage_image_13",
+            "nodeId": "13",
+            "field": "image",
+            "type": "image",
+            "label": "Optional: a third picture of the same object, from another side",
+            "required": false,
+            "whenEmpty": "unlink",
+            "order": 2
+        },
+        {
+            "key": "loadimage_image_14",
+            "nodeId": "14",
+            "field": "image",
+            "type": "image",
+            "label": "Optional: a fourth picture of the same object, from another side",
+            "required": false,
+            "whenEmpty": "unlink",
+            "order": 3
+        },
+        {
+            "key": "dustgenerate_form_5",
+            "nodeId": "5",
+            "field": "form",
+            "type": "select",
+            "label": "What kind of object",
+            "default": "parts",
+            "options": [
+                "parts",
+                "flat"
+            ],
+            "optionLabels": [
+                "An object made of parts (a lamp, a teapot, a toy)",
+                "A single solid part, like a CAD part (a bracket, a flange, a knob)"
+            ],
+            "linkedValues": [
+                {
+                    "nodeId": "6",
+                    "field": "strict_booleans",
+                    "map": {
+                        "parts": true,
+                        "flat": false
+                    }
+                }
+            ],
+            "required": false,
+            "order": 4
+        },
+        {
+            "key": "dustgenerate_largest_dimension_5",
+            "nodeId": "5",
+            "field": "largest_dimension",
+            "type": "number",
+            "label": "Length of its longest side, in millimetres (0 = Dust decides). It shapes the design; to only resize, scale the model afterwards",
+            "default": 0,
+            "min": 0,
+            "max": 100000,
+            "step": 1,
+            "required": false,
+            "order": 5
+        },
+        {
+            "key": "dustgenerate_temperature_5",
+            "nodeId": "5",
+            "field": "temperature",
+            "type": "number",
+            "label": "Variation (0 = the same program every time; if the program fails to build, raise it step by step, up to 0.6)",
+            "default": 0,
+            "min": 0,
+            "max": 0.6,
+            "step": 0.05,
+            "required": false,
+            "order": 6
+        },
+        {
+            "key": "dustgenerate_seed_5",
+            "nodeId": "5",
+            "field": "seed",
+            "type": "number",
+            "label": "Seed (only used when Variation is above 0)",
+            "default": 0,
+            "min": 0,
+            "max": 2147483647,
+            "step": 1,
+            "required": false,
+            "order": 7
+        },
+        {
+            "key": "cliploader_clip_name_4",
+            "nodeId": "4",
+            "field": "clip_name",
+            "type": "select",
+            "label": "Dust model",
+            "default": "dust-research-v1-9b_int8_convrot.safetensors",
+            "options": [
+                "dust-research-v1-9b_int8_convrot.safetensors",
+                "dust-research-v1-4b_int8_convrot.safetensors"
+            ],
+            "optionLabels": [
+                "9B: more detail (default)",
+                "4B: a third to half less time, plainer shapes"
+            ],
+            "required": false,
+            "order": 8
+        }
+    ],
+    "warmupParams": {
+        "loadimage_image_2": "asset:dust_example_teapot.png",
+        "loadimage_image_12": null,
+        "loadimage_image_13": null,
+        "loadimage_image_14": null
+    },
+    "estimatedDurationSec": 148
+}

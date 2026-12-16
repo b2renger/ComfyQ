@@ -1,0 +1,975 @@
+{
+  "id": "a09f9e5a-ccaf-4ac7-ba6f-d169c18779f2",
+  "revision": 0,
+  "last_node_id": 16,
+  "last_link_id": 13,
+  "nodes": [
+    {
+      "id": 15,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "3d_dust_image_to_3d_program\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "title": "Picture of the object",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "DustViews",
+      "pos": [
+        470,
+        130
+      ],
+      "size": [
+        276.04296875,
+        198
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "aux_id": "b2renger/comfyui-dust",
+        "ver": "89630e9f0b4e6e60a1f60c79a95247adb3bff943",
+        "Node name for S&R": "DustViews"
+      },
+      "inputs": [
+        {
+          "localized_name": "image_1",
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "mask_1",
+          "name": "mask_1",
+          "shape": 7,
+          "type": "MASK",
+          "link": 2
+        },
+        {
+          "localized_name": "image_2",
+          "name": "image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "mask_2",
+          "name": "mask_2",
+          "shape": 7,
+          "type": "MASK",
+          "link": 4
+        },
+        {
+          "localized_name": "image_3",
+          "name": "image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "mask_3",
+          "name": "mask_3",
+          "shape": 7,
+          "type": "MASK",
+          "link": 6
+        },
+        {
+          "localized_name": "image_4",
+          "name": "image_4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "localized_name": "mask_4",
+          "name": "mask_4",
+          "shape": 7,
+          "type": "MASK",
+          "link": 8
+        },
+        {
+          "localized_name": "preserve_resolution",
+          "name": "preserve_resolution",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "preserve_resolution"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "views",
+          "name": "views",
+          "type": "DUST_VIEWS",
+          "links": [
+            10
+          ]
+        },
+        {
+          "localized_name": "preview",
+          "name": "preview",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "preserve_resolution": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "CLIPLoader",
+      "pos": [
+        100,
+        362
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "CLIPLoader"
+      },
+      "inputs": [
+        {
+          "localized_name": "clip_name",
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "type",
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "device",
+          "name": "device",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "title": "Load Dust (Load CLIP)",
+      "widgets_values": [
+        "dust-research-v1-9b_int8_convrot.safetensors",
+        "stable_diffusion",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "dust-research-v1-9b_int8_convrot.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+      }
+    },
+    {
+      "id": 5,
+      "type": "DustGenerate",
+      "pos": [
+        846.04296875,
+        130
+      ],
+      "size": [
+        270,
+        246
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "aux_id": "b2renger/comfyui-dust",
+        "ver": "89630e9f0b4e6e60a1f60c79a95247adb3bff943",
+        "Node name for S&R": "DustGenerate"
+      },
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 9
+        },
+        {
+          "localized_name": "form",
+          "name": "form",
+          "type": "COMBO",
+          "widget": {
+            "name": "form"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "joints",
+          "name": "joints",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "joints"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_tokens",
+          "name": "max_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_tokens"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "views",
+          "name": "views",
+          "type": "DUST_VIEWS",
+          "link": 10
+        },
+        {
+          "localized_name": "order_seed",
+          "name": "order_seed",
+          "type": "STRING",
+          "widget": {
+            "name": "order_seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "temperature",
+          "name": "temperature",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "temperature"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "largest_dimension",
+          "name": "largest_dimension",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "largest_dimension"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "program",
+          "name": "program",
+          "type": "STRING",
+          "links": [
+            11,
+            13
+          ]
+        },
+        {
+          "localized_name": "receipt",
+          "name": "receipt",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "parts",
+        false,
+        32768,
+        "0",
+        0,
+        0,
+        "randomize",
+        0
+      ],
+      "widgets_values_named": {
+        "form": "parts",
+        "joints": false,
+        "max_tokens": 32768,
+        "order_seed": "0",
+        "temperature": 0,
+        "seed": 0,
+        "control_after_generate": "randomize",
+        "largest_dimension": 0
+      }
+    },
+    {
+      "id": 6,
+      "type": "DustSand3DExecute",
+      "pos": [
+        1216.04296875,
+        130
+      ],
+      "size": [
+        400,
+        276
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "aux_id": "b2renger/comfyui-dust",
+        "ver": "89630e9f0b4e6e60a1f60c79a95247adb3bff943",
+        "Node name for S&R": "DustSand3DExecute"
+      },
+      "inputs": [
+        {
+          "localized_name": "program",
+          "name": "program",
+          "type": "STRING",
+          "widget": {
+            "name": "program"
+          },
+          "link": 11
+        },
+        {
+          "localized_name": "form",
+          "name": "form",
+          "type": "COMBO",
+          "widget": {
+            "name": "form"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "joints",
+          "name": "joints",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "joints"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "export",
+          "name": "export",
+          "type": "COMBO",
+          "widget": {
+            "name": "export"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "strict_booleans",
+          "name": "strict_booleans",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "strict_booleans"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout_s",
+          "name": "timeout_s",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "timeout_s"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "memory_mb",
+          "name": "memory_mb",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "memory_mb"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fail_on_error",
+          "name": "fail_on_error",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "fail_on_error"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "GLB",
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            12
+          ]
+        },
+        {
+          "localized_name": "log",
+          "name": "log",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "",
+        "auto",
+        false,
+        "materials",
+        true,
+        240,
+        6144,
+        true
+      ],
+      "widgets_values_named": {
+        "program": "",
+        "form": "auto",
+        "joints": false,
+        "export": "materials",
+        "strict_booleans": true,
+        "timeout_s": 240,
+        "memory_mb": 6144,
+        "fail_on_error": true
+      }
+    },
+    {
+      "id": 7,
+      "type": "SaveGLB",
+      "pos": [
+        1716.04296875,
+        130
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "SaveGLB"
+      },
+      "inputs": [
+        {
+          "localized_name": "mesh",
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 12
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "PREVIEW_3D",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "title": "Save 3D Model (GLB)",
+      "widgets_values": [
+        "3d/dust",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/dust",
+        "image": ""
+      }
+    },
+    {
+      "id": 8,
+      "type": "SaveText",
+      "pos": [
+        1216.04296875,
+        536
+      ],
+      "size": [
+        270,
+        170
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "SaveText"
+      },
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "link": 13
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Save the sand3d program",
+      "widgets_values": [
+        "3d/dust_program",
+        "txt"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/dust_program",
+        "format": "txt"
+      }
+    },
+    {
+      "id": 12,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        598
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "Optional second view",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 13,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        830
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "title": "Optional third view",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 14,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        1062
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "Optional fourth view",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 16,
+      "type": "MarkdownNote",
+      "pos": [
+        100,
+        -550
+      ],
+      "size": [
+        480,
+        360
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Dust 9B: pictures (1 to 4 views) to an editable sand3d 3D program\n\nBuilt from the templates of Sandflow's node pack https://github.com/Sandflow-ai/comfyui-dust (Apache-2.0, pinned at 7f1299c). Dust writes a sand3d program; Sand3D Execute runs it in a confined process (first use builds its own Python 3.13 + bpy executor, about 410 MB) and returns the GLB. Save Text keeps the program beside the model.\n\n## Models (repo: https://huggingface.co/Sandflow/dust-research-v1-comfyui, weights CC BY-NC 4.0)\n\nmodels/text_encoders/\n- https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-9b_int8_convrot.safetensors\n- https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-4b_int8_convrot.safetensors (the lighter choice of the Dust model menu)"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      1,
+      "MASK"
+    ],
+    [
+      3,
+      12,
+      0,
+      3,
+      2,
+      "IMAGE"
+    ],
+    [
+      4,
+      12,
+      1,
+      3,
+      3,
+      "MASK"
+    ],
+    [
+      5,
+      13,
+      0,
+      3,
+      4,
+      "IMAGE"
+    ],
+    [
+      6,
+      13,
+      1,
+      3,
+      5,
+      "MASK"
+    ],
+    [
+      7,
+      14,
+      0,
+      3,
+      6,
+      "IMAGE"
+    ],
+    [
+      8,
+      14,
+      1,
+      3,
+      7,
+      "MASK"
+    ],
+    [
+      9,
+      4,
+      0,
+      5,
+      0,
+      "CLIP"
+    ],
+    [
+      10,
+      3,
+      0,
+      5,
+      4,
+      "DUST_VIEWS"
+    ],
+    [
+      11,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      6,
+      0,
+      7,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      13,
+      5,
+      0,
+      8,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

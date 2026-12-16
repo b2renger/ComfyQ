@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "3d_direct3d_v3_mesh_refine",
-  "name": "Direct3D-V3 1.0 — refine a rough 3D model from one picture",
+  "name": "Direct3D-V3 1.1 — refine a rough 3D model from one picture",
   "title": "Add fine detail to a rough 3D model",
   "summary": "Give it a rough 3D model and a picture of the object, and get the same model back with a cleaner, more detailed surface: folds, edges, small holes. Add pictures of its sides and back for the parts the front cannot see. Shape only, no colour. About 2 to 8 minutes, longer for a bulky object.",
-  "description": "Direct3D-V3 (Comfy-Org's int8 repack of version 1.0, MIT licence) on ComfyUI's built-in nodes. Your model and picture go through three passes at 512, 1024 and 1536 (15 steps each, with a stronger guidance in the middle of each pass), and the surface is then rebuilt and reduced to the size you pick. You get a GLB of the shape alone, with no colour and no UV map: to paint it, prepare it with *Prepare a 3D model for texturing · UV unwrap & bake AO*, then *Paint a 3D model from a picture · UltraTex*.\n\nThe model is the starting shape: a mesh from *Turn a picture into textured 3D in seconds · BLIP-3D* or *Turn a picture into textured 3D · Pixal3D / TRELLIS.2*, a scan, or your own blockout. Its front is the side facing +Z (the front these cards and a Blender OBJ or GLB export give). The picture must show that front: say whether it is straight on or turned three-quarters, and the card turns the model to match the picture before refining it, then turns the result back. A grey clay render or a normal map of the object gives the most detail; detail that exists only as colour in a photo (a printed pattern, a painted line) is mostly lost.\n\nUp to three more pictures help the surfaces the front cannot see: its left side, its back and its right side, each seen square on, at the same distance and in the same light as the front. They only make sense with a straight-on front picture, because they are read at right angles to it. On a character that *Turn a picture into textured 3D in seconds · BLIP-3D* built from a turnaround sheet, refining from the front alone turned the back of her rucksack into a flat panel with a blob for a handle; with her side (and its mirror image as the other side) and her back added, it has its handle loop, a rounded flap, seams and the curve of the zip, and her laces became loops. Every picture has its background removed.\n\nOn the template's frog knight (a coarse, faceted mesh and a straight-on clay render) the facets became a smooth surface with folds and a fine grain in the scarf, the lips, the holes in the belt and the pouch. On the cane chair of *Turn a picture into textured 3D in seconds · BLIP-3D* with its own photo (turned three-quarters, its front towards the left), the wood came out cleaner with crisper edges and the cane of the back became a finer weave, but see-through detail like this is fragile: with the photo as WebP the middle of the back closed into a woven relief, open only towards one side, and the same photo saved as PNG (colours differing by about 1 in 255 once ComfyUI decodes them) gave an open weave across the whole back. The seat, seen almost edge-on in the photo, came out as a solid panel both times, and refined without saying how the chair sits in the photo the back came out solid. Experimental.",
+  "description": "Direct3D-V3 (Comfy-Org's int8 repack of version 1.1, MIT licence) on ComfyUI's built-in nodes. Your model and picture go through three passes at 512, 1024 and 1536 (15 steps each, with a stronger guidance in the middle of each pass), and the surface is then rebuilt and reduced to the size you pick. You get a GLB of the shape alone, with no colour and no UV map: to paint it, prepare it with *Prepare a 3D model for texturing · UV unwrap & bake AO*, then *Paint a 3D model from a picture · UltraTex*.\n\nThe model is the starting shape: a mesh from *Turn a picture into textured 3D in seconds · BLIP-3D* or *Turn a picture into textured 3D · Pixal3D / TRELLIS.2*, a scan, or your own blockout. Its front is the side facing +Z (the front these cards and a Blender OBJ or GLB export give). The picture must show that front: say whether it is straight on or turned three-quarters, and the card turns the model to match the picture before refining it, then turns the result back. A grey clay render or a normal map of the object gives the most detail; detail that exists only as colour in a photo (a printed pattern, a painted line) is mostly lost.\n\nUp to three more pictures help the surfaces the front cannot see: its left side, its back and its right side, each seen square on, at the same distance and in the same light as the front. They only make sense with a straight-on front picture, because they are read at right angles to it. On a character that *Turn a picture into textured 3D in seconds · BLIP-3D* built from a turnaround sheet, refining from the front alone turned the back of her rucksack into a flat panel with a blob for a handle; with her side (and its mirror image as the other side) and her back added, it has its handle loop and a rounded flap. Every picture has its background removed.\n\nOn the template's frog knight (a coarse, faceted mesh and a straight-on clay render) the facets became a smooth surface with folds and a fine grain in the scarf, the lips, the holes in the belt and the pouch. On the cane chair of *Turn a picture into textured 3D in seconds · BLIP-3D* with its own photo (turned three-quarters, its front towards the left), the wood came out cleaner with crisper edges and the cane of the back became an even woven relief, open only in a few small gaps. See-through detail like this is fragile: on version 1.0 the same photo gave an open weave on one side and a closed middle, and saved as PNG instead of WebP (colours differing by about 1 in 255 once ComfyUI decodes them) an open weave all over. The seat, seen almost edge-on in the photo, has an inset with a fine diagonal texture (1.0 made it a solid panel), and refined without saying how the chair sits in the photo the back came out solid (on 1.0). On the character, version 1.1 turned her curly hair into spiky lumps. Experimental.",
   "category": "3d",
   "experimental": true,
   "tags": [
@@ -25,21 +25,21 @@
     "models": [
       {
         "type": "unet",
-        "file": "direct3d_v3_512_int8_convrot.safetensors",
-        "url": "https://huggingface.co/Comfy-Org/Direct3D-V3/resolve/main/diffusion_models/direct3d_v3_512_int8_convrot.safetensors",
-        "source": "https://huggingface.co/Comfy-Org/Direct3D-V3"
+        "file": "direct3d_v3_1.1_512_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Direct3D-V3",
+        "url": "https://huggingface.co/Comfy-Org/Direct3D-V3/resolve/main/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors"
       },
       {
         "type": "unet",
-        "file": "direct3d_v3_1024_int8_convrot.safetensors",
-        "url": "https://huggingface.co/Comfy-Org/Direct3D-V3/resolve/main/diffusion_models/direct3d_v3_1024_int8_convrot.safetensors",
-        "source": "https://huggingface.co/Comfy-Org/Direct3D-V3"
+        "file": "direct3d_v3_1.1_1024_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Direct3D-V3",
+        "url": "https://huggingface.co/Comfy-Org/Direct3D-V3/resolve/main/diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors"
       },
       {
         "type": "unet",
-        "file": "direct3d_v3_1536_int8_convrot.safetensors",
-        "url": "https://huggingface.co/Comfy-Org/Direct3D-V3/resolve/main/diffusion_models/direct3d_v3_1536_int8_convrot.safetensors",
-        "source": "https://huggingface.co/Comfy-Org/Direct3D-V3"
+        "file": "direct3d_v3_1.1_1536_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Direct3D-V3",
+        "url": "https://huggingface.co/Comfy-Org/Direct3D-V3/resolve/main/diffusion_models/direct3d_v3_1.1_1536_int8_convrot.safetensors"
       },
       {
         "type": "clip",

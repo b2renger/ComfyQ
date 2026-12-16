@@ -19,12 +19,17 @@ const fs = require('fs');
 const path = require('path');
 const { WorkflowMeta, WorkflowConfigMeta } = require('../config/schemas');
 const { validateApiWorkflow } = require('./workflowValidator');
+const { AddedDates } = require('./addedDates');
 
 class WorkflowRegistry {
     constructor(workflowsDir) {
         this.dir = workflowsDir;
         this.cache = new Map();   // id → entry
         this.mtimes = new Map();  // id → Map<file, mtimeMs>
+        // When each bundle was added (git, else its file date): the admin
+        // library's newest / oldest sort. Not kept in the cached entry: a commit
+        // changes it without touching any bundle file.
+        this.added = new AddedDates(workflowsDir);
     }
 
     _bundlePaths(id) {
@@ -287,7 +292,7 @@ class WorkflowRegistry {
     summaries(opts) {
         return this.list(opts).map(e => e.unavailable
             ? { id: e.id, unavailable: true, reason: e.reason }
-            : e.summary);
+            : { ...e.summary, added: this.added.get(e.id) });
     }
 
     writeRuntime(id, runtime) {

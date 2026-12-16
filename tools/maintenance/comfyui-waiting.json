@@ -1,17 +1,4 @@
 {
   "about": "ComfyUI changes ComfyQ is waiting for. Maintenance > Install updates > Check fetches ComfyUI's releases and says, for each entry, whether a stable release holds its commit yet, and what to do then (server/maintenance/updater.js, comfyWaiting). Remove an entry once it is done.",
-  "waiting": [
-    {
-      "since": "2026-12-14",
-      "what": "the P-H3-Image fix \"Fix regression with PH3 image\" (#18368, one line in comfy/text_encoders/minimax.py)",
-      "commit": "9e5ee761936faf42fea4fe90de5021e26c26caba",
-      "then": "ComfyUI 0.48.0 made both P-H3-Image cards ignore their prompt. That line is applied by hand in this install since 2026-12-14, so ComfyUI's own files show as modified and the updater asks before it stashes them. Update to the release that holds it, accept the stash, run the two P-H3-Image cards once and look at the pictures, then remove this entry. An update to a release WITHOUT it loses the line: put it back (PROJECT-HISTORY 2026-12-14)."
-    },
-    {
-      "since": "2026-12-14",
-      "what": "Direct3D-V3 1.1 support (#18397; 1.0 already runs on 0.48.0)",
-      "commit": "6e6edc6617abd25c22ee730eee65404aa7dd7236",
-      "then": "Update ComfyUI, then move *Add fine detail to a rough 3D model · Direct3D-V3 1.0* (workflows/3d_direct3d_v3_mesh_refine, built on 1.0 on 2026-12-14) to the 1.1 weights (huggingface.co/Comfy-Org/Direct3D-V3, diffusion_models/direct3d_v3_1.1_*_int8_convrot), rerun its two suite rows and look at the results before changing its examples. Compare with the official template if it is out by then (Comfy-Org/workflow_templates #1573 was a draft)."
-    }
-  ]
+  "waiting": []
 }

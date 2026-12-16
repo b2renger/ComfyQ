@@ -1,0 +1,160 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "Picture of the object"
+    }
+  },
+  "3": {
+    "class_type": "DustViews",
+    "inputs": {
+      "image_1": [
+        "2",
+        0
+      ],
+      "mask_1": [
+        "2",
+        1
+      ],
+      "image_2": [
+        "12",
+        0
+      ],
+      "mask_2": [
+        "12",
+        1
+      ],
+      "image_3": [
+        "13",
+        0
+      ],
+      "mask_3": [
+        "13",
+        1
+      ],
+      "image_4": [
+        "14",
+        0
+      ],
+      "mask_4": [
+        "14",
+        1
+      ],
+      "preserve_resolution": false
+    },
+    "_meta": {
+      "title": "Dust Views"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "dust-research-v1-9b_int8_convrot.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Load Dust (Load CLIP)"
+    }
+  },
+  "5": {
+    "class_type": "DustGenerate",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "form": "parts",
+      "joints": false,
+      "max_tokens": 32768,
+      "temperature": 0.0,
+      "seed": 0,
+      "largest_dimension": 0,
+      "views": [
+        "3",
+        0
+      ],
+      "order_seed": "0"
+    },
+    "_meta": {
+      "title": "Dust Generate (Image)"
+    }
+  },
+  "6": {
+    "class_type": "DustSand3DExecute",
+    "inputs": {
+      "program": [
+        "5",
+        0
+      ],
+      "form": "auto",
+      "joints": false,
+      "export": "materials",
+      "strict_booleans": true,
+      "timeout_s": 240,
+      "memory_mb": 6144,
+      "fail_on_error": true
+    },
+    "_meta": {
+      "title": "Sand3D Execute"
+    }
+  },
+  "7": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "mesh": [
+        "6",
+        0
+      ],
+      "filename_prefix": "3d/dust",
+      "image": ""
+    },
+    "_meta": {
+      "title": "Save 3D Model (GLB)"
+    }
+  },
+  "8": {
+    "class_type": "SaveText",
+    "inputs": {
+      "text": [
+        "5",
+        0
+      ],
+      "filename_prefix": "3d/dust_program",
+      "format": "txt"
+    },
+    "_meta": {
+      "title": "Save the sand3d program"
+    }
+  },
+  "12": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "Optional second view"
+    }
+  },
+  "13": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "Optional third view"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "Optional fourth view"
+    }
+  }
+}

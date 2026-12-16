@@ -1,0 +1,91 @@
+--- a/nodes.py
++++ b/nodes.py
+@@ -164,46 +164,50 @@
+                 transformer_options.pop(state_key, None)
+                 return executor(x, timesteps, context, ref_latents, image_slots, transformer_options, **kwargs)
+ 
+-            B, C, H, W = x.shape
+-            dtype = x.dtype
+-            device = x.device
+-
+-            lat = control_latent.to(device=device, dtype=dtype)
+-            if lat.shape[-2:] != (H, W):
+-                logging.warning(
+-                    "[QwenImage21 Fun ControlNet] control latent %sx%s resampled to %sx%s; "
+-                    "match the control image to the output size for best structure.",
+-                    lat.shape[-2], lat.shape[-1], H, W,
+-                )
+-                lat = F.interpolate(lat, size=(H, W), mode="bilinear", align_corners=False)
+-            if lat.shape[0] != B:
+-                lat = lat[:1].repeat(B, *([1] * (lat.dim() - 1)))
+-
+-            cnet.to(device)
+-
+-            # Rebuild the sequence with the model's OWN method so the control
+-            # tokens land on exactly the same positions as the image tokens.
+-            hidden_states, pe, segments = dm.build_sequence(x, context, list(ref_latents or []), list(image_slots or []))
+-            prefix_len = hidden_states.shape[1] - H * W
+-
+-            t = ((timesteps * 1000).to(dtype) / 1000).to(dtype)
+-            temb = dm.time_text_embed(torch.cat([t, t.new_zeros(1)]), dtype)
+-            scale1, gate1, scale2, gate2 = dm.modulation(temb).chunk(4, dim=-1)
+-            mod = (_split_rows(scale1), _split_rows(gate1.tanh()), _split_rows(scale2),
+-                   _split_rows(gate2.tanh()), torch.zeros_like(scale1[:1, None]))
+-
+-            # [control latents (64) | mask (1) | masked-image latents (64)] = 129.
+-            # Control-only leaves the inpainting halves at zero, which is what the
+-            # reference does when no mask is supplied.
+-            feat = lat.flatten(2).transpose(1, 2)
+-            zeros_mask = feat.new_zeros((feat.shape[0], feat.shape[1], 1))
+-            control_features = torch.cat([feat, zeros_mask, torch.zeros_like(feat)], dim=-1)
++            # Outside the malloc graph: since ComfyUI 0.49 the model opens its allocation
++            # graph around the whole call, wrappers included, so this one-off work (the
++            # ControlNet forward and the hints kept for the blocks) would be recorded into it.
++            with _pause_malloc_graph():
++                B, C, H, W = x.shape
++                dtype = x.dtype
++                device = x.device
++
++                lat = control_latent.to(device=device, dtype=dtype)
++                if lat.shape[-2:] != (H, W):
++                    logging.warning(
++                        "[QwenImage21 Fun ControlNet] control latent %sx%s resampled to %sx%s; "
++                        "match the control image to the output size for best structure.",
++                        lat.shape[-2], lat.shape[-1], H, W,
++                    )
++                    lat = F.interpolate(lat, size=(H, W), mode="bilinear", align_corners=False)
++                if lat.shape[0] != B:
++                    lat = lat[:1].repeat(B, *([1] * (lat.dim() - 1)))
++
++                cnet.to(device)
++
++                # Rebuild the sequence with the model's OWN method so the control
++                # tokens land on exactly the same positions as the image tokens.
++                hidden_states, pe, segments = dm.build_sequence(x, context, list(ref_latents or []), list(image_slots or []))
++                prefix_len = hidden_states.shape[1] - H * W
++
++                t = ((timesteps * 1000).to(dtype) / 1000).to(dtype)
++                temb = dm.time_text_embed(torch.cat([t, t.new_zeros(1)]), dtype)
++                scale1, gate1, scale2, gate2 = dm.modulation(temb).chunk(4, dim=-1)
++                mod = (_split_rows(scale1), _split_rows(gate1.tanh()), _split_rows(scale2),
++                       _split_rows(gate2.tanh()), torch.zeros_like(scale1[:1, None]))
++
++                # [control latents (64) | mask (1) | masked-image latents (64)] = 129.
++                # Control-only leaves the inpainting halves at zero, which is what the
++                # reference does when no mask is supplied.
++                feat = lat.flatten(2).transpose(1, 2)
++                zeros_mask = feat.new_zeros((feat.shape[0], feat.shape[1], 1))
++                control_features = torch.cat([feat, zeros_mask, torch.zeros_like(feat)], dim=-1)
+ 
+-            control_joint = torch.zeros_like(hidden_states)
+-            control_joint[:, prefix_len:] = cnet.embed_control(control_features).to(hidden_states.dtype)
++                control_joint = torch.zeros_like(hidden_states)
++                control_joint[:, prefix_len:] = cnet.embed_control(control_features).to(hidden_states.dtype)
+ 
+-            attn_fn = block_causal_attention(segments, transformer_options, None, 0, prefix_len)
+-            hints = cnet(control_joint, hidden_states, mod, pe, attn_fn, prefix_len, transformer_options)
++                attn_fn = block_causal_attention(segments, transformer_options, None, 0, prefix_len)
++                hints = cnet(control_joint, hidden_states, mod, pe, attn_fn, prefix_len, transformer_options)
+ 
+             transformer_options[state_key] = {
+                 "hints": hints,

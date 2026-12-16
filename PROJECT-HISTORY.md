@@ -4,6 +4,251 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-16 c: Admin library: sort and filter cards by the date they were added
+
+The owner: "I wish in the admin to have the possibility to filter models by date added (filter, newest or oldest first) after that we can commit and push".
+
+- **Where the date comes from** ([addedDates.js](server/workflows/addedDates.js)): the commit that first added `<id>/<id>.meta.json`, read with one `git log --no-renames --diff-filter=A --format=%x00%at --name-only -- workflows/*/*.meta.json`.
+  - It is cached until HEAD moves, and HEAD is asked at most every 15 s, because a listing reads every card's date.
+  - ★ A folder's own dates are useless here: copying the drive or cloning the repo gives every bundle the day of the copy.
+  - A bundle git does not know (not committed) falls back to its meta file's creation time, labelled `from: 'file'`. The card shows its date with an asterisk, and the tooltip says "Not committed yet".
+  - ★ `--no-renames`: with git's rename detection, 19 bundles never showed as added. git paired them with older, similar meta files (a card copied from another) and reported a rename. Without it, a bundle counts from the day it got its current id: 104 of 107 get a git date, the 3 uncommitted ones a file date.
+  - git runs with `-c safe.directory=*`, since every rig but the drive's first refuses the repo as "dubious ownership" (read-only call). If git fails anyway, every card falls back to its file date.
+- The registry adds `added: { at, from }` to every summary in `summaries()`, not to the cached entry: a commit changes the date without touching a bundle file.
+- **Admin library** ([WorkflowSelector.jsx](client/src/components/WorkflowSelector.jsx), [librarySort.js](client/src/utils/librarySort.js)):
+  - a sort menu: Model name A–Z (the old order, still the default), Newest added first, Oldest added first;
+  - an "Added" menu: any time, or the last 7, 30 or 90 days. It filters before search and groups, so every count describes that period, and the header badge reads "8 of 107";
+  - each card's date beside its duration;
+  - both choices remembered in the browser (`comfyq.library.sort`, `comfyq.library.addedDays`).
+  - An undated card goes last in both orders and is kept only by "any time".
+- Tests: `addedDates.test.js` (git stubbed: parser, file fallback, git failure, one git log per listing) and `librarySort.test.mjs`, both in `test:storyboard`.
+- Checked in headless Chrome on the served admin panel:
+  - newest first: ACE Music V1 Flash, the two Dust cards, Direct3D-V3, the two Ideogram 4.6 cards;
+  - oldest first: TripoSplat (10 June), Ideogram 4.0, Stable Audio 3;
+  - "last 7 days": 8 of 107;
+  - no console error, no failed request.
+
+## 2026-12-16 b: Dust made portable (our fork of the pack); a multi-view example; a 4B choice; friendly build errors
+
+The owner, on yesterday's report (2026-12-15 b): "This is not acceptable we need all this to be portable. Do it the portable way, if we need to publish a node pack we should (why do you mention blender ?)" and, on the list of things not done: "you are being lazy you can generate an object, and generate multiple views with a model".
+
+**Why Blender.** sand3d, the library Dust's programs are written in, builds its geometry with `bpy` (Blender as a Python module). So the pack runs each program in its own Python 3.13 with bpy 5.2.5, apart from ComfyUI's Python. That environment (1.2 GB) was what lived on C:.
+
+**The portable executor: our fork [b2renger/comfyui-dust](https://github.com/b2renger/comfyui-dust), main at 89630e9.**
+- Forked from Sandflow-ai/comfyui-dust at 7f1299c (upstream main had not moved). One change, in `execute/env.py`, plus a README section.
+- When ComfyUI runs from the portable build's `python_embeded\python.exe` and `DUST_EXEC_HOME` is unset, the executor is `python_dust\` beside `python_embeded\`.
+- It is uv's standalone CPython 3.13.15, with the locked packages installed into its own site-packages. ★ A venv will not do: its `pyvenv.cfg` and its `python.exe` launcher name the base interpreter by absolute path (`home = C:\Users\…\comfyui_dust\python\cpython-3.13.15…`), so it breaks when the drive letter changes. A standalone Python finds its home from its own location.
+- Building it:
+  - uv, its cache and the Python download are staged in `python_dust.build\`, which is deleted afterwards.
+  - Python is installed with `--no-bin --no-registry`: no shims in `~/.local/bin`, nothing in the Windows registry.
+  - The packages are installed with `uv pip install --python … --break-system-packages --require-hashes`.
+  - The build happens under `python_dust.partial\` and is renamed into place once the probe passes.
+  - `.ready` records the lock digest, so a changed `requirements.lock` rebuilds it.
+- Built here in 51 s (783 MB). The uv in `python_embeded\Scripts` could not provide 3.13.15, so the pinned uv 0.12.12 was installed privately into the staging folder, as upstream does.
+- ★ Relocation proven:
+  - a copy on C: imported bpy 5.2.5 / sand3d 1.7.0 and turned a saved Dust program into a GLB inside the sandbox (1 s);
+  - a text scan of the folder found no path of ours (only numpy's own build-time paths);
+  - nothing was written under `HKCU\Software\Python` or `~/.local/bin`.
+- The old `%LOCALAPPDATA%\comfyui_dust` (832 MB, made by my run of 2026-12-15) was deleted. After nine Dust jobs and two broken-program tests through the restarted ComfyUI it has not come back, so real jobs use `python_dust\`.
+- The installed pack tracks the fork: `origin` = b2renger, `upstream` = Sandflow. The card notes and the templates' `aux_id`/`ver` name the fork and 89630e9.
+- The fork is the owner's repo ("I want the dust comfyUI to be a repo of mine, I will see later if I PR to them"). No pull request to Sandflow until the owner decides.
+
+**A multi-view example (industrial speciality, six new rows, all examples).**
+- `image_flux2_klein_9b_t2i@toy-tractor`, seed 7: a children's wooden toy tractor. The prompt asked for big rear wheels; FLUX made all four the same size.
+- Three views from that picture alone, with *See your subject from another angle · Qwen Image Edit 2511 Multiple Angles* at seed 7 (one seed, so they agree): horizontal 90, 180 and 270.
+  - ★ Its angles do not mean what their phrases say for a three-quarter input: 90 gave a rear three-quarter and 270 a front three-quarter from the other side.
+  - The rows are named by what they show: `@tractor-rear-quarter`, `@tractor-back`, `@tractor-front-quarter`.
+  - The back view invents a wooden back panel with an arch and the curved wooden hook. The views agree with each other.
+- Dust from the front picture alone (`@tractor-one-view`) and from all four (`@tractor-views`):
+  - one view: a recognisable tractor, but the hidden tow hook was invented as a two-armed drawbar with a ball;
+  - four views: a single curved hook with a round end, as in the back view, and the cab gained a wooden panel, on one side rather than at the back;
+  - in both, the rear wheels are bigger than the front ones, as on a real tractor, not as in the pictures.
+- The rows were first run in a scratch suite, then into the industrial report. ★ All six reproduced the scratch outputs exactly (same pixels, same programs), so the captions written from the scratch renders describe the seeded outputs.
+- The industrial suite gained `image3` and `image4` columns. They were inserted with a quote-aware scanner, and the suite was validated afterwards.
+- ★ **Time follows the length of the program, not the number of pictures.** I first wrote "four pictures took about 4 minutes, one about 2.5" in the card text and a caption. It was wrong, and the student page's tile times showed it:
+
+  | run | time | program |
+  |---|---|---|
+  | `@tractor-one-view` | 271 s | 4.9 KB |
+  | `@tractor-views` | 241 s | 4.0 KB |
+  | teapot | 164 s | 2.5 KB |
+  | `@cad-part` (text card) | 89 s | 1.5 KB |
+
+  The card text now says 1.5 to 5 minutes, "the more detailed the object, the longer".
+- Seeded with `seed_examples.cjs --speciality industrial --only <the six>`: **82 speciality examples** (188 examples in all).
+  - The one wrong caption was then corrected in its database row (`batch_label` of job 4755b84a, the only column holding it).
+  - ★ `--replace` was NOT used: it would have reseeded *Add fine detail to a rough 3D model · Direct3D-V3* with its 1.1 result, which last night's run left for the owner (2026-12-16, open item 3).
+- Headless Chrome, student page, All jobs filtered to the picture card: the tractor example opens with the 3D viewer, "Mesh (.glb)" and "Also saved: .txt file", with no console error and no failed request.
+
+**A 4B choice.**
+- Downloaded `dust-research-v1-4b_int8_convrot.safetensors` (4.58 GB; sha256 7901dae8… equals HF's).
+- Both cards gained a "Dust model" select (`cliploader_clip_name_4`):
+  - "9B: more detail (default)";
+  - "4B: a third to half less time, plainer shapes".
+  - The api literal stays 9B.
+- Measured on the same inputs, 9B → 4B:
+  - teapot 148 → 97 s;
+  - tractor from four views 231 → 122 s;
+  - desk-lamp sentence about 160 → 106 s.
+- What the 4B lost, rendered and looked at:
+  - teapot: a stubbier spout and a C handle;
+  - lamp: a flat base instead of a stepped one, two hinges instead of three;
+  - tractor: a round bonnet. It put the wooden panel at the back, where the pictures have it, but added a stray see-through orange plate.
+- ⚠ The sweep printed the 9B's VRAM peak to the decimal (11.24 / 10.64 GB) for the 4B runs, although ComfyUI's log shows the 4B file loading. It is not a 4B measurement; none is claimed.
+- The 4B link is in both templates' notes, so `harvest.cjs --write` filled its url/source.
+- Library row `3d_dust_image_to_3d_program@model-4b` (the teapot on the 4B; a comparison, not an example).
+- The library suite gained a `cliploader_clip_name_4` column. ⚠ My first insert put one header cell and two data cells; a fix removed one comma too many. The third pass aligned all 131 columns. Every committed row was then compared cell by cell with HEAD. The only two differences are Direct3D-V3 captions that last night's run rewrote, inside quotes no pass touched.
+- The 2B (bf16, "under 8 GB, Apple Silicon, CPU") was not added: no GPU of this fleet is under 24 GB.
+
+**Friendly build errors** ([errorMessages.js](server/executor/errorMessages.js)).
+- Sand3D Execute raises `Sand3D Execute: <STATUS>: <reason>\n\nstatus: …` followed by the worker's log. I captured the real texts by sending broken programs to ComfyUI: a division by zero (ERR_EXEC), `import os` (ERR_POLICY), an endless loop with `timeout_s` 10 (ERR_TIMEOUT).
+- Keyed on the node `DustSand3DExecute` AND the status:
+  - ERR_EXEC, POLICY or EXPORT → "Dust wrote a program that did not build into a 3D model (<the one-line reason>). Raise "Variation" one step…";
+  - ERR_TIMEOUT or LIMIT → "took too long or too much memory…", with the same advice;
+  - ERR_ENV or SANDBOX → the executor is not ready; tell an admin, with the detail.
+  - Anything else passes through.
+- Six tests use the captured texts.
+- I dropped "this happens to a few programs in a hundred": that is Sandflow's figure, and none of the 21 real Dust jobs so far (12 on 2026-12-15, 9 today) failed.
+
+**Machine.** Reset to admin for the runs, then put back on the same two idle lanes: *Make a character perform a video's motion · Wan Animate 2* main on 8188, frame interpolation on 8189. The GPU power limit was 600 W; the runs (about 25 min of GPU) went without a GPU loss. ★ Owner, the same day: "I want to keep the 600W power limit" (the 450 W of 2026-12-11 is over; docs/nightly-update.md updated).
+
+## 2026-12-16: Nightly run 1: ComfyUI 0.49.1; the Qwen Image 2.1 ControlNet cards break; Direct3D-V3 1.1; ACE Music V1 Flash card
+
+The first run of the nightly routine ([docs/nightly-update.md](docs/nightly-update.md)), started by the session cron job at 02:33.
+
+**Step 0.**
+- The machine was serving *video_edit_wan_animate2* (main lane) and *utility_video_frame_interpolation* (extra lane, port 8189), both idle.
+- No unfinished job, no batch, and the training ComfyUI was not running.
+- The lanes were recorded, then `POST /admin/reset-to-admin`.
+- A 1-second GPU log ran all night: `server/data/gpu-telemetry/2026-12-16.csv`. The power limit was 450 W; the core peaked at 81.6 °C, instant draw peaked at 527 W, and memory peaked at 31.8 GB. Nothing was lost.
+
+**Steps 1-3: ComfyUI 0.48.0 → v0.49.1.**
+- The updater's Check found tag v0.49.1, newer than GitHub's release list (v0.49.0). 0.49.1 adds templates 0.11.136 (PixVerse V7 API templates) and the PixVerse partner nodes.
+- ComfyUI's one modified file was `comfy/text_encoders/minimax.py`: our P-H3 line, byte-identical to upstream's commit 9e5ee7619 (same blob 9cbfff521), which 0.49 holds. So the update ran with `acceptStash: true`; backup branch `backup_branch_2026-12-16_02_34_02`.
+- The vendor updater installed comfy-kitchen 0.2.44, frontend 1.61.21, templates 0.11.136 and embedded docs 0.5.20. comfy-aimdo stays 0.6.2 and torch stays 2.8.0+cu128.
+- Kitchen fixes: "1 applied, 1 already in place".
+- Restarted with `POST /admin/comfyui/restart`: no IMPORT FAILED, 2,575 node types. The new nodes are present (ACE Music Flash, SeamlessTiling and SeamlessTilingVAE, Chat and ChatInput, Direct3DV3 top and bottom views).
+- pip left `~…` temp folders in `python_embeded/Lib/site-packages` (`~=mfy_kitchen` and others, some older than tonight). Left in place.
+- **New local templates 0.11.130 → 0.11.136:** one, `audio_ace_music_flash`. Everything else added is API.
+
+**Step 4: regression.**
+- The six speciality suites ran into `server/data/regression-2026-12-16/<key>`, 02:36 → 04:09. Each was compared with its live report by [compare_runs.py](tools/test-suite/compare_runs.py).
+- **Of 76 runs: 54 SAME, 10 CHANGED, 12 FAIL.**
+- **SAME** means identical pixels, frames and samples to 0.48: FLUX.2 and FLUX.3 Klein, Qwen Image 2.1 t2i and edit, the 2512 panorama, Qwen 2511 angles, Bernini-R, MOSS, PiD, RelayVSR, MiniMax H3, the Dust lamp, and more.
+- **CHANGED** splits in two:
+  - Four LTX 2.5 clips: every frame identical, the soundtrack different by 1.6-3.8 % of the peak.
+  - The industrial 3D chain and the transportation city car: Pixal3D drifts at every run. Rendered old and new: the same models. UV and UltraTex follow their input.
+- **FAIL:** all five Qwen Image 2.1 ControlNet rows (`control_depth@built-set`, `@cafe`, `control_canny@render` ×2, `@hi-fi`) failed with **"aimdo memory compile error"**. Seven rows downstream of the canny renders were skipped.
+- **Library rows for the families the notes name** (`server/data/regression-2026-12-16/library`, 22 runs; 20 clean, the two ControlNet cards' default rows failing the same way):
+  - **P-H3-Image t2i and edit: SAME** as the hand-fixed 0.48. Upstream's fix is ours, line for line.
+  - Krea 2 (t2i LoRA, style reference), Qwen Image 2.1 (t2i, fix, edit, relight) and SAM3 changed. These library rows draw a new seed at every run, so a change there is not evidence. The seed-pinned speciality rows of the same Qwen cards reproduce. Not opened one by one; Krea 2 has no seed-pinned row to say whether #18459 changed it.
+  - Quadview and the character sheet: SAME.
+
+**The ControlNet failure** (both cards, `ComfyUI-QwenImage21-FunControlNet`, our own pack, b2renger, pinned 735e4b8):
+- The traceback ends in `comfy_aimdo/malloc_graph.py` `pop`, called from `qwen_image21/model.py` `prefetch_queue_pop(..., malloc_scope="block")`. It is reached through the pack's `control_wrapper`.
+- What changed in 0.49 (read in the diff, not proven by a test): `QwenImage21Transformer2DModel.forward` now opens `malloc_graph_scope` around the WHOLE model call, DIFFUSION_MODEL wrappers included. In 0.48 the graph began at the block loop inside `_forward`.
+- So the pack's wrapper now allocates inside the recorded region: the ControlNet forward, the control-latent interpolate, and the `hints` it keeps in `transformer_options`. Upstream's own seamless-tiling code in the same release copies `transformer_options` for this very reason ("layout tensors left in the caller's dict would outlive the memory compiler region").
+- The pack already pauses the graph around its per-block `inject_hint`.
+- Proposed fix: run the whole hint computation in `control_wrapper` under `_pause_malloc_graph()`: [docs/nightly/2026-12-16-funcontrolnet-pause-malloc.patch](docs/nightly/2026-12-16-funcontrolnet-pause-malloc.patch) (`git apply --check` passes in the pack). It is NOT applied (a pack code change is not done unattended).
+- Related upstream issues: #18445 (Qwen-Image 2.1 "separate aimdo malloc_graph crash", open) and #18140.
+- **Until it is fixed, both ControlNet cards fail on every job.** If a fix is not wanted tonight, consider taking them off the student list.
+
+**Direct3D-V3 → 1.1** (the `then` of its waiting entry):
+- Downloaded `direct3d_v3_1.1_{512,1024,1536}_int8_convrot.safetensors` (1.58 GB each, sizes equal to HF's).
+- What 1.1 is in the code: a 22-block model, bf16 only (`Direct3DV3_1_1`). The conditioning node now has explicit rotations for the views, plus top and bottom.
+- The three UNETLoaders, the template, the model note, the declared models (via harvest) and the card's name now say 1.1. The template round-trips identically. The 1.0 bundle is kept in the session scratchpad.
+- Rerun: default, `@three-quarter`, `@views` and the industrial `@lamp-detail`. Clean; 606 / 329 / 414 s cold; VRAM 19.3 GB.
+- Rendered against 1.0:
+  - **Frog:** the same detail.
+  - **Lamp:** crisper. A rolled rim on the shade, a socket where the neck meets it, a clean ring round the diffuser with a small knob beside it, and a smoother base.
+  - **Chair:** the back is an even woven relief, open only in small gaps, where 1.0 had one side open. The seat gets an inset with a fine diagonal texture where 1.0 made a flat panel.
+  - **Character with views:** left and right still land right, so the new rotations agree with 1.0's. The rucksack handle loop and flap are there, and the pockets and pouches are crisper. **Her curls became spiky lumps.**
+- The three library captions, the lamp caption and the card description were rewritten to match. Claims I could not see on 1.1 were taken out: the laces, the seams and the zip.
+- Its examples are still the 1.0 results; reseeding them is the owner's call.
+
+**Both waiting entries removed** (`comfyui-waiting.json` is empty).
+
+**Step 5: new card *Make a whole song, sung, from a description and lyrics · ACE Music V1 Flash*** (`audio_ace_music_v1_flash`, experimental).
+- **Weights:** `ace_music_v1_flash_int8_convrot.safetensors` (6.92 GB, in `models/checkpoints`); sha256 equal to the template's.
+- **Licence:** ACE Music v1 Flash Community License. Commercial use is allowed. "ACE Music" must be credited, linked to acemusic.ai. No imitating a real singer. Outputs may not train other models. A service whose main purpose is generating music needs a separate licence; ComfyQ serves many models, but **this is the owner's call**. The card text names the licence and the rules.
+- **Graph:** the template converted by `tools/ui-to-api`; 12 nodes, no warnings. Inside it, Generate ABC writes a plan and a two-voice score, then the music model performs it as a 48 kHz stereo MP3.
+- **Params:** description (required), lyrics (empty = instrumental), maximum length (10-600 s, default 60), seed. Defaults are the template's: a Japanese J-pop / J-rock anime opening.
+- **Suite rows:** library default row, and `@instrumental` (an English lo-fi description, lyrics `empty`). The suite gained a `primitivestringmultiline_value_3` column, added cell by cell without re-quoting any existing row.
+- **Runs:** default 108 s cold (99 s warm), VRAM 6.4 GB, 58.8 s of audio. The lyrics are longer than the 60 s cap, so the song stops partway through them. Instrumental: 59.4 s, ending in a fade to −41 dB; flagged "clipping" for 8 samples of 5.7 million.
+- **Not listened to.** The caption says only what was measured, and that whether the voice sings the words is for a listener.
+- **No example was seeded.**
+
+**Checks.** `npm run test:storyboard` passes after `batch-skill/tools/cards.cjs` regenerated the card list (107 cards). harvest `--check` and both suites' `--check` are clean.
+
+**Step 7.**
+- `POST /admin/activate-workflow` for *video_edit_wan_animate2*, then `POST /admin/lanes` for *utility_video_frame_interpolation*. Both are idle on 0.49.1, with the same flags as before (`--fast fp16_accumulation --reserve-vram 1.5`); `.serving` is set.
+- Speciality rows keep `runtime.json` even into a scratch `--data-dir`, so 25 cards' calibrations were re-measured on 0.49.1 tonight. Nothing is committed.
+
+**Waiting for the owner:**
+1. The ControlNet pack fix, its test, and whether the two cards stay served meanwhile.
+2. Listening to ACE Music Flash; its licence question; seeding its example.
+3. Whether Direct3D-V3 1.1's examples replace 1.0's, given the hair; and the new top and bottom views, which the card does not offer.
+4. Krea 2 looked at by eye after #18459.
+
+## 2026-12-15 b: Dust (Sandflow): two experimental cards that write an editable 3D program
+
+The owner: "add this model to comfyUI with examples as experimental cards for comfyQ: https://github.com/Sandflow-ai/comfyui-dust".
+
+**What it is.** Dust (Sandflow, paper arXiv 2612.20963) is a Qwen 3.5-based model that reads 1-4 pictures of an object, or a text, and writes a **sand3d program** (Python on Blender's bpy). The pack runs the program into a GLB. Code Apache-2.0; weights **CC BY-NC 4.0** (served to students like Ideogram 4.6, the card text names the licence).
+
+**Install.**
+- Pack `custom_nodes/comfyui_dust`, cloned and pinned at **7f1299c** (2026-12-15). No pip.
+- Weight `models/text_encoders/dust-research-v1-9b_int8_convrot.safetensors`, 9.47 GB, sha256 19e74e3a… equal to HF's.
+- The pack builds its own **executor** at first use: Python 3.13.15, bpy 5.2.5, sand3d 1.7.0 and trimesh, made by a private uv. It lives in `%LOCALAPPDATA%\comfyui_dust` (832 MB here). It needs internet once and the VC++ x64 runtime (present here).
+- ★ It was pre-built by calling the pack's own `execute/env.py interpreter()` (81 s), so the 410 MB download did not land in the calibration.
+- ★ This is on the system drive, NOT on the portable NVMe: every machine builds its own on its first Dust job. It is the known system-drive limitation (machine memory *portable-no-drive-letters*). I did not add `DUST_EXEC_HOME` to the launchers, per that rule.
+
+**Security.** The program is model-written code. The pack checks it statically (sand3d and maths only, no files, network or processes) and runs it in a throwaway process. On Windows that process is a Job Object with memory, CPU and child-process limits; bubblewrap exists only on Linux. Read before installing.
+
+**Cards** (both experimental, category 3d):
+- `3d_dust_image_to_3d_program`, *Turn pictures of an object into a 3D model you can edit as code · Dust 9B*.
+  - LoadImage → DustViews → DustGenerate → DustSand3DExecute → SaveGLB.
+  - SaveText writes the program as a `.txt`.
+  - Views 2-4 are optional (`whenEmpty: unlink`, `null` in `warmupParams`). The loaders' literals are empty, like Direct3D-V3's.
+- `3d_dust_text_to_3d_program`, *Describe an object, get a 3D model you can edit as code · Dust 9B*.
+  - The same chain, from the text.
+  - "Rewrite my idea first" (off by default) is a ComfySwitchNode with Gemma 4 E2B `TextGenerateV2`, using the vendor's `dust_text_llm_to_glb` system prompt verbatim.
+  - The saved `.txt` starts with the description Dust read, as a Python docstring (two StringConcatenate nodes; only the saved text, the executed program is untouched). That is the only place a student sees Gemma's rewrite.
+- Both cards: "What kind of object" (`form` parts / flat) also sets Sand3D Execute's `strict_booleans` (true / false, the README's advice for CAD parts) through `linkedValues`. They also expose largest dimension, temperature ("Variation", 0-0.6) and seed.
+- SaveGLB carries `"image": ""`: the 0.48 frontend adds that widget, and api-to-ui refuses the round trip without it.
+
+**Client: 3D jobs list their other files** ([ImageLightbox.jsx](client/src/components/ImageLightbox.jsx)).
+- `otherFiles` was forced empty for 3D jobs, so the program `.txt` had no button.
+- It is now computed for every job, minus the files Export already offers (spz/ply/glb). Otherwise TripoSplat's `.ply` would have shown twice.
+- No other 3D card in the 2026-12-11 report has a non-viewable file, so nothing else changes.
+- Checked in headless Chrome on the seeded example: the lamp in the 3D viewer, "Mesh (.glb)" and "Also saved: .txt file"; `/images/<file>.txt` serves 200 `text/plain`.
+
+**Measured** (5090, 450 W limit, ComfyUI 0.48.0):
+- Picture card: 156 s cold, model load ~8 s, VRAM peak 11.24 GB (card 12.82).
+- Text card: 161 s cold, VRAM peak 10.64 GB; 15.05 GB with the Gemma rewrite.
+- Nearly all the time is Dust decoding, at ~8 tokens/s. Executing the program takes 1-4 s.
+- At temperature 0 a run is deterministic: suite reruns gave the same bbox and face count as the hand tries.
+
+**Looked at** (rendered from four sides with Workbench through the executor's own bpy; scratch script, not kept):
+- Teapot (Sandflow's `dust_example_teapot.png`, copied to the assets folder): body, spout, loop handle, lid and knob, in the photo's colour.
+- Desk lamp (text): nine parts, a stepped base, two arms, brass hinge discs, a cone shade.
+- ★ Bracket, `flat`. Worded "an L-shaped aluminium plate, 5 mm thick" it drew the L as a 2D outline and extruded it 5 mm: a flat plate. Worded "a horizontal base and a vertical upright at one end" it gave a real angle, with countersunk holes and a slot cut down the upright. Its rib still lands OUTSIDE the angle. The suite row uses the second wording.
+- A pipe flange (flat) came out exact: hub, bore, six bolt holes.
+- ★ The rewrite knows what Gemma 4 E2B knows. "une petite cafetière italienne en aluminium" became "a cylindrical main body with a conical bottom… a narrow spout": no handle, no waist, so Dust built a plain cylinder. "un tabouret de bar en bois clair avec un repose-pieds en métal noir" came out right. The `@idea` row uses the stool.
+- Industrial `@lamp-program` (from `image_flux2_klein_9b_t2i@lamp`): black domed base, thin steel stem, cable, a tilted disc head without the diffuser. Coarser than the Pixal3D mesh, but in named parts.
+
+**Suite and examples.**
+- Library: two new columns (`dustgenerate_form_5`, `dustgenerate_largest_dimension_5`, so every row was padded). Four rows: the two cards, `@cad-part` and `@idea`. All ran clean; captions written after looking.
+- Industrial: `3d_dust_image_to_3d_program@lamp-program` after `@lamp-3d`, run with `--data-dir server/data/specialities/industrial`.
+- Seeded: two showcase examples (`--replace --only` the two cards) and one industrial example. That gives 106 showcase examples and 76 speciality examples.
+
+**Machine.** Found serving two idle lanes (main `video_edit_wan_animate2`, extra `utility_video_frame_interpolation`). It was reset to admin and ComfyUI restarted to load the pack. After the runs, both lanes were restored the same way and checked idle. The GPU log is `server/data/gpu-telemetry/2026-12-15-dust.csv`.
+
+**Not done.**
+- No multi-view row: the assets folder has no several-views set of one object that is not a character.
+- No `humanizeFailure` mapping for a program that does not build (none failed in 12 runs). Its raw message is "Sand3D Execute: <status>: <error>" plus up to 4000 characters of log.
+- The 4B and 2B files, which smaller lab GPUs would need, are not downloaded.
+
 ## 2026-12-15: ComfyUI 0.49.0 is out; a nightly update-and-regression routine; compare_runs.py
 
 **Owner:** "What is new with 0.49 ? I think we should automatically check every night (from 2am to 7am) new comfyUI versions, check the new local template available and build new experimental cards if new workflows are available, test for regression, fix what need fixing with the new version. We should write a rule about this. For now we can schedule a cron job in this session for that to test how it is working."

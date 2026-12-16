@@ -151,9 +151,11 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     const isWide = isSingleImage && wideJob === job.id;
     const showPano = isWide && panoJob === job.id;
     // Files the browser cannot show (an EXR next to the PNG it was saved from)
-    // still get a download button. 3D jobs list their exports separately.
+    // still get a download button. 3D jobs list their meshes and splats under
+    // Export, and any other file here too (Dust's sand3d program, a .txt).
     const viewable = (f) => isImage(f) || isVideo(f) || isAudio(f) || isModel3d(f) || isSplat(f);
-    const otherFiles = is3D ? [] : outputs.filter(o => o.filename && o.type !== 'temp' && !viewable(o.filename));
+    const exported = is3D ? new Set([spzFile, plyFile, glbFile].filter(Boolean)) : new Set();
+    const otherFiles = outputs.filter(o => o.filename && o.type !== 'temp' && !viewable(o.filename) && !exported.has(o.filename));
 
     const downloadAll = (e) => {
         e.stopPropagation();
