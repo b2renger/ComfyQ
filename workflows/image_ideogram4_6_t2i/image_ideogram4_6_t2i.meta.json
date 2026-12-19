@@ -3,8 +3,8 @@
  "id": "image_ideogram4_6_t2i",
  "name": "Ideogram 4.6 · text to image (non-commercial)",
  "title": "Make a poster with exact words, from one sentence",
- "summary": "Describe the poster in a sentence, with the words to print in quotes, and Ideogram 4.6 lays it out and spells every word right. Or place each element yourself with Compose visually. Non-commercial licence.",
- "description": "Ideogram 4.6 dev (Ideogram, December 2026), run on ComfyUI's own nodes (ComfyUI 0.48): int8 model, Qwen3-VL-8B text encoder, FLUX.2 VAE, 12 steps.\n\nTwo ways to prompt it. Write plain text, and **Magic Prompt** (Qwen3-VL-8B with Ideogram's Magic Prompt LoRA) rewrites it into the detailed JSON caption the model reads; the caption it wrote comes back under the picture, so you can copy it, fix it and send it again. It takes about 2½ minutes on top of the 20 seconds of the picture itself, and it adds things: from \"a poster for a student design show called \"OPEN STUDIO\", 12–14 June\" it added an opening time, a gallery number and a school name. Or click **Compose visually** and draw a box for each piece of text and each object, the same composer as the Ideogram 4.0 card (Design a poster with exact words · Ideogram 4.0): a caption that starts with \"{\" skips Magic Prompt and is sent as written, in about 25 seconds. Measured here: every element landed in its box and every word, accents included, was spelled exactly.\n\nTurning Magic Prompt off with plain text is fast but poor: on a short prompt the title came out right and the rest of the poster filled with made-up, misspelled text. Unlike Ideogram 4.0, plain text and elements without a box did not come back as a gray \"blocked\" picture in any of our runs.\n\nSize: 2 megapixels by default (1184 × 1760 at 2:3, 1088 × 1920 at 9:16), up to 4. \"Seed\" changes the picture and, with Magic Prompt, the rewrite too.\n\nIdeogram 4.6 dev is under the Ideogram 4.6 Non-Commercial licence: class work is fine; commercial use only for a business under US$1M yearly revenue, and the licence also covers what you may do with the pictures. Experimental.",
+ "summary": "Describe the poster element by element, with the words to print in quotes and where they go, and Ideogram 4.6 lays it out and spells every word right, in about 20 seconds; for a one-line idea, turn on Magic Prompt. Or place each element yourself with Compose visually. Non-commercial licence.",
+ "description": "Ideogram 4.6 dev (Ideogram, December 2026), run on ComfyUI's own nodes (ComfyUI 0.48): int8 model, Qwen3-VL-8B text encoder, FLUX.2 VAE, 12 steps.\n\nThree ways to prompt it. Describe the picture in detail, every word to print in quotes and where it goes: by default that text is sent as written, in about 20 seconds. The default prompt, a fashion cover described element by element, came back with every word spelled and placed as asked (one slip: two gold hoops where it asked for one). Or turn on **Magic Prompt** (Qwen3-VL-8B with Ideogram's Magic Prompt LoRA), which rewrites a short description into the detailed JSON caption the model reads; the caption it wrote comes back under the picture, so you can copy it, fix it and send it again. It takes about 2½ minutes on top of the 20 seconds of the picture itself, and it adds things: from \"a poster for a student design show called \"OPEN STUDIO\", 12–14 June\" it added an opening time, a gallery number and a school name. Or click **Compose visually** and draw a box for each piece of text and each object, the same composer as the Ideogram 4.0 card (Design a poster with exact words · Ideogram 4.0): a caption that starts with \"{\" skips Magic Prompt and is sent as written, in about 25 seconds. Measured here: every element landed in its box and every word, accents included, was spelled exactly.\n\nWithout Magic Prompt, a SHORT description is fast but poor: the title came out right and the rest of the poster filled with made-up, misspelled text. For a one-line idea, turn Magic Prompt on. Unlike Ideogram 4.0, plain text and elements without a box did not come back as a gray \"blocked\" picture in any of our runs.\n\nSize: 2 megapixels by default (1184 × 1760 at 2:3, 1088 × 1920 at 9:16), up to 4. \"Seed\" changes the picture and, with Magic Prompt on, the rewrite too.\n\nIdeogram 4.6 dev is under the Ideogram 4.6 Non-Commercial licence: class work is fine; commercial use only for a business under US$1M yearly revenue, and the licence also covers what you may do with the pictures. Experimental.",
  "category": "t2i",
  "tags": [
   "ideogram",
@@ -60,7 +60,7 @@
    }
   ]
  },
- "estimatedDurationSec": 60,
+ "estimatedDurationSec": 25,
  "exposedParameters": [
   {
    "key": "prompt_5",
@@ -78,8 +78,8 @@
    "nodeId": "6",
    "field": "value",
    "type": "checkbox",
-   "label": "Magic Prompt: Ideogram rewrites your description into the detailed caption it reads (about 2½ minutes more). A caption from Compose visually is always sent as it is.",
-   "default": true,
+   "label": "Magic Prompt (off by default): Ideogram rewrites a short description into the detailed caption it reads, about 2½ minutes more. Turn it on for a one-line idea. A caption from Compose visually is always sent as it is.",
+   "default": false,
    "required": false,
    "order": 1
   },
@@ -121,7 +121,7 @@
    "nodeId": "20",
    "field": "value",
    "type": "number",
-   "label": "Seed (each seed gives another picture and another rewrite)",
+   "label": "Seed (each seed gives another picture, and with Magic Prompt another rewrite)",
    "default": 42,
    "min": 0,
    "max": 2147483647,

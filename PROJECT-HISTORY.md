@@ -4,6 +4,107 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-19: Nightly run 2: ComfyUI 0.49.3; nothing new to build; the regression matches 2026-12-16
+
+Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37, machine back as found at 04:21.
+
+**Step 0.** The machine was serving one lane, *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render* (port 8188, main), idle. No open job, no batch, training not running. Then reset to admin.
+
+**Steps 1-3: ComfyUI 0.49.2 → v0.49.3** (tagged 2026-12-18 19:03 UTC; GitHub has no release page for it, so this is read from the git log).
+- Outside `comfy_api_nodes/` only `comfyui_version.py`, `pyproject.toml` and `requirements.txt` changed: partner nodes (Seedance 2.6, HappyWan Prime 4K, Rodin, Quiver Arrow 2.5, Gemini Decision 2, price badges) and templates 0.11.142.
+- Updated through ComfyQ's updater, no modified file in ComfyUI, both kitchen fixes in place. Torch, frontend 1.61.21, comfy-kitchen 0.2.44 and comfy-aimdo 0.6.2 unchanged. 2,591 node types, no IMPORT FAILED.
+- **New local templates: none.** The 7 added are all API (Quiver ×3, Seedance 2.6 ×4), so step 5 built nothing. Of the modified ones that concern our cards, the Qwen Edit 2511 and LTX 2.3 changes are to notes only, and the Wan Animate 2 distilled template now loads the int8 weight our card already uses.
+- `comfyui-waiting.json` is empty.
+
+**Step 4: regression**, the six speciality suites into `server/data/regression-2026-12-19/<key>`, 02:39 → 04:20, compared with the live reports:
+
+| Suite | SAME | CHANGED | FAIL |
+|---|---|---|---|
+| scenography | 11 | 1 | 1 |
+| interior | 10 | 2 | 1 |
+| industrial | 12 | 5 | 5 |
+| transportation | 6 | 1 | 4 |
+| uxui | 9 | 0 | 1 |
+| graphic-motion | 12 | 1 | 0 |
+| **82 runs** | **60** | **10** | **12** |
+
+- **FAIL, all known since 0.49:** the five Qwen Image 2.1 ControlNet rows ("aimdo memory compile error") and the seven rows that need their pictures, skipped. The same 12 as on 2026-12-16.
+- **CHANGED, the same 10 as on 2026-12-16:**
+  - Four LTX 2.5 clips: frames identical, soundtrack different by 1.5-4.5 % of the peak. They also differ from the 2026-12-16 run by 1.2-5.9 %, so the sound varies from run to run. Compared by number, not listened to.
+  - Six 3D results, rendered from four sides beside the live ones and those of 2026-12-16: the same lamp and the same city car every time. Pixal3D drifts at every run and the lamp's remesh, UV, UltraTex and Direct3D-V3 rows follow it. UltraTex keeps the scheme (green lamp, orange-red base, brown cord) but the green moves: olive in the example, mid green on 12-16, pale grey-green tonight. The Direct3D-V3 example is still 1.0's; tonight's and 12-16's are 1.1, and the shade's rolled rim looks fainter tonight.
+- The six toy-tractor rows (four pictures, two Dust programs) had their first regression: all SAME.
+- **Times:** median ratio 1.00 against the live reports (70 runs) and 0.94 against 2026-12-16 (64 runs). Direct3D-V3's lamp takes 144 s (149 on 12-16; the live 108 s is 1.0's). One outlier, *FLUX.3 Klein distilled* `@model-box`, 15 s instead of 6-7, with the same pixels; not looked into.
+- GPU log `server/data/gpu-telemetry/2026-12-19.csv`: 6,004 rows, no gap. Peak 83.7 °C (81.6 on 12-16), memory peak 31,840 MiB. The GPU was not lost.
+
+**Step 7.** The lane is served again: same card, port 8188, main, idle, ComfyUI's queue empty. Nothing committed.
+
+**For the owner:**
+1. ★ Both Qwen Image 2.1 ControlNet cards (canny and depth) fail on every job until the pack is patched: [docs/nightly/2026-12-16-funcontrolnet-pause-malloc.patch](docs/nightly/2026-12-16-funcontrolnet-pause-malloc.patch), not applied, not tested.
+2. Direct3D-V3 1.1: reseed its examples (still 1.0's results)?
+3. ACE Music V1 Flash: listen to it, then seed its example.
+4. Comfy Tatami: make the two experimental cards?
+5. Ideogram 4.6 poster card: its title still says "from one sentence".
+6. Commit: the changes of 2026-12-17 and of tonight are uncommitted.
+
+## 2026-12-17 b: Ideogram 4.6 poster card: Magic Prompt off by default
+
+The owner: "Can you remove the magic prompt by default from ideogram 4.6 template card". Card: *Make a poster with exact words, from one sentence · Ideogram 4.6* (`image_ideogram4_6_t2i`).
+- `magic_prompt_6` default `false` in the meta, the api literal (node 6 `PrimitiveBoolean`) and the template widget. The template round-trips identical.
+- Calibrated on its served lane with the new default job:
+  - before: 173 s cold, VRAM peak 24.25 GB, Magic Prompt on;
+  - now: 23 s cold, 20 s warm, peak 16.59 GB. The graph hash changed, so this is a fresh peak.
+- Output opened: the default fashion-cover prompt, sent as written, printed every quoted word as asked ("IDEOGRAM" ghosted behind her, "19.00 / 17.08", "OPEN-WEIGHT MODEL", the orange "IDEOGRAM" and "4.6", the barcode). One slip: two gold hoops where it asked for one.
+- Card text:
+  - summary, description, checkbox and seed labels now say that a detailed, quoted description is sent as written, and that Magic Prompt is for a one-line idea;
+  - the measured warning stays: without Magic Prompt, a SHORT description gives the right title and made-up, misspelled text elsewhere;
+  - static `estimatedDurationSec` 60 → 25.
+- Library suite:
+  - a new last column `magic_prompt_6` (one column per record, 132 fields, checked);
+  - the showcase row says `yes` and now keeps `runtime.json`: it still runs "one plain sentence, with Magic Prompt on", as its caption says;
+  - the seeded example records `magic_prompt_6: true`, so "Use these settings" on it still turns Magic Prompt on. It was not reseeded.
+- ⚠ The card's title still says "from one sentence", which is now true only with Magic Prompt on. Title changes go through the owner's card-names review (docs/card-names-proposal-2026-11-27.md).
+
+## 2026-12-17: ComfyUI 0.49.2; Comfy Tatami (texture → five PBR maps) tested, no card yet
+
+The owner: "Check out the new comfyUI version. I would like to test the new Tatami model if available on local inference ?" The nightly of 2026-12-16 → 17 did not run (its session was closed).
+
+**ComfyUI 0.49.2** (released 2026-12-16 19:29 UTC).
+- ★ Outside `comfy_api_nodes/` it changes only `comfyui_version.py`, `pyproject.toml` and `requirements.txt`: partner nodes (Seed3D 3.0, Hi3D 3.0, Nano Banana 3 masks, VEED Fabric 2.0, Recast Pro, LTX Layout to Render) and templates 0.11.139. No local node changed, so the speciality regression was not run (the same case as 0.47.4).
+- Machine:
+  - it was serving frame interpolation (main) and *Make a poster with exact words, from one sentence · Ideogram 4.6*, both idle, nothing queued, training off;
+  - reset to admin, updated through ComfyQ's updater (kitchen fixes `ok`), restarted;
+  - after the tests, put back on the same two lanes.
+- Checks: torch 2.8.0+cu128; frontend 1.61.21; templates 0.11.139; kitchen 0.2.44; aimdo 0.6.2; 2,588 nodes; no IMPORT FAILED.
+
+**Comfy Tatami** (Comfy-Org, Apache-2.0, not gated; [HF](https://huggingface.co/Comfy-Org/Comfy-Tatami), published 2026-12-07; templates `image_tatami_i2mat` and `image_tatami_t2mat` in 0.11.139).
+- What it is: Qwen-Image-Edit-2509 int8 with one LoRA per map, fine-tuned from Marigold V2, plus Marigold V2 conditioning embeddings and VAEs.
+- Each map is one denoising step (`ManualSigmas` "0.5, 0", `DisableNoise`), so it is deterministic and fast.
+- Outputs, all 2048²: base colour, normal, height (16-bit), roughness, ambient occlusion.
+- ★ It makes NO metalness map.
+- ★ Every node it uses (`ConditioningLoader`, `MarigoldV2PostProcess`, `SeamlessTiling(VAE)`, `SaveImageAdvanced`) was already in 0.49.1. Only the weights were missing.
+- Downloaded, each sha256 checked against HF, about 30 GB:
+  - `diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors`;
+  - five `loras/comfy_tatami_*.safetensors`;
+  - three `embeddings/marigold_v2_*_conditioning`;
+  - three `vae/marigold_v2_*_vae`.
+- The text template also needs MiniMax H3 Image and its 32B encoder. Both are still on the drive, although their cards were deleted on 2026-11-30.
+- Converted with `tools/ui-to-api` and run by hand on ComfyUI (no bundle yet). Outputs in `ComfyUI/output/tatami_test/`.
+- Runs:
+
+  | run | time |
+  |---|---|
+  | vendor forest floor, text | 133 s cold |
+  | red brick, text | 58 s warm |
+  | aluminium tread plate, text | 56 s warm |
+  | oak floor, image → material, tiling off (a FLUX.2 Klein 9B photo, seed 7) | 21 s after `/free` |
+
+- Looked at as maps, and rendered on a displaced sphere with Cycles through `python_dust`'s bpy (`render_material.py` in the session scratchpad):
+  - forest: like the vendor's cover;
+  - brick: the most convincing; mortar recessed in height and rougher than the bricks;
+  - metal: good relief, but with no metalness map the sphere reads as grey concrete;
+  - oak: the colour map is nearly the (evenly lit) photo; the plank gaps are recessed and the paint patches rougher, but each plank's height is a tilted gradient and the paint is not raised.
+- ⚠ The card peak of 31.8 GB on the forest run included FLUX.2 Klein still loaded from the run before: no VRAM figure is claimed.
+
 ## 2026-12-16 c: Admin library: sort and filter cards by the date they were added
 
 The owner: "I wish in the admin to have the possibility to filter models by date added (filter, newest or oldest first) after that we can commit and push".
@@ -110,7 +211,7 @@ The owner, on yesterday's report (2026-12-15 b): "This is not acceptable we need
 - Six tests use the captured texts.
 - I dropped "this happens to a few programs in a hundred": that is Sandflow's figure, and none of the 21 real Dust jobs so far (12 on 2026-12-15, 9 today) failed.
 
-**Machine.** Reset to admin for the runs, then put back on the same two idle lanes: *Make a character perform a video's motion · Wan Animate 2* main on 8188, frame interpolation on 8189. The GPU power limit was 600 W; the runs (about 25 min of GPU) went without a GPU loss. ★ Owner, the same day: "I want to keep the 600W power limit" (the 450 W of 2026-12-11 is over; docs/nightly-update.md updated).
+**Machine.** Reset to admin for the runs, then put back on the same two idle lanes: *Make a character perform a video's motion · Wan Animate 2* main on 8188, frame interpolation on 8189. The GPU power limit was 600 W; the runs (about 25 min of GPU) went without a GPU loss. ★ Owner, the same day: "I want to keep the 600W power limit" (the 450 W of 2026-12-11 is over; docs/nightly-update.md updated). ⚠ Corrected by the owner on 2026-12-18: "the keep the gpu a 600w is not a rule" (it was then at 550 W). The rule is to leave the limit as the owner sets it.
 
 ## 2026-12-16: Nightly run 1: ComfyUI 0.49.1; the Qwen Image 2.1 ControlNet cards break; Direct3D-V3 1.1; ACE Music V1 Flash card
 

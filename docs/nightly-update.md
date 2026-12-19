@@ -23,7 +23,7 @@ Until something on the machine runs it by itself, it is a Claude Code session jo
   - reseeding examples or changing captions;
   - commits and pushes.
 - **A GPU that stops answering** (`nvidia-smi` errors, "GPU is lost", `comfyui-process-exited` twice) ends the night. Write the report, and leave serving off, saying so: a machine with a lost GPU cannot serve.
-- Run any suite at the GPU power limit as it is: the owner keeps 600 W (2026-12-16; it was 450 W from 2026-12-11). Do not lower it, and do not report 600 W as a problem. Keep a GPU log (`nvidia-smi --query-gpu=… -l 1` into `server/data/gpu-telemetry/<date>.csv`).
+- The GPU power limit is the owner's to set (it needs admin rights): do not change it, check it or report on it. If something in the night suggests it should change (a lost GPU, for instance), ask the owner in the report. Keep a GPU log (`nvidia-smi --query-gpu=… -l 1` into `server/data/gpu-telemetry/<date>.csv`). Stop it by the PID you started, never `taskkill /IM nvidia-smi.exe`: that stops every nvidia-smi on the machine (done once on 2026-12-17).
 
 ## 0. Can the night run? (decide at the moment, every night)
 

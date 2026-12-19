@@ -386,7 +386,7 @@
       ],
       "title": "Magic prompt (rewrite the prompt into a caption)",
       "widgets_values": [
-        true
+        false
       ],
       "widgets_values_named": {
         "value": true
