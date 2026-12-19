@@ -4,6 +4,33 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-19 c: the text-to-material card moves to MiniMax H3 Image; outputs have no fixed order
+
+**Owner:** "yes run MiniMax H3 Image on the same three surfaces, yes after the check and the decision commit and push". (The card had been built on FLUX.3 Klein for licence reasons the owner has since set aside, entry b.)
+
+**The comparison**, 2048 x 2048, same prompts, ComfyUI's seamless nodes, MiniMax H3 Image at the template's 6 steps, FLUX.3 Klein distilled at 16:
+
+| Surface | MiniMax H3 Image | FLUX.3 Klein |
+|---|---|---|
+| brick (2 seeds) | clean, regular; mostly brick red | **closer to "orange to dark burgundy"** |
+| forest floor (2 seeds) | a lawn with leaves, few ferns | **moss, ferns, twigs, mushrooms** |
+| herringbone wool (2 seeds) | **herringbone both times**, one broken into patches | never, a speckled weave |
+| herringbone parquet | **planks meet, real oak grain** | bent planks, joints that miss |
+| cobblestones | **real granite, sand and moss** | flat stones laid like bricks |
+| terrazzo | **convincing**, cement whiter than asked | chips like glossy pebbles |
+| rusty painted steel | **paint flakes lifting off the rust** | plausible, vaguer |
+
+- No visible seam in any of the 20 pictures. One picture: 16 s warm against 50.
+- The forest is a matter of prompt length: the template's long description (tropical, sizes and amounts) gave a dense one on 2026-12-17. The card text says so.
+- The last four surfaces were added because the owner's three did not agree.
+
+**The card** (`image_tatami_text_to_pbr`, now *Describe a surface, get a seamless 3D material · Comfy Tatami + MiniMax H3 Image*): same nodes 130-132, 141 and 142, so the same form keys and suite columns.
+- ★ The texture's speed-up mostly disappears inside the card, which swaps the texture model for Tatami's at every job: with the template's int8 encoder (27 GB) 81 s warm / 90 s cold, against 89 / 94 on FLUX.3 Klein. With the **nvfp4 encoder** (15.7 GB, the one the 18 other MiniMax H3 cards use): **65 s warm, 81 s cold**, and no visible difference on parquet and cobblestones with the same seed. No card loads the int8 encoder any more (27 GB, still on the drive).
+- VRAM peak 29.73 GB (card 31.46 GB), was 25.56: minVRAM 30.
+- Suite: `@weave` rerun, `@parquet` new; captions written from the pictures of the last run.
+
+**★★ A card's outputs have no fixed order.** Both Tatami card texts said "in this order: normal, height, …". After a ComfyUI restart the unchanged picture card wrote roughness, height, AO, normal, base colour instead of normal, height, roughness, AO, base colour. Cause, read in the code: `execution.py` collects the output nodes in a `set()` of strings, whose order changes with each Python process. So "0.47.1 returns some cards' outputs in a different order" (2026-12-03) was perhaps only a restart. Both texts and the captions now say what each map looks like. ComfyQ could do better by keeping the graph's own name in each file name (`…_normal.png`): a small `server/` change, not made.
+
 ## 2026-12-19 b: ControlNet cards back, on ComfyUI's own nodes; two Comfy Tatami cards; examples of Direct3D-V3 1.1 and ACE Music
 
 The owner's answers to the list of the nightly run: apply and test the ControlNet patch; yes to Direct3D-V3 1.1's examples; ACE Music's example "it is good"; yes to the Tatami cards; take "from one sentence" out of the Ideogram 4.6 title; commit and push.
@@ -19,11 +46,11 @@ The owner's answers to the list of the nightly run: apply and test the ControlNe
 **Two Comfy Tatami cards**, experimental, built-in nodes only.
 - *Turn a picture of a surface into a 3D material · Comfy Tatami* (`image_tatami_texture_to_pbr`): the picture is scaled to 4 megapixels, one checkbox drives all the seamless switches (off by default: a student's photo does not repeat). 27 s warm, 54 s cold, 21.0 GB peak.
 - *Describe a surface, get a seamless 3D material · Comfy Tatami + FLUX.3 Klein* (`image_tatami_text_to_pbr`): the "seamless, from above, even light" wording is in the graph. 89 s warm, 94 s cold, 25.6 GB peak.
-- ★ **Not ComfyUI's template as it is:** that one draws the texture with MiniMax H3 Image, whose licence excludes the European Union, the United Kingdom, South Korea and the USA. Three models already here were compared at 2048 x 2048 on brick, forest floor and herringbone wool, with the seamless nodes: FLUX.3 Klein distilled (about 50 s; the best brick and forest, lost the herringbone), Qwen Image 2.1 (about 95 s; flatter), Krea 2 Turbo (about 35 s; the only right herringbone, odd forest). No visible seam in any of the nine.
-- Output order, the same in all four runs: (texture,) normal, height, roughness, ambient occlusion, base colour. ComfyQ gives every file the same prefix, so the card text says which is which. Normal maps are OpenGL (measured against the height map).
+- ⚠ superseded the same day by entry c (the card now uses MiniMax H3 Image). ★ **Not ComfyUI's template as it is:** that one draws the texture with MiniMax H3 Image, whose licence excludes the European Union, the United Kingdom, South Korea and the USA. Three models already here were compared at 2048 x 2048 on brick, forest floor and herringbone wool, with the seamless nodes: FLUX.3 Klein distilled (about 50 s; the best brick and forest, lost the herringbone), Qwen Image 2.1 (about 95 s; flatter), Krea 2 Turbo (about 35 s; the only right herringbone, odd forest). No visible seam in any of the nine.
+- ⚠ wrong, see entry c: the order changes with a restart. Output order, the same in all four runs: (texture,) normal, height, roughness, ambient occlusion, base colour. ComfyQ gives every file the same prefix, so the card text says which is which. Normal maps are OpenGL (measured against the height map).
 - Suite: a default row each, plus `@seamless` and `@weave`; inputs frozen as `suite-inputs/texture_*.png` in the assets folder.
 
-**Open question for the owner:** the licence of the MiniMax H3 video model has the same territorial exclusion (read 2026-12-19). 20 cards load a weight with H3 in its name, P-H3-Image, FastH3 and Pika H3 included; the licences of those three were not checked.
+**Settled by the owner the same day ("never mind the license, this research and educational"), nothing changes on those cards:** the licence of the MiniMax H3 video model has the same territorial exclusion (read 2026-12-19). 20 cards load a weight with H3 in its name, P-H3-Image, FastH3 and Pika H3 included; the licences of those three were not checked.
 
 **Examples.** Showcase: Direct3D-V3's is now its 1.1 result of 2026-12-16; ACE Music's was added, its caption no longer says "not yet listened to"; one for each Tatami card. 109, one per card. Industrial: `3d_direct3d_v3_mesh_refine@lamp-detail` rerun on 1.1 against the example's own lamp, its caption rewritten after looking (even rim, crisp neck, smooth base and cable, a small lump beside the diffuser).
 

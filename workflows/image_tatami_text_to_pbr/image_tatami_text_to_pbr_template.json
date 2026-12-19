@@ -1,5 +1,5 @@
 {
-  "id": "085d3584-12dc-4ac2-96f5-5cc3cb197bdb",
+  "id": "1c8c4615-dcc4-4149-a67a-ad090b3ff35c",
   "revision": 0,
   "last_node_id": 143,
   "last_link_id": 83,
@@ -40,7 +40,7 @@
         82
       ],
       "flags": {},
-      "order": 25,
+      "order": 23,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -257,7 +257,7 @@
         82
       ],
       "flags": {},
-      "order": 23,
+      "order": 21,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -326,7 +326,7 @@
         82
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -390,7 +390,7 @@
         82
       ],
       "flags": {},
-      "order": 26,
+      "order": 24,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -454,7 +454,7 @@
         46
       ],
       "flags": {},
-      "order": 32,
+      "order": 30,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -584,7 +584,7 @@
         46
       ],
       "flags": {},
-      "order": 31,
+      "order": 29,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -671,7 +671,7 @@
       "id": 62,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3080,
+        3384.134765625,
         130
       ],
       "size": [
@@ -679,7 +679,7 @@
         106
       ],
       "flags": {},
-      "order": 42,
+      "order": 41,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -739,7 +739,7 @@
       "id": 63,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3080,
+        3384.134765625,
         366
       ],
       "size": [
@@ -747,7 +747,7 @@
         106
       ],
       "flags": {},
-      "order": 43,
+      "order": 42,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -807,7 +807,7 @@
       "id": 66,
       "type": "SaveImageAdvanced",
       "pos": [
-        3632.3638671875,
+        3936.4986328125,
         130
       ],
       "size": [
@@ -815,7 +815,7 @@
         154
       ],
       "flags": {},
-      "order": 52,
+      "order": 51,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -903,7 +903,7 @@
       "id": 67,
       "type": "MarigoldV2PostProcess",
       "pos": [
-        3632.3638671875,
+        3936.4986328125,
         414
       ],
       "size": [
@@ -911,7 +911,7 @@
         58
       ],
       "flags": {},
-      "order": 53,
+      "order": 52,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -964,7 +964,7 @@
         82
       ],
       "flags": {},
-      "order": 27,
+      "order": 25,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1020,7 +1020,7 @@
       "id": 69,
       "type": "SaveImageAdvanced",
       "pos": [
-        4005.2951171875,
+        4309.4298828125,
         130
       ],
       "size": [
@@ -1028,7 +1028,7 @@
         154
       ],
       "flags": {},
-      "order": 57,
+      "order": 56,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1124,7 +1124,7 @@
         82
       ],
       "flags": {},
-      "order": 28,
+      "order": 26,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1283,7 +1283,7 @@
         46
       ],
       "flags": {},
-      "order": 33,
+      "order": 31,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1319,7 +1319,7 @@
       "id": 74,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3080,
+        3384.134765625,
         602
       ],
       "size": [
@@ -1327,7 +1327,7 @@
         106
       ],
       "flags": {},
-      "order": 44,
+      "order": 43,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1395,7 +1395,7 @@
         46
       ],
       "flags": {},
-      "order": 34,
+      "order": 32,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1431,7 +1431,7 @@
       "id": 78,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3080,
+        3384.134765625,
         838
       ],
       "size": [
@@ -1439,7 +1439,7 @@
         106
       ],
       "flags": {},
-      "order": 45,
+      "order": 44,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1499,7 +1499,7 @@
       "id": 79,
       "type": "SaveImageAdvanced",
       "pos": [
-        3632.3638671875,
+        3936.4986328125,
         602
       ],
       "size": [
@@ -1507,7 +1507,7 @@
         154
       ],
       "flags": {},
-      "order": 54,
+      "order": 53,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1595,7 +1595,7 @@
       "id": 81,
       "type": "MarigoldV2PostProcess",
       "pos": [
-        3632.3638671875,
+        3936.4986328125,
         886
       ],
       "size": [
@@ -1603,7 +1603,7 @@
         58
       ],
       "flags": {},
-      "order": 55,
+      "order": 54,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1648,7 +1648,7 @@
       "id": 82,
       "type": "SaveImageAdvanced",
       "pos": [
-        4005.2951171875,
+        4309.4298828125,
         414
       ],
       "size": [
@@ -1656,7 +1656,7 @@
         154
       ],
       "flags": {},
-      "order": 58,
+      "order": 57,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1752,7 +1752,7 @@
         82
       ],
       "flags": {},
-      "order": 29,
+      "order": 27,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1910,7 +1910,7 @@
         46
       ],
       "flags": {},
-      "order": 35,
+      "order": 33,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -1946,7 +1946,7 @@
       "id": 88,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3080,
+        3384.134765625,
         1074
       ],
       "size": [
@@ -1954,7 +1954,7 @@
         106
       ],
       "flags": {},
-      "order": 46,
+      "order": 45,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2014,7 +2014,7 @@
       "id": 90,
       "type": "MarigoldV2PostProcess",
       "pos": [
-        3632.3638671875,
+        3936.4986328125,
         1074
       ],
       "size": [
@@ -2022,7 +2022,7 @@
         58
       ],
       "flags": {},
-      "order": 56,
+      "order": 55,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2067,7 +2067,7 @@
       "id": 91,
       "type": "SaveImageAdvanced",
       "pos": [
-        4005.2951171875,
+        4309.4298828125,
         698
       ],
       "size": [
@@ -2075,7 +2075,7 @@
         154
       ],
       "flags": {},
-      "order": 59,
+      "order": 58,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2171,7 +2171,7 @@
         82
       ],
       "flags": {},
-      "order": 15,
+      "order": 14,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2229,7 +2229,7 @@
       "id": 101,
       "type": "VAEEncode",
       "pos": [
-        2710,
+        3014.134765625,
         130
       ],
       "size": [
@@ -2237,7 +2237,7 @@
         46
       ],
       "flags": {},
-      "order": 38,
+      "order": 37,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2274,7 +2274,7 @@
       "id": 102,
       "type": "VAEDecode",
       "pos": [
-        3392.3638671875,
+        3696.4986328125,
         306
       ],
       "size": [
@@ -2282,7 +2282,7 @@
         46
       ],
       "flags": {},
-      "order": 48,
+      "order": 47,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2318,7 +2318,7 @@
       "id": 103,
       "type": "VAEDecode",
       "pos": [
-        3392.3638671875,
+        3696.4986328125,
         130
       ],
       "size": [
@@ -2326,7 +2326,7 @@
         46
       ],
       "flags": {},
-      "order": 47,
+      "order": 46,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2370,7 +2370,7 @@
         82
       ],
       "flags": {},
-      "order": 17,
+      "order": 16,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2428,7 +2428,7 @@
       "id": 105,
       "type": "VAEEncode",
       "pos": [
-        2710,
+        3014.134765625,
         306
       ],
       "size": [
@@ -2436,7 +2436,7 @@
         46
       ],
       "flags": {},
-      "order": 39,
+      "order": 38,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2473,7 +2473,7 @@
       "id": 106,
       "type": "VAEDecode",
       "pos": [
-        3392.3638671875,
+        3696.4986328125,
         658
       ],
       "size": [
@@ -2481,7 +2481,7 @@
         46
       ],
       "flags": {},
-      "order": 50,
+      "order": 49,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2517,7 +2517,7 @@
       "id": 107,
       "type": "VAEDecode",
       "pos": [
-        3392.3638671875,
+        3696.4986328125,
         482
       ],
       "size": [
@@ -2525,7 +2525,7 @@
         46
       ],
       "flags": {},
-      "order": 49,
+      "order": 48,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2569,7 +2569,7 @@
         82
       ],
       "flags": {},
-      "order": 18,
+      "order": 17,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2626,7 +2626,7 @@
       "id": 109,
       "type": "VAEEncode",
       "pos": [
-        2710,
+        3014.134765625,
         482
       ],
       "size": [
@@ -2634,7 +2634,7 @@
         46
       ],
       "flags": {},
-      "order": 40,
+      "order": 39,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2670,7 +2670,7 @@
       "id": 110,
       "type": "VAEDecode",
       "pos": [
-        3392.3638671875,
+        3696.4986328125,
         834
       ],
       "size": [
@@ -2678,7 +2678,7 @@
         46
       ],
       "flags": {},
-      "order": 51,
+      "order": 50,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2714,7 +2714,7 @@
       "id": 121,
       "type": "SaveImage",
       "pos": [
-        2710,
+        3014.134765625,
         658
       ],
       "size": [
@@ -2722,7 +2722,7 @@
         58
       ],
       "flags": {},
-      "order": 41,
+      "order": 40,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2821,7 +2821,7 @@
         200
       ],
       "flags": {},
-      "order": 19,
+      "order": 18,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2891,7 +2891,7 @@
         200
       ],
       "flags": {},
-      "order": 24,
+      "order": 22,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -2998,13 +2998,13 @@
           ]
         }
       ],
-      "title": "Load FLUX.3 Klein",
+      "title": "Load MiniMax H3 Image",
       "widgets_values": [
-        "flux3_image_klein_sd_int8_convrot.safetensors",
+        "minimax_h3_image_pruned_int8_convrot.safetensors",
         "default"
       ],
       "widgets_values_named": {
-        "unet_name": "flux3_image_klein_sd_int8_convrot.safetensors",
+        "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
         "weight_dtype": "default"
       }
     },
@@ -3063,19 +3063,18 @@
           "name": "CLIP",
           "type": "CLIP",
           "links": [
-            76,
-            77
+            76
           ]
         }
       ],
       "widgets_values": [
-        "qwen3vl_4b_int8_convrot.safetensors",
-        "flux3",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
         "default"
       ],
       "widgets_values_named": {
-        "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
-        "type": "flux3",
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
         "device": "default"
       }
     },
@@ -3121,10 +3120,10 @@
       ],
       "title": "Load VAE (texture)",
       "widgets_values": [
-        "flux2-vae.safetensors"
+        "minimax_h3_image_vae_fp16.safetensors"
       ],
       "widgets_values_named": {
-        "vae_name": "flux2-vae.safetensors"
+        "vae_name": "minimax_h3_image_vae_fp16.safetensors"
       }
     },
     {
@@ -3139,7 +3138,7 @@
         82
       ],
       "flags": {},
-      "order": 20,
+      "order": 19,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -3197,14 +3196,14 @@
       "type": "SeamlessTilingVAE",
       "pos": [
         600,
-        1850
+        1520
       ],
       "size": [
         270,
         82
       ],
       "flags": {},
-      "order": 22,
+      "order": 20,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -3259,7 +3258,7 @@
     },
     {
       "id": 138,
-      "type": "CLIPTextEncode",
+      "type": "MiniMaxH3ImageConditioning",
       "pos": [
         1600,
         1190
@@ -3269,122 +3268,29 @@
         200
       ],
       "flags": {},
-      "order": 30,
+      "order": 28,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.49.3",
-        "Node name for S&R": "CLIPTextEncode"
+        "Node name for S&R": "MiniMaxH3ImageConditioning"
       },
       "inputs": [
-        {
-          "localized_name": "text",
-          "name": "text",
-          "type": "STRING",
-          "widget": {
-            "name": "text"
-          },
-          "link": 75
-        },
         {
           "localized_name": "clip",
           "name": "clip",
           "type": "CLIP",
           "link": 76
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "CONDITIONING",
-          "name": "CONDITIONING",
-          "type": "CONDITIONING",
-          "links": [
-            79
-          ]
-        }
-      ],
-      "title": "Prompt",
-      "widgets_values": [
-        ""
-      ],
-      "widgets_values_named": {
-        "text": ""
-      }
-    },
-    {
-      "id": 139,
-      "type": "CLIPTextEncode",
-      "pos": [
-        600,
-        1520
-      ],
-      "size": [
-        400,
-        200
-      ],
-      "flags": {},
-      "order": 21,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.49.3",
-        "Node name for S&R": "CLIPTextEncode"
-      },
-      "inputs": [
-        {
-          "localized_name": "text",
-          "name": "text",
-          "type": "STRING",
-          "widget": {
-            "name": "text"
-          },
-          "link": null
         },
         {
-          "localized_name": "clip",
-          "name": "clip",
-          "type": "CLIP",
-          "link": 77
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "CONDITIONING",
-          "name": "CONDITIONING",
-          "type": "CONDITIONING",
-          "links": [
-            80
-          ]
-        }
-      ],
-      "title": "Empty negative",
-      "widgets_values": [
-        ""
-      ],
-      "widgets_values_named": {
-        "text": ""
-      }
-    },
-    {
-      "id": 140,
-      "type": "EmptyFlux2LatentImage",
-      "pos": [
-        100,
-        2968
-      ],
-      "size": [
-        270,
-        106
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.49.3",
-        "Node name for S&R": "EmptyFlux2LatentImage"
-      },
-      "inputs": [
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 75
+        },
         {
           "localized_name": "width",
           "name": "width",
@@ -3404,16 +3310,35 @@
           "link": null
         },
         {
-          "localized_name": "batch_size",
-          "name": "batch_size",
-          "type": "INT",
-          "widget": {
-            "name": "batch_size"
-          },
+          "localized_name": "vae",
+          "name": "vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": null
+        },
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "localized_name": "image_0",
+          "name": "images.image_0",
+          "shape": 7,
+          "type": "IMAGE",
           "link": null
         }
       ],
       "outputs": [
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            77,
+            79
+          ]
+        },
         {
           "localized_name": "LATENT",
           "name": "LATENT",
@@ -3423,31 +3348,70 @@
           ]
         }
       ],
-      "title": "2048 x 2048",
+      "title": "Prompt, 2048 x 2048",
       "widgets_values": [
+        "",
         2048,
-        2048,
-        1
+        2048
       ],
       "widgets_values_named": {
+        "prompt": "",
         "width": 2048,
-        "height": 2048,
-        "batch_size": 1
+        "height": 2048
       }
+    },
+    {
+      "id": 139,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        2100,
+        1010
+      ],
+      "size": [
+        204.134765625,
+        26
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.49.3",
+        "Node name for S&R": "ConditioningZeroOut"
+      },
+      "inputs": [
+        {
+          "localized_name": "conditioning",
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 77
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            80
+          ]
+        }
+      ],
+      "title": "Empty negative"
     },
     {
       "id": 141,
       "type": "KSampler",
       "pos": [
-        2100,
-        1010
+        2404.134765625,
+        130
       ],
       "size": [
         270,
         262
       ],
       "flags": {},
-      "order": 36,
+      "order": 35,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -3548,7 +3512,7 @@
       "widgets_values": [
         42,
         "randomize",
-        16,
+        6,
         1,
         "euler",
         "simple",
@@ -3557,7 +3521,7 @@
       "widgets_values_named": {
         "seed": 42,
         "control_after_generate": "randomize",
-        "steps": 16,
+        "steps": 6,
         "cfg": 1,
         "sampler_name": "euler",
         "scheduler": "simple",
@@ -3568,7 +3532,7 @@
       "id": 142,
       "type": "VAEDecode",
       "pos": [
-        2470,
+        2774.134765625,
         130
       ],
       "size": [
@@ -3576,7 +3540,7 @@
         46
       ],
       "flags": {},
-      "order": 37,
+      "order": 36,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -4211,7 +4175,7 @@
       132,
       0,
       138,
-      0,
+      1,
       "STRING"
     ],
     [
@@ -4219,16 +4183,16 @@
       134,
       0,
       138,
-      1,
+      0,
       "CLIP"
     ],
     [
       77,
-      134,
+      138,
       0,
       139,
-      1,
-      "CLIP"
+      0,
+      "CONDITIONING"
     ],
     [
       78,
@@ -4256,8 +4220,8 @@
     ],
     [
       81,
-      140,
-      0,
+      138,
+      1,
       141,
       8,
       "LATENT"

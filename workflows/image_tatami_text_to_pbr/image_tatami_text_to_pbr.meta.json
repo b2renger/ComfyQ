@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "image_tatami_text_to_pbr",
-  "name": "Comfy Tatami + FLUX.3 Klein distilled — text to seamless PBR material",
+  "name": "Comfy Tatami + MiniMax H3 Image — text to seamless PBR material",
   "title": "Describe a surface, get a seamless 3D material",
   "summary": "Say what the surface is (an old brick wall, a mossy forest floor, worn planks) and get a texture that repeats without a seam, with the five maps a 3D program needs: base colour, normal, height, roughness and ambient occlusion.",
-  "description": "Two steps. FLUX.3 Klein draws a 2048 × 2048 texture that repeats without a seam, then Comfy Tatami works out the five maps a 3D program needs from it. About a minute and a half.\n\nDescribe only the surface: the material, the size of its parts in centimetres, the colours, the wear, what fills the gaps. The card adds \"seamless, seen from straight above, even light\" itself. Leave out objects, people and places.\n\nWhich file is which: first the TEXTURE as drawn, then the NORMAL map (blue-violet), the HEIGHT map (grey, light = high, 16-bit), the ROUGHNESS map (grey, light = rough), the AMBIENT OCCLUSION map (almost white, dark in the gaps), and the BASE COLOUR (the same texture with the shading flattened, the one to use in 3D).\n\nIn Blender: base colour as sRGB, the four others as Non-Color; the normal map is in the OpenGL convention, which Blender uses. For Unreal, flip its green channel.\n\nThere is no metalness map: set the metalness yourself, or a metal surface will look like grey concrete.\n\nMeasured here: brick, forest floor and woven willow came out convincing, with no visible seam when repeated. A pattern with a strict order can be lost: cream and rust herringbone came out as a plain speckled weave.\n\nComfyUI's own template draws the texture with MiniMax H3 Image; this card uses FLUX.3 Klein, because the MiniMax licence does not cover the European Union. Comfy Tatami is under the Apache 2.0 licence; FLUX.3 Klein has its own licence, on its model page. Experimental.",
+  "description": "Two steps. MiniMax H3 Image draws a 2048 × 2048 texture that repeats without a seam, then Comfy Tatami works out the five maps a 3D program needs from it. A little over a minute.\n\nDescribe only the surface: the material, the size of its parts in centimetres, the colours, the wear, what fills the gaps. The card adds \"seamless, seen from straight above, even light\" itself. Leave out objects, people and places. Detail pays: \"grass, small fern fronds, moss and fallen leaves\" came out as a lawn with a few leaves, a long description of a tropical forest floor, with sizes and amounts, came out dense with ferns, broad leaves and mushrooms.\n\nWhich file is which. The order can change from one job to the next, so go by the look: the NORMAL map is blue-violet; the HEIGHT map is the grey one with the most contrast (light = high, 16-bit); the ROUGHNESS map is a soft, even grey (light = rough); the AMBIENT OCCLUSION map is almost white, dark in the gaps. Two files are in colour: the TEXTURE as drawn, brighter, and the BASE COLOUR, the same picture duller and with its shading flattened. Use the base colour in 3D.\n\nIn Blender: base colour as sRGB, the four others as Non-Color; the normal map is in the OpenGL convention, which Blender uses. For Unreal, flip its green channel.\n\nThere is no metalness map: set the metalness yourself, or a metal surface will look like grey concrete.\n\nTried here: brick, herringbone parquet, cobblestones, terrazzo, rusty painted steel and woven willow came out convincing, with no visible seam when repeated. Cream and rust herringbone wool kept its pattern, cleanly with one seed and broken into patches with another. One eye-catching detail, such as a single bright fern, shows at every repeat: try another seed.\n\nComfy Tatami is under the Apache 2.0 licence; MiniMax H3 Image has its own licence, on its model page. Experimental.",
   "category": "t2i",
   "tags": [
     "tatami",
@@ -13,44 +13,46 @@
     "texture",
     "seamless",
     "3d",
-    "flux3",
-    "klein"
+    "minimax",
+    "h3"
   ],
   "promptGuides": [
     {
       "label": "Comfy Tatami model card",
       "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami",
-      "tip": "Name the material, the size of its parts in centimetres, its colours, its wear and what fills the gaps. The card adds the \"seamless, seen from above, even light\" wording itself."
+      "tip": "Name the material, the size of its parts in centimetres, its colours, its wear and what fills the gaps, in detail. The card adds the \"seamless, seen from above, even light\" wording itself."
+    },
+    {
+      "label": "MiniMax-H3-Image model card (it draws the texture)",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image"
     }
   ],
   "thumbnail": null,
-  "author": "ComfyUI template (Comfy Tatami), with FLUX.3 Klein drawing the texture",
+  "author": "ComfyUI template (Comfy Tatami)",
   "version": "1.0.0",
   "workflowFile": "image_tatami_text_to_pbr.api.json",
   "apiFormat": true,
   "experimental": true,
   "requirements": {
-    "minVRAM": 24,
+    "minVRAM": 30,
     "models": [
       {
         "type": "unet",
-        "file": "flux3_image_klein_sd_int8_convrot.safetensors",
-        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3_image_klein_sd_int8_convrot.safetensors",
-        "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy",
-        "gated": true
+        "file": "minimax_h3_image_pruned_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image"
       },
       {
         "type": "clip",
-        "file": "qwen3vl_4b_int8_convrot.safetensors",
-        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
-        "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy",
-        "gated": true
+        "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
       },
       {
         "type": "vae",
-        "file": "flux2-vae.safetensors",
-        "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
-        "source": "https://huggingface.co/Comfy-Org/flux2-dev"
+        "file": "minimax_h3_image_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image"
       },
       {
         "type": "unet",
@@ -151,5 +153,5 @@
       "order": 1
     }
   ],
-  "estimatedDurationSec": 90
+  "estimatedDurationSec": 65
 }
