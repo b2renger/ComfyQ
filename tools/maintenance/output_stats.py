@@ -79,6 +79,11 @@ def describe_image(path):
             alpha = np.asarray(im.getchannel('A'))
             out.update(_stats(rgb))
             out['alpha'] = _stats(alpha)
+        elif im.mode.startswith('I'):
+            # A 16-bit grey PNG (a height map): convert('RGB') clips it to 255, so every
+            # map read as one flat white. Scale it to 8 bits like any other picture.
+            grey = (np.asarray(im).astype('float64') / 257).clip(0, 255).astype('uint8')
+            out.update(_stats(np.stack([grey] * 3, axis=-1)))
         else:
             out.update(_stats(np.asarray(im.convert('RGB'))))
     px = out['width'] * out['height']

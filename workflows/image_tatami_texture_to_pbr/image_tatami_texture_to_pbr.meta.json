@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "image_tatami_texture_to_pbr",
+  "name": "Comfy Tatami — texture picture to PBR maps",
+  "title": "Turn a picture of a surface into a 3D material",
+  "summary": "Give it a flat, straight-on picture of a surface (brick, wood, fabric, stone) and get the five maps a 3D program needs to make it a material: base colour, normal, height, roughness and ambient occlusion.",
+  "description": "Comfy Tatami reads one picture of a surface and works out what a 3D program needs to light it: five maps, the same size and lined up with each other. About 30 seconds.\n\nThe picture matters most. Take it flat, from straight above, in even light (an overcast sky is ideal), and fill the frame with the surface only. A shadow, a reflection or a slanted view ends up in the maps.\n\nWhich file is which: in this order, the NORMAL map (blue-violet), the HEIGHT map (grey, light = high, 16-bit), the ROUGHNESS map (grey, light = rough), the AMBIENT OCCLUSION map (almost white, dark in the gaps), and the BASE COLOUR (your picture with the shading flattened).\n\nIn Blender: base colour as sRGB, the four others as Non-Color; the normal map is in the OpenGL convention, which Blender uses. For Unreal, flip its green channel.\n\nThere is no metalness map: set the metalness yourself, or a metal surface will look like grey concrete.\n\nTick the box only if your picture already repeats without a seam (a texture from a library, or from the card Describe a surface, get a seamless 3D material · Comfy Tatami + FLUX.3 Klein): the maps then repeat too. This card does not make an ordinary photo repeatable.\n\nMeasured here: on a photo of oak boards the gaps came out recessed and the spilt paint as a rougher patch; the wood grain shows in the roughness more than in the height. Comfy Tatami is under the Apache 2.0 licence. Experimental.",
+  "category": "i2i",
+  "tags": [
+    "tatami",
+    "pbr",
+    "material",
+    "texture",
+    "3d",
+    "normal-map",
+    "height-map",
+    "roughness"
+  ],
+  "promptGuides": [
+    {
+      "label": "Comfy Tatami model card",
+      "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami",
+      "tip": "Photograph the surface flat, from straight above, in even light: shadows and perspective end up in the maps."
+    }
+  ],
+  "thumbnail": null,
+  "author": "Template - ComfyUI (Comfy Tatami)",
+  "version": "1.0.0",
+  "workflowFile": "image_tatami_texture_to_pbr.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "qwen_image_edit_2509_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "lora",
+        "file": "comfy_tatami_basecolor.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_basecolor.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "lora",
+        "file": "comfy_tatami_height.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_height.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "lora",
+        "file": "comfy_tatami_normal.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_normal.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "lora",
+        "file": "comfy_tatami_roughness.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_roughness.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "lora",
+        "file": "comfy_tatami_ao.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_ao.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "other",
+        "file": "marigold_v2_albedo_conditioning.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/embeddings/marigold_v2_albedo_conditioning.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "other",
+        "file": "marigold_v2_depth_conditioning.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/embeddings/marigold_v2_depth_conditioning.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "other",
+        "file": "marigold_v2_normals_conditioning.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/embeddings/marigold_v2_normals_conditioning.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "vae",
+        "file": "marigold_v2_albedo_vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/vae/marigold_v2_albedo_vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "vae",
+        "file": "marigold_v2_depth_log_stage2_vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/vae/marigold_v2_depth_log_stage2_vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      },
+      {
+        "type": "vae",
+        "file": "marigold_v2_normals_vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/vae/marigold_v2_normals_vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Comfy-Tatami"
+      }
+    ]
+  },
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_99",
+      "nodeId": "99",
+      "field": "image",
+      "type": "image",
+      "label": "Picture of the surface: flat, from straight above, evenly lit",
+      "required": true,
+      "maxInputEdge": 2048,
+      "order": 0
+    },
+    {
+      "key": "primitiveboolean_value_112",
+      "nodeId": "112",
+      "field": "value",
+      "type": "checkbox",
+      "label": "The picture already repeats without a seam (a tileable texture): keep the maps tileable too",
+      "default": false,
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "imagescaletototalpixels_megapixels_111",
+      "nodeId": "111",
+      "field": "megapixels",
+      "type": "number",
+      "label": "Size of the maps in megapixels (4 = 2048×2048 for a square picture)",
+      "default": 4,
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "required": false,
+      "order": 2
+    }
+  ],
+  "estimatedDurationSec": 30
+}

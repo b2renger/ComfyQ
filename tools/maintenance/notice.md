@@ -323,6 +323,9 @@ Reverted by a pack update.
   (`custom_nodes\.disabled\` exists but is empty; nothing was parked there.)
 
 ### ComfyUI-QwenImage21-FunControlNet (`custom_nodes\ComfyUI-QwenImage21-FunControlNet\`) — automated, but NOT by REPAIR
+> **No card needs this pack since 2026-12-19.** Both Qwen Image 2.1 ControlNet cards run on ComfyUI's own
+> nodes. On ComfyUI 0.49 the pack fails even with the fix below.
+
 Reverted by reinstalling or re-cloning the pack (ComfyUI-Manager, or a fresh `git clone`).
 - **`nodes.py`** — the ControlNet hint is added outside ComfyUI's per-block memory plan
   (`_pause_malloc_graph()`). Without it the two Qwen-Image 2.1 ControlNet cards

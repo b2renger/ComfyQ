@@ -4,6 +4,31 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-19 b: ControlNet cards back, on ComfyUI's own nodes; two Comfy Tatami cards; examples of Direct3D-V3 1.1 and ACE Music
+
+The owner's answers to the list of the nightly run: apply and test the ControlNet patch; yes to Direct3D-V3 1.1's examples; ACE Music's example "it is good"; yes to the Tatami cards; take "from one sentence" out of the Ideogram 4.6 title; commit and push.
+
+**ControlNet (*Turn a drawing into a photo · Qwen Image 2.1 canny*, *Re-imagine a photo, keeping its space · Qwen Image 2.1 depth*).**
+- The proposed patch was applied and tested: **it does not fix the pack**. Same "aimdo memory compile error", at the next block. The likely reason, read in the code and not proven: the pack adds its hint on every second block only, outside the recorded region, so two neighbouring blocks no longer allocate alike. The patch was taken out again; the pack is as it was.
+- ★ ComfyUI has supported this ControlNet itself since 0.38 (#16519): `ModelPatchLoader` + `QwenImageDiffsynthControlnet`. Both cards now use those two nodes (same settings, same keys), and no card uses our pack any more. Before fixing a pack of ours, check whether core has caught up.
+- The weight is now also in `models/model_patches/`, as a **hard link** to the file in `models/controlnet/` (no extra space here; a copy of the drive may turn it into two files of 7 GB). When the pack is retired, the `controlnet/` name can go.
+- Tested: the 12 rows that failed in the night, the two cards' own library rows: **all clean**. Reports in `server/data/regression-2026-12-19-controlnet/`. Pictures opened beside the old ones: same structure and same quality, other details (PSNR 16-30 dB). So "Use these settings" on the existing ControlNet examples gives a close picture, not the same one; they were not reseeded.
+- canny 17 s warm, 23.4 GB peak; depth 20 s, 23.9 GB.
+- Trap: `"type": "model_patch"` is not in the meta schema and makes the card silently unavailable; `other` is what the other cards use.
+
+**Two Comfy Tatami cards**, experimental, built-in nodes only.
+- *Turn a picture of a surface into a 3D material · Comfy Tatami* (`image_tatami_texture_to_pbr`): the picture is scaled to 4 megapixels, one checkbox drives all the seamless switches (off by default: a student's photo does not repeat). 27 s warm, 54 s cold, 21.0 GB peak.
+- *Describe a surface, get a seamless 3D material · Comfy Tatami + FLUX.3 Klein* (`image_tatami_text_to_pbr`): the "seamless, from above, even light" wording is in the graph. 89 s warm, 94 s cold, 25.6 GB peak.
+- ★ **Not ComfyUI's template as it is:** that one draws the texture with MiniMax H3 Image, whose licence excludes the European Union, the United Kingdom, South Korea and the USA. Three models already here were compared at 2048 x 2048 on brick, forest floor and herringbone wool, with the seamless nodes: FLUX.3 Klein distilled (about 50 s; the best brick and forest, lost the herringbone), Qwen Image 2.1 (about 95 s; flatter), Krea 2 Turbo (about 35 s; the only right herringbone, odd forest). No visible seam in any of the nine.
+- Output order, the same in all four runs: (texture,) normal, height, roughness, ambient occlusion, base colour. ComfyQ gives every file the same prefix, so the card text says which is which. Normal maps are OpenGL (measured against the height map).
+- Suite: a default row each, plus `@seamless` and `@weave`; inputs frozen as `suite-inputs/texture_*.png` in the assets folder.
+
+**Open question for the owner:** the licence of the MiniMax H3 video model has the same territorial exclusion (read 2026-12-19). 20 cards load a weight with H3 in its name, P-H3-Image, FastH3 and Pika H3 included; the licences of those three were not checked.
+
+**Examples.** Showcase: Direct3D-V3's is now its 1.1 result of 2026-12-16; ACE Music's was added, its caption no longer says "not yet listened to"; one for each Tatami card. 109, one per card. Industrial: `3d_direct3d_v3_mesh_refine@lamp-detail` rerun on 1.1 against the example's own lamp, its caption rewritten after looking (even rim, crisp neck, smooth base and cable, a small lump beside the diffuser).
+
+**Also:** `output_stats.py` read every 16-bit grey PNG as flat white (PIL clips it); it now scales them. Title: *Make a poster with exact words · Ideogram 4.6*.
+
 ## 2026-12-19: Nightly run 2: ComfyUI 0.49.3; nothing new to build; the regression matches 2026-12-16
 
 Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37, machine back as found at 04:21.

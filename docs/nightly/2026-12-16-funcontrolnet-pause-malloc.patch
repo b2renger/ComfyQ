@@ -1,3 +1,6 @@
+TESTED 2026-12-19: this does NOT fix the pack. The run still stops with "aimdo memory compile error".
+Both cards moved to ComfyUI's own nodes instead (PROJECT-HISTORY 2026-12-19 b). Kept as a record.
+
 --- a/nodes.py
 +++ b/nodes.py
 @@ -164,46 +164,50 @@

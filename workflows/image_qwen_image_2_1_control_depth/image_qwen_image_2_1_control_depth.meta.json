@@ -56,10 +56,10 @@
         "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors"
       },
       {
-        "type": "controlnet",
+        "type": "other",
         "file": "Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
         "source": "https://huggingface.co/alibaba-pai/Qwen-Image-2.1-Fun-Controlnet-Union",
-        "note": "ComfyUI core cannot load this file -- it needs the ComfyUI-QwenImage21-FunControlNet pack, which is why that pack exists."
+        "note": "Goes in models/model_patches/: ComfyUI's own Load Model Patch node reads it (ComfyUI 0.38 or newer). 7 GB."
       },
       {
         "type": "other",
