@@ -4,6 +4,26 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-21 d: Dust fork: upstream f8e4e27 merged (uv becomes a pip requirement); both cards reproduce exactly
+
+**Owner:** "yes merge it and test both dust cards" (the question was the merge of Sandflow's f8e4e27 into our fork, with the pip install of uv).
+
+**What upstream changed** (f8e4e27, "Update the Dust node pack", 2026-12-16, pyproject 0.1.1): uv becomes the pack's pip requirement (`requirements.txt`: `uv>=0.12.12`) instead of a private download; `find_uvs()` tries the uv in ComfyUI's environment, then uv on PATH, and the venv build tries each in turn. It still builds a venv in `%LOCALAPPDATA%`, so the fork is still needed (the watch's "upstream no longer builds a venv" signal stays quiet).
+
+**The merge** (fork commit **4a6f839**, now the pin in both cards, the docs and `fork-watch.json`): conflict in `execute/env.py` only. Kept our portable build (`portable_dir`, `portable_interpreter`, `build_portable`); took upstream's `find_uvs()`; dropped the private uv download (`private_uv`, `UV_PIN`, `_uv_in`) from both paths, as upstream did. `build_portable` now loops over `find_uvs()` like upstream's venv build. The fork now differs from upstream only in the portable build and its README section, which was rewritten to the H3 Splat fork's standard (why, a table of each change with its reason and exit condition, how upstream is merged).
+
+**pip:** `python_embeded` → `pip install -r custom_nodes/comfyui_dust/requirements.txt`: uv 0.7.12 → **0.14.0**. 0.7.12 was there for `comfy-env` (`uv>=0.4.0`); ComfyUI-Manager lists `uv` without a version; `pip check` shows only its three old complaints (protobuf, numpy, PyOpenGL), none about uv. uv lives in `python_embeded\Scripts\`, on the drive.
+
+**Tests:**
+- A fresh portable build with the merged code, into a scratch folder (the working `python_dust\` untouched): uv 0.14.0 from `python_embeded`, **26 s**, Python 3.13.15, bpy 5.2.5, sand3d 1.7.0, trimesh 5.2.2, the same lock digest (aac4f23c8fcf) as the executor in use; the staging folder removed itself. Nothing in `%LOCALAPPDATA%\uv`, `%LOCALAPPDATA%\comfyui_dust` or `~\.local\bin`; `%APPDATA%\uv` exists from before and was not touched. Scratch build deleted.
+- ComfyUI restarted (reset to admin, `POST /admin/comfyui/restart`; nothing queued): the pack loads, every node of both cards is in `/object_info`.
+- The five library rows of the two cards: **5/5 clean**: picture default 173 s, text default 163 s, `@cad-part` 86 s, `@idea` 125 s, `@model-4b` 110 s. No build ran: real jobs keep using `python_dust\`.
+- ★ **The four rows that ran before reproduce byte for byte** (sha256 of the GLB and of the program `.txt`, against the 2026-12-15/16 rows): teapot, desk lamp, CAD angle, bar stool. `@model-4b` had no earlier row in the report; looked at from three sides: a teapot with body, stubby spout, C-shaped handle and lid with knob, as its caption says.
+- Both cards' `runtime.json` rewritten by their default runs: warm 147 s (was 148) and 151 s (was 158), VRAM unchanged; the picture card's 18 s load is the first run after the restart.
+- `fork_watch.cjs`: exit 0; Dust quiet, no upstream commit left unmerged, no pin mismatch. `test:storyboard` exit 0, `cards --check` and `harvest --check` clean.
+
+The machine was put back on the lane it served (`video_edit_ltx2_5_layout_to_render`). Not pushed: the fork's merge commit and the ComfyQ changes wait for the owner.
+
 ## 2026-12-21 c: Forks are for portability only, and watched every night; the H3 Splat fork documented
 
 **Owner:** "things we do not want things that are not portable if you remember correctly. Document the fork correctly and explain the changes and their reasons. We need to keep track of comfyUI dev, to be sure that our fork is still needed. When comfyUI has a clean portable way to do it officially we need to switch to it as soon as it works. You can commit and push."

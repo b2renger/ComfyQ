@@ -160,7 +160,7 @@
       "fork": "https://github.com/b2renger/comfyui-dust",
       "upstream": "https://github.com/Sandflow-ai/comfyui-dust",
       "upstreamRef": "upstream/main",
-      "pinned": "89630e9",
+      "pinned": "4a6f839",
       "forkedAt": "7f1299c",
       "cards": [
         "3d_dust_image_to_3d_program",

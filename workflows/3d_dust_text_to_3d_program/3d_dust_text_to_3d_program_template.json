@@ -115,7 +115,7 @@
       "mode": 0,
       "properties": {
         "aux_id": "b2renger/comfyui-dust",
-        "ver": "89630e9f0b4e6e60a1f60c79a95247adb3bff943",
+        "ver": "4a6f83944f85f1997d4ba242285375b010196569",
         "Node name for S&R": "DustGenerateText"
       },
       "inputs": [
@@ -246,7 +246,7 @@
       "mode": 0,
       "properties": {
         "aux_id": "b2renger/comfyui-dust",
-        "ver": "89630e9f0b4e6e60a1f60c79a95247adb3bff943",
+        "ver": "4a6f83944f85f1997d4ba242285375b010196569",
         "Node name for S&R": "DustSand3DExecute"
       },
       "inputs": [

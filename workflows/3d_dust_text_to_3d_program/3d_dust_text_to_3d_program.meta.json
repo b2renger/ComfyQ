@@ -44,7 +44,7 @@
             {
                 "type": "clip",
                 "file": "dust-research-v1-9b_int8_convrot.safetensors",
-                "note": "Dust research v1, 9B, int8 (Sandflow, CC BY-NC 4.0), 9.5 GB, in models/text_encoders/. Read by Sandflow's node pack, through our fork github.com/b2renger/comfyui-dust (Apache-2.0, pinned at 89630e9; one change: a portable executor), installed separately. The pack runs each program in its own executor (Python 3.13, Blender's bpy 5.2.5, sand3d 1.7.0), outside ComfyUI's environment: on the portable build it lives in python_dust\\ beside python_embeded\\ (1.2 GB) and moves with the drive; only a portable ComfyUI that lacks it builds it, once, from the internet (about 410 MB). It needs the Visual C++ Redistributable x64.",
+                "note": "Dust research v1, 9B, int8 (Sandflow, CC BY-NC 4.0), 9.5 GB, in models/text_encoders/. Read by Sandflow's node pack, through our fork github.com/b2renger/comfyui-dust (Apache-2.0, pinned at 4a6f839; one change: a portable executor; pip: uv), installed separately. The pack runs each program in its own executor (Python 3.13, Blender's bpy 5.2.5, sand3d 1.7.0), outside ComfyUI's environment: on the portable build it lives in python_dust\\ beside python_embeded\\ (1.2 GB) and moves with the drive; only a portable ComfyUI that lacks it builds it, once, from the internet (about 410 MB). It needs the Visual C++ Redistributable x64.",
                 "url": "https://huggingface.co/Sandflow/dust-research-v1-comfyui/resolve/main/text_encoders/dust-research-v1-9b_int8_convrot.safetensors",
                 "source": "https://huggingface.co/Sandflow/dust-research-v1-comfyui"
             },
