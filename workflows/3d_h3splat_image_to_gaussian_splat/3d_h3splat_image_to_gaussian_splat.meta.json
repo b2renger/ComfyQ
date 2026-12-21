@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "3d_h3splat_image_to_gaussian_splat",
+  "name": "H3 Splat — picture to full-sphere Gaussian splat (MiniMax H3 orbits + VGGT + gsplat)",
+  "title": "Turn a picture into a 3D splat you can see from every side",
+  "summary": "Give it one picture of a character or an object and, about 45 minutes later, get a soft 3D \"splat\" you can turn all the way round, from above and from below too. It films four turns around the subject and learns the 3D from them. Slow: for a batch or an overnight run, not a quick try.",
+  "category": "3d",
+  "tags": [
+    "h3-splat",
+    "minimax",
+    "h3",
+    "vggt",
+    "gsplat",
+    "gaussian-splat",
+    "3d",
+    "image-to-3d"
+  ],
+  "thumbnail": null,
+  "author": "tazmannner (ComfyUI-H3-Splat), through our fork b2renger/ComfyUI-H3-Splat",
+  "version": "1.0.0",
+  "workflowFile": "3d_h3splat_image_to_gaussian_splat.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "description": "Stage 1 of tazmannner's H3-Image-to-Splat (huggingface.co/tazmannner/H3-Image-to-Splat), run through our fork of his node pack, github.com/b2renger/ComfyUI-H3-Splat (MIT, pinned at af9cdf5; it ships gsplat's CUDA module prebuilt for this Python and torch, so nothing is compiled, and needs no ffmpeg on PATH).\n\nHow it works: MiniMax H3 Image redraws the picture on a plain grey void, with no floor and no shadow. MiniMax H3 (FL2VA) films an eye-level 360° turn of 124 frames; BiRefNet cuts it out; VGGT-1B finds the cameras and gsplat trains a rough 6,000-step splat. That splat renders depth-clay guides for three more turns (+45°, overhead +65 to 84°, and -42° from underneath), each anchored by an H3 Image redraw of its first frame, filmed with H3 Ref2VA and doubled in size with RelayVSR. The four turns (496 frames) then train the final splat: 30,000 steps of MCMC 3DGS, colour with SH degree 1, at most 450,000 gaussians, cameras refined while training.\n\nResults: the splat as .spz (base colour) and as .ply (full colour), a rough mesh (.glb, from ComfyUI's SplatToMesh: every part is there, the surface is lumpy) and a sheet of 30 views of the splat (six directions at five heights). The turns and mattes are work files and are not shown; the pack's folders in output/h3splat/ are deleted at the end.\n\nBest on one character or object standing whole in the picture, on a plain background. About 43 minutes on this machine (2,551 s), VRAM peak 29.8 GB (31.4 GB for the whole card). \"Training steps\" sets the final training only (the rough splat keeps 6,000). Changes from the author's graph: his beta57 scheduler (from the RES4LYF pack, not in ComfyUI) is ComfyUI's beta schedule with the same values (alpha 0.5, beta 0.7); the text encoder is the nvfp4 one ComfyQ's other H3 cards use; background removal is Comfy-Org's BiRefNet. The author's stage 2 (five turns redrawn at 2 MP, about 20 more minutes) is not part of this card.\n\nLicences: MiniMax H3 and MiniMax H3 Image have their own licences, on their model pages; VGGT-1B is CC BY-NC 4.0 (non-commercial); BiRefNet is MIT; gsplat is Apache-2.0. Experimental.",
+  "estimatedDurationSec": 2551,
+  "requirements": {
+    "minVRAM": 30,
+    "models": [
+      {
+        "type": "clip",
+        "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "unet",
+        "file": "minimax_h3_image_pruned_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image"
+      },
+      {
+        "type": "vae",
+        "file": "minimax_h3_image_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image"
+      },
+      {
+        "type": "unet",
+        "file": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "unet",
+        "file": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "vae",
+        "file": "minimax_h3_video_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "unet",
+        "file": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/RelayVSR"
+      },
+      {
+        "type": "vae",
+        "file": "relayvsr_flash_vae_x2_fp32.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/vae/relayvsr_flash_vae_x2_fp32.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/RelayVSR"
+      },
+      {
+        "type": "other",
+        "file": "birefnet.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/BiRefNet"
+      },
+      {
+        "type": "other",
+        "file": "vggt/VGGT-1B",
+        "auto": true,
+        "source": "https://huggingface.co/facebook/VGGT-1B",
+        "note": "A folder: model.safetensors (5.0 GB) and config.json, VGGT-1B (Meta, CC BY-NC 4.0), in models/vggt/VGGT-1B/. Read by our fork of the H3 Splat pack (github.com/b2renger/ComfyUI-H3-Splat, pinned at af9cdf5), which downloads it there on first use if missing."
+      }
+    ]
+  },
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_2",
+      "nodeId": "2",
+      "field": "image",
+      "type": "image",
+      "label": "Picture",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "randomnoise_noise_seed_30",
+      "nodeId": "30",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed (the four orbit videos)",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "h3traingaussiansplat_steps_103",
+      "nodeId": "103",
+      "field": "steps",
+      "type": "number",
+      "label": "Training steps",
+      "default": 30000,
+      "min": 6000,
+      "max": 60000,
+      "step": 1000,
+      "required": false,
+      "order": 2
+    }
+  ],
+  "hiddenOutputNodes": [
+    "40",
+    "103",
+    "38",
+    "39",
+    "61",
+    "62",
+    "81",
+    "82",
+    "101",
+    "102"
+  ],
+  "warmupParams": {
+    "loadimage_image_2": "asset:3d-clay-man-character-white-background-295562039.webp"
+  }
+}

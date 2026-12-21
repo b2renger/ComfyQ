@@ -1,0 +1,2277 @@
+{
+  "2": {
+    "inputs": {
+      "image": "input.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Input Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "3": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "H3 Qwen3-VL CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "4": {
+    "inputs": {
+      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "H3 Image Edit UNet",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "5": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "6": {
+    "inputs": {
+      "vae_name": "minimax_h3_image_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "H3 Image VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "7": {
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "H3 FL2VA (Eye Orbit)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "8": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "9": {
+    "inputs": {
+      "shift_video": 12,
+      "shift_audio": 3,
+      "model": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "ModelSamplingMiniMaxH3",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "10": {
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "H3 Video VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "11": {
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "H3 Ref2VA (Shared Stage 1 + 2)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "12": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "13": {
+    "inputs": {
+      "shift_video": 12,
+      "shift_audio": 3,
+      "model": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "Ref2VA Shift (Stage 1)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "14": {
+    "inputs": {
+      "unet_name": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "RelayVSR x2 UNet",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "15": {
+    "inputs": {
+      "vae_name": "relayvsr_flash_vae_x2_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "RelayVSR x2 VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "16": {
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    },
+    "class_type": "LoadBackgroundRemovalModel",
+    "_meta": {
+      "title": "Core BiRefNet (Background Removal)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "17": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 2,
+      "resolution_steps": 32,
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale Image to Total Pixels",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "18": {
+    "inputs": {
+      "image": [
+        "17",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "19": {
+    "inputs": {
+      "prompt": "<Picture 1> is a photo. The target image is the exact same subject kept completely intact — the same face, expression, hair, pose, body, clothes, accessories, shoes, and anything they hold, at the same position, size, and framing. Everything else is replaced by a completely empty, featureless, flat, evenly lit plain mid-grey void with NO floor, NO ground plane, NO horizon line, and NO cast shadows — the subject floats suspended in flat mid-grey space under soft, even, diffuse shadowless studio lighting. Any objects that blocked the subject are removed and the covered parts are shown complete.",
+      "width": [
+        "18",
+        0
+      ],
+      "height": [
+        "18",
+        1
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ],
+      "images.image_1": [
+        "17",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ImageConditioning",
+    "_meta": {
+      "title": "Floorless Void BG Edit",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "20": {
+    "inputs": {
+      "conditioning": [
+        "19",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "21": {
+    "inputs": {
+      "seed": 42,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "19",
+        0
+      ],
+      "negative": [
+        "20",
+        0
+      ],
+      "latent_image": [
+        "19",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "22": {
+    "inputs": {
+      "samples": [
+        "21",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "24": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 1,
+      "resolution_steps": 32,
+      "image": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 1.0 MP",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "25": {
+    "inputs": {
+      "image": [
+        "24",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "26": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 0.5,
+      "resolution_steps": 32,
+      "image": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 0.5 MP (Fast Guided Rings)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "27": {
+    "inputs": {
+      "image": [
+        "26",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "28": {
+    "inputs": {
+      "prompt": "integrated_multimodal_description: [Shot 1] One continuous unbroken camera move, filmed in exactly the same visual style, colours, and soft shadowless lighting as the opening frame. The subject of the opening frame is frozen in time like a museum statue, suspended motionless in an empty, featureless flat mid-grey void with no floor, no horizon, and no shadows. Only the camera moves: starting at the opening front view, it circles smoothly 360 degrees around the subject at steady eye level — passing their right side, their back, their left side, and arriving cleanly back at the exact opening view. Sharp focus throughout.\n\noverall_soundscape: Quiet, still studio air.\n\nnon_diegetic_music: None.",
+      "width": [
+        "25",
+        0
+      ],
+      "height": [
+        "25",
+        1
+      ],
+      "length": 124,
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "first_frame": [
+        "24",
+        0
+      ],
+      "last_frame": [
+        "24",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ImageToVideo",
+    "_meta": {
+      "title": "Ring 1: Eye-Level 360 (124f)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "29": {
+    "inputs": {
+      "conditioning": [
+        "28",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "30": {
+    "inputs": {
+      "noise_seed": 42
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "31": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "32": {
+    "class_type": "BetaSamplingScheduler",
+    "inputs": {
+      "model": [
+        "9",
+        0
+      ],
+      "steps": 20,
+      "alpha": 0.5,
+      "beta": 0.7
+    },
+    "_meta": {
+      "title": "beta57 (RES4LYF) = beta schedule, alpha 0.5, beta 0.7"
+    }
+  },
+  "33": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "9",
+        0
+      ],
+      "positive": [
+        "28",
+        0
+      ],
+      "negative": [
+        "29",
+        0
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "34": {
+    "inputs": {
+      "noise": [
+        "30",
+        0
+      ],
+      "guider": [
+        "33",
+        0
+      ],
+      "sampler": [
+        "31",
+        0
+      ],
+      "sigmas": [
+        "32",
+        0
+      ],
+      "latent_image": [
+        "28",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "35": {
+    "inputs": {
+      "samples": [
+        "34",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "36": {
+    "inputs": {
+      "resolution": 1024,
+      "bg_removal_model": [
+        "16",
+        0
+      ],
+      "image": [
+        "35",
+        0
+      ]
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {
+      "title": "Core BiRefNet Matte (Ring 1)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "37": {
+    "inputs": {
+      "mask": [
+        "36",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "38": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/ring1_eye",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 10,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "35",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Save Ring 1 (Eye)",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "39": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/matte1_eye",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 8,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Save Matte 1",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "40": {
+    "inputs": {
+      "name": "coarse_proxy",
+      "strategy": "mcmc",
+      "steps": 6000,
+      "sh_degree": 1,
+      "cap_max": 200000,
+      "alpha_weight": 0.15,
+      "vggt_max_frames": 124,
+      "keep_work_files": true,
+      "take_1": [
+        "38",
+        0
+      ],
+      "matte_1": [
+        "39",
+        0
+      ]
+    },
+    "class_type": "H3TrainGaussianSplat",
+    "_meta": {
+      "title": "60s Coarse Proxy (Take 1)",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "41": {
+    "inputs": {
+      "splat": "v_pose",
+      "length": 124,
+      "guide_mode": "depth_clay",
+      "high_elevation": 45,
+      "overhead_peak": 84,
+      "low_elevation": -42,
+      "run_dir": [
+        "40",
+        3
+      ]
+    },
+    "class_type": "H3SplatCameraGuides",
+    "_meta": {
+      "title": "Depth-Clay 3D Camera Guides",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "42": {
+    "inputs": {
+      "head_size": 0.34,
+      "run_dir": [
+        "40",
+        3
+      ],
+      "picture": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "H3SplatReferenceViews",
+    "_meta": {
+      "title": "4-Angle Refs + Face Grid",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "43": {
+    "inputs": {
+      "prompt": "<Picture 1> (front), <Picture 2> (right side), and <Picture 3> (back) show the subject. <Picture 4> is a 3D preview showing the EXACT steep 45-degree high-angle framing looking DOWN at the subject. Redraw <Picture 4> as a razor-sharp photograph with the EXACT same camera angle, framing, and pose as <Picture 4>, using the exact appearance, face, hair, outfit, and details from <Picture 1>, <Picture 2>, and <Picture 3>. Suspended in empty flat mid-grey space with no floor and no shadows, soft even diffuse studio lighting.",
+      "width": [
+        "25",
+        0
+      ],
+      "height": [
+        "25",
+        1
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ],
+      "images.image_1": [
+        "42",
+        0
+      ],
+      "images.image_2": [
+        "42",
+        1
+      ],
+      "images.image_3": [
+        "42",
+        2
+      ],
+      "images.image_4": [
+        "41",
+        1
+      ]
+    },
+    "class_type": "MiniMaxH3ImageConditioning",
+    "_meta": {
+      "title": "Anchor Edit (Ring 2: High (+45°))",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "44": {
+    "inputs": {
+      "conditioning": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "45": {
+    "inputs": {
+      "seed": 42,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "43",
+        0
+      ],
+      "negative": [
+        "44",
+        0
+      ],
+      "latent_image": [
+        "43",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "46": {
+    "inputs": {
+      "samples": [
+        "45",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "47": {
+    "inputs": {
+      "prompt": "subject_definitions:\n<Subject 1> is the exact subject shown in <Picture 1> (front), <Picture 2> (right), <Picture 3> (back), and <Picture 4> (left).\n\nsummary:\n[reference generation] One continuous unbroken 360-degree high-angle (+45 deg looking down) camera orbit around <Subject 1>, frozen motionless in an empty flat mid-grey void (no floor, no shadows). <Video 1> is a grey depth-clay stand-in defining ONLY the exact 3D camera trajectory and pose placement; ignore its clay shading completely.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - exact face, hair, pose, outfit, and details from <Picture 1> through <Picture 4>.\n\ndetailed_description:\nRazor-sharp studio photography, bright even diffuse shadowless lighting, empty flat mid-grey void.\n[Shot 1] One continuous unbroken camera move. <Subject 1> stays 100 percent frozen like a statue. Following the exact 45-degree high-angle 360-degree orbit of <Video 1>, the camera glides smoothly around <Subject 1> at constant +45 deg looking down, starting and ending on the anchored opening frame.\n\noverall_soundscape:\nQuiet studio air.\n\nnon_diegetic_music:\nN/A",
+      "width": [
+        "27",
+        0
+      ],
+      "height": [
+        "27",
+        1
+      ],
+      "length": 124,
+      "ref_image_size": "match",
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "42",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "42",
+        1
+      ],
+      "ref_images.ref_image_2": [
+        "42",
+        2
+      ],
+      "ref_images.ref_image_3": [
+        "42",
+        3
+      ],
+      "ref_videos.ref_video_0": [
+        "41",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "Ring 2: High (+45°)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "48": {
+    "inputs": {
+      "frame_idx": 0,
+      "positive": [
+        "47",
+        0
+      ],
+      "latent": [
+        "47",
+        1
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "image": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Anchor Frame 0",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "49": {
+    "inputs": {
+      "frame_idx": -1,
+      "positive": [
+        "48",
+        0
+      ],
+      "latent": [
+        "47",
+        1
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "image": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Anchor Last Frame",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "50": {
+    "inputs": {
+      "conditioning": [
+        "49",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "51": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "13",
+        0
+      ],
+      "positive": [
+        "49",
+        0
+      ],
+      "negative": [
+        "50",
+        0
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "52": {
+    "class_type": "BetaSamplingScheduler",
+    "inputs": {
+      "model": [
+        "13",
+        0
+      ],
+      "steps": 20,
+      "alpha": 0.5,
+      "beta": 0.7
+    },
+    "_meta": {
+      "title": "beta57 (RES4LYF) = beta schedule, alpha 0.5, beta 0.7"
+    }
+  },
+  "53": {
+    "inputs": {
+      "noise": [
+        "30",
+        0
+      ],
+      "guider": [
+        "51",
+        0
+      ],
+      "sampler": [
+        "31",
+        0
+      ],
+      "sigmas": [
+        "52",
+        0
+      ],
+      "latent_image": [
+        "47",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "54": {
+    "inputs": {
+      "samples": [
+        "53",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "55": {
+    "inputs": {
+      "model": [
+        "14",
+        0
+      ],
+      "images": [
+        "54",
+        0
+      ]
+    },
+    "class_type": "RelayVSRConditioning",
+    "_meta": {
+      "title": "RelayVSRConditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "56": {
+    "inputs": {
+      "conditioning": [
+        "55",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "57": {
+    "inputs": {
+      "seed": 42,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "14",
+        0
+      ],
+      "positive": [
+        "55",
+        0
+      ],
+      "negative": [
+        "56",
+        0
+      ],
+      "latent_image": [
+        "55",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "58": {
+    "inputs": {
+      "detail": 0.5,
+      "vae": [
+        "15",
+        0
+      ],
+      "samples": [
+        "57",
+        0
+      ],
+      "images": [
+        "54",
+        0
+      ]
+    },
+    "class_type": "VSRDecode",
+    "_meta": {
+      "title": "VSR Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "59": {
+    "inputs": {
+      "resolution": 1024,
+      "bg_removal_model": [
+        "16",
+        0
+      ],
+      "image": [
+        "58",
+        0
+      ]
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {
+      "title": "Core BiRefNet (high)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "60": {
+    "inputs": {
+      "mask": [
+        "59",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "61": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/ring2_high",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 10,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "58",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "62": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/matte2_high",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 8,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "60",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "63": {
+    "inputs": {
+      "prompt": "<Picture 1> (front), <Picture 2> (right side), and <Picture 3> (back) show the subject. <Picture 4> is a 3D preview showing the EXACT steep 65-degree bird's-eye top-down framing looking straight DOWN on the subject. Redraw <Picture 4> as a razor-sharp photograph with the EXACT same steep top-down camera angle, framing, and pose as <Picture 4>, using the exact appearance, hair, shoulders, outfit, and details from <Picture 1>, <Picture 2>, and <Picture 3>. Suspended in empty flat mid-grey space with no floor and no shadows, soft even diffuse studio lighting.",
+      "width": [
+        "25",
+        0
+      ],
+      "height": [
+        "25",
+        1
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ],
+      "images.image_1": [
+        "42",
+        0
+      ],
+      "images.image_2": [
+        "42",
+        1
+      ],
+      "images.image_3": [
+        "42",
+        2
+      ],
+      "images.image_4": [
+        "41",
+        3
+      ]
+    },
+    "class_type": "MiniMaxH3ImageConditioning",
+    "_meta": {
+      "title": "Anchor Edit (Ring 3: Overhead (+65..84°))",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "64": {
+    "inputs": {
+      "conditioning": [
+        "63",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "65": {
+    "inputs": {
+      "seed": 42,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "63",
+        0
+      ],
+      "negative": [
+        "64",
+        0
+      ],
+      "latent_image": [
+        "63",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "66": {
+    "inputs": {
+      "samples": [
+        "65",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "67": {
+    "inputs": {
+      "prompt": "subject_definitions:\n<Subject 1> is the exact subject shown in <Picture 1> (front), <Picture 2> (right), <Picture 3> (back), and <Picture 4> (left).\n\nsummary:\n[reference generation] One continuous unbroken steep bird's-eye overhead (+65 to +85 deg zenith) 360-degree camera orbit around <Subject 1>, frozen motionless in an empty flat mid-grey void (no floor, no shadows). <Video 1> is a grey depth-clay stand-in defining ONLY the exact 3D camera trajectory; ignore its clay shading completely.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - exact hair crown, shoulders, pose, outfit, and details from <Picture 1> through <Picture 4>.\n\ndetailed_description:\nRazor-sharp studio photography, bright even diffuse shadowless lighting, empty flat mid-grey void.\n[Shot 1] One continuous unbroken camera move. <Subject 1> stays 100 percent frozen like a statue. Following the exact steep overhead bird's-eye dome orbit of <Video 1>, the camera stays high overhead (+65 deg rising to +85 deg straight down) as it circles 360 degrees around <Subject 1>.\n\noverall_soundscape:\nQuiet studio air.\n\nnon_diegetic_music:\nN/A",
+      "width": [
+        "27",
+        0
+      ],
+      "height": [
+        "27",
+        1
+      ],
+      "length": 124,
+      "ref_image_size": "match",
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "42",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "42",
+        1
+      ],
+      "ref_images.ref_image_2": [
+        "42",
+        2
+      ],
+      "ref_images.ref_image_3": [
+        "42",
+        3
+      ],
+      "ref_videos.ref_video_0": [
+        "41",
+        2
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "Ring 3: Overhead (+65..84°)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "68": {
+    "inputs": {
+      "frame_idx": 0,
+      "positive": [
+        "67",
+        0
+      ],
+      "latent": [
+        "67",
+        1
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "image": [
+        "66",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Anchor Frame 0",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "69": {
+    "inputs": {
+      "frame_idx": -1,
+      "positive": [
+        "68",
+        0
+      ],
+      "latent": [
+        "67",
+        1
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "image": [
+        "66",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Anchor Last Frame",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "70": {
+    "inputs": {
+      "conditioning": [
+        "69",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "71": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "13",
+        0
+      ],
+      "positive": [
+        "69",
+        0
+      ],
+      "negative": [
+        "70",
+        0
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "72": {
+    "class_type": "BetaSamplingScheduler",
+    "inputs": {
+      "model": [
+        "13",
+        0
+      ],
+      "steps": 20,
+      "alpha": 0.5,
+      "beta": 0.7
+    },
+    "_meta": {
+      "title": "beta57 (RES4LYF) = beta schedule, alpha 0.5, beta 0.7"
+    }
+  },
+  "73": {
+    "inputs": {
+      "noise": [
+        "30",
+        0
+      ],
+      "guider": [
+        "71",
+        0
+      ],
+      "sampler": [
+        "31",
+        0
+      ],
+      "sigmas": [
+        "72",
+        0
+      ],
+      "latent_image": [
+        "67",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "74": {
+    "inputs": {
+      "samples": [
+        "73",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "75": {
+    "inputs": {
+      "model": [
+        "14",
+        0
+      ],
+      "images": [
+        "74",
+        0
+      ]
+    },
+    "class_type": "RelayVSRConditioning",
+    "_meta": {
+      "title": "RelayVSRConditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "76": {
+    "inputs": {
+      "conditioning": [
+        "75",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "77": {
+    "inputs": {
+      "seed": 42,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "14",
+        0
+      ],
+      "positive": [
+        "75",
+        0
+      ],
+      "negative": [
+        "76",
+        0
+      ],
+      "latent_image": [
+        "75",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "78": {
+    "inputs": {
+      "detail": 0.5,
+      "vae": [
+        "15",
+        0
+      ],
+      "samples": [
+        "77",
+        0
+      ],
+      "images": [
+        "74",
+        0
+      ]
+    },
+    "class_type": "VSRDecode",
+    "_meta": {
+      "title": "VSR Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "79": {
+    "inputs": {
+      "resolution": 1024,
+      "bg_removal_model": [
+        "16",
+        0
+      ],
+      "image": [
+        "78",
+        0
+      ]
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {
+      "title": "Core BiRefNet (overhead)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "80": {
+    "inputs": {
+      "mask": [
+        "79",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "81": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/ring3_overhead",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 10,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "78",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "82": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/matte3_overhead",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 8,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "80",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "83": {
+    "inputs": {
+      "prompt": "<Picture 1> (front), <Picture 2> (right side), and <Picture 3> (back) show the subject. <Picture 4> is a 3D preview showing the EXACT steep 42-degree underneath framing looking UP at the subject in empty flat mid-grey space. Redraw <Picture 4> as a razor-sharp photograph with the EXACT same underneath camera angle, framing, and pose as <Picture 4>, using the exact appearance, smooth skin, outfit, shoe soles, and face from <Picture 1>, <Picture 2>, and <Picture 3>. Suspended in empty flat mid-grey space with NO floor, NO ground, and NO shadows, bright soft even shadowless lighting from all sides including below.",
+      "width": [
+        "25",
+        0
+      ],
+      "height": [
+        "25",
+        1
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ],
+      "images.image_1": [
+        "42",
+        0
+      ],
+      "images.image_2": [
+        "42",
+        1
+      ],
+      "images.image_3": [
+        "42",
+        2
+      ],
+      "images.image_4": [
+        "41",
+        5
+      ]
+    },
+    "class_type": "MiniMaxH3ImageConditioning",
+    "_meta": {
+      "title": "Anchor Edit (Ring 4: Floorless Under (-42°))",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "84": {
+    "inputs": {
+      "conditioning": [
+        "83",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "85": {
+    "inputs": {
+      "seed": 42,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "83",
+        0
+      ],
+      "negative": [
+        "84",
+        0
+      ],
+      "latent_image": [
+        "83",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "86": {
+    "inputs": {
+      "samples": [
+        "85",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "87": {
+    "inputs": {
+      "prompt": "subject_definitions:\n<Subject 1> is the exact subject shown in <Picture 1> (front), <Picture 2> (right), <Picture 3> (back), and <Picture 4> (left).\n\nsummary:\n[reference generation] One continuous unbroken 360-degree underneath (-42 deg looking UP) camera orbit around <Subject 1>, suspended frozen motionless in an empty flat mid-grey void with NO floor, NO ground, and NO shadows. <Video 1> is a grey depth-clay stand-in defining ONLY the exact 3D camera trajectory; ignore its clay shading completely.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - clean smooth skin, shoe soles, underside of outfit, hands, chin, and face from <Picture 1> through <Picture 4>.\n\ndetailed_description:\nRazor-sharp studio photography, bright soft even shadowless lighting illuminating cleanly from all directions including below, empty flat mid-grey void (no floor, no shadows).\n[Shot 1] One continuous unbroken camera move. <Subject 1> stays 100 percent frozen suspended in empty flat mid-grey space. Following the exact underneath 360-degree camera path of <Video 1>, the camera stays steeply below <Subject 1> looking UP for the entire 360-degree circle, starting and ending on the anchored opening frame.\n\noverall_soundscape:\nQuiet studio air.\n\nnon_diegetic_music:\nN/A",
+      "width": [
+        "27",
+        0
+      ],
+      "height": [
+        "27",
+        1
+      ],
+      "length": 124,
+      "ref_image_size": "match",
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "42",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "42",
+        1
+      ],
+      "ref_images.ref_image_2": [
+        "42",
+        2
+      ],
+      "ref_images.ref_image_3": [
+        "42",
+        3
+      ],
+      "ref_videos.ref_video_0": [
+        "41",
+        4
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "Ring 4: Floorless Under (-42°)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "88": {
+    "inputs": {
+      "frame_idx": 0,
+      "positive": [
+        "87",
+        0
+      ],
+      "latent": [
+        "87",
+        1
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "image": [
+        "86",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Anchor Frame 0",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "89": {
+    "inputs": {
+      "frame_idx": -1,
+      "positive": [
+        "88",
+        0
+      ],
+      "latent": [
+        "87",
+        1
+      ],
+      "vae": [
+        "10",
+        0
+      ],
+      "image": [
+        "86",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Anchor Last Frame",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "90": {
+    "inputs": {
+      "conditioning": [
+        "89",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "91": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "13",
+        0
+      ],
+      "positive": [
+        "89",
+        0
+      ],
+      "negative": [
+        "90",
+        0
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "92": {
+    "class_type": "BetaSamplingScheduler",
+    "inputs": {
+      "model": [
+        "13",
+        0
+      ],
+      "steps": 20,
+      "alpha": 0.5,
+      "beta": 0.7
+    },
+    "_meta": {
+      "title": "beta57 (RES4LYF) = beta schedule, alpha 0.5, beta 0.7"
+    }
+  },
+  "93": {
+    "inputs": {
+      "noise": [
+        "30",
+        0
+      ],
+      "guider": [
+        "91",
+        0
+      ],
+      "sampler": [
+        "31",
+        0
+      ],
+      "sigmas": [
+        "92",
+        0
+      ],
+      "latent_image": [
+        "87",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "94": {
+    "inputs": {
+      "samples": [
+        "93",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "95": {
+    "inputs": {
+      "model": [
+        "14",
+        0
+      ],
+      "images": [
+        "94",
+        0
+      ]
+    },
+    "class_type": "RelayVSRConditioning",
+    "_meta": {
+      "title": "RelayVSRConditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "96": {
+    "inputs": {
+      "conditioning": [
+        "95",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "97": {
+    "inputs": {
+      "seed": 42,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "14",
+        0
+      ],
+      "positive": [
+        "95",
+        0
+      ],
+      "negative": [
+        "96",
+        0
+      ],
+      "latent_image": [
+        "95",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "98": {
+    "inputs": {
+      "detail": 0.5,
+      "vae": [
+        "15",
+        0
+      ],
+      "samples": [
+        "97",
+        0
+      ],
+      "images": [
+        "94",
+        0
+      ]
+    },
+    "class_type": "VSRDecode",
+    "_meta": {
+      "title": "VSR Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "99": {
+    "inputs": {
+      "resolution": 1024,
+      "bg_removal_model": [
+        "16",
+        0
+      ],
+      "image": [
+        "98",
+        0
+      ]
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {
+      "title": "Core BiRefNet (low)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "100": {
+    "inputs": {
+      "mask": [
+        "99",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "101": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/ring4_low",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 10,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "98",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "102": {
+    "inputs": {
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "h3splat/matte4_low",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 8,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": false,
+      "images": [
+        "100",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "103": {
+    "inputs": {
+      "name": "fullsphere",
+      "strategy": "mcmc",
+      "steps": 30000,
+      "sh_degree": 1,
+      "cap_max": 450000,
+      "alpha_weight": 0.15,
+      "vggt_max_frames": 170,
+      "keep_work_files": false,
+      "take_1": [
+        "38",
+        0
+      ],
+      "matte_1": [
+        "39",
+        0
+      ],
+      "take_2": [
+        "61",
+        0
+      ],
+      "matte_2": [
+        "62",
+        0
+      ],
+      "take_3": [
+        "81",
+        0
+      ],
+      "matte_3": [
+        "82",
+        0
+      ],
+      "take_4": [
+        "101",
+        0
+      ],
+      "matte_4": [
+        "102",
+        0
+      ],
+      "also_remove": [
+        "40",
+        3
+      ]
+    },
+    "class_type": "H3TrainGaussianSplat",
+    "_meta": {
+      "title": "Train Full-Sphere MCMC 3DGS",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "1.0.0"
+    }
+  },
+  "110": {
+    "class_type": "SplatToFile3D",
+    "inputs": {
+      "format": "spz",
+      "splat": [
+        "103",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "Splat to .spz"
+    }
+  },
+  "111": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/ComfyUI_H3Splat",
+      "image": "",
+      "mesh": [
+        "110",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save splat (.spz)"
+    }
+  },
+  "112": {
+    "class_type": "SplatToFile3D",
+    "inputs": {
+      "format": "ply",
+      "splat": [
+        "103",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "Splat to .ply (full colour)"
+    }
+  },
+  "113": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/ComfyUI_H3Splat",
+      "image": "",
+      "mesh": [
+        "112",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save splat (.ply)"
+    }
+  },
+  "114": {
+    "class_type": "SplatToMesh",
+    "inputs": {
+      "resolution": 384,
+      "kernel": 5,
+      "smooth": 0,
+      "level": 0.6,
+      "min_component": 500,
+      "min_opacity": 0.02,
+      "color_sharpen": 2,
+      "solid": true,
+      "fill": 20,
+      "splat": [
+        "103",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "Splat to mesh"
+    }
+  },
+  "115": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/ComfyUI_H3Splat",
+      "image": "",
+      "mesh": [
+        "114",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save mesh (.glb)"
+    }
+  },
+  "116": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "3d/ComfyUI_H3Splat_views",
+      "images": [
+        "103",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save views of the splat"
+    }
+  }
+}

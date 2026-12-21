@@ -97,12 +97,19 @@ function sameRun(fileRun, r, ctx, seen = new Set()) {
  *    on disk. Core save nodes name files `..._00001_.ext` (trailing underscore),
  *    so an image and a video they both wrote are not caught by this.
  */
-function showableOutputs(outputs) {
+// `hiddenNodes`: the card's `hiddenOutputNodes` (meta). A student's job drops
+// everything those nodes report (outputCollector), but the sweep's report still
+// carries their text ("node <id>"), so an example must drop it too.
+function showableOutputs(outputs, hiddenNodes = []) {
     const list = outputs || [];
+    const hidden = new Set((hiddenNodes || []).map(String));
     const stem = (f) => path.basename(String(f || '')).replace(/\.[^.]+$/, '').toLowerCase();
     const videos = new Set(list.filter(o => o.kind === 'video' && o.file).map(o => stem(o.file)));
     return list.filter(o => {
-        if (o.kind === 'text') return !o.stray;
+        if (o.kind === 'text') {
+            const m = String(o.file || '').match(/^node (\S+)$/);
+            return !o.stray && !(m && hidden.has(m[1]));
+        }
         if (o.kind === 'image' && o.file && /_\d{5}$/.test(stem(o.file)) && videos.has(stem(o.file))) return false;
         return true;
     });

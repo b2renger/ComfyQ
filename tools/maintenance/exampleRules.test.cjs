@@ -83,6 +83,16 @@ check('stray text tiles and VHS\'s first-frame PNG are not shown; a caption is',
     assert.deepStrictEqual(shown, ['bench_lp_17938_00001.mp4', 'node 4']);
 });
 
+check('text from a node the card hides (hiddenOutputNodes) is not shown; other text is', () => {
+    const outs = [
+        { kind: 'model3d', file: 'bench_h3_1_00003_.spz' },
+        { kind: 'text', file: 'node 103', text: 'splat (mcmc, SH=1): output/h3splat/fullsphere_1221/v_pose/splat_upright.ply' },
+        { kind: 'text', file: 'node 1030', text: 'kept: another node whose id only starts the same' },
+    ];
+    assert.deepStrictEqual(showableOutputs(outs, ['40', '103']).map(o => o.file), ['bench_h3_1_00003_.spz', 'node 1030']);
+    assert.strictEqual(showableOutputs(outs).length, 3);
+});
+
 check('core save nodes\' image beside a video of the same prefix is kept', () => {
     const shown = showableOutputs([
         { kind: 'video', file: 'bench_x_17938_00001_.mp4' },

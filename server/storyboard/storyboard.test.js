@@ -1018,6 +1018,20 @@ test('a video-producing "preprocessor" runs with the videos and is not a cut\'s 
             { key: 'start_image', type: 'image', label: 'Start image', field: 'image' }, prompt('p_cut')])
     ]);
     assert.strictEqual(predictOutputKind(reg.get('stub_upscale')), 'video');
+    // Work videos written to temp, or saved by a node the card hides, say nothing
+    // about what the card makes: the H3 Splat card makes 3D, not video.
+    const splatCard = {
+        meta: { category: '3d', hiddenOutputNodes: ['39'] },
+        apiWorkflow: {
+            '38': { class_type: 'VHS_VideoCombine', inputs: { save_output: false } },
+            '39': { class_type: 'VHS_VideoCombine', inputs: { save_output: true } },
+            '111': { class_type: 'SaveGLB', inputs: {} },
+            '116': { class_type: 'SaveImage', inputs: {} },
+        },
+    };
+    assert.strictEqual(predictOutputKind(splatCard), 'model3d');
+    assert.strictEqual(predictOutputKind({ ...splatCard, meta: { category: '3d' } }), 'video',
+        'a VHS save that writes to the output folder still counts');
     const p = planStoryboard(parseStoryboard('# S | scene | -\n\n## Plate\n### stub_plate\nplate\n\n' +
         '## Upscale\n### stub_upscale\nbigger\n\n## Cut\n### stub_cut\nit moves'), reg, {});
     assert.deepStrictEqual(p.errors, []);

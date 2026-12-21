@@ -50,6 +50,7 @@ Then:
 
 - `gh release list -R comfyanonymous/ComfyUI -L 3`, and the installed version (`ComfyUI/comfyui_version.py`).
 - `POST /admin/updates/check`: it fetches, and says for each entry of [comfyui-waiting.json](../tools/maintenance/comfyui-waiting.json) whether a release holds it.
+- `node tools/maintenance/fork_watch.cjs`: is each fork or fix pack still needed ([forks.md](forks.md))? Every night, a night with nothing new included. It searches ComfyUI's installed release and master, and each upstream pack, for an official portable way. Copy its SIGNAL, COMING and UNKNOWN lines, and the upstream commits not merged, into the report. A SIGNAL is tested in the daytime with the owner, never switched unattended (it changes packs and cards).
 - **No newer stable release:** report "nothing new" and go to step 7. Master is not a release. Never take a dev commit or a stand-in pack (see the owner's rule in machine memory).
 
 Read the release notes (`gh release view vX -R comfyanonymous/ComfyUI`). Note every line that touches a model family a card uses. That list says which library rows to rerun in step 4.

@@ -181,6 +181,15 @@ const skipped = [];
 // can be known (exampleRules.wholeValue): three of four long prompts would
 // otherwise have been seeded with the card's default prompt.
 const wholeOf = (r, ing) => wholeValue(ing, literalOf(r.variantOf || r.id, ing.node));
+
+// The card's hiddenOutputNodes: what a student's job never shows (outputCollector)
+// is not shown on its example either.
+const hiddenOf = (id) => {
+    try {
+        const m = JSON.parse(fs.readFileSync(path.join(REPO, 'workflows', id, id + '.meta.json'), 'utf8'));
+        return Array.isArray(m.hiddenOutputNodes) ? m.hiddenOutputNodes : [];
+    } catch { return []; }
+};
 const cutBeyondRepair = (r) => (r.ingredients || []).filter(ing => ing.truncated && wholeOf(r, ing) === null);
 
 // Replace rather than add: drop the example of every bundle this run seeds,
@@ -217,7 +226,7 @@ for (const r of rows) {
     // first-frame PNG are left out: a student opening the example should see
     // what the card is for.
     const outputs = [];
-    for (const o of showableOutputs(r.outputs)) {
+    for (const o of showableOutputs(r.outputs, hiddenOf(r.variantOf || r.id))) {
         if (o.kind === 'text') {
             const m = String(o.file || '').match(/node (\S+)/);
             outputs.push({

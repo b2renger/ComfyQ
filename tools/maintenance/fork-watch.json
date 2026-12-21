@@ -1,0 +1,245 @@
+{
+  "about": "The node packs ComfyQ runs from a fork of its own, or writes itself, only to stay portable (the ComfyUI drive moves between machines, mounts under any letter, and must need no compiler, no system install and nothing written outside it). Each exists until ComfyUI or the upstream pack offers a clean, portable, official way; then we switch, once that way is in a stable ComfyUI release and works here. tools/maintenance/fork_watch.cjs searches ComfyUI's installed release, ComfyUI master and each upstream for the signals below, every night (docs/nightly-update.md step 1). Human-readable version: docs/forks.md. Written 2026-12-21.",
+  "comfyControl": {
+    "pattern": "class\\s+BetaSamplingScheduler\\b",
+    "paths": [
+      "comfy_extras/nodes_custom_sampler.py"
+    ],
+    "why": "a class every release has: if the search cannot find it, the search is broken, not quiet"
+  },
+  "packs": [
+    {
+      "name": "ComfyUI-H3-Splat",
+      "kind": "fork",
+      "dir": "custom_nodes/ComfyUI-H3-Splat",
+      "fork": "https://github.com/b2renger/ComfyUI-H3-Splat",
+      "upstream": "https://github.com/tazmannner/ComfyUI-H3-Splat",
+      "upstreamRef": "upstream/main",
+      "pinned": "af9cdf5",
+      "forkedAt": "93058d1",
+      "cards": [
+        "3d_h3splat_image_to_gaussian_splat"
+      ],
+      "upstreamControl": {
+        "pattern": "class\\s+H3TrainGaussianSplat\\b",
+        "paths": [
+          "__init__.py"
+        ]
+      },
+      "changes": [
+        {
+          "what": "gsplat's CUDA module shipped prebuilt (lib/gsplat/csrc.cp312-win_amd64.pyd, built by tools/windows-gsplat/)",
+          "why": "upstream compiles gsplat at first use with nvcc and Visual Studio; no machine but the one that built it has a CUDA toolkit, and gsplat publishes no Windows wheel for Python 3.12 + torch 2.8",
+          "dropWhen": "ComfyUI core can train a splat itself, or installs gsplat, or upstream ships a prebuilt Windows module",
+          "signals": [
+            {
+              "where": "comfy",
+              "pattern": "^gsplat",
+              "paths": [
+                "requirements.txt"
+              ],
+              "means": "ComfyUI installs gsplat itself: try the pack without our module",
+              "example": "gsplat>=1.5.3"
+            },
+            {
+              "where": "comfy",
+              "pattern": "class\\s+\\w*(Train\\w*Splat|Splat\\w*Train)\\w*\\b|def\\s+train_(gaussian|splat)",
+              "paths": [
+                "comfy",
+                "comfy_extras"
+              ],
+              "means": "ComfyUI core can train a splat: rebuild the card on core nodes",
+              "example": "class TrainGaussianSplat(IO.ComfyNode):"
+            },
+            {
+              "where": "upstream-files",
+              "pattern": "\\.pyd$|win_amd64",
+              "means": "upstream ships a prebuilt Windows module",
+              "example": "lib/gsplat/csrc.cp312-win_amd64.pyd"
+            }
+          ]
+        },
+        {
+          "what": "run_script.py runs the pack's scripts with lib/ and scripts/ on sys.path",
+          "why": "upstream passes them PYTHONPATH, which the portable build's python312._pth makes Python ignore",
+          "dropWhen": "upstream stops relying on PYTHONPATH",
+          "signals": [
+            {
+              "where": "upstream",
+              "expect": "absent",
+              "pattern": "PYTHONPATH",
+              "paths": [
+                "__init__.py"
+              ],
+              "means": "upstream no longer sets PYTHONPATH",
+              "example": "        PYTHONPATH=os.path.join(HERE, \"lib\") + os.pathsep + os.path.join(HERE, \"scripts\"),"
+            }
+          ]
+        },
+        {
+          "what": "h3_portable.py: ffmpeg from imageio-ffmpeg, ffprobe answered by PyAV",
+          "why": "upstream calls `ffmpeg` and `ffprobe` by name; a portable ComfyUI has neither on PATH (both packages ship with ComfyUI)",
+          "dropWhen": "upstream finds ffmpeg without PATH",
+          "signals": [
+            {
+              "where": "upstream",
+              "pattern": "imageio_ffmpeg|^\\s*import av\\b|^\\s*from av\\b",
+              "paths": [
+                "*.py",
+                ":(exclude)lib"
+              ],
+              "means": "upstream finds ffmpeg itself",
+              "example": "        import imageio_ffmpeg"
+            }
+          ]
+        },
+        {
+          "what": "VGGT-1B read from models/vggt/VGGT-1B/ (downloaded there if missing)",
+          "why": "upstream keeps the 5 GB weight inside the pack folder, where ComfyUI's model paths and the model audit cannot see it",
+          "dropWhen": "upstream reads VGGT from ComfyUI's models folder, or ComfyUI core loads VGGT",
+          "signals": [
+            {
+              "where": "upstream",
+              "pattern": "models_dir|get_folder_paths\\(\\s*[\"']vggt|add_model_folder_path",
+              "paths": [
+                "__init__.py"
+              ],
+              "means": "upstream reads VGGT from models/",
+              "example": "    folder_paths.add_model_folder_path(\"vggt\", os.path.join(folder_paths.models_dir, \"vggt\"))"
+            },
+            {
+              "where": "comfy",
+              "pattern": "\\bvggt\\b|\\bVGGT\\b",
+              "paths": [
+                "comfy",
+                "comfy_extras"
+              ],
+              "means": "ComfyUI core knows VGGT: test it as the camera solver",
+              "example": "from comfy.ldm.vggt.model import VGGT"
+            }
+          ]
+        },
+        {
+          "what": "Train and Fine-tune also output a core SPLAT; Train can delete its run folders (keep_work_files, also_remove)",
+          "why": "so ComfyUI's own nodes save the .spz/.ply and the mesh (what ComfyQ shows), and a job leaves nothing behind in output/h3splat/",
+          "dropWhen": "upstream outputs a core SPLAT and cleans its run folders",
+          "signals": [
+            {
+              "where": "upstream",
+              "pattern": "[\"']SPLAT[\"']",
+              "paths": [
+                "__init__.py"
+              ],
+              "means": "upstream outputs a core SPLAT",
+              "example": "    RETURN_TYPES = (\"IMAGE\", \"SPLAT\")"
+            }
+          ]
+        },
+        {
+          "what": "card, not fork: the author's beta57 scheduler is core BetaSamplingScheduler (alpha 0.5, beta 0.7)",
+          "why": "beta57 is added by the RES4LYF pack, not by ComfyUI; the core node computes the same schedule",
+          "dropWhen": "nothing to drop (same schedule); only a name to restore if core adds beta57",
+          "signals": [
+            {
+              "where": "comfy",
+              "pattern": "beta57",
+              "paths": [
+                "comfy/samplers.py"
+              ],
+              "means": "core has beta57: the card may use the author's scheduler name (same schedule)",
+              "example": "    \"beta57\": SchedulerHandler(partial(beta_scheduler, alpha=0.5, beta=0.7)),"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "comfyui_dust",
+      "kind": "fork",
+      "dir": "custom_nodes/comfyui_dust",
+      "fork": "https://github.com/b2renger/comfyui-dust",
+      "upstream": "https://github.com/Sandflow-ai/comfyui-dust",
+      "upstreamRef": "upstream/main",
+      "pinned": "89630e9",
+      "forkedAt": "7f1299c",
+      "cards": [
+        "3d_dust_image_to_3d_program",
+        "3d_dust_text_to_3d_program"
+      ],
+      "upstreamControl": {
+        "pattern": "PYTHON_VERSION",
+        "paths": [
+          "execute/env.py"
+        ]
+      },
+      "changes": [
+        {
+          "what": "the executor (Python 3.13 + Blender's bpy + sand3d) is a standalone Python in python_dust\\ beside python_embeded\\",
+          "why": "upstream builds a uv venv in %LOCALAPPDATA% (off the drive, 1.2 GB on C:), and a venv names its base interpreter by absolute path, so it breaks when the drive letter changes",
+          "dropWhen": "upstream builds a relocatable executor on the drive, or ComfyUI isolates node packs itself, portably",
+          "signals": [
+            {
+              "where": "upstream",
+              "expect": "absent",
+              "pattern": "[\"']venv[\"'],\\s*[\"']--python",
+              "paths": [
+                "execute/env.py"
+              ],
+              "means": "upstream no longer builds a venv",
+              "example": "    venv = [\"venv\", \"--python\", PYTHON_VERSION, str(directory)]"
+            },
+            {
+              "where": "upstream",
+              "pattern": "python_embeded|portable",
+              "paths": [
+                "execute/env.py"
+              ],
+              "means": "upstream knows the portable build",
+              "example": "    if (Path(sys.executable).parent.name == \"python_embeded\"):"
+            },
+            {
+              "where": "comfy",
+              "pattern": "pyisolate",
+              "paths": [
+                "requirements.txt",
+                "comfy",
+                "comfy_execution",
+                "nodes.py",
+                "main.py"
+              ],
+              "means": "ComfyUI isolates node packs itself (pyisolate): test whether Dust's executor can live there portably",
+              "example": "pyisolate>=0.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ComfyUI-CrossDriveViewFix",
+      "kind": "own fix pack",
+      "dir": "custom_nodes/ComfyUI-CrossDriveViewFix",
+      "fork": "https://github.com/b2renger/ComfyUI-CrossDriveViewFix",
+      "pinned": "2cbccdc",
+      "cards": [],
+      "changes": [
+        {
+          "what": "a prestartup script makes os.path.commonpath return \"\" on 'Paths don't have the same drive' (a clean 403 instead of a crash)",
+          "why": "ComfyUI's /view calls os.path.commonpath unguarded; a 3D path stored when the drive had another letter crashes it with a 500",
+          "dropWhen": "ComfyUI's /view handles paths on another drive",
+          "signals": [
+            {
+              "where": "comfy",
+              "expect": "absent",
+              "pattern": "if os\\.path\\.commonpath\\(\\(os\\.path\\.abspath\\(full_output_dir\\), output_dir\\)\\) != output_dir",
+              "paths": [
+                "server.py"
+              ],
+              "means": "the /view check we guard has changed: test whether core still crashes across drives",
+              "example": "                        if os.path.commonpath((os.path.abspath(full_output_dir), output_dir)) != output_dir:"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

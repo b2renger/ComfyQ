@@ -56,7 +56,14 @@ const CATEGORY_KINDS = {
 };
 
 function predictOutputKind(entry) {
-    const nodes = Object.values(entry.apiWorkflow || {});
+    // A save node that produces no result does not say what the card makes: one
+    // the card hides (meta.hiddenOutputNodes, dropped from every job by the
+    // collector) or a VideoHelperSuite save writing to temp (save_output off),
+    // as the H3 Splat card's work videos do beside its .spz.
+    const hidden = new Set((entry.meta?.hiddenOutputNodes || []).map(String));
+    const nodes = Object.entries(entry.apiWorkflow || {})
+        .filter(([id, n]) => !hidden.has(String(id)) && n?.inputs?.save_output !== false)
+        .map(([, n]) => n);
     const classes = nodes.map(n => String(n?.class_type || ''));
     for (const [rx, kind] of SAVE_NODE_KINDS) {
         if (classes.some(c => rx.test(c))) return kind;

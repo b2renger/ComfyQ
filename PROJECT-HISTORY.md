@@ -4,6 +4,96 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-21 c: Forks are for portability only, and watched every night; the H3 Splat fork documented
+
+**Owner:** "things we do not want things that are not portable if you remember correctly. Document the fork correctly and explain the changes and their reasons. We need to keep track of comfyUI dev, to be sure that our fork is still needed. When comfyUI has a clean portable way to do it officially we need to switch to it as soon as it works. You can commit and push."
+
+**Portability of the H3 Splat card, checked.** The 43-minute run wrote nothing outside the drive: no new file between 11:34 and 12:20 in `~/.cache`, `~/.matplotlib`, `%APPDATA%`, `%LOCALAPPDATA%` or `%TEMP%` but Adobe's and Copilot's own logs. The camera chart (`camera_qc.py`) uses Pillow only, VGGT loads from its file (its `torch.hub` / hub-mixin loaders are never called), TMPDIR and torch extensions stay in the pack folder, VGGT downloads (if missing) into `models/vggt/`. The prebuilt module also holds sm_86 code (Ampere), unlike the TRELLIS kernels; not tested on an Ampere card, and the card needs about 30 GB of VRAM (a 3090 has 24).
+
+**The fork documented.** Its README now opens with "Why this fork" (the portable build's three requirements), a table of every change with why upstream fails there and when to drop it, "When to drop this fork" (pointing at the nightly watch) and "Keeping in step with upstream". README-only commit **af9cdf5**, now the pin everywhere (card, docs, watch list; the code is 1983c6d's).
+
+**Tracking: [docs/forks.md](docs/forks.md) + `tools/maintenance/fork-watch.json` + `fork_watch.cjs`, run every night** ([nightly-update.md](docs/nightly-update.md) step 1, so a night with nothing new runs it too). It covers the three workarounds we keep: the H3 Splat fork, the Dust fork and our CrossDriveViewFix pack. For each change it searches ComfyUI's installed release (SIGNAL: test now), ComfyUI master (COMING: in a release soon) and the upstream (its contents, its files, its unmerged commits) for the official way: core splat training, gsplat in ComfyUI's requirements, VGGT in core, `pyisolate` in ComfyUI, the `/view` line changing, upstream dropping `PYTHONPATH` or the venv, finding ffmpeg, reading `models/`, outputting `SPLAT`. ★ A control first (a class every release has, a function each upstream has); a failed control, fetch or search is UNKNOWN, never quiet. ★ Every signal carries an example line and the test (`fork_watch.test.cjs`, in `test:storyboard`) checks each pattern matches it and not a neutral file: the ffmpeg pattern first looked only in `__init__.py` and `scripts/`, so it would have missed upstream adopting our own `h3_portable.py`; it now searches every `.py` outside `lib/`. Proved on our fork too: the upstream signals fire on the code our fork contains.
+
+**First run (2026-12-21):** every fork still needed, nothing on ComfyUI master either. ⚠ Dust's upstream has one commit we have not merged, **f8e4e27** (2026-12-16): it rewrites the same `execute/env.py` (uv becomes a pip requirement, `uv>=0.12.12`) and still builds a venv. Merging it means resolving `env.py` and a pip install: the owner's call. CrossDriveViewFix: core's `/view` still calls `commonpath` unguarded on 0.49.3 and master.
+
+## 2026-12-21 b: H3 Splat card (picture to full-sphere splat, 43 min) on our fork of the pack; gsplat runs prebuilt
+
+**Owner:** "yes test gsplat, then build the card and publish the fork. And check again", then "Check for new comfyUI as well". The machine was taken out of serving at 11:21 (one lane, idle, no job) and put back at 12:25, same lane.
+
+**ComfyUI:** checked again at 11:32: v0.49.3 is still the newest stable tag (updater check agrees); master is 38 commits ahead. Nothing to install.
+
+**gsplat test (the denied step of 2026-12-19 d, now asked for).** The module compiled on 2026-12-19 ran: render plus gradients of 200,000 gaussians at 768×1152 in 1.5 ms. On the 75-frame test orbit, through the launcher, with nothing on PATH: VGGT-1B solved 75 cameras in 27 s (13.9 GB), `train_gsplat_v2.py` trained 6,000 MCMC steps in 64 s (2.6 GB) to 155,283 gaussians, 24.6 dB held out. Looked at: right from every eye-level angle, smeared from above, as one ring must be.
+
+**The fork: [b2renger/ComfyUI-H3-Splat](https://github.com/b2renger/ComfyUI-H3-Splat)**, public, forked from tazmannner/ComfyUI-H3-Splat 93058d1, **pinned at 1983c6d**, cloned in `custom_nodes/ComfyUI-H3-Splat` (upstream remote `upstream`). No pip.
+- `lib/gsplat/csrc.cp312-win_amd64.pyd` (47.5 MB): gsplat imports it before trying to compile. Tied to Python 3.12 + torch 2.8.0+cu128, like the TRELLIS kernels. `tools/windows-gsplat/build_windows.bat` rebuilds it; the shipped module IS the script's output (2 min, checked: it runs).
+- `run_script.py` runs the pack's scripts with `lib/` and `scripts/` on `sys.path`; `h3_portable.py` gives `ffmpeg` (imageio-ffmpeg) and answers `ffprobe` with PyAV when neither is on PATH.
+- VGGT-1B read from `models/vggt/VGGT-1B/` (downloaded there if missing), not from the pack.
+- Train and Fine-tune also output a core `SPLAT` (appended last, upstream workflows keep their links). Its PLY reader gives exactly core `File3DToSplat`'s numbers (difference 0 on all five arrays).
+- Train: `keep_work_files` (default on) and `also_remove`, deleting run folders, only inside `output/h3splat/`.
+
+**The card: *Turn a picture into a 3D splat you can see from every side · H3 Splat*** (`3d_h3splat_image_to_gaussian_splat`, experimental), the author's stage-1 graph converted with ComfyUI's exporter. Changes: text encoder nvfp4 (as our other H3 cards); `birefnet.safetensors` (Comfy-Org, the same BiRefNet general model) instead of `BiRefNet-general` (no download); ring and matte videos to temp; the final Train deletes both run folders; results through core nodes: `.spz`, `.ply`, a mesh and the 30-view sheet. ★ The author's graph uses the `beta57` scheduler, which is **not in ComfyUI** (not even master): RES4LYF registers it as `beta_scheduler(alpha=0.5, beta=0.7)`. The card uses core `BetaSamplingScheduler` with those values: the same function, so the same schedule. The first run failed validation on it after 8 s; nothing else. The template is the author's UI graph with the same edits (api-to-ui cannot rebuild `images.image_N` inputs); exported back through ComfyUI it gives the api.json with 0 differences.
+- **Run** (library row, the IDOL card's clay man): clean, **2,584 s** (2,551 warm; the author says 18-22 min), VRAM peak 29.83 GB, card peak 31.41 GB (31,783 MiB in the GPU log), 83.6 °C. VGGT on the four rings: eye -1.5°, +45.8°, +78.0°, -44.3°; 322,015 gaussians, 23.55 dB held out. Nothing left in `output/h3splat/`.
+- **Looked at:** the 30 views (face, fist, book, boots right; back and top of the hair invented and consistent; clean from above and below). The `.spz` stands like IDOL's (y, head at -y, which ComfyQ's viewer already shows upright); he faces along z where IDOL's faces along x, so the first view may differ. The mesh (core `SplatToMesh` at TripoSplat's settings) has every part and a lumpy surface; core defaults (512, smooth 3) close a few holes but are not worth a 43-minute rerun: kept, and said in the text.
+- Example seeded (1, captioned after looking). Suite row `3d_h3splat_image_to_gaussian_splat` in the library suite (156 runs).
+
+**Two small fixes found on the way:**
+- `seed_examples.cjs` copied text from nodes a card hides (`hiddenOutputNodes`) into its example (here the two Train nodes' work-folder lines), though a student's job drops them. `showableOutputs(outputs, hiddenNodes)` now drops them too (`exampleRules.test.cjs`, new check).
+- `predictOutputKind` (server/storyboard/storyboardPlanner.js) said the card makes **video**, from its temp VHS saves, which batches and storyboards would have chained as a video. It now skips save nodes the card hides and VHS saves with `save_output` off; every other card's kind is unchanged (cards.md compared). Test in `storyboard.test.js`.
+
+**For the owner:** nothing committed in ComfyQ (this entry, 2026-12-21, 2026-12-20 and 2026-12-19 d). The fork is pushed. VGGT-1B (5 GB) is now in use. The author's stage 2 (polish, about 20 more minutes) could become a second card or an option.
+
+## 2026-12-21: Nightly run 4: nothing new
+
+Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37. Steps 0, 1 and 7 only.
+
+**Step 0.** The machine was serving one lane, *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render* (port 8188, main), idle. 252 jobs, all completed; no batch, training not running, ComfyUI's queue empty.
+
+**Step 1.** v0.49.3 is still the newest stable tag (ComfyQ's updater check fetched and agrees); master is the same 36 commits ahead as on 2026-12-20. `comfyui-waiting.json` is empty, ComfyUI has no modified file. No update, no template, no regression; the lane was never closed.
+
+**Packs:** since 2026-12-20 only ComfyUI-Trellis2 (one more commit, 3 behind) and comfyui-manager moved. Not updated, the owner's call.
+
+**For the owner:** this entry, 2026-12-20 and 2026-12-19 d are uncommitted.
+
+## 2026-12-20: Nightly run 3: nothing new
+
+Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37. Steps 0, 1 and 7 only.
+
+**Step 0.** The machine was serving one lane, *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render* (port 8188, main), idle. 252 jobs, all completed; no batch, training not running, ComfyUI's queue empty.
+
+**Step 1.** v0.49.3 is installed and is the newest stable tag (fetched by ComfyQ's updater check). `comfyui-waiting.json` is empty and ComfyUI has no modified file. So no update, no new template, no regression run, and the lane was never closed: nothing to put back.
+
+**Seen on master, in no release** (36 commits past the tag's branch point, read by title only, some may already be in 0.49.3 as cherry-picks):
+- Built-in support for Kandinsky ImageSR 2.0 (8c2306cc2, 2026-12-16), not in this install. *Enlarge a picture 2× or 4×, in seconds · Kandinsky ImageSR 2.0* runs on the pack `ComfyUI-FL-KandinskySR` today.
+- `transformers` removed, `tokenizers` used directly (62656ab3b): packs that count on ComfyUI installing `transformers` are the ones to check when it ships.
+- Lower VRAM for the solid remesh (1447f82dc), larger decoder batches for MiniMax H3 stills (677c36e22), a node passing ACE Music audio codes to YuE2 (3a2141a7e), frontend 1.62.3.
+
+**Packs with newer commits** (not updated, the owner's call): KandinskySR 2, HR-Endless-Sampler 14, krea2edit 1, Latent-Tiled-PiD 1, LTXVideo 8, MiniMaxH3-Loop 1, SYSTMS-Pose 2, Trellis2 2, and comfyui-manager 439.
+
+**For the owner:** this entry and 2026-12-19 d are uncommitted.
+
+## 2026-12-19 d: H3-Image-to-Splat studied for a port; gsplat builds for our Python, not yet run
+
+**Owner:** "have a look at this: https://huggingface.co/tazmannner/H3-Image-to-Splat and how to port it [to] comfyUI, if needed we can build a custom node pack and push it to a public repo of mine". Study only: no card, no pack installed, nothing published.
+
+**What it is.** One picture to a Gaussian splat seen from all sides, underneath included. MiniMax H3 Image puts the subject on plain grey, MiniMax H3 films four orbits (eye level, +45, overhead, -42 degrees) of 124 frames, BiRefNet cuts them out, VGGT-1B finds the cameras, gsplat trains the splat. Author's times on a 5090: stage 1 18-22 min, stage 2 (five rings redrawn at 2 MP, retrained) 18-22 min more. Our TripoSplat card takes 24 s: this is a batch or overnight card.
+
+**What it needs, against this install** (packs read at ComfyUI-H3-Splat 93058d1, ComfyUI-H3-RelayHires 46f9389, ComfyUI-H3-FastDerope 229aee7):
+- Stage 1: one new pack (H3-Splat) and VideoHelperSuite, already here. Every H3 and RelayVSR weight is here; missing `BiRefNet-general.safetensors` (885 MB; ours is another, smaller BiRefNet).
+- Stage 2 adds the two other packs (plain Python) and three small files: the DMAD 4-step LoRA (367 MB), `taeh3_full` (23 MB), `RealESRGAN_x2plus.pth` (67 MB).
+- VGGT-1B (5.0 GB, sha256 checked) is now in `models/vggt/VGGT-1B/`; no card uses it yet, so the model audit will call it unused. CC BY-NC 4.0.
+
+**What breaks on our portable Windows install** (the author: "Windows: untested"):
+1. gsplat is compiled at first use with nvcc and Visual Studio. No official build fits Python 3.12 + torch 2.8 (the Windows ones are Python 3.10, torch 2.4 at most, too old for a 5090). ★ **It compiles here in 140 s into one 47 MB `csrc.cp312-win_amd64.pyd`**, which gsplat looks for first, so no other machine needs a compiler.
+2. Scripts are started with PYTHONPATH, which the embedded Python ignores.
+3. `ffmpeg` and `ffprobe` are expected on PATH: imageio-ffmpeg has the first, PyAV can answer for the second.
+4. VGGT is downloaded into the pack's folder, not `models/`.
+
+★ **Not proven yet:** the compiled module has not been run, nor any of the pack's scripts. First thing to do: solve the cameras and train 6,000 steps on a known orbit, before building anything on it.
+
+**Build recipe:** NVIDIA's redistributable zips (cuda_nvcc 12.8.93, cuda_cudart, cuda_cccl, cuda_nvtx and cuda_profiler_api 12.8.90) unpacked into one folder as CUDA_HOME, VS 2022 Build Tools (`vcvars64.bat`, `DISTUTILS_USE_SDK=1`), a `CUDAExtension('gsplat.csrc', lib/gsplat/cuda/csrc/*.cu + *.cpp + ext.cpp)` with `/DNOMINMAX /DWIN32_LEAN_AND_MEAN`, `TORCH_CUDA_ARCH_LIST="8.6;8.9;12.0+PTX"`. Tied to torch 2.8, like the TRELLIS kernels.
+
+**Proposed port:** a public fork of ComfyUI-H3-Splat with the module inside, a small launcher for points 2 and 3, VGGT read from `models/vggt/`, and a SPLAT output so that ComfyUI's own nodes write the `.spz`, the turntable and a mesh (ComfyQ treats a `.ply` as a mesh). On the card: the ring and matte videos must not show as results, and each job's work folder under `output/h3splat/` needs cleaning. Stage 1 first; stage 2 only if the result is worth 40 minutes. ComfyQ has no job time limit in the way.
+
 ## 2026-12-19 c: the text-to-material card moves to MiniMax H3 Image; outputs have no fixed order
 
 **Owner:** "yes run MiniMax H3 Image on the same three surfaces, yes after the check and the decision commit and push". (The card had been built on FLUX.3 Klein for licence reasons the owner has since set aside, entry b.)
