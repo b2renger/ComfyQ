@@ -8,7 +8,7 @@
 
 const { z } = require('zod');
 const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
-const { PersonError, MAX_WAIT_SEC } = require('./local');
+const { PersonError, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC } = require('./local');
 
 const INSTRUCTIONS = [
     'ComfyQ makes pictures, videos, sounds and 3D models on the school\'s GPU machines.',
@@ -99,7 +99,7 @@ function buildMcpServer(ctx) {
         inputSchema: { kind: z.string().optional().describe('Optional filter on the kind, e.g. "picture", "video", "sound", "3D"') },
         annotations: { readOnlyHint: true },
     }, run(async ({ kind }) => {
-        const listing = await network.listCards({ forwarded: ctx.forwarded });
+        const listing = await network.listCards({ forwarded: ctx.forwarded, baseUrl: ctx.baseUrl });
         const k = String(kind || '').trim().toLowerCase();
         const cards = k ? listing.cards.filter(c => c.kind.toLowerCase().includes(k) || c.title.toLowerCase().includes(k)) : listing.cards;
         return textResult({
@@ -150,20 +150,20 @@ function buildMcpServer(ctx) {
 
     server.registerTool('comfyq_generate', {
         title: 'Book a job on a card',
-        description: 'Books a job on a card, under the person\'s name, in the next free place in the queue (no priority). Needs what comfyq_card_guide lists. With wait_seconds (default 60, at most 120) it waits and returns the result if it is done by then; otherwise follow it with comfyq_job.',
+        description: 'Books a job on a card, under the person\'s name, in the next free place in the queue (no priority). Needs what comfyq_card_guide lists. With wait_seconds (default 45, at most 55) it waits and returns the result if it is done by then; otherwise follow it with comfyq_job.',
         inputSchema: {
             card: z.string().describe('<workflow>@<machine>, from comfyq_list_cards'),
             name: z.string().describe('The person\'s name, asked in the chat; it is shown on the queue'),
             prompt: z.string().optional().describe('What to make, in words (the card\'s main prompt)'),
             files: z.record(z.string()).optional().describe('Input key → file reference ("upload:…" from comfyq_upload, or "job:<job>#<n>")'),
             settings: z.record(z.union([z.string(), z.number(), z.boolean()])).optional().describe('Input key → value, only for what changes from its default'),
-            wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for the result (default 60)'),
+            wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for the result, in seconds (default 45, at most 55)'),
         },
     }, run(async (args) => {
         const { id, machine } = splitRef(args.card, 'card');
         return onMachine(machine, 'comfyq_generate', args, async () => {
             const booked = local.generate({ workflowId: id, name: args.name, prompt: args.prompt, files: args.files, settings: args.settings });
-            const state = await local.waitFor(booked.job.id, args.wait_seconds ?? 60);
+            const state = await local.waitFor(booked.job.id, args.wait_seconds ?? DEFAULT_GENERATE_WAIT_SEC);
             const res = jobContent(state, { machineShort: local.machine().short, baseUrl: ctx.baseUrl, resultBytes: local.resultBytes });
             if (booked.ignoredPrompt) res.content[0].text += '\n(This card takes no prompt; the words given were not used.)';
             return res;
@@ -172,10 +172,10 @@ function buildMcpServer(ctx) {
 
     server.registerTool('comfyq_job', {
         title: 'Follow a job',
-        description: 'Where a job is: waiting (how many ahead, estimated start), running, done (pictures and sounds shown in the chat, links for the rest) or failed (ComfyQ\'s reason). With wait_seconds (at most 120) it waits for the job to finish first.',
+        description: 'Where a job is: waiting (how many ahead, estimated start), running, done (pictures and sounds shown in the chat, links for the rest) or failed (ComfyQ\'s reason). With wait_seconds (at most 55) it waits for the job to finish first; call it again while the job runs.',
         inputSchema: {
             job: z.string().describe('<job>@<machine>, as comfyq_generate gave it'),
-            wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for it to finish (default 0)'),
+            wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for it to finish, in seconds (default 0, at most 55)'),
         },
         annotations: { readOnlyHint: true },
     }, run(async ({ job, wait_seconds }) => {

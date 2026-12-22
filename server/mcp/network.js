@@ -8,7 +8,7 @@
 // receives it answers for itself and never forwards it again (one hop).
 'use strict';
 
-const { PersonError } = require('./local');
+const { PersonError, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC } = require('./local');
 
 const LIST_TIMEOUT_MS = 4000;
 const CALL_TIMEOUT_MS = 30_000;          // plus the wait the call asks for
@@ -20,9 +20,11 @@ const secondsWords = (sec) => !sec ? null : sec < 90 ? `about ${Math.round(sec)}
 function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
     const self = () => local.machine();
 
-    function localListing() {
+    // `address` is where the machine answers, for a program that sends a large
+    // file to its POST /upload directly (docs/mcp.md).
+    function localListing(baseUrl) {
         const me = self();
-        const machine = { machine: me.short, name: me.name, here: true };
+        const machine = { machine: me.short, name: me.name, here: true, ...(baseUrl ? { address: baseUrl } : {}) };
         if (me.mode !== 'student') return { machine: { ...machine, status: 'being set up: no bookings' }, cards: [] };
         const cards = local.listCards().map(c => ({
             card: `${c.workflowId}@${me.short}`,
@@ -66,8 +68,8 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
         return body.result;
     }
 
-    async function listCards({ forwarded } = {}) {
-        const mine = localListing();
+    async function listCards({ forwarded, baseUrl } = {}) {
+        const mine = localListing(baseUrl);
         const machines = [mine.machine];
         const cards = [...mine.cards];
         if (forwarded || !peers) return { machines, cards };
@@ -83,7 +85,7 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
                 // Only that machine's own cards: a peer answers for itself.
                 const own = (theirs.cards || []).filter(c => typeof c.card === 'string' && c.card.endsWith(`@${p.short}`));
                 cards.push(...own);
-                machines.push({ ...entry, status: own.length ? 'serving' : 'serving nothing now' });
+                machines.push({ ...entry, address: p.url, status: own.length ? 'serving' : 'serving nothing now' });
             } catch (e) {
                 machines.push({ ...entry, status: `did not answer (${e.name === 'TimeoutError' ? 'timed out' : e.message})` });
             }
@@ -96,7 +98,7 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
         if (!p) throw new PersonError(`No ComfyQ machine “${short}” is known here. List the cards again.`);
         const why = unreachableReason(p);
         if (why) throw new PersonError(`${p.name || short} takes no booking from here: ${why}.`);
-        const wait = Math.min(Number(args?.wait_seconds ?? (tool === 'comfyq_generate' ? 60 : 0)) || 0, 120);
+        const wait = Math.min(Number(args?.wait_seconds ?? (tool === 'comfyq_generate' ? DEFAULT_GENERATE_WAIT_SEC : 0)) || 0, MAX_WAIT_SEC);
         try {
             return await call(p, tool, args, CALL_TIMEOUT_MS + wait * 1000);
         } catch (e) {

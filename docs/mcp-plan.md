@@ -3,7 +3,12 @@
 **Asked by the owner, 2026-12-22:** *"I would like to develop a MCP for comfyQ. I want other models from
 LLMonLan (https://github.com/b2renger/LlmOnLan) to be able to book jobs on comfyQ from the OWUI interface."*
 
-Status: **plan, decisions taken 2026-12-22; nothing built yet.** Steps below.
+Status (2026-12-22): **steps 1 to 3 and 5 built, step 4 half done.** Live on AN-5090-2: one job booked through
+the MCP and looked at, and the same tools through the Python library Open WebUI uses. Not yet: a real Open WebUI
+chat (the owner's tool for the chat's files comes with it), and a booking forwarded between two real machines
+(each needs this version). The contract as built: [mcp.md](mcp.md). Changed from this plan while building: a call
+waits at most 55 s, not 120 (the SDK clients give up after 60 s: measured); `comfyq_list_cards` gives each
+machine's `address`, for a direct `POST /upload` of a large file.
 
 ## Decided by the owner (2026-12-22)
 
@@ -47,7 +52,7 @@ passes one value it copied from the list. A **job** is named the same way, `<job
 | `comfyq_list_cards(kind?)` | The cards served now on every machine reached: card, title · model, what it does, kind (picture, picture edit, video, sound, 3D…), what to give in order ("a picture, then a prompt"), a typical time, how many jobs wait. Machines in admin mode and locked machines are named, with why they take no booking. |
 | `comfyq_card_guide(card)` | What the card does, its prompt guides (label, link, tip), and its inputs **in order**: each with a label, a type, required or not, its default, its choices or range. Ends with what to ask the person for, in order. |
 | `comfyq_upload(card, filename, data_base64)` | For a program (the owner's Open WebUI tool), not for a model to write: puts a picture, video or sound on the card's machine, checked as the student page's uploads are, and answers with a file reference for `comfyq_generate`. The same file can also go to `POST http://<machine>:3000/upload` directly. |
-| `comfyq_generate(card, name, prompt?, files?, settings?, wait_seconds?)` | Books a job with no time slot (the next free one, after the jobs already waiting: no priority), under `name`. `files` maps an input to a file reference (an upload, or `job:<job>#<n>`: a result of an earlier job on the same machine, so a picture made in the chat can be edited or animated next). Checks everything a booking needs before booking (required inputs, types, choices, ranges, reserved names). Answers with the job, its place in the line and its estimated start; with `wait_seconds` (up to 120), waits and answers with the result if it is done by then. |
+| `comfyq_generate(card, name, prompt?, files?, settings?, wait_seconds?)` | Books a job with no time slot (the next free one, after the jobs already waiting: no priority), under `name`. `files` maps an input to a file reference (an upload, or `job:<job>#<n>`: a result of an earlier job on the same machine, so a picture made in the chat can be edited or animated next). Checks everything a booking needs before booking (required inputs, types, choices, ranges, reserved names). Answers with the job, its place in the line and its estimated start; with `wait_seconds` (up to 55), waits and answers with the result if it is done by then. |
 | `comfyq_job(job, wait_seconds?)` | Where a job is: waiting (how many ahead, estimated start), running, done, failed (ComfyQ's own message, as the student sees it), cancelled. Done: pictures and sounds as items Open WebUI shows in the chat; videos, 3D files and anything else as links; text results as text. |
 | `comfyq_cancel(job, name)` | Cancels a job booked under that name (ComfyQ's own rule: your own jobs only). |
 

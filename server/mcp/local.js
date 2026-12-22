@@ -44,7 +44,11 @@ const TYPE_WORDS = {
 };
 // A file reference is one of these; nothing else is accepted (never a path, never an address).
 const UPLOAD_NAME = /^comfyq_session__[A-Za-z0-9._-]+$/;
-const MAX_WAIT_SEC = 120;          // Open WebUI's HTTP read gives up at 300 s
+// A call waits at most this long: the official SDK clients give up on a request
+// after 60 s by default (Open WebUI waits up to 300 s). Measured 2026-12-22: a
+// 120 s wait timed out in the JS SDK's client while the job ran on.
+const MAX_WAIT_SEC = 55;
+const DEFAULT_GENERATE_WAIT_SEC = 45;
 const INLINE_MAX_BYTES = 16 * 1024 * 1024;   // larger results come back as links only
 const NAME_MAX = 40;
 
@@ -469,4 +473,4 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     return { machine, listCards, guide, upload, generate, jobState, waitFor, resultBytes, cancel };
 }
 
-module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, headlinePromptKey, isMediaNeeded };
+module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, headlinePromptKey, isMediaNeeded };

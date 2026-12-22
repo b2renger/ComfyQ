@@ -134,6 +134,7 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     check('A lists its own two cards and B\'s one', cardsA.includes(`image_edit_card@${A.short}`) && cardsA.includes(`t2i_card@${A.short}`) && cardsA.includes(`sound_card@${B.short}`), cardsA);
     check('a card says what to give, in order', j.cards.find(c => c.card.startsWith('image_edit_card')).give === 'a picture (Picture to edit), then a prompt', JSON.stringify(j.cards[0]));
     check('both machines are named, A as here', j.machines.length === 2 && j.machines.find(m => m.here)?.machine === A.short, JSON.stringify(j.machines));
+    check('each machine says where it answers, for a direct upload', j.machines.find(m => m.here)?.address === A.url && j.machines.find(m => m.machine === B.short)?.address === B.url, JSON.stringify(j.machines));
     r = await call(ca, 'comfyq_list_cards', { kind: 'sound' });
     check('the kind filter keeps the sound card only', json(r).cards.length === 1 && json(r).cards[0].card === `sound_card@${B.short}`, text(r));
 
@@ -259,6 +260,10 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     }, 1500);
     r = await call(ca, 'comfyq_job', { job: waited.job, wait_seconds: 20 });
     check('comfyq_job returns as soon as the job is done, not at the end of the wait', json(r).status === 'completed' && Date.now() - t0 < 6000 && r.content.some(c => c.type === 'image'), `${Date.now() - t0} ms`);
+
+    let over = null;
+    try { over = await call(ca, 'comfyq_job', { job: waited.job, wait_seconds: 120 }); } catch (e) { over = { isError: true, content: [{ type: 'text', text: e.message }] }; }
+    check('a wait above 55 s is refused (the SDK clients give up after 60 s)', over.isError === true, text(over));
 
     console.log('\nforwarding to another machine');
     r = await call(ca, 'comfyq_generate', { card: `sound_card@${B.short}`, name: 'Cleo', prompt: 'heavy rain on a tin roof', wait_seconds: 0 });

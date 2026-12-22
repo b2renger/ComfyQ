@@ -144,6 +144,12 @@ Each machine's page opens in a tab inside the app. Links in those pages (prompt 
 
 Windows and Linux builds **auto-update**; macOS needs a manual re-download. Installers come from the repo's GitHub Releases. Full detail, including the platform matrix and how to cut a release, is in [the Discovery section below](#comfyq-discovery--details).
 
+## Booking from a chat (MCP)
+
+Every ComfyQ server also answers the Model Context Protocol at `http://<machine>:3000/mcp` (since 2026-12-22), so a chat model can book jobs: Open WebUI through LlmOnLan, or any MCP client. One connection to any machine lists the cards of every ComfyQ machine it can reach and books on the chosen one, under the person's name, in the next free place in its queue, exactly as the student page books. Pictures and sounds come back into the chat; videos and 3D files as links. Files from the chat are sent by the client's own tool (`comfyq_upload`, or `POST /upload` for large ones). A machine with an access password wants it as the connection's key.
+
+The contract (tools, references, limits, what was checked): [docs/mcp.md](docs/mcp.md). Why it is built this way: [docs/mcp-plan.md](docs/mcp-plan.md).
+
 ---
 
 ## Where to read more
@@ -158,6 +164,7 @@ Windows and Linux builds **auto-update**; macOS needs a manual re-download. Inst
 | [tools/test-suite/](tools/test-suite/) | The library test suite: what every workflow is asked, and which result feeds which. |
 | [docs/comfyui-idv2v.md](docs/comfyui-idv2v.md) | The ID-V2V feature and why no patch is needed any more. |
 | [docs/storyboard-format.md](docs/storyboard-format.md) | The multi-shot storyboard document format. |
+| [docs/mcp.md](docs/mcp.md) | ComfyQ's MCP server: booking from Open WebUI or any MCP client, network-wide. |
 | [docs/cloning-the-drive.md](docs/cloning-the-drive.md) | Preparing this drive to be imaged onto another machine. |
 | [tools/maintenance/](tools/maintenance/) | The audit and repair scripts, and the notes that go with them. |
 | [tools/model-provenance/](tools/model-provenance/) | Where each model came from, and which are exclusive to a bundle. |

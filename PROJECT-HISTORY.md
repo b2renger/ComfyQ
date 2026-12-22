@@ -4,6 +4,28 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-22 b: ComfyQ's MCP server: booking from Open WebUI, network-wide
+
+**Asked by the owner:** *"I would also like to develop a MCP for comfyQ. I want other models from LLMonLan to be able to book jobs on comfyQ from the OWUI interface."* Plan and decisions: [docs/mcp-plan.md](docs/mcp-plan.md); the contract: [docs/mcp.md](docs/mcp.md).
+
+**Read first.** LlmOnLan (the owner's other project) already finds ComfyQ machines from its farm and books through ComfyQ's Socket.IO, written by hand, with ComfyQ untouched (its `docs/plans/COMFYQ_PLAN.md`). In Open WebUI 0.14.3's code, the version LlmOnLan pins (`backend/open_webui/utils/middleware.py`, `tools.py`, `mcp/client.py`, `mcp/apps.py`): an MCP result's `image` and `audio` items become files shown in the chat, any other binary a line of text; no chat file reaches an MCP tool; the same tool name on two servers is renamed `<server id>_<name>`; it speaks elicitation and MCP Apps (whose `connectDomains` may be plain `http://`); its HTTP read gives up at 300 s; it uses Python `mcp` 2.3.0, which probes for the stateless 2026-07-28 protocol and falls back to the handshake.
+
+**The owner's decisions:** one network-wide MCP on every machine; the chat's files come through a tool the owner builds for Open WebUI ("like blender mcp"), so ComfyQ takes uploads from a program and never fetches; jobs under the person's name, asked in the chat; each finished part of the doc audit committed and pushed.
+
+**Built** (in a git worktree `J:\ComfyQ-mcp`, branch `mcp`, merged into `main` once, while the machine was idle: nodemon restarts the serving ComfyQ at every change under `server/`):
+- `server/queue/booking.js`: `book_job`'s body moved word for word into `bookJob()`, which the socket and the MCP both call. `server/workflows/parameterMap.js`: the bus's `_buildParameterMap`, moved unchanged. The reserved-name, reorder and authGate tests pass unchanged.
+- `server/mcp/`: `local.js` (this machine: the booking form's rules server side: defaults, fresh seeds, the headline prompt, choices by value or words, numbers snapped, `isMediaNeeded`; uploads through `inspectUpload`; file references `upload:<name>` and `job:<id>#<n>`, the latter copied into `input/`; job state, place in line, results), `tools.js` (six tools, the words), `network.js` (the list across machines, forwarding once, `x-comfyq-forwarded-by`), `router.js` (`POST /mcp`, stateless JSON, its own 64 MB body limit: the app-wide 20 MB parser skips `/mcp`; the access password as a bearer key).
+- `server/federation/peers.js`: listens to the beacon; a machine heard is used only after `GET /federation/self` at the datagram's source address answers with the same id; `config.federation.peers` (new in the schema) for addresses added by hand; the Discovery app's timings. The beacon says `mcp: true`.
+- `@modelcontextprotocol/sdk` 1.32.3 in `server/package.json` (it pulls about fifteen pure-JS packages, Express 5 among them). Installed into the serving checkout with `--no-save` before the merge, so the restart found it.
+
+**Tests:** `server/mcp/mcp.test.js` (67 checks: two in-process machines through the official SDK client) and `server/federation/peers.test.js` (25), in `test:storyboard`. Two guards broken on purpose (the id check on a heard address, the one-hop rule): each made its test fail. The first time, the forged-address failure showed in a NEIGHBOURING check only (the forged machine got listed under the other machine's id); the targeted check now also asserts nothing is listed at the forged address, and fails alone on that break.
+
+**Live on AN-5090-2:** the JS SDK client listed this machine's card and AN-4090-2 (heard, checked, *an older ComfyQ, without this MCP server*), gave the guide, took the suite's two inputs through `comfyq_upload` and booked one job under the name **"MCP test"** on *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render*: done in about 3 min, a 4.8 s 1984×1088 30 fps video with stereo sound, fetched through its link and looked at (a container ship in a storm, the layout's camera move). That job is still in the history. ★ Measured: `wait_seconds: 120` timed out in the JS SDK's client (its default request timeout is 60 s) while the job ran on; waits are now at most 55 s (45 by default on `comfyq_generate`). The Python `mcp` 2.3.0 client connected as Open WebUI does and called the tools.
+
+**A mistake on the way:** a syntax check written as `node -e "require('./server/index.js')"` STARTED a ComfyQ from the worktree. It wrote a default `config.json` there (auto-detecting the ComfyUI install, admin mode) and died at once; no process or ComfyUI was left, the serving lane was untouched, and that file was deleted. Syntax checks are `node --check`.
+
+**Not yet:** a real Open WebUI chat; a booking forwarded between two real machines (each needs this version); a panel for `federation.peers`.
+
 ## 2026-12-22: Nightly run 5: nothing new
 
 Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37. Steps 0, 1 and 7 only.
