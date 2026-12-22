@@ -20,7 +20,7 @@ it with nothing applied; this drive runs v0.43.2. This document explains what it
 | Piece | Where | Notes |
 |---|---|---|
 | Model `wan_2.1_idv2v_int8_convrot.safetensors` (20.2 GB) | `ComfyUI\models\diffusion_models\` | from [Kijai/Wan_ID_V2V_comfy](https://huggingface.co/Kijai/Wan_ID_V2V_comfy) — same int8-convrot quantisation the rig already uses for Wan-Animate |
-| Core patch — 4 files, +17/−4 lines | ComfyUI working tree | no longer needed (upstream since v0.38.0); the reference diff is kept in [`patches\comfyui-idv2v-pr15139.patch`](patches/comfyui-idv2v-pr15139.patch) |
+| Core patch — 4 files, +17/−4 lines | ComfyUI working tree | no longer needed (upstream since v0.38.0); its reference diff, `patches\comfyui-idv2v-pr15139.patch`, was removed on 2026-11-06 (commit `0efab4b`) and is in git history |
 | 3 example workflows | `ComfyUI\user\default\workflows\idv2v_*.json` | open from ComfyUI's **Workflows** sidebar |
 | Demo assets | `ComfyUI\input\idv2v_demo_*` | 3 files: `_source.mp4` (100 frames, 720×720), `_frame0.png` (640×640, the raw first frame) and `_style.png` (1024×1024, its gouache restyle) |
 
@@ -158,7 +158,7 @@ of 16.
 ## As ComfyQ bundles
 
 It is one now, twice: `workflows/video_edit_wan_idv2v_restyle_compare` and
-`workflows/video_edit_wan_idv2v_restyle_hires`, both run on a stock ComfyUI v0.38.0 or later.
+video_edit_wan_idv2v_restyle_hires, both run on a stock ComfyUI v0.38.0 or later.
 (2026-12-11: the hires bundle was deleted after it lost the GPU in three full test runs; the
 comparison card is the only one left. See PROJECT-HISTORY.)
 

@@ -32,7 +32,7 @@ A fork is temporary. **We track ComfyUI's development (stable releases AND maste
 | VGGT-1B in `models/vggt/VGGT-1B/` | upstream keeps 5 GB inside the pack folder | upstream reads `models/`, or core loads VGGT |
 | core `SPLAT` output; `keep_work_files` / `also_remove` | ComfyUI's own nodes save .spz/.ply/mesh; a job leaves nothing in `output/h3splat/` | upstream outputs `SPLAT` and cleans up |
 
-★ The module is tied to torch 2.8, like the TRELLIS kernels: moving torch off 2.8 means rebuilding it (`tools/windows-gsplat/build_windows.bat` in the fork). Card-level change, not the fork: the author's `beta57` scheduler (RES4LYF, not in ComfyUI) is core `BetaSamplingScheduler` with alpha 0.5, beta 0.7, the same schedule.
+★ The module is tied to torch 2.8, like the TRELLIS kernels: moving torch off 2.8 means rebuilding it ([tools/windows-gsplat/build_windows.bat](https://github.com/b2renger/ComfyUI-H3-Splat/blob/af9cdf5/tools/windows-gsplat/build_windows.bat) in the fork). Card-level change, not the fork: the author's `beta57` scheduler (RES4LYF, not in ComfyUI) is core `BetaSamplingScheduler` with alpha 0.5, beta 0.7, the same schedule.
 
 ### comfyui-dust — fork of Sandflow's pack
 

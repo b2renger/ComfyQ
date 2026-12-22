@@ -54,8 +54,19 @@ the batch skill's `examples/` and the storyboard fixtures (content, not claims).
 
 | # | Where | What | State |
 |---|---|---|---|
-| 1 | `docs/comfyui-idv2v.md`, `tools/maintenance/integrations/idv2v.md` | Say ID-V2V is "installed, working"; its card was deleted by the owner on 2026-12-11 (PROJECT-HISTORY 2026-12-11 b). | open |
+| 1 | `docs/comfyui-idv2v.md`, `tools/maintenance/integrations/idv2v.md` | Written on day one as "say ID-V2V is installed, working; its card was deleted". **Wrong:** only the hires card was deleted on 2026-12-11; *Test a restyle side by side · Wan 2.1 ID-V2V* is still served, and both notes already carry a dated line about the deletion. A claim noted before reading is a hypothesis. | withdrawn |
+| 2 | `docs/forks.md:35` | Wrote the H3 Splat fork's build script as a ComfyQ path. Now a link to it in the fork, at the pinned commit. | fixed |
+| 3 | `docs/machine-memory/comfyq-text-path-output-and-pixal3d.md:11`, `portable-no-drive-letters.md:19` | Three links written from the repo root, broken from their own folder. | fixed |
+| 4 | `tools/maintenance/integrations/idv2v.md:23` | Linked `patches/comfyui-idv2v-pr15139.patch`, removed on 2026-11-06 (`0efab4b`). Now says so. | fixed |
+| 5 | `tools/maintenance/integrations/idv2v.md:161` | The deleted hires bundle written as a repo path, in the sentence that says it was deleted. Now its id only. | fixed |
+| 6 | `docs/mcp.md:17` (written the same day) | LlmOnLan's `docs/context/owui-contract.md` written as a ComfyQ path. Now a link to LlmOnLan. | fixed |
 
 ## Progress
 
 - 2026-12-22: inventory and plan (this file).
+- 2026-12-22: **the checker**, [tools/doc-check/](../tools/doc-check/check.cjs). On the 62 markdown files it checked 246
+  links, 67 repo paths, 45 routes (against the 128 the server mounts), 25 npm scripts and 24 flags, plus CLAUDE.md's
+  library counts. Seven findings (rows 2 to 6), all fixed; now *All hold*. A fixture doc with one wrong claim of each
+  kind made each kind fire before the run was believed; `check.test.cjs` keeps that (18 checks), and both run in
+  `test:storyboard` and every night ([nightly-update.md](nightly-update.md), step 1). What it cannot see: whether a
+  sentence about BEHAVIOUR is true. That is the reading pass, next: `CLAUDE.md` and `README.md`.

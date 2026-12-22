@@ -14,7 +14,7 @@ any MCP client. Why it is built this way, and the owner's decisions: [mcp-plan.m
   the newer stateless protocol, then falls back to the handshake).
 - **Key:** none while the machine has no access password. With one: `Authorization: Bearer <the access password>`,
   or the token `POST /access/login` gives for it, or that token as `x-access-token`. A wrong or missing key: 401.
-- **Open WebUI** (LlmOnLan's shell sets its tool servers in `TOOL_SERVER_CONNECTIONS`, `docs/context/owui-contract.md`
+- **Open WebUI** (LlmOnLan's shell sets its tool servers in `TOOL_SERVER_CONNECTIONS`, [docs/context/owui-contract.md](https://github.com/b2renger/LlmOnLan/blob/main/docs/context/owui-contract.md)
   in LlmOnLan). An entry like the Computer's: `{"type": "mcp", "url": "http://<machine>:3000/mcp", "auth_type":
   "bearer", "key": "<access password, or empty>", "config": {"enable": true}, "info": {"id": "comfyq", "name":
   "ComfyQ", "description": "Make pictures, videos, sounds and 3D models on the school's ComfyQ machines."}}`.

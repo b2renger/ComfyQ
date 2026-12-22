@@ -50,6 +50,7 @@ Then:
 
 - `gh release list -R comfyanonymous/ComfyUI -L 3`, and the installed version (`ComfyUI/comfyui_version.py`).
 - `POST /admin/updates/check`: it fetches, and says for each entry of [comfyui-waiting.json](../tools/maintenance/comfyui-waiting.json) whether a release holds it.
+- `node tools/doc-check/check.cjs`: do the living docs still match the code (links, repo paths, routes, npm scripts, the flags given to our tools, CLAUDE.md's library counts)? Every night. Copy what it prints into the report; a broken link or path may be fixed unattended (docs are the night's to change), a claim about what the code DOES goes to the owner ([doc-audit-2026-12.md](doc-audit-2026-12.md)). Exit 2 means a check could not run: say so, never "all hold".
 - `node tools/maintenance/fork_watch.cjs`: is each fork or fix pack still needed ([forks.md](forks.md))? Every night, a night with nothing new included. It searches ComfyUI's installed release and master, and each upstream pack, for an official portable way. Copy its SIGNAL, COMING and UNKNOWN lines, and the upstream commits not merged, into the report. A SIGNAL is tested in the daytime with the owner, never switched unattended (it changes packs and cards).
 - **No newer stable release:** report "nothing new" and go to step 7. Master is not a release. Never take a dev commit or a stand-in pack (see the owner's rule in machine memory).
 
