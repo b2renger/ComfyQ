@@ -6,6 +6,7 @@ Portable project knowledge for ComfyQ (multi-user ComfyUI workflow scheduler). T
 
 - **Long-term memory: [PROJECT-HISTORY.md](PROJECT-HISTORY.md)** (~500 KB, not auto-loaded). The dated log of every decision, bug and measurement, verbatim. Never read it whole: `grep` it for a bundle id, a file name or an error, then read that entry. Search it before re-diagnosing anything that feels familiar, before changing a card's defaults, and before removing a bundle or a model.
 - **New dated entries go at the top of PROJECT-HISTORY.md.** Add something here only if it changes what is true now or adds a rule.
+- **Work in progress (since 2026-12-22):** the documentation audit, [docs/doc-audit-2026-12.md](docs/doc-audit-2026-12.md) (its findings and progress), and ComfyQ's MCP server for Open WebUI, [docs/mcp-plan.md](docs/mcp-plan.md) (the owner's decisions and the steps). Read the one you are continuing first.
 - Open decisions and backlog: [docs/review-2026-11-05.md](docs/review-2026-11-05.md). Card names, waiting for the owner's review: [docs/card-names-proposal-2026-11-27.md](docs/card-names-proposal-2026-11-27.md). What comes next: [docs/roadmap.md](docs/roadmap.md). User-facing overview: [README.md](README.md). The plan to 2026-07, frozen: [implementation_plan.md](implementation_plan.md). Notes that used to live only in machine-local memory: [docs/machine-memory/](docs/machine-memory/).
 
 ## Current state (2026-11-09)
