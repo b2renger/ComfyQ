@@ -4,6 +4,20 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-22: Nightly run 5: nothing new
+
+Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37. Steps 0, 1 and 7 only.
+
+**Step 0.** The machine was serving one lane, *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render* (port 8188, main), idle. 253 jobs, none unfinished; no batch, the training ComfyUI not running.
+
+**Step 1.** v0.49.3 is still the newest stable tag (GitHub's tag list and ComfyQ's updater check agree; the release list shows only v0.49.0, the patch versions are tags). Master is 44 commits ahead (36 on the night of 2026-12-21). `comfyui-waiting.json` is empty, ComfyUI has no modified file. No update, no template, no regression; the lane was never closed.
+
+**Fork watch** (`fork_watch.cjs`, exit 0): every check quiet, no SIGNAL, COMING or UNKNOWN, no upstream commit left unmerged in either fork (Dust at 4a6f839 since 2026-12-21 d). Every fork is still needed.
+
+**Packs:** since 2026-12-21 only comfyui-manager moved (475 behind, last commit 2026-12-22). Still behind from before: ComfyUI-Trellis2 3, ComfyUI-HR-Endless-Sampler 14, ComfyUI-LTXVideo 8, and one each for ComfyUI-Latent-Tiled-PiD, ComfyUI-MiniMaxH3-Loop and comfyui-krea2edit. Not updated, the owner's call.
+
+**For the owner:** this entry is uncommitted.
+
 ## 2026-12-21 d: Dust fork: upstream f8e4e27 merged (uv becomes a pip requirement); both cards reproduce exactly
 
 **Owner:** "yes merge it and test both dust cards" (the question was the merge of Sandflow's f8e4e27 into our fork, with the pip install of uv).
