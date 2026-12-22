@@ -426,8 +426,13 @@ const AppConfig = z.object({
         enabled: z.boolean().default(true),
         group: z.string().default('239.255.42.99'),
         port: z.number().int().positive().default(41999),
-        intervalSec: z.number().int().positive().default(5)
-    }).default({ enabled: true, group: '239.255.42.99', port: 41999, intervalSec: 5 })
+        intervalSec: z.number().int().positive().default(5),
+        // Other ComfyQ machines to reach by address, for the MCP server's
+        // network-wide list ("10.10.17.20" or "10.10.17.20:3000"): beacons do
+        // not cross the school's two subnets, a direct request does.
+        // server/federation/peers.js; docs/mcp-plan.md.
+        peers: z.array(z.string()).default([])
+    }).default({ enabled: true, group: '239.255.42.99', port: 41999, intervalSec: 5, peers: [] })
 });
 
 module.exports = {

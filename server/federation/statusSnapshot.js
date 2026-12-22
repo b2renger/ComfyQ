@@ -220,6 +220,9 @@ function buildSnapshot({ configManager, registry, runtime, sysInfo }) {
         accessLocked: !!config.auth?.accessPasswordHash,
         jobs: jobsState({ runtime, registry }),
         federation: { enabled: fed.enabled !== false, intervalSec: fed.intervalSec || 5 },
+        // This machine answers MCP at /mcp (server/mcp): another ComfyQ forwards
+        // a booking to it only when this is true. An older build never says it.
+        mcp: true,
         ts: Date.now()
     };
 }

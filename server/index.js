@@ -49,6 +49,10 @@ const previewRoutes = require('./routes/preview');
 const { TrainingService } = require('./training/trainingService');
 const { detectSystemInfo } = require('./federation/systemInfo');
 const { StatusBeacon } = require('./federation/beacon');
+const { PeerList } = require('./federation/peers');
+const { createLocal: createMcpLocal } = require('./mcp/local');
+const { createNetwork: createMcpNetwork } = require('./mcp/network');
+const { makeMcpRouter } = require('./mcp/router');
 const { ModelDownloader } = require('./models/modelDownloader');
 const { ScriptRunner } = require('./maintenance/scriptRunner');
 const { Updater } = require('./maintenance/updater');
@@ -216,7 +220,9 @@ async function main() {
     // browser's own address; a request from anywhere else cannot set it.
     app.set('trust proxy', 'loopback');
     app.use(cors());
-    app.use(express.json({ limit: '20mb' }));
+    // /mcp parses its own body: a picture sent as base64 is past 20 MB (server/mcp/router.js).
+    const json20mb = express.json({ limit: '20mb' });
+    app.use((req, res, next) => (req.path === '/mcp' ? next() : json20mb(req, res, next)));
     const server = http.createServer(app);
 
     const gate = adminGate(configManager);
@@ -299,6 +305,16 @@ async function main() {
     // Ungated on purpose: this is how a client finds out whether it needs a
     // password, and where it exchanges that password for a token.
     app.use('/access', accessRoutes.makeRouter({ configManager }));
+    // ComfyQ's MCP server, for Open WebUI and any MCP client (docs/mcp-plan.md):
+    // this machine's cards when it serves, and every other ComfyQ machine it can
+    // reach (the beacons it hears, config.federation.peers), in both modes. It
+    // reads the lanes and the queue from `runtime` at each call, so it follows
+    // the student-mode boot below. Gated by the access password, as booking is.
+    const peers = new PeerList({ configManager });
+    peers.start();
+    runtime.peers = peers;
+    const mcpLocal = createMcpLocal({ runtime, registry, configManager, getSysInfo: () => sysInfo });
+    app.use('/mcp', makeMcpRouter({ network: createMcpNetwork({ local: mcpLocal, peers }), configManager }));
     app.use('/admin', adminRoutes.makeRouter({
         configManager, registry, adminGate: gate, exitForRestart, runtime
     }));

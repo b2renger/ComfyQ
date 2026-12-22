@@ -1,0 +1,111 @@
+// The network-wide part of ComfyQ's MCP server (docs/mcp-plan.md, decision 1):
+// this machine's cards plus every other ComfyQ machine it can reach, and the
+// forwarding of a call that names another machine to that machine's /mcp.
+//
+// The peers come from ../federation/peers.js (what the beacon heard, and the
+// addresses added by hand), which only lists a machine at an address it has
+// checked. A forwarded call carries `x-comfyq-forwarded-by`; the machine that
+// receives it answers for itself and never forwards it again (one hop).
+'use strict';
+
+const { PersonError } = require('./local');
+
+const LIST_TIMEOUT_MS = 4000;
+const CALL_TIMEOUT_MS = 30_000;          // plus the wait the call asks for
+const PROTOCOL_VERSION = '2025-11-25';
+const FORWARD_HEADER = 'x-comfyq-forwarded-by';
+
+const secondsWords = (sec) => !sec ? null : sec < 90 ? `about ${Math.round(sec)} s` : `about ${Math.round(sec / 60)} min`;
+
+function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
+    const self = () => local.machine();
+
+    function localListing() {
+        const me = self();
+        const machine = { machine: me.short, name: me.name, here: true };
+        if (me.mode !== 'student') return { machine: { ...machine, status: 'being set up: no bookings' }, cards: [] };
+        const cards = local.listCards().map(c => ({
+            card: `${c.workflowId}@${me.short}`,
+            machine: me.name,
+            title: c.title,
+            model: c.model,
+            kind: c.kind,
+            does: c.summary,
+            give: c.give,
+            typical: secondsWords(c.typicalSec),
+            queue: c.running || c.waiting ? `${c.running} running, ${c.waiting} waiting` : 'free',
+        }));
+        return { machine: { ...machine, status: me.locked ? 'serving, locked by an access password' : 'serving' }, cards };
+    }
+
+    // Why a peer takes no forwarded call, or null when it does.
+    function unreachableReason(p) {
+        if (p.stale) return 'not heard from lately';
+        if (!p.mcp) return 'an older ComfyQ, without this MCP server';
+        if (p.mode !== 'student') return 'being set up: no bookings';
+        if (p.locked) return 'locked by an access password: connect to it directly, with its password';
+        return null;
+    }
+
+    async function call(peer, tool, args, timeoutMs) {
+        const res = await fetchImpl(`${peer.url}/mcp`, {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                accept: 'application/json, text/event-stream',
+                'mcp-protocol-version': PROTOCOL_VERSION,
+                [FORWARD_HEADER]: self().id,
+            },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }),
+            signal: AbortSignal.timeout(timeoutMs),
+            redirect: 'error',
+        });
+        if (!res.ok) throw new PersonError(`${peer.name || peer.short} answered ${res.status}.`);
+        const body = await res.json();
+        if (body.error) throw new PersonError(`${peer.name || peer.short}: ${body.error.message || 'error'}`);
+        return body.result;
+    }
+
+    async function listCards({ forwarded } = {}) {
+        const mine = localListing();
+        const machines = [mine.machine];
+        const cards = [...mine.cards];
+        if (forwarded || !peers) return { machines, cards };
+        const others = peers.list().filter(p => p.id !== self().id);
+        await Promise.all(others.map(async (p) => {
+            const entry = { machine: p.short, name: p.name };
+            const why = unreachableReason(p);
+            if (why) { machines.push({ ...entry, status: why }); return; }
+            try {
+                const result = await call(p, 'comfyq_list_cards', {}, LIST_TIMEOUT_MS);
+                const text = result?.content?.find(c => c.type === 'text')?.text || '{}';
+                const theirs = JSON.parse(text);
+                // Only that machine's own cards: a peer answers for itself.
+                const own = (theirs.cards || []).filter(c => typeof c.card === 'string' && c.card.endsWith(`@${p.short}`));
+                cards.push(...own);
+                machines.push({ ...entry, status: own.length ? 'serving' : 'serving nothing now' });
+            } catch (e) {
+                machines.push({ ...entry, status: `did not answer (${e.name === 'TimeoutError' ? 'timed out' : e.message})` });
+            }
+        }));
+        return { machines, cards };
+    }
+
+    async function forward(short, tool, args) {
+        const p = peers?.get(short);
+        if (!p) throw new PersonError(`No ComfyQ machine “${short}” is known here. List the cards again.`);
+        const why = unreachableReason(p);
+        if (why) throw new PersonError(`${p.name || short} takes no booking from here: ${why}.`);
+        const wait = Math.min(Number(args?.wait_seconds ?? (tool === 'comfyq_generate' ? 60 : 0)) || 0, 120);
+        try {
+            return await call(p, tool, args, CALL_TIMEOUT_MS + wait * 1000);
+        } catch (e) {
+            if (e instanceof PersonError) throw e;
+            throw new PersonError(`${p.name || short} did not answer (${e.name === 'TimeoutError' ? 'timed out' : e.message}).`);
+        }
+    }
+
+    return { local, listCards, forward };
+}
+
+module.exports = { createNetwork, FORWARD_HEADER, PROTOCOL_VERSION };

@@ -5,21 +5,13 @@ const sm = require('../queue/jobStateMachine');
 const { isAuthorizedForJob, isAccessLocked, verifyAccessToken } = require('../auth/authGate');
 const { resolveOutputPath } = require('../executor/outputCollector');
 const ingredientsStore = require('../storage/ingredientsStore');
-const { listModelFiles, withoutExcluded, loraChoices } = require('../workflows/modelOptions');
+const { buildParameterMap } = require('../workflows/parameterMap');
 
 const HEARTBEAT_MS = 5000;
 
-// The library's showcase jobs belong to the user "examples" (seeded by
-// tools/maintenance/seed_examples.cjs). A job's owner is just the name a
-// student types, and an owner may delete or cancel their jobs without the
-// admin password — deleting also removes the sweep result files the examples
-// point to. So nobody may take that name: acting on an example always goes
-// through the admin password. (The client refuses it too, as a courtesy.)
-// "storyboard" for the same reason: a batch's shots belong to it, and a student
-// who took the name could cancel them.
-const RESERVED_USER_IDS = new Set(['examples', 'storyboard']);
-const isReservedUserId = (name) => RESERVED_USER_IDS.has(String(name ?? '').trim().toLowerCase());
-const RESERVED_NAME_MESSAGE = '“examples” and “storyboard” are reserved for ComfyQ’s own jobs — please choose another name.';
+// Who may book under which name, and the booking itself, live in
+// queue/booking.js: the MCP server books through the same function.
+const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE } = require('../queue/booking');
 // Progress arrives once per sampler step — or per tile / frame on some nodes —
 // and every tick used to push the whole job list to every client. Changes are
 // now merged into at most one broadcast per interval.
@@ -188,60 +180,10 @@ class RealtimeBus {
                 try {
                     const { scheduledTime, prompt, params = {}, user_id, workflow_id } = payload || {};
                     const me = this.connectedUsers.get(socket.id);
-                    const userId = user_id || me?.userId || 'anon';
-                    if (isReservedUserId(userId)) throw new Error(RESERVED_NAME_MESSAGE);
-                    // Mid-switch no lane is there to take a booking, and the check
-                    // below sees an empty list and would let anything through.
-                    if (this.lanes?.switching) throw new Error('Switching models, try again in a moment.');
-                    const cfg = this.configManager.load().config;
-                    const wfId = workflow_id || cfg.workflows.activeWorkflowId;
-                    if (!wfId) throw new Error('No active workflow configured');
-                    const entry = this.registry.get(wfId);
-                    if (!entry || entry.unavailable) throw new Error(`Workflow unavailable: ${entry?.reason || wfId}`);
-                    // Each lane's executor only claims its own workflow's jobs,
-                    // so booking one nobody serves would leave the job waiting
-                    // for ever. Refuse it while the student can still see why.
-                    const served = this.lanes?.servedWorkflowIds?.() || [];
-                    if (served.length && !served.includes(wfId)) {
-                        throw new Error(`“${entry.summary?.name || wfId}” is not being served on this machine right now.`);
-                    }
-
-                    const duration = (entry.summary?.estimatedDurationSec || entry.meta.estimatedDurationSec) * 1000;
-                    // No slot picked (or a stale/past time) → run ASAP: drop the
-                    // job into the earliest free slot after whatever's pending,
-                    // instead of rejecting it on a collision. An explicit future
-                    // slot still gets the normal collision guard. Both are scoped
-                    // to this workflow's lane: another lane's jobs run beside it.
-                    let scheduledAt = scheduledTime;
-                    if (!scheduledAt || scheduledAt < Date.now()) {
-                        scheduledAt = this.queue.nextFreeSlot(Date.now(), duration, wfId);
-                    } else {
-                        const collisions = this.queue.findCollisions(scheduledAt, duration, null, wfId);
-                        if (collisions.length > 0) throw new Error('Time slot collision detected');
-                    }
-
-                    // Stitch prompt into paramValues so the worker materializer
-                    // doesn't have to special-case it. If a parameter exists
-                    // with type 'textarea' and the workflow's first prompt
-                    // node, set its value; otherwise put 'prompt' in params.
-                    const paramValues = { ...params };
-                    if (prompt && !paramValues.prompt) paramValues.prompt = prompt;
-                    // Map paramValues['prompt'] to the first textarea-type
-                    // exposed parameter if no key matches a textarea param.
-                    const textParam = entry.effective.exposedParameters
-                        .find(p => p.type === 'textarea' && (p.field === 'text' || p.field.includes('prompt')));
-                    if (prompt && textParam && paramValues[textParam.key] == null) {
-                        paramValues[textParam.key] = prompt;
-                    }
-
-                    const job = this.queue.insert({
-                        userId,
-                        workflowId: wfId,
-                        workflowVersion: entry.meta.version,
-                        scheduledAt,
-                        prompt: prompt || '',
-                        paramValues,
-                        createdBy: socket.id
+                    const job = bookJob(this, {
+                        userId: user_id || me?.userId || 'anon',
+                        workflowId: workflow_id, prompt, params, scheduledTime,
+                        createdBy: socket.id,
                     });
                     if (typeof ack === 'function') ack({ ok: true, jobId: job.id });
                 } catch (e) {
@@ -578,47 +520,9 @@ class RealtimeBus {
         };
     }
 
+    // The same map the MCP server describes a card with: workflows/parameterMap.js.
     _buildParameterMap(exposed, comfyRoot) {
-        const out = {};
-        for (const p of exposed) {
-            if (p.enabled === false) continue;
-            const entry = {
-                node_id: p.nodeId,
-                field: p.field,
-                type: p.type,
-                label: p.label,
-                default: p.default,
-                enabled: true,
-                order: p.order,
-                options: p.options,
-                optionLabels: p.optionLabels,
-                min: p.min,
-                max: p.max,
-                step: p.step,
-                maxInputEdge: p.maxInputEdge,
-                disabledWhen: p.disabledWhen,
-                format: p.format,
-                camera: p.camera,
-                keyframes: p.keyframes,
-                required: p.required
-            };
-            // A `lora` param's dropdown is filled at broadcast time by scanning
-            // ComfyUI's model dir, filtered to a family by `optionsFilter`. We
-            // also send prettified labels (extension stripped). If the scan
-            // finds nothing (dir missing off-rig), keep the default selectable
-            // so the field never renders empty.
-            if (p.type === 'lora') {
-                const files = withoutExcluded(listModelFiles(comfyRoot, p.optionsDir || 'loras', p.optionsFilter || ''), p.optionsExclude);
-                // Show a linked trigger word next to the LoRA it belongs to.
-                const hints = (p.linkedValues || []).find(l => l.map && Object.values(l.map).some(v => typeof v === 'string' && v));
-                const choices = loraChoices(p, files,
-                    f => (hints && typeof hints.map[f] === 'string' && hints.map[f] ? ` — ${hints.map[f]}` : ''));
-                entry.options = choices.options;
-                entry.optionLabels = choices.labels;
-            }
-            out[p.key] = entry;
-        }
-        return out;
+        return buildParameterMap(exposed, comfyRoot);
     }
 }
 
