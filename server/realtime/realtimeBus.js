@@ -1,9 +1,10 @@
 const fs = require('fs');
+const crypto = require('crypto');
 const os = require('os');
 const { Server } = require('socket.io');
 const sm = require('../queue/jobStateMachine');
 const { isAuthorizedForJob, isAccessLocked, verifyAccessToken } = require('../auth/authGate');
-const { resolveOutputPath } = require('../executor/outputCollector');
+const { removeJobArtifacts } = require('../storage/jobCleanup');
 const ingredientsStore = require('../storage/ingredientsStore');
 const { buildParameterMap } = require('../workflows/parameterMap');
 
@@ -61,12 +62,53 @@ const PATCH_MAX_JOBS = 60;
 //   delete_job(jobId)            with optional admin_password
 //   reorder_job({ jobId, newTimeSlot, admin_password? }, ack?)  ack({ ok, error? })
 //   cancel_job(jobId)            with optional admin_password
+// Wrong admin passwords from one computer (see _authorizeJob).
+const PW_LIMIT = 5;
+const PW_WINDOW_MS = 60_000;
+const PW_BLOCK_MS = 60_000;
+
+// Who may act on someone else's job (delete, cancel, move): the admin
+// password, checked by isAuthorizedForJob. ★ bcrypt costs about 40 ms on the
+// event loop, and any student could send guesses without limit, freezing the
+// server (review of 2026-12-23). Now: a password this connection proved right
+// is not checked again; after 5 wrong ones in a minute from one computer,
+// guesses from it are refused for a minute without a check.
+function authorizeJob(bus, socket, job, providedPassword) {
+    if (!bus._pwFailures) bus._pwFailures = new Map();
+    const me = bus.connectedUsers.get(socket.id);
+    if (job.userId === me?.userId || !providedPassword) {
+        return isAuthorizedForJob({ socketUserId: me?.userId, providedPassword, job, configManager: bus.configManager });
+    }
+    const now = Date.now();
+    const ip = socket.handshake?.address || socket.id;
+    const f = bus._pwFailures.get(ip);
+    if (f && f.until > now) {
+        return { allowed: false, reason: `Too many wrong admin passwords from this computer: try again in ${Math.ceil((f.until - now) / 1000)} s.` };
+    }
+    const hash = bus.configManager.load().config.auth?.adminPasswordHash || '';
+    const proof = hash ? crypto.createHash('sha256').update(`${hash}\0${providedPassword}`).digest('hex') : null;
+    if (proof && socket.data?.adminProof === proof) return { allowed: true, asAdmin: true };
+    const auth = isAuthorizedForJob({ socketUserId: me?.userId, providedPassword, job, configManager: bus.configManager });
+    if (auth.allowed && auth.asAdmin) {
+        if (socket.data) socket.data.adminProof = proof;
+        bus._pwFailures.delete(ip);
+    } else if (auth.reason === 'wrong admin password') {
+        const rec = f && now - f.first < PW_WINDOW_MS ? f : { n: 0, first: now, until: 0 };
+        rec.n++;
+        if (rec.n >= PW_LIMIT) rec.until = now + PW_BLOCK_MS;
+        bus._pwFailures.set(ip, rec);
+    }
+    return auth;
+}
+
+
 class RealtimeBus {
     constructor({ httpServer, queue, executor, registry, configManager, worker, lanes = null, comfyConfig, activity }) {
         this.queue = queue;
         this.executor = executor;
         this.registry = registry;
         this.configManager = configManager;
+        this._pwFailures = new Map();   // computer → wrong admin passwords (see _authorizeJob)
         this.worker = worker;
         // Every workflow this machine is serving right now. `workflow` and
         // `workflow_info` below stay pointed at the first lane, so a client
@@ -200,11 +242,7 @@ class RealtimeBus {
                     const adminPassword = typeof payload === 'object' ? payload?.admin_password : null;
                     const job = this.queue.get(jobId);
                     if (!job) return;
-                    const me = this.connectedUsers.get(socket.id);
-                    const auth = isAuthorizedForJob({
-                        socketUserId: me?.userId, providedPassword: adminPassword,
-                        job, configManager: this.configManager
-                    });
+                    const auth = authorizeJob(this, socket, job, adminPassword);
                     if (!auth.allowed) return socket.emit('error', { message: auth.reason });
                     // Refuse to delete a finished job whose output another
                     // queued job is still waiting to consume — that is a
@@ -235,11 +273,7 @@ class RealtimeBus {
                     const adminPassword = typeof payload === 'object' ? payload?.admin_password : null;
                     const job = this.queue.get(jobId);
                     if (!job) return;
-                    const me = this.connectedUsers.get(socket.id);
-                    const auth = isAuthorizedForJob({
-                        socketUserId: me?.userId, providedPassword: adminPassword,
-                        job, configManager: this.configManager
-                    });
+                    const auth = authorizeJob(this, socket, job, adminPassword);
                     if (!auth.allowed) return socket.emit('error', { message: auth.reason });
                     Promise.resolve(this._executorFor(job).cancelJob(jobId)).then((done) => {
                         // A job that finished meanwhile needs nothing. One still
@@ -276,11 +310,7 @@ class RealtimeBus {
                     const { jobId, newTimeSlot, admin_password } = payload || {};
                     const job = this.queue.get(jobId);
                     if (!job) return refuse('This job no longer exists.');
-                    const me = this.connectedUsers.get(socket.id);
-                    const auth = isAuthorizedForJob({
-                        socketUserId: me?.userId, providedPassword: admin_password,
-                        job, configManager: this.configManager
-                    });
+                    const auth = authorizeJob(this, socket, job, admin_password);
                     if (!auth.allowed) return refuse(auth.reason);
                     // Same rule as booking. A slot in the past is free (only
                     // unfinished jobs count as collisions) and comes due at
@@ -308,18 +338,13 @@ class RealtimeBus {
         });
     }
 
-    // Best-effort deletion of any output files this job produced. Missing files
-    // are ignored so a partially-cleaned-up job can still be removed.
+    // Everything a deleted job left on disk: its outputs, its ingredients snapshot
+    // (copies of the student's uploads) and its chained input frames. Best effort.
+    // ★ It used to remove the outputs only, so the snapshot of a deleted job's
+    // uploads stayed on disk for ever (review of 2026-12-23).
     _deleteOutputFiles(job) {
-        const outputs = job?.outputs || [];
-        for (const o of outputs) {
-            try {
-                const abs = resolveOutputPath(o, this.comfyConfig);
-                if (abs && fs.existsSync(abs)) fs.unlinkSync(abs);
-            } catch (e) {
-                console.warn(`[RealtimeBus] Could not delete output ${o.filename}:`, e.message);
-            }
-        }
+        try { removeJobArtifacts({ job, comfyConfig: this.comfyConfig }); }
+        catch (e) { console.warn(`[RealtimeBus] Could not clean up job ${String(job?.id).slice(0, 8)}:`, e.message); }
     }
 
     // ★ The executor that RUNS a job is its lane's, not the main lane's. Cancel
@@ -469,7 +494,8 @@ class RealtimeBus {
         // them from here, and they are few (one per workflow).
         const recent = this.queue.listRecent(BROADCAST_JOB_LIMIT);
         const have = new Set(recent.map(j => j.id));
-        const examples = this.queue.list({ userId: 'examples', limit: 400 }).filter(j => !have.has(j.id));
+        // A high limit: the list is oldest first, so a limit drops the NEWEST examples.
+        const examples = this.queue.list({ userId: 'examples', limit: 5000 }).filter(j => !have.has(j.id));
         const jobs = [...examples, ...recent].map(j => this._toWireJob(j));
         // One entry per workflow the machine is serving in parallel. Each
         // carries everything a booking form needs, so a student can choose

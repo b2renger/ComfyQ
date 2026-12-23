@@ -16,7 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { resolveOutputPath } = require('./outputCollector');
+const { findOutputFile } = require('./outputCollector');
 const { stageCopy } = require('../workers/inputUploader');
 
 // `comfyq_chain__` deliberately does NOT match the `comfyq__` prefix that
@@ -85,8 +85,8 @@ function resolveChainedInputs({ job, deps, queue, comfyConfig }) {
                 `output at position ${(dep.outputIndex ?? 0) + 1} (it produced ${n})`);
             continue;
         }
-        const abs = resolveOutputPath(out, comfyConfig);
-        if (!abs || !fs.existsSync(abs)) {
+        const abs = findOutputFile(out, comfyConfig);
+        if (!abs) {
             errors.push(`the ${dep.kind || 'image'} for "${dep.paramKey}" is no longer on disk (${out.filename})`);
             continue;
         }

@@ -101,6 +101,10 @@ function rowToJob(r) {
     };
 }
 
+// What requeue may put back by default: a failed or cancelled job (a batch's
+// Retry failed), or one still in flight (a recovery).
+const REQUEUE_FROM = [sm.STATES.FAILED, sm.STATES.CANCELLED, ...sm.IN_FLIGHT_STATES];
+
 class JobQueue {
     constructor(dbPath) {
         fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -372,7 +376,8 @@ class JobQueue {
     latestActiveStart() {
         const r = this.db.prepare(
             `SELECT MAX(scheduled_at) AS t FROM jobs
-             WHERE status NOT IN ('failed', 'cancelled', 'completed')`
+             WHERE status NOT IN ('failed', 'cancelled', 'completed')
+               AND typeof(scheduled_at) IN ('integer', 'real')`
         ).get();
         return r?.t || 0;
     }
@@ -385,15 +390,20 @@ class JobQueue {
     // the batch intact: every job_deps row still points at this id, so the
     // shots waiting on it stay valid instead of collapsing. The event log
     // records the round trip.
-    requeue(jobId, reason = 'retry') {
+    // `from`: the states the job may be put back from. Never a completed or a
+    // waiting job. ★ Checked in the same UPDATE, so a cancel that lands first is
+    // not undone by a retry (the Sage recovery passes the in-flight states only:
+    // review of 2026-12-23). Returns null when the job was not put back.
+    requeue(jobId, reason = 'retry', { from = REQUEUE_FROM } = {}) {
         const job = this.get(jobId);
-        if (!job) return null;
+        if (!job || !from.includes(job.status)) return null;
         const now = Date.now();
-        this.db.prepare(
+        const info = this.db.prepare(
             `UPDATE jobs SET status=?, started_at=NULL, finished_at=NULL,
                              error_reason=NULL, error_phase=NULL, prompt_id=NULL, progress='{}'
-             WHERE id=?`
-        ).run(sm.STATES.SCHEDULED, jobId);
+             WHERE id=? AND status=?`
+        ).run(sm.STATES.SCHEDULED, jobId, job.status);
+        if (info.changes === 0) return null;
         this.db.prepare(
             `INSERT INTO job_events (job_id, ts, from_status, to_status, payload) VALUES (?,?,?,?,?)`
         ).run(jobId, now, job.status, sm.STATES.SCHEDULED, JSON.stringify({ reason }));

@@ -5,6 +5,11 @@ const ingredientsStore = require('../storage/ingredientsStore');
 const { resolveChainedInputs } = require('./chainedInputs');
 
 const FAST_POLL_MS = 1000;        // first 60s
+// A prompt gone from ComfyUI's queue without a history entry is lost (see
+// _failIfPromptLost): looked for after a minute, then every 30 s.
+const PROMPT_LOST_AFTER_MS = 60_000;
+const QUEUE_CHECK_MS = 30_000;
+const HISTORY_RETRY_MS = 2000;
 const SLOW_POLL_MS = 5000;        // after 60s
 const FAST_POLL_WINDOW_MS = 60000;
 
@@ -66,7 +71,11 @@ class JobExecutor {
                 console.log(`[Executor] job ${jobId.slice(0, 8)} node ${nodeId} executing (t=${elapsed}s)`);
             }
         });
+        // ★ The worker is shared with calibrations and previews on this lane: an
+        // event for a run this executor did not start is not ours (a calibration's
+        // Sage failure used to run the job's Sage recovery: review of 2026-12-23).
         this.worker.on('execution-finished', async ({ jobId, promptId }) => {
+            if (jobId !== this._currentJobId) return;
             this._wsHasFired = true;
             try {
                 await this._collectAndComplete(jobId, promptId);
@@ -75,7 +84,8 @@ class JobExecutor {
                 this._failCurrent(e.message, 'collecting-outputs');
             }
         });
-        this.worker.on('failed', ({ jobId, errorReason, errorPhase }) => {
+        this.worker.on('failed', ({ jobId, errorReason, errorPhase, errorDetail }) => {
+            if (jobId !== this._currentJobId) return;
             // A model that sage attention cannot run is a server-configuration problem, not a
             // problem with the job: the flag is global, so it would take out
             // every remaining shot that uses this model. Turn it off, restart
@@ -90,7 +100,10 @@ class JobExecutor {
             // somebody stopped. Dependents cascade either way (failBlockedJobs).
             const cancelled = errorReason === 'cancelled';
             const to = cancelled ? sm.STATES.CANCELLED : sm.STATES.FAILED;
-            try { this.queue.transitionStatus(jobId, to, { payload: { errorReason, errorPhase } }); } catch { /* already terminal, or deleted */ }
+            // errorDetail (the raw exception, node, type) goes into the job's event
+            // log: a friendly reason must not be the only record of what broke.
+            const payload = { errorReason, errorPhase, ...(errorDetail ? { errorDetail } : {}) };
+            try { this.queue.transitionStatus(jobId, to, { payload }); } catch { /* already terminal, or deleted */ }
             const dur = this._jobStartedAt ? ((Date.now() - this._jobStartedAt) / 1000).toFixed(1) : '?';
             const truncReason = String(errorReason).split('\n')[0].slice(0, 200);
             console.warn(`[Executor] job ${jobId.slice(0, 8)} ${cancelled ? 'CANCELLED' : 'FAILED'} after ${dur}s — ${errorPhase}: ${truncReason}`);
@@ -117,12 +130,17 @@ class JobExecutor {
         this._sageRecoveryDone = true;
         const short = jobId.slice(0, 8);
         console.warn(`[Executor] job ${short} hit an acceleration flag its model cannot use — recovering`);
-        this.queue.requeue(jobId, 'retrying without sage attention');
+        const back = this.queue.requeue(jobId, 'retrying without sage attention', { from: [...sm.IN_FLIGHT_STATES] });
         this._currentJobId = null;
         this._wsHasFired = false;
         this._jobStartedAt = null;
         this._lastLoggedNodeId = null;
         this._notify();
+        if (!back) {           // cancelled (or deleted) meanwhile: nothing to retry
+            this._recovering = false;
+            this._sageRecoveryDone = false;
+            return;
+        }
         try {
             const ok = await this.onSageIncompatible({ jobId, errorReason });
             if (ok) {
@@ -183,7 +201,9 @@ class JobExecutor {
         this.running = true;
         this._loop();
     }
-    stop() { this.running = false; }
+    // Each stop() (a lane closing) starts a new generation: a tick that was
+    // waiting in beforeRun when it came submits nothing (see _tick).
+    stop() { this.running = false; this._generation = (this._generation || 0) + 1; }
 
     async _loop() {
         while (this.running) {
@@ -249,6 +269,7 @@ class JobExecutor {
         }
 
         if (this.beforeRun) {
+            const generation = this._generation || 0;
             // Held like a recovery: this can restart ComfyUI, and a second tick
             // in the meantime would claim the same job.
             this._recovering = true;
@@ -266,6 +287,9 @@ class JobExecutor {
             } finally {
                 this._recovering = false;
             }
+            // The lane closed meanwhile (close() found no current job to abort, and
+            // stopped this loop): submit nothing (review of 2026-12-23).
+            if ((this._generation || 0) !== generation) return;
             // Cancelled meanwhile, or ComfyUI is not back yet: the next tick decides.
             if (this.queue.get(ready.id)?.status !== sm.STATES.SCHEDULED) return;
             const state = this.worker.getStatus?.().state;
@@ -375,14 +399,42 @@ class JobExecutor {
         if (this._lastPollAt && (Date.now() - this._lastPollAt) < interval) return;
         this._lastPollAt = Date.now();
 
-        try {
-            const data = await this.worker.rest.getHistory(job.promptId);
-            if (data && data[job.promptId]) {
-                await this._collectAndComplete(job.id, job.promptId);
-            }
-        } catch (e) {
-            // ignore — history may not be ready yet
+        let data;
+        try { data = await this.worker.rest.getHistory(job.promptId); }
+        catch { return; }                                   // ComfyUI busy or restarting: next poll
+        if (data && data[job.promptId]) {
+            // ★ A collection that throws fails the job. It used to be swallowed
+            // and retried at every poll for ever, the lane blocked.
+            try { await this._collectAndComplete(job.id, job.promptId); }
+            catch (e) { if (this._currentJobId === job.id) this._failCurrent(e.message, 'collecting-outputs'); }
+            return;
         }
+        await this._failIfPromptLost(job);
+    }
+
+    // ★ A prompt that left ComfyUI without a history entry (its queue cleared from
+    // ComfyUI's own page, which is open on the LAN, or a ComfyUI that restarted
+    // without ComfyQ seeing it) would keep its job EXECUTING for ever and block the
+    // lane: nothing else ends it (review of 2026-12-23). After a minute, ask
+    // ComfyUI's queue now and then; gone from it AND from history = lost.
+    async _failIfPromptLost(job) {
+        if (!this._jobStartedAt || Date.now() - this._jobStartedAt < PROMPT_LOST_AFTER_MS) return;
+        if (this._lastQueueCheckAt && Date.now() - this._lastQueueCheckAt < QUEUE_CHECK_MS) return;
+        this._lastQueueCheckAt = Date.now();
+        if (typeof this.worker.rest?.getQueue !== 'function') return;
+        let q;
+        try { q = await this.worker.rest.getQueue(); } catch { return; }   // unknown is not lost
+        const ids = [...(q?.queue_running || []), ...(q?.queue_pending || [])].map(e => (Array.isArray(e) ? e[1] : null));
+        if (ids.includes(job.promptId)) return;
+        let again;
+        try { again = await this.worker.rest.getHistory(job.promptId); } catch { return; }
+        if (this._currentJobId !== job.id) return;
+        if (again && again[job.promptId]) {             // it finished between the two questions
+            try { await this._collectAndComplete(job.id, job.promptId); }
+            catch (e) { if (this._currentJobId === job.id) this._failCurrent(e.message, 'collecting-outputs'); }
+            return;
+        }
+        this._failCurrent('prompt-lost', 'executing');
     }
 
     // Recorded so abortCurrent can let a finished render finish collecting
@@ -397,8 +449,13 @@ class JobExecutor {
         let history;
         try { history = await this.worker.rest.getHistory(promptId); }
         catch (e) {
-            if (this._currentJobId !== jobId) return;
-            return this._failCurrent(`history fetch failed: ${e.message}`, 'collecting-outputs');
+            // One more try before failing a job ComfyUI has finished.
+            await new Promise(r => setTimeout(r, HISTORY_RETRY_MS));
+            try { history = await this.worker.rest.getHistory(promptId); }
+            catch (e2) {
+                if (this._currentJobId !== jobId) return;
+                return this._failCurrent(`history fetch failed: ${e2.message}`, 'collecting-outputs');
+            }
         }
         // The job may have been settled while this waited (abortCurrent, when
         // its lane closed): then it is not ours to complete, and the worker may
@@ -410,8 +467,13 @@ class JobExecutor {
         // ComfyUI may report execution status; check for failure.
         const statusObj = entry.status;
         if (statusObj && statusObj.status_str === 'error') {
-            const errMsg = statusObj.messages?.find(m => m[0] === 'execution_error')?.[1];
+            const msgs = statusObj.messages || [];
+            const errMsg = msgs.find(m => m[0] === 'execution_error')?.[1];
+            // Stopped in ComfyUI (its own page, or another client): not an error of the job.
+            if (!errMsg && msgs.some(m => m[0] === 'execution_interrupted')) return this._failCurrent('interrupted', 'executing');
             const reason = humanizeFailure(errMsg?.exception_message, errMsg?.node_type);
+            // The Sage recovery runs on this path too, not only on the websocket's.
+            if (this._shouldRecoverFromSage(reason)) return this._recoverFromSage(jobId, reason);
             return this._failCurrent(reason, 'executing');
         }
 
@@ -420,7 +482,10 @@ class JobExecutor {
         catch { /* ok if already collected */ }
 
         const hiddenNodes = this.registry.get(this.queue.get(jobId)?.workflowId)?.meta?.hiddenOutputNodes || [];
-        const raw = oc.collectFromHistory(entry, this.comfyConfig, { hiddenNodes });
+        // A path string names a result only if its file was written during this run
+        // (2 s of clock slack); see outputCollector._mediaRecordFromPath.
+        const since = this._jobStartedAt ? this._jobStartedAt - 2000 : null;
+        const raw = oc.collectFromHistory(entry, this.comfyConfig, { hiddenNodes, since });
         const enriched = oc.enrich(raw, this.comfyConfig);
         // Fold any ComfyUI subfolder into `filename` so it's an output-root-
         // relative path (e.g. "audio/track_001.mp3"). The media route serves by
@@ -437,18 +502,24 @@ class JobExecutor {
             // Inline text outputs (PreviewAny etc.) carry their content on the wire.
             ...(o.text != null ? { text: o.text } : {})
         }));
-        this.queue.setOutputs(jobId, wireOutputs);
+        // ★ The outputs go in WITH the move to COMPLETED, not before it: a job an
+        // emergency stop has already failed must not gain outputs and an
+        // ingredients snapshot (review of 2026-12-23).
+        let completed = true;
         try {
             this.queue.transitionStatus(jobId, sm.STATES.COMPLETED, { payload: { outputs: wireOutputs } });
         } catch (e) {
+            completed = false;
             console.warn('[Executor] complete transition err:', e.message);
         }
         // Snapshot the imported media + parameters into the durable ingredients
         // store. The inputs are still on disk here (sweepStale only removes them
         // ~30 min later), so they can be downloaded/relaunched as a .zip later —
         // even after the machine switches to a different workflow.
-        try { ingredientsStore.persist({ comfyConfig: this.comfyConfig, registry: this.registry, job: this.queue.get(jobId) }); }
-        catch (e) { console.warn('[Executor] ingredients persist err:', e.message); }
+        if (completed) {
+            try { ingredientsStore.persist({ comfyConfig: this.comfyConfig, registry: this.registry, job: this.queue.get(jobId) }); }
+            catch (e) { console.warn('[Executor] ingredients persist err:', e.message); }
+        }
         const dur = this._jobStartedAt ? ((Date.now() - this._jobStartedAt) / 1000).toFixed(1) : '?';
         console.log(`[Executor] job ${jobId.slice(0, 8)} COMPLETED in ${dur}s — ${wireOutputs.length} output(s)`);
         for (const o of wireOutputs) {
@@ -498,8 +569,8 @@ class JobExecutor {
         }
         // Currently executing → ask worker to interrupt (it will emit 'failed').
         if (this._currentJobId === jobId) {
-            await this.worker.cancel(jobId);
-            return true;
+            // false when the worker had nothing to stop (it says so).
+            return (await this.worker.cancel(jobId)) !== false;
         }
         return false;
     }

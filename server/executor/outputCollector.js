@@ -1,6 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const { classify } = require('../media/mediaTypes');
+const { LANES_DIR } = require('../media/mediaStore');
+
+// Windows paths compare without case: J:\X and j:\x are the same file.
+const fold = (p) => (process.platform === 'win32' ? String(p).toLowerCase() : String(p));
 
 // Generic output classifier. Walks history[promptId].outputs, finds every
 // array of {filename, subfolder, type} entries (image/video/audio/3d/json),
@@ -43,20 +47,31 @@ function _walk(value, nodeId, results) {
 // extension-based (via classify) — no class_type coupling — and gated on the
 // string being a real on-disk media file inside a served root, so genuine
 // captions / non-media strings are never mistaken for outputs.
-function _mediaRecordFromPath(str, comfyConfig, nodeId) {
+//
+// ★ Only a file written DURING this run (`since`: when the job started). Any text a
+// model writes reaches these keys too (a captioner echoing the request), so a
+// student could have a run "produce" another job's picture by its path, and
+// deleting their job then deleted it (review of 2026-12-23). Pixal3D and TRELLIS2
+// write their file during the run.
+function _mediaRecordFromPath(str, comfyConfig, nodeId, since = null) {
     if (typeof str !== 'string' || !comfyConfig || !comfyConfig.output_dir) return null;
     const p = str.trim();
     if (!p || /[\r\n]/.test(p) || !path.isAbsolute(p)) return null;
     const { kind, mime } = classify(p);
     if (kind === 'text') return null;                 // not a known media extension
     let abs;
-    try { if (!fs.statSync(p).isFile()) return null; abs = path.resolve(p); }
-    catch { return null; }
+    try {
+        const st = fs.statSync(p);
+        if (!st.isFile()) return null;
+        if (Number.isFinite(since) && st.mtimeMs < since) return null;   // older than this run
+        abs = path.resolve(p);
+    } catch { return null; }
     const roots = [{ dir: comfyConfig.output_dir, type: 'output' }];
     const temp = tempDirOf(comfyConfig);
     if (temp) roots.push({ dir: temp, type: 'temp' });
     for (const { dir, type } of roots) {
         const rel = path.relative(path.resolve(dir), abs);
+        // (path.relative ignores case on Windows, so the containment holds there too)
         if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) continue;  // outside this root
         const relPosix = rel.split(path.sep).join('/');
         const slash = relPosix.lastIndexOf('/');
@@ -70,20 +85,20 @@ function _mediaRecordFromPath(str, comfyConfig, nodeId) {
     return null;   // path exists but outside served roots → not servable, ignore
 }
 
-function _collectMediaPaths(value, nodeId, comfyConfig, results, seenAbs, mediaStrings) {
+function _collectMediaPaths(value, nodeId, comfyConfig, results, seenAbs, mediaStrings, since) {
     if (value == null) return;
     if (Array.isArray(value)) {
-        for (const v of value) _collectMediaPaths(v, nodeId, comfyConfig, results, seenAbs, mediaStrings);
+        for (const v of value) _collectMediaPaths(v, nodeId, comfyConfig, results, seenAbs, mediaStrings, since);
         return;
     }
     if (typeof value === 'object') {
-        for (const v of Object.values(value)) _collectMediaPaths(v, nodeId, comfyConfig, results, seenAbs, mediaStrings);
+        for (const v of Object.values(value)) _collectMediaPaths(v, nodeId, comfyConfig, results, seenAbs, mediaStrings, since);
         return;
     }
-    const rec = _mediaRecordFromPath(value, comfyConfig, nodeId);
+    const rec = _mediaRecordFromPath(value, comfyConfig, nodeId, since);
     if (!rec) return;
-    if (seenAbs.has(rec._abs)) return;                // same file surfaced by two nodes/keys
-    seenAbs.add(rec._abs);
+    if (seenAbs.has(fold(rec._abs))) return;          // same file surfaced by two nodes/keys
+    seenAbs.add(fold(rec._abs));
     mediaStrings.add(String(value).trim());           // so _collectText won't re-emit it as text
     delete rec._abs;
     results.push(rec);
@@ -111,7 +126,9 @@ function _collectText(nodeId, nodeOutputs, results, seen, skip) {
 // `hiddenNodes`: ids from a card's `hiddenOutputNodes` (meta). Everything those
 // nodes report is a preview, not a result, and is skipped before any pass, so
 // it also never counts as "a file beside this text" in _keepResultText.
-function collectFromHistory(historyEntry, comfyConfig, { hiddenNodes = [] } = {}) {
+// `since`: when the job started (ms); a path string names a result only if its
+// file was written after it (see _mediaRecordFromPath).
+function collectFromHistory(historyEntry, comfyConfig, { hiddenNodes = [], since = null } = {}) {
     if (!historyEntry || !historyEntry.outputs) return [];
     const out = [];
     const seenText = new Set();
@@ -125,11 +142,11 @@ function collectFromHistory(historyEntry, comfyConfig, { hiddenNodes = [] } = {}
     // which pass 2 would otherwise collect a second time — two identical tiles.
     if (comfyConfig && comfyConfig.output_dir) {
         for (const o of out) {
-            try { seenAbs.add(path.resolve(resolveOutputPath(o, comfyConfig))); } catch { /* unresolvable — skip */ }
+            try { const p = resolveOutputPath(o, comfyConfig); if (p) seenAbs.add(fold(path.resolve(p))); } catch { /* unresolvable — skip */ }
         }
     }
     // Pass 2 — string values that are on-disk media PATHS (Pixal3D text / TRELLIS2 Preview3D result).
-    for (const [nodeId, nodeOutputs] of nodes) _collectMediaPaths(nodeOutputs, nodeId, comfyConfig, out, seenAbs, mediaStrings);
+    for (const [nodeId, nodeOutputs] of nodes) _collectMediaPaths(nodeOutputs, nodeId, comfyConfig, out, seenAbs, mediaStrings, since);
     // Pass 3 — genuine text (captions), skipping any string already taken as a media path.
     const beforeText = out.length;
     for (const [nodeId, nodeOutputs] of nodes) _collectText(nodeId, nodeOutputs, out, seenText, mediaStrings);
@@ -169,14 +186,46 @@ function tempDirOf(comfyConfig) {
     return comfyConfig.root_path ? path.resolve(comfyConfig.root_path, 'temp') : null;
 }
 
+// Is `abs` strictly inside `dir`?
+function _inside(dir, abs) {
+    if (!dir || !abs) return false;
+    const rel = path.relative(path.resolve(dir), path.resolve(abs));
+    return !!rel && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
 // Resolve a {type, subfolder, filename} record to an absolute path on disk.
 // ComfyUI emits 'output' (config.comfy_ui.output_dir) or 'temp' (see tempDirOf).
+// ★ Null for a record that would resolve OUTSIDE its folder (a `..` subfolder, an
+// absolute filename): every clean-up unlinks what this returns.
 function resolveOutputPath({ type, subfolder, filename }, comfyConfig) {
-    if (!filename) return null;   // inline outputs (kind 'text') have no file on disk
+    if (!filename || !comfyConfig) return null;   // inline outputs (kind 'text') have no file on disk
     const baseDir = type === 'temp'
         ? tempDirOf(comfyConfig)
         : comfyConfig.output_dir;
-    return path.resolve(baseDir, subfolder || '', filename);
+    if (!baseDir) return null;
+    const abs = path.resolve(baseDir, subfolder || '', filename);
+    return _inside(baseDir, abs) ? abs : null;
+}
+
+// A finished job's file as it is on disk now, looked up where /images finds it
+// (server/media/mediaStore.js): its own folder first, then the output folder, the
+// install's temp and every extra lane's temp (an extra lane writes its temp files
+// under .comfyq-lanes/<id>/temp). Never outside those folders. Null when gone.
+// Used by everything that reads or deletes a job's files after the run.
+function findOutputFile(o, comfyConfig) {
+    if (!o?.filename || !comfyConfig) return null;
+    const own = resolveOutputPath(o, comfyConfig);
+    if (own && fs.existsSync(own)) return own;
+    const roots = [comfyConfig.output_dir, tempDirOf(comfyConfig)];
+    try {
+        for (const d of fs.readdirSync(LANES_DIR, { withFileTypes: true })) if (d.isDirectory()) roots.push(path.join(LANES_DIR, d.name, 'temp'));
+    } catch { /* no lanes folder */ }
+    for (const r of roots) {
+        if (!r) continue;
+        const abs = path.resolve(r, o.subfolder || '', o.filename);
+        if (_inside(r, abs) && fs.existsSync(abs)) return abs;
+    }
+    return null;
 }
 
 // Enrich each output with sizeBytes (best-effort).
@@ -194,4 +243,4 @@ function enrich(outputs, comfyConfig) {
     });
 }
 
-module.exports = { collectFromHistory, resolveOutputPath, enrich, tempDirOf };
+module.exports = { collectFromHistory, resolveOutputPath, findOutputFile, enrich, tempDirOf };

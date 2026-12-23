@@ -4,6 +4,14 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 g: Consolidation begins; area 1 of the code review (the job lifecycle): 16 findings, 13 fixed
+
+**Owner:** "from now on we need to consolidate, do blind reviews of our code base, and then sync doc and code state." The plan, the method and every finding: [docs/code-review-2026-12.md](docs/code-review-2026-12.md) (12 areas, riskiest first; one blind reviewer per area, every finding checked in the code, each fix with a check that fails on the old code, then the docs). CLAUDE.md points at it; saved as a standing direction.
+
+**Area 1, the job lifecycle** (`server/queue`, `executor`, `realtime`, `storage`): one reviewer, about 300k tokens, 14 min, 16 findings, all of which held. The worst: ★ a student could make the server delete another student's result (a text output holding its absolute path was collected as this job's file); a lane closed during `beforeRun` still submitted its job; a prompt cleared from ComfyUI's own page held its lane for ever; unlimited admin-password guesses over the socket (bcrypt on the event loop); a deleted job's copies of the uploads never removed; a booking time of `"x"` broke every later batch. Fixed, with `server/executor/lifecycleReview.test.js` (30 checks, 23 failing on the code before), applied to the live checkout while idle (ComfyQ restarted and served its lane again; the job list and the MCP list answer). New: `findOutputFile` (one lookup for every read and deletion of a job's file, never outside ComfyUI's folders), `rest.getQueue`, the reason `prompt-lost`, student texts for `interrupted`, `prompt-lost`, `dependency-failed`, `execution_error`.
+
+**For the owner:** a student's booking on the main workflow interleaves with a running batch (finding 8); every job and every upload is visible to every student (the observation at the end of the area's table); deleting a job while it runs leaves the files ComfyUI writes after the cancel.
+
 ## 2026-12-23 f: Our SYSTMS-Pose fork: Voice Lipsync's Wav2Vec2 model on the drive; the talking card uses it
 
 **Owner:** "build the fork" (after "the Wav2Vec2 engine downloads into the user's Hugging Face cache, off the drive").

@@ -7,7 +7,13 @@
 // face is found, so an error there is more likely a real runtime fault we should
 // surface verbatim, not a "no face" hint.
 const FACE_NODE_RX = /cropper|insightface|mediapipe|facedetect|face_?align/i;
-const FACE_MSG_RX = /no face|face.*(not|n['’]?t).*(found|detect)|could ?n['’]?t.*detect.*face|no.*face.*(found|detect)|0 faces?|face.*detection.*fail|faces?\[0\]/i;
+// ★ Whole words only, and the loose patterns ("0 faces", faces[0]) only on a face
+// node: "surface not found", "Interface not found", "Mesh has 0 faces" and
+// "requested 10000 faces" all used to read as "no face detected" (review of
+// 2026-12-23). A 3D mesh's faces are never a person's.
+const FACE_MSG_RX = /\bno faces?\b(?: (?:was |were )?(?:found|detected))?|\bfaces? (?:was |were )?(?:not|n['’]?t) (?:found|detected)\b|\bcould ?n['’]?t (?:find|detect) (?:a |any )?faces?\b|\bface detection fail/i;
+const FACE_LOOSE_RX = /(?<![\d.])0 faces?\b|\bfaces?\[0\]/i;
+const MESH_RX = /\bmesh|vert(?:ex|ices)|triangle|polygon|\.glb|\.obj|\.ply/i;
 // Don't mask a genuine OOM as a face problem.
 const MEMORY_RX = /out of memory|cuda error|oom|cannot allocate|insufficient memory/i;
 
@@ -103,9 +109,10 @@ function humanizeFailure(message, nodeType) {
     if (NO_AUDIO_MSG_RX.test(msg) || (NO_AUDIO_NODE_RX.test(node) && NONE_RX.test(msg) && !MEMORY_RX.test(msg))) {
         return NO_AUDIO_MESSAGE;
     }
-    const faceMsg = FACE_MSG_RX.test(msg);
-    const faceNode = FACE_NODE_RX.test(node) && !MEMORY_RX.test(msg);
-    if (faceMsg || faceNode) return NO_FACE_MESSAGE;
+    if (!MESH_RX.test(msg) && !MESH_RX.test(node)) {
+        const faceNode = FACE_NODE_RX.test(node) && !MEMORY_RX.test(msg);
+        if (FACE_MSG_RX.test(msg) || faceNode || (FACE_NODE_RX.test(node) && FACE_LOOSE_RX.test(msg))) return NO_FACE_MESSAGE;
+    }
     return msg || 'execution_error';
 }
 

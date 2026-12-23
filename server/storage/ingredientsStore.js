@@ -11,9 +11,9 @@ const { splitMaskFile } = require('../media/maskPng');
 // (the in-app "Use these settings" recall can't do that, because the booking
 // form's parameter_map has changed and the keys no longer line up).
 //
-// This lives OUTSIDE the ComfyUI input dir, so the ~30-min input sweep
-// (InputUploader.sweepStale, which only touches `input/comfyq__*`) never deletes
-// it. It is keyed by job id: <root>/comfyq_ingredients/<jobId>/{settings.json,
+// This lives OUTSIDE the ComfyUI input dir, so the input sweep
+// (InputUploader.sweepStale: `input/comfyq__*` after 30 min, `input/comfyq_chain__*`
+// after 24 h) never deletes it. Deleting the job removes it (jobCleanup). It is keyed by job id: <root>/comfyq_ingredients/<jobId>/{settings.json,
 // README.txt, media/*}.
 
 function baseDir(comfyConfig) {

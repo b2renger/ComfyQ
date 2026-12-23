@@ -21,6 +21,8 @@ const RESERVED_NAME_MESSAGE = '“examples” and “storyboard” are reserved 
 // deps: { registry, queue, lanes, configManager } (lanes may be null).
 // request: { userId, workflowId, prompt, params, scheduledTime, createdBy }.
 // Returns the inserted job; throws an Error whose message is for the person.
+const MAX_AHEAD_MS = 24 * 60 * 60 * 1000;
+
 function bookJob(deps, request) {
     const { registry, queue, lanes, configManager } = deps;
     const { scheduledTime, prompt, params = {}, workflowId, createdBy } = request || {};
@@ -48,6 +50,15 @@ function bookJob(deps, request) {
     // instead of rejecting it on a collision. An explicit future
     // slot still gets the normal collision guard. Both are scoped
     // to this workflow's lane: another lane's jobs run beside it.
+    // ★ A time is a number, at most a day ahead (the form offers times of the day).
+    // "x" was stored as text: the job never came due, and every batch queued
+    // after it failed to insert (review of 2026-12-23).
+    if (scheduledTime != null && scheduledTime !== '' && !Number.isFinite(scheduledTime)) {
+        throw new Error('That time could not be read: pick it again, or book as soon as possible.');
+    }
+    if (Number.isFinite(scheduledTime) && scheduledTime > Date.now() + MAX_AHEAD_MS) {
+        throw new Error('A booking can be at most 24 hours ahead.');
+    }
     let scheduledAt = scheduledTime;
     if (!scheduledAt || scheduledAt < Date.now()) {
         scheduledAt = queue.nextFreeSlot(Date.now(), duration, wfId);

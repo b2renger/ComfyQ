@@ -31,7 +31,8 @@ const { KNOWN_DIRS: KNOWN_MODEL_DIRS } = require('../models/modelDestination');
 const {
     quarantineRoot, quarantineFile, listQuarantine, restoreFile, emptyBatch,
 } = require('../models/modelQuarantine');
-const { resolveOutputPath } = require('../executor/outputCollector');
+const { findOutputFile } = require('../executor/outputCollector');
+const { removeJobArtifacts } = require('../storage/jobCleanup');
 const sm = require('../queue/jobStateMachine');
 const { ComfyRestClient } = require('../workers/comfyRestClient');
 const { getComboOptions } = require('../workers/nodeSchema');
@@ -1465,8 +1466,8 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 if (sm.isInFlight(job.status)) { skippedInFlight++; continue; }
                 for (const o of outputs) {
                     try {
-                        const abs = resolveOutputPath(o, cfg.comfy_ui);
-                        if (abs && fs.existsSync(abs)) { fs.unlinkSync(abs); filesDeleted++; }
+                        const abs = findOutputFile(o, cfg.comfy_ui);
+                        if (abs) { fs.unlinkSync(abs); filesDeleted++; }
                     } catch (e) {
                         errors.push(`${o.filename}: ${e.message}`);
                     }
@@ -1498,15 +1499,11 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             const deleted = queue.clearHistory();
             let filesDeleted = 0;
             const errors = [];
+            // Everything each job left: outputs, ingredients snapshot (copies of the
+            // uploads) and chained input frames. It used to remove the outputs only.
             for (const job of deleted) {
-                for (const o of job.outputs || []) {
-                    try {
-                        const abs = resolveOutputPath(o, cfg.comfy_ui);
-                        if (abs && fs.existsSync(abs)) { fs.unlinkSync(abs); filesDeleted++; }
-                    } catch (e) {
-                        errors.push(`${o.filename}: ${e.message}`);
-                    }
-                }
+                try { filesDeleted += removeJobArtifacts({ job, comfyConfig: cfg.comfy_ui }).outputs; }
+                catch (e) { errors.push(`${String(job.id).slice(0, 8)}: ${e.message}`); }
             }
             if (!runtime?.queue && queue._closeAdHoc) queue._closeAdHoc();
             console.log(`[Admin] clear-history: ${deleted.length} job(s) deleted, ${filesDeleted} file(s) removed, ${errors.length} error(s)`);

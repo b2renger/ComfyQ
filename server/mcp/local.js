@@ -15,7 +15,7 @@ const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE } = require('../queue/b
 const { buildParameterMap } = require('../workflows/parameterMap');
 const { isAuthorizedForJob } = require('../auth/authGate');
 const { inspectUpload } = require('../routes/uploads');
-const { _resolveSafe, LANES_DIR } = require('../media/mediaStore');
+const { findOutputFile } = require('../executor/outputCollector');
 const sizeOf = require('image-size');
 const { classify } = require('../media/mediaTypes');
 const { isSeedParam } = require('../benchmark/benchmarkService');
@@ -293,21 +293,9 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
 
     // --- files -------------------------------------------------------------
 
-    // A finished job's file, looked up where /images finds it (server/media/mediaStore.js):
-    // the output folder, the install's temp, then each extra lane's temp, never outside them.
-    function outputFile(o) {
-        const c = comfyConfig() || {};
-        const roots = [c.output_dir || path.join(c.root_path || '', 'output'), path.resolve(c.root_path || '', 'temp')];
-        try {
-            for (const d of fs.readdirSync(LANES_DIR, { withFileTypes: true })) if (d.isDirectory()) roots.push(path.join(LANES_DIR, d.name, 'temp'));
-        } catch { /* no lanes folder */ }
-        for (const r of roots) {
-            let abs = null;
-            try { abs = _resolveSafe(r, o.filename); } catch { abs = null; }
-            if (abs && fs.existsSync(abs)) return abs;
-        }
-        return null;
-    }
+    // A finished job's file where /images finds it, never outside ComfyUI's
+    // folders (outputCollector.findOutputFile, shared with the clean-ups).
+    const outputFile = (o) => findOutputFile(o, comfyConfig());
 
     // A picture that does not fit the box the form would have fitted it into.
     function checkPictureBox(abs, p, label) {

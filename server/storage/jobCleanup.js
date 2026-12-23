@@ -11,7 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { resolveOutputPath } = require('../executor/outputCollector');
+const { findOutputFile } = require('../executor/outputCollector');
 const ingredientsStore = require('./ingredientsStore');
 const { CHAIN_PREFIX } = require('../executor/chainedInputs');
 
@@ -19,8 +19,9 @@ function removeOutputs(job, comfyConfig) {
     let removed = 0;
     for (const o of job?.outputs || []) {
         try {
-            const abs = resolveOutputPath(o, comfyConfig);
-            if (abs && fs.existsSync(abs)) { fs.unlinkSync(abs); removed++; }
+            // Where /images finds it (an extra lane's temp too), never outside ComfyUI's folders.
+            const abs = findOutputFile(o, comfyConfig);
+            if (abs) { fs.unlinkSync(abs); removed++; }
         } catch (e) {
             console.warn(`[Cleanup] could not delete output ${o.filename}:`, e.message);
         }

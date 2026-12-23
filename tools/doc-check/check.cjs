@@ -148,7 +148,8 @@ function checkDoc(rel, ctx) {
         for (const m of line.matchAll(/`([^`\s]+)`/g)) {
             const p = m[1].replace(/[.,;:)]+$/, '');
             if (!REPO_ROOTS.test(p)) continue;
-            if (/[<>*{}…|]|\.\.\.|^server\/data\//.test(p) || /node_modules/.test(p)) continue;
+            // server/data is the gitignored runtime folder: absent from a fresh checkout or a worktree.
+            if (/[<>*{}…|]|\.\.\.|^server\/data(\/|$)/.test(p) || /node_modules/.test(p)) continue;
             const clean = p.split(/[#?]/)[0].replace(/:\d+(-\d+)?$/, '');
             checked.path++;
             if (!fs.existsSync(path.join(root, clean))) add(rel, n, 'path', `\`${p}\` does not exist`);
@@ -172,6 +173,8 @@ function checkDoc(rel, ctx) {
 
         // Flags given to our own scripts.
         for (const m of line.matchAll(/node\s+((?:tools|server|batch-skill|desktop)\/[^\s`'"]+\.(?:c?js|mjs))([^`\n]*)/g)) {
+            // A script inside node_modules is an installed package's (not ours, and absent from a fresh checkout).
+            if (/node_modules/.test(m[1])) continue;
             const script = path.join(root, m[1]);
             if (!fs.existsSync(script)) { add(rel, n, 'path', `${m[1]} does not exist`); continue; }
             const src = fs.readFileSync(script, 'utf8');

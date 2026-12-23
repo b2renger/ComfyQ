@@ -6,10 +6,11 @@
 //                        for the Ming-Image card), which the form puts in the field
 //
 // The graph is the card's own, cut down by workers/guidePreview.js. It runs on
-// the lane that serves the card, and only while that lane is idle: a preview
-// never delays a booked job, and the executor holds its queue while a run it did
-// not submit is going (see JobExecutor "holding the queue"), so a job booked
-// during a preview waits for it instead of colliding.
+// the lane that serves the card, and only while that lane is idle. It is posted
+// straight to ComfyUI (rest.submitPrompt), so the lane's worker stays idle and
+// the executor does not hold: a job that comes due during a preview is queued in
+// ComfyUI behind it, and waits for it (a few seconds; WAIT_MS, 180 s, at most).
+// (Corrected 2026-12-23: this said the executor holds its queue.)
 //
 // Guide videos go to <output>/guide_previews/ and are deleted after an hour: they
 // are glances, not results, and never become jobs. A text draft writes no file.

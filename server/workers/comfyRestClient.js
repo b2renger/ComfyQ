@@ -25,6 +25,12 @@ class ComfyRestClient {
         return r.data;
     }
 
+    // { queue_running: [[number, promptId, …], …], queue_pending: [...] }
+    async getQueue() {
+        const r = await this.http.get('/queue');
+        return r.data;
+    }
+
     async getHistory(promptId) {
         const r = await this.http.get(`/history/${promptId}`);
         return r.data; // { [promptId]: { outputs: { [nodeId]: {...} }, status: {...} } }

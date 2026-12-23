@@ -88,6 +88,10 @@ const FAILURE_TEXT = {
     'workflow-unavailable': 'This workflow is no longer available on this machine.',
     'workflow-not-served': 'Cancelled: this workflow stopped being served on this machine before the job could start.',
     'cancelled': 'Cancelled.',
+    'interrupted': 'Stopped in ComfyUI itself (its own page or another program) — book it again.',
+    'prompt-lost': 'ComfyUI no longer had this job (its queue was cleared, or it restarted) — book it again.',
+    'dependency-failed': 'Not run: a job whose result it needed failed or was removed.',
+    'execution_error': 'ComfyUI reported an error without details — book it again, and tell an admin if it happens again.',
 };
 export function failureText(reason) {
     if (reason == null) return '';
