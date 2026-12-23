@@ -140,7 +140,7 @@ A small cross-platform app that finds every ComfyQ machine on the network and sh
 
 It discovers machines three ways at once — a UDP beacon, a unicast subnet sweep, and manually added IPs — because managed school networks routinely block broadcast.
 
-Each machine's page opens in a tab inside the app. Links in those pages (prompt guides, model pages) open in the system browser, and a tab is renamed when its machine switches model (from v2.1.0 — earlier versions dropped those links silently).
+Each machine's page opens in a tab inside the app. Links in those pages (prompt guides, model pages) open in the system browser, and a tab is renamed when its machine switches model (from v2.1.0 — earlier versions dropped those links silently). A machine running a teacher's batch takes no booking, so it is hidden until the batch ends; the subtitle counts it ("1 hidden while running a batch", from v2.1.2).
 
 Windows and Linux builds **auto-update**; macOS needs a manual re-download. Installers come from the repo's GitHub Releases. Full detail, including the platform matrix and how to cut a release, is in [the Discovery section below](#comfyq-discovery--details).
 
@@ -396,7 +396,7 @@ A `GET /federation/self` endpoint returns the same snapshot over HTTP for script
 > 5173) — so if your firewall rule is per port rather than "allow Node.js", open **TCP 3000** on
 > Private networks too. It's on by default — toggle **Find machines automatically** or hit **Refresh**.
 >
-> ⚠ v2.1.0 and earlier probe each whole local subnet first, so on a /20 or wider network the Search range and the built-in range may not be reached. From the next release:
+> ⚠ v2.1.0 and earlier probe each whole local subnet first, so on a /20 or wider network the Search range and the built-in range may not be reached. From v2.1.1:
 > Every sweep covers, in this order, **the machine's own /24, the Search range, a built-in range
 > `10.10.14.1`–`10.10.18.254`** (the teaching lab's server subnets — 1270 addresses, swept by every
 > build of the app, on any network) **and the rest of each local subnet the machine is on**. The

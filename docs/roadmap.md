@@ -19,7 +19,7 @@ hold the torch pin, so they stay installed.
 when they move to the new LTS. See [the Node note in CLAUDE.md](../CLAUDE.md).
 
 **Discovery release.** Done: v2.1.1 (2026-11-17) carries the scan order, the rename
-message and the Mac update link.
+message and the Mac update link; v2.1.2 (2026-12-23) hides a machine running a batch.
 
 **MCP server, the rest** ([mcp-plan.md](mcp-plan.md)). Built and live-tested on one
 machine on 2026-12-22; still to do: a real Open WebUI chat with the owner's tool, a

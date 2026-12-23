@@ -4,6 +4,10 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 j: Discovery 2.1.2 released: a machine running a batch is hidden
+
+At the owner's yes, `npm run release:patch` in `desktop/` (commit 965fdfc, tag `v2.1.2`). The one change since 2.1.1 is the renderer's `visiblePeers`: a machine whose beacon says `batchRunning` is left out, and the subtitle counts it ("1 hidden while running a batch"). It is the Discovery half of the owner's decision "a batch runs alone" (2026-12-23 h). `desktop/discovery.test.js` passed before the release. Windows and Linux apps update themselves; Macs need a manual download. An older server never sends `batchRunning`, so its machine is always shown.
+
 ## 2026-12-23 i: Consolidation, area 2 (lanes and ComfyUI processes): 16 findings, 15 fixed; a test filled the C: drive
 
 **Area 2** covers `server/lanes`, `server/workers` and `server/comfyui`, about 3,700 lines. One blind reviewer used about 334k tokens over 15 min. All 16 findings held in the code. The full table is in [docs/code-review-2026-12.md](docs/code-review-2026-12.md).
