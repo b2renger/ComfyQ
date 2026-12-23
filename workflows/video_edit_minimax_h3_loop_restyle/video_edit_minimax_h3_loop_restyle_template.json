@@ -210,11 +210,13 @@
       },
       "widgets_values": [
         1,
-        1
+        1,
+        false
       ],
       "widgets_values_named": {
         "pad_clips": 1,
-        "views": 1
+        "views": 1,
+        "rotate": false
       }
     },
     {

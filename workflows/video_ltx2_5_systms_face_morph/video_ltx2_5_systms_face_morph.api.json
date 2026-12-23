@@ -1034,6 +1034,8 @@
       "score_threshold": 0.25,
       "pupil_mode": "derive_from_iris",
       "bg_opacity": 0.45,
+      "tongue_hint": "off",
+      "tongue_opacity": 0.9,
       "keypoints": [
         "9942",
         0
