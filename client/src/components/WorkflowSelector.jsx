@@ -95,8 +95,10 @@ const VramChip = ({ vram, gpu, fit, servedHere, measured }) => {
             : fit.reason === 'not-enough-vram'
                 ? `\nWon't fit alongside what is running: needs ${fit.needGb} GB, ${fit.freeGb} GB free.`
                 : fit.reason === 'size-unknown'
-                    ? '\nIts size cannot be read, so it cannot be placed automatically.'
-                    : '\nCannot be added right now.';
+                    ? '\nIts VRAM has not been measured yet (calibrate it first), so it cannot be placed automatically.'
+                    : fit.reason === 'lane-size-unknown'
+                        ? '\nA lane already running has no measured size, so what is free cannot be known.'
+                        : '\nCannot be added right now.';
     }
     return (
         <span
@@ -652,7 +654,9 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                                                 : fit?.reason === 'not-enough-vram'
                                                     ? `Not enough VRAM: needs ${fit.needGb} GB, only ${fit.freeGb} GB free of the ${fit.cardGb} GB card (${fit.usedGb} GB already in use).`
                                                     : fit?.reason === 'size-unknown'
-                                                        ? 'How much VRAM this needs cannot be read from its graph, so it cannot be placed automatically.'
+                                                        ? 'How much VRAM this needs has not been measured yet: calibrate it first.'
+                                                        : fit?.reason === 'lane-size-unknown'
+                                                            ? 'A lane already running has no measured size, so what is free cannot be known.'
                                                         : fit?.reason === 'card-unknown'
                                                             ? 'This machine’s VRAM could not be detected.'
                                                             : 'Cannot be served alongside right now.'}

@@ -149,6 +149,10 @@ async function killPid(pid) {
  * Start `exe args…` so that it survives this process, with stdout/stderr in
  * `${logBase}.out.log` / `${logBase}.err.log`. Resolves { pid, outLog, errLog }.
  */
+function quotePs(s) {
+    return `'${String(s).replace(/['\u2018\u2019\u201A\u201B]/g, (m) => m + m)}'`;
+}
+
 async function launchDetached({ exe, args, cwd, env, logBase }) {
     fs.mkdirSync(path.dirname(logBase), { recursive: true });
     const outLog = `${logBase}.out.log`;
@@ -168,7 +172,10 @@ async function launchDetached({ exe, args, cwd, env, logBase }) {
     // PowerShell quoting: single quotes, doubled inside. Start-Process joins
     // -ArgumentList with spaces and does NOT quote, so an argument holding a
     // space is wrapped in double quotes here.
-    const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+    // ★ PowerShell also closes a single-quoted string on the curly quotes
+    // U+2018-U+201B: a path such as "Atelier’s" broke the launch, and an admin
+    // setting could run as code (review of 2026-12-23, area 2). Each is doubled.
+    const q = (s) => quotePs(s);
     const argLine = args.map(a => (/[\s"]/.test(String(a)) ? `"${String(a).replace(/"/g, '\\"')}"` : String(a))).join(' ');
     // ★ The PID comes back through a FILE, and PowerShell runs with no pipes
     // at all. Start-Process lets the new process inherit PowerShell's
@@ -250,5 +257,5 @@ const logBaseFor = (port) => path.join(LOG_DIR, `comfyui-${port}`);
 module.exports = {
     REGISTRY, LOG_DIR, STATE_DIR,
     readRegistry, writeRegistry, recordStart, recordEvent, recordFor, recordsForUserDir, recentStarts,
-    pidAlive, pidsOnPort, killPid, launchDetached, LogTail, logBaseFor, norm,
+    pidAlive, pidsOnPort, killPid, launchDetached, LogTail, logBaseFor, norm, quotePs,
 };

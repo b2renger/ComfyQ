@@ -10,8 +10,15 @@ const { validateSelects } = require('./selectValidation');
 const { fillOptionalImages, unlinkEmptyMedia, applyWhenEmptySet } = require('./optionalMedia');
 const { applyCamera } = require('./cameraAngle');
 const { formatPromptValue } = require('./promptFormat');
+const nodeSchema = require('./nodeSchema');
+const path = require('path');
 
 const CLIENT_ID_PREFIX = 'comfyq';
+// A ComfyUI ComfyQ has no PID for (started by hand, or one it could not tell)
+// that has stopped answering for this long is treated as exited: its job fails
+// and the lane brings one back. One with a PID is watched by it instead.
+const UNREACHABLE_EXIT_MS = 20000;
+const REACH_POLL_MS = 3000;
 
 // Snap a numeric parameter to the bounds its meta declares. The booking form
 // applies the same rules on blur, but that is only the friendly half: values
@@ -200,6 +207,7 @@ class LocalComfyUIWorker extends Worker {
     }
 
     async start() {
+        this._starting = true;
         try {
             console.log(`[Worker] checking ComfyUI at ${this.host}:${this.port}…`);
             const procStart = await this.process.start();
@@ -218,8 +226,18 @@ class LocalComfyUIWorker extends Worker {
             } else {
                 console.log('[Worker] waiting for ComfyUI API to come up (this can take 30–90s on first launch)…');
             }
-            await this.process.waitForApi();
+            await this.process.waitForApi(this.process.bootWaitMs?.());
+            // ★ The lane closed while this ComfyUI was starting (a respawn that
+            // was inside its launch): stop what we started and serve nothing.
+            // It came up for a closed lane and reconnected for ever (area 2).
+            if (this._shuttingDown) {
+                if (this.process.owned) { try { await this.process.stop(); } catch { /* reported by stop */ } }
+                throw new Error('the lane closed while its ComfyUI was starting');
+            }
             console.log('[Worker] ComfyUI API is responsive');
+            // What a node accepts may have changed with this start (a pack updated):
+            // the cache outlived restarts and refused jobs for 10 min (area 2).
+            nodeSchema.clearCache();
             // A respawn runs start() again; the previous WS client is still
             // reconnecting on a timer, so retire it before opening a new one
             // or both would handle every message.
@@ -237,7 +255,7 @@ class LocalComfyUIWorker extends Worker {
                     this.onMilestone('Worker connected — ComfyUI ready for jobs');
                 }
             });
-            this.ws.on('close', () => console.log('[Worker] WS disconnected (will reconnect)'));
+            this.ws.on('close', () => { console.log('[Worker] WS disconnected (will reconnect)'); this._watchReachability(); });
             this.ws.on('error', (e) => console.warn('[Worker] WS error:', e.message));
             this.ws.on('message', (msg) => this._handleWsMessage(msg));
             this._setState('idle');
@@ -245,7 +263,48 @@ class LocalComfyUIWorker extends Worker {
         } catch (e) {
             this._setState('down', e.message);
             throw e;
+        } finally {
+            this._starting = false;
         }
+    }
+
+    /**
+     * ComfyUI stopped answering (its websocket closed, or a submit got no answer).
+     * Hold the queue (state "down") until it answers again. One ComfyQ has no PID
+     * for cannot be watched by its PID: after UNREACHABLE_EXIT_MS it is treated as
+     * exited, so its running job fails and the lane brings a ComfyUI back. Before
+     * this, a dead hand-started ComfyUI failed every waiting job in turn
+     * ("connect ECONNREFUSED") and left a running one "executing" for ever (area 2).
+     */
+    _watchReachability({ hold = false } = {}) {
+        if (hold && this._state !== 'down') this._setState('down', 'ComfyUI does not answer');
+        if (hold) this._heldUnreachable = true;
+        if (this._reachTimer || this._shuttingDown) return;
+        const since = Date.now();
+        const tick = async () => {
+            this._reachTimer = null;
+            if (this._shuttingDown || this._starting || this._respawning) return;
+            let up = false;
+            try { up = await this.process.isApiResponsive(); } catch { up = false; }
+            if (up) {
+                if (this._heldUnreachable && this._state === 'down') {
+                    console.log('[Worker] ComfyUI answers again — resuming the queue');
+                    this._setState('idle');
+                }
+                this._heldUnreachable = false;
+                return;
+            }
+            if (!this.process.owned && Date.now() - since >= (this._unreachableExitMs || UNREACHABLE_EXIT_MS)) {
+                console.warn(`[Worker] the ComfyUI on port ${this.port} has not answered for ${Math.round((Date.now() - since) / 1000)} s and ComfyQ has no PID for it — treating it as exited`);
+                this._heldUnreachable = false;
+                this._onProcessExit({ intentional: false });
+                return;
+            }
+            this._reachTimer = setTimeout(tick, this._reachPollMs || REACH_POLL_MS);
+            if (this._reachTimer.unref) this._reachTimer.unref();
+        };
+        this._reachTimer = setTimeout(tick, this._reachPollMs || REACH_POLL_MS);
+        if (this._reachTimer.unref) this._reachTimer.unref();
     }
 
     // Relaunch ComfyUI with `--use-sage-attention` dropped.
@@ -315,7 +374,14 @@ class LocalComfyUIWorker extends Worker {
             rootPath: this.process.rootPath,
             reserveVramGb: this.process.reserveVramGb,
         };
-        const drift = launchDrift(wanted, runningLaunch(argv));
+        const running = runningLaunch(argv);
+        // ★ A ComfyUI started from its stock .bat reports a RELATIVE main.py
+        // ("ComfyUI\main.py"), which names no install, so one from another
+        // install was served as ours: uploads went to this install's input
+        // folder, results to the other's (area 2). Its own custom_nodes folder
+        // names the install it runs from.
+        if (running && !running.root) running.root = await this._rootFromFolderPaths();
+        const drift = launchDrift(wanted, running);
         if (drift.length === 0) return { replaced: false, drift };
         const what = drift.map(d => d.text).join('; ');
         const foreign = drift.find(d => d.key === 'root_path');
@@ -372,6 +438,14 @@ class LocalComfyUIWorker extends Worker {
 
     // Force-kill whatever listens on the port. A method so the tests can
     // replace it: the real one runs netstat and `taskkill /F /T`.
+    async _rootFromFolderPaths() {
+        try {
+            const dirs = (await this.rest.getFolderPaths?.())?.custom_nodes;
+            const first = Array.isArray(dirs) ? (Array.isArray(dirs[0]) ? dirs[0][0] : dirs[0]) : null;
+            return typeof first === 'string' && path.isAbsolute(first) ? path.dirname(first) : null;
+        } catch { return null; }
+    }
+
     async _killOnPort(port) {
         return killProcessOnPort(port);
     }
@@ -435,17 +509,21 @@ class LocalComfyUIWorker extends Worker {
             });
         } else if (type === 'execution_interrupted') {
             // ★ Somebody stopped this prompt from outside ComfyQ: the Stop button in
-            // ComfyUI's own page, or a call to /interrupt. Our own cancel() clears
-            // the current job before ComfyUI's answer arrives, so it never gets
-            // here. ComfyUI ends an interrupted prompt with the same "executing,
-            // node null" as a finished one, so without this the job was collected
-            // as COMPLETED with whatever it had made so far: on 2026-11-09 the
-            // suite recorded a run stopped at step 2 of 20 as "ok, 1 output".
+            // ComfyUI's own page, or a call to /interrupt. ComfyUI ends an
+            // interrupted prompt with the same "executing, node null" as a
+            // finished one, so without this the job was collected as COMPLETED
+            // with whatever it had made so far: on 2026-11-09 the suite recorded
+            // a run stopped at step 2 of 20 as "ok, 1 output".
+            // ★ Our own cancel() can land here too: its websocket message may
+            // arrive before the /interrupt reply (two connections, no order), and
+            // a student's Cancel was then recorded as a failure (area 2).
+            const ours = this._cancelling === jobId;
+            if (ours) this._cancelHandled = jobId;
             this._resetCurrent();
             this._setState('idle');
             this.emit('failed', {
                 jobId, promptId,
-                errorReason: 'Stopped in ComfyUI before it finished.',
+                errorReason: ours ? 'cancelled' : 'Stopped in ComfyUI before it finished.',
                 errorPhase: 'executing',
                 errorDetail: { exceptionType: 'interrupted', nodeId: data.node_id ?? null, nodeType: data.node_type || null },
             });
@@ -605,6 +683,16 @@ class LocalComfyUIWorker extends Worker {
         } catch (e) {
             if (this.currentJobId !== jobId) return this._abandon(jobId, null);
             this._resetCurrent();
+            if (!e.response) {
+                // No answer at all: ComfyUI is down or hung. Hold the queue and put
+                // the job back (the executor reads `unreachable`), instead of
+                // failing every waiting job in turn (review, area 2).
+                this._watchReachability({ hold: true });
+                const err = new Error(`ComfyUI did not answer (${e.message})`);
+                err.unreachable = true;
+                err.cause = e;
+                throw err;
+            }
             this._setState('idle');
             const err = new Error(e.response?.data
                 ? humanizeSubmitRejection(e.response.data)
@@ -657,13 +745,21 @@ class LocalComfyUIWorker extends Worker {
         // that got queued anyway (see _abandon).
         const promptId = this.currentPromptId;
         if (promptId) {
-            try { await this.rest.deleteFromQueue([promptId]); } catch (e) { /* ignore */ }
-            try { await this.rest.interrupt(promptId); } catch (e) { /* ignore */ }
+            this._cancelling = jobId;
+            try {
+                try { await this.rest.deleteFromQueue([promptId]); } catch (e) { /* ignore */ }
+                try { await this.rest.interrupt(promptId); } catch (e) { /* ignore */ }
+            } finally { this._cancelling = null; }
             // Those two round trips leave room for the run to end on its own
             // and the executor to start the next job on this worker. Then
             // nothing of this job is left to reset — and resetting would wipe
-            // the next job's tracking.
-            if (this.currentJobId !== jobId) return false;
+            // the next job's tracking. Unless the interrupt's own message ended
+            // it: that was this cancel, already reported as one.
+            if (this.currentJobId !== jobId) {
+                const handled = this._cancelHandled === jobId;
+                this._cancelHandled = null;
+                return handled;
+            }
         }
         this._resetCurrent();
         this._setState('idle');

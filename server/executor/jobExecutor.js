@@ -13,6 +13,9 @@ const QUEUE_CHECK_MS = 30_000;
 const HISTORY_RETRY_MS = 2000;
 // How long a delete waits for an interrupted prompt to leave ComfyUI (cutJob).
 const CUT_WAIT_MS = 30_000;
+// A running job whose ComfyUI has not answered for this long fails
+// (comfyui-unreachable): a hung ComfyUI held it "executing" for ever (area 2).
+const UNREACHABLE_FAIL_MS = 10 * 60_000;
 const SLOW_POLL_MS = 5000;        // after 60s
 const FAST_POLL_WINDOW_MS = 60000;
 
@@ -307,6 +310,7 @@ class JobExecutor {
         this._wsHasFired = false;
         this._historyStartedAt = null;
         this._jobStartedAt = Date.now();
+        this._unreachableSince = null;
         this._lastProgressLogAt = 0;
         this._lastLoggedNodeId = null;
 
@@ -360,7 +364,11 @@ class JobExecutor {
             this._historyStartedAt = Date.now();
         } catch (e) {
             console.error('[Executor] submit err:', e.message);
-            try {
+            // ComfyUI did not answer at all: the job never ran. Put it back; the
+            // worker holds the queue until ComfyUI answers (review, area 2).
+            const back = e.unreachable ? this.queue.requeue?.(job.id, 'comfyui-unreachable') : null;
+            if (back) console.warn(`${this._tag()} job ${job.id.slice(0, 8)} put back in the queue: ComfyUI did not answer`);
+            else try {
                 this.queue.transitionStatus(job.id, sm.STATES.FAILED, {
                     payload: { errorReason: e.message, errorPhase: 'submit' }
                 });
@@ -404,7 +412,16 @@ class JobExecutor {
 
         let data;
         try { data = await this.worker.rest.getHistory(job.promptId); }
-        catch { return; }                                   // ComfyUI busy or restarting: next poll
+        catch {
+            // ComfyUI busy or restarting: next poll. But not for ever.
+            if (!this._unreachableSince) this._unreachableSince = Date.now();
+            if (Date.now() - this._unreachableSince >= (this._unreachableFailMs || UNREACHABLE_FAIL_MS) && this._currentJobId === job.id) {
+                this._unreachableSince = null;
+                this._failCurrent('comfyui-unreachable', 'executing');
+            }
+            return;
+        }
+        this._unreachableSince = null;
         if (data && data[job.promptId]) {
             // ★ A collection that throws fails the job. It used to be swallowed
             // and retried at every poll for ever, the lane blocked.

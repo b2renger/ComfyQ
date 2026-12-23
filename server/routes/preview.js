@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildGuidePreviewGraph, buildTextDraftGraph } = require('../workers/guidePreview');
 const oc = require('../executor/outputCollector');
+const { bookingsClosedReason } = require('../queue/booking');
 
 const SUBDIR = 'guide_previews';
 const KEEP_MS = 60 * 60 * 1000;
@@ -50,6 +51,10 @@ function makeRouter({ lanes, registry, comfyConfig, sleep = ms => new Promise(r 
         if (!entry || entry.unavailable || !spec) return res.status(404).json({ error: kind === 'guide' ? 'This card has no guide preview.' : 'This card has no text draft.' });
         const lane = lanes?.get?.(workflowId);
         if (!lane) return res.status(409).json({ error: 'This card is not being served right now.' });
+        // A batch runs alone: a preview is a small job, and between two of the
+        // batch's jobs the lane may be set up for another card (area 2).
+        const closed = bookingsClosedReason(lanes?.queue);
+        if (closed) return res.status(409).json({ busy: true, error: closed });
         if (lane.executor?._currentJobId || lane.worker?.getStatus?.().state !== 'idle') {
             return res.status(409).json({ busy: true, error: 'The machine is rendering a job. Try again when it is free: the timeline shows when.' });
         }

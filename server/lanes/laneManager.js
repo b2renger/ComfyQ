@@ -68,6 +68,20 @@ class LaneManager {
         this.lanes = new Map();          // workflowId -> lane
         // True during a live switch: for that moment no lane can take a booking.
         this.switching = false;
+        // ★ Opening, closing, switching and the boot restore run one at a time
+        // (_serial). They overlapped: a restore and an admin's click opened one
+        // workflow twice (two executors, one never stopped), two quick opens both
+        // took the install's ComfyUI, two "Activate & serve" closed an unrelated
+        // lane (review of 2026-12-23, area 2).
+        this._chain = Promise.resolve();
+        this._restoreCancelled = false;
+    }
+
+    // Run `fn` after every lifecycle step already queued, and before the next.
+    _serial(fn) {
+        const run = this._chain.then(() => fn());
+        this._chain = run.catch(() => {});
+        return run;
     }
 
     _config() { return this.configManager.load().config; }
@@ -97,6 +111,18 @@ class LaneManager {
             const est = estimateWorkflowVram(entry.apiWorkflow, this._config().comfy_ui?.root_path);
             return est.known ? est.weightsGb : null;
         } catch { return null; }
+    }
+
+    /**
+     * The VRAM a calibration MEASURED for `workflowId`, or null. Admission uses
+     * this alone: the static estimate under-reported 11 of 22 bundles by more
+     * than 1 GB, the direction that admits a lane which does not fit
+     * (PROJECT-HISTORY 2026-09-22). vramFor() above keeps it for display.
+     */
+    measuredVram(workflowId) {
+        const entry = this.registry.get(workflowId);
+        if (!entry || entry.unavailable) return null;
+        return entry.summary?.calibration?.vramPeakGb || null;
     }
 
     list() {
@@ -164,7 +190,7 @@ class LaneManager {
         const main = this.mainLane();
         const others = [...this.lanes.values()].filter(l => l !== main);
         const cardGb = this.cardVramGb();
-        const needGb = this.vramFor(workflowId);
+        const needGb = this.measuredVram(workflowId);
         const usedGb = +others.reduce((t, l) => t + (l.vramGb || 0), 0).toFixed(2);
         const freeGb = cardGb ? +(cardGb - usedGb - CARD_HEADROOM_GB).toFixed(2) : null;
         const verdict = { needGb, usedGb, cardGb, freeGb, lanes: others.map(l => l.workflowId) };
@@ -180,7 +206,7 @@ class LaneManager {
      */
     fit(workflowId) {
         const cardGb = this.cardVramGb();
-        const needGb = this.vramFor(workflowId);
+        const needGb = this.measuredVram(workflowId);
         const usedGb = +[...this.lanes.values()]
             .reduce((t, l) => t + (l.vramGb || 0), 0).toFixed(2);
         const freeGb = cardGb ? +(cardGb - usedGb - CARD_HEADROOM_GB).toFixed(2) : null;
@@ -190,6 +216,11 @@ class LaneManager {
         }
         if (!cardGb) {
             return { ok: false, reason: 'card-unknown', needGb, usedGb, cardGb, freeGb };
+        }
+        // A lane already open whose size nobody measured: what is free is unknown.
+        const unsized = [...this.lanes.values()].find(l => l.vramGb == null);
+        if (unsized) {
+            return { ok: false, reason: 'lane-size-unknown', lane: unsized.workflowId, needGb, usedGb, cardGb, freeGb };
         }
         if (needGb == null) {
             // We can't read this workflow's models, so we can't promise it fits.
@@ -264,12 +295,23 @@ class LaneManager {
      *   force    — start even when the VRAM check says no
      *   attempts — start retries (a restart can race a dying ComfyUI)
      */
-    async open(workflowId, { primary = false, force = false, attempts = 3, retryMs = 8000 } = {}) {
+    open(workflowId, opts = {}) {
+        return this._serial(() => this._open(workflowId, opts));
+    }
+
+    async _open(workflowId, { primary = false, force = false, attempts = 3, retryMs = 8000 } = {}) {
         const entry = this.registry.get(workflowId);
         if (!entry || entry.unavailable) {
             throw new Error(`Workflow unavailable: ${entry?.reason || workflowId}`);
         }
         if (this.lanes.has(workflowId)) return this._describe(this.lanes.get(workflowId));
+        // A batch runs alone on the main lane (the routes refuse it beside extra
+        // lanes): no extra lane opens beside one, the boot restore included.
+        if (!primary && this.queue?.hasOpenBatch?.()) {
+            const err = new Error('A batch is running: it uses the whole machine, one job at a time. Open this lane when it has finished.');
+            err.code = 'batch-running';
+            throw err;
+        }
 
         if (!primary && !force) {
             const verdict = this.fit(workflowId);
@@ -336,6 +378,14 @@ class LaneManager {
                 throw new Error(`Port ${port} is already serving a ComfyUI this lane does not own.`);
             }
             console.log(`[Lane ${label}] adopted the ComfyUI already running on port ${port}`);
+            // ★ Take its PID, so closing the lane stops it and its exit is seen.
+            // Without it the lane could not stop its own ComfyUI: close() said
+            // "its ComfyUI stopped" and the VRAM stayed taken (review, area 2).
+            try {
+                const pids = await launcher.pidsOnPort(port);
+                if (pids.length === 1) worker.process.claim?.(pids[0], 'adopted: its argv names this lane\'s user directory');
+                else console.warn(`[Lane ${label}] could not tell which process holds port ${port} (${pids.length} found): closing this lane will not stop it`);
+            } catch (e) { console.warn(`[Lane ${label}] could not read the PID on port ${port}: ${e.message}`); }
             // Ours, but started for the settings of its time — same check as above.
             // `ours`: the worker cannot tell on its own (no PID record), and
             // would otherwise leave it alone as a hand-started ComfyUI.
@@ -365,7 +415,8 @@ class LaneManager {
         const lane = {
             id: label, workflowId, port, base: onBase, worker, executor, comfyConfig,
             ranWorkflowId: workflowId,   // what its ComfyUI is set up for (see _prepareRun)
-            vramGb: this.vramFor(workflowId) || 0,
+            // null when no calibration measured it: fit() then refuses to guess.
+            vramGb: this.measuredVram(workflowId),
             startedAt: Date.now(),
         };
         this.lanes.set(workflowId, lane);
@@ -412,7 +463,11 @@ class LaneManager {
         const name = this.registry.get(workflowId)?.summary?.name || workflowId;
         if (v.reason === 'already-served') return `"${name}" is already being served.`;
         if (v.reason === 'card-unknown') return 'This machine\'s VRAM could not be detected, so a second lane cannot be sized. Start it anyway to override.';
-        if (v.reason === 'size-unknown') return `How much VRAM "${name}" needs cannot be read from its graph. Start it anyway to override.`;
+        if (v.reason === 'size-unknown') return `How much VRAM "${name}" needs has not been measured: calibrate it first, or start it anyway to override.`;
+        if (v.reason === 'lane-size-unknown') {
+            const other = this.registry.get(v.lane)?.summary?.name || v.lane;
+            return `The lane "${other}" runs with a size nobody measured, so what is free cannot be known. Start it anyway to override.`;
+        }
         return `"${name}" needs about ${v.needGb} GB and only ${v.freeGb} GB is free ` +
             `(${v.usedGb} GB in use by other lanes, ${CARD_HEADROOM_GB} GB kept for the system, ${v.cardGb} GB card).`;
     }
@@ -426,9 +481,11 @@ class LaneManager {
         this.switching = true;
         this.onChange();
         try {
-            const old = this.mainLane();
-            if (old) await this.close(old.workflowId);
-            await this.open(workflowId, { primary: true });
+            await this._serial(async () => {
+                const old = this.mainLane();
+                if (old) await this._close(old.workflowId);
+                await this._open(workflowId, { primary: true });
+            });
         } finally {
             this.switching = false;
             this.onChange();
@@ -439,7 +496,10 @@ class LaneManager {
     // read, instead of waiting for ever.
     cancelUnserved() {
         try {
-            const cancelled = this.queue.cancelUnserved(this.servedWorkflowIds(), 'workflow-not-served');
+            // A lane still to be restored after a restart is served: its waiting
+            // jobs were cancelled by any close during the restore (review, area 2).
+            const served = [...this.servedWorkflowIds(), ...(this._pendingRestore || [])];
+            const cancelled = this.queue.cancelUnserved(served, 'workflow-not-served');
             if (cancelled.length) console.log(`[Lane] cancelled ${cancelled.length} waiting job(s): their workflow is no longer served`);
             return cancelled;
         } catch (e) {
@@ -457,7 +517,11 @@ class LaneManager {
      * cold-starting another — but its models are unloaded so the VRAM comes
      * back all the same. Closing the main lane makes the next lane main.
      */
-    async close(workflowId) {
+    close(workflowId) {
+        return this._serial(() => this._close(workflowId));
+    }
+
+    async _close(workflowId) {
         const lane = this.lanes.get(workflowId);
         if (!lane) return false;
         this.lanes.delete(workflowId);
@@ -470,6 +534,14 @@ class LaneManager {
             try {
                 await lane.executor.abortCurrent('Stopped: this workflow stopped being served on this machine while the job was running.');
             } catch (e) { console.warn(`[Lane ${lane.id}] could not stop its running job: ${e.message}`); }
+        }
+        // ★ A run that is not a job (a calibration on this lane) is stopped too:
+        // the install's ComfyUI stays up and went on rendering it with nobody
+        // listening, and every calibration was refused for up to 2 h (area 2).
+        const still = lane.worker?.getStatus?.()?.currentJobId;
+        if (still) {
+            try { await lane.worker.cancel(still); }
+            catch (e) { console.warn(`[Lane ${lane.id}] could not stop the run on its ComfyUI: ${e.message}`); }
         }
         try { await lane.worker.shutdown(); } catch { /* already down */ }
         if (lane.base) {
@@ -541,12 +613,17 @@ class LaneManager {
 
     async restoreRemembered(saved = this.rememberedExtras()) {
         this._pendingRestore = new Set(saved);
+        this._restoreCancelled = false;
         try {
             for (const workflowId of saved) {
+                // "Stop serving" meanwhile: nothing more is reopened.
+                if (this._restoreCancelled) break;
                 if (this.lanes.has(workflowId)) { this._pendingRestore.delete(workflowId); continue; }
                 try {
                     console.log(`[Lane] restoring "${workflowId}" from before the restart…`);
-                    await this.open(workflowId, { force: true });
+                    // One step at a time with every other lane change (_serial),
+                    // and checked again once its turn comes.
+                    await this._serial(() => (this._restoreCancelled ? null : this._open(workflowId, { force: true })));
                 } catch (e) {
                     console.warn(`[Lane] could not restore "${workflowId}": ${e.message}`);
                     this._pendingRestore.delete(workflowId);
@@ -565,20 +642,25 @@ class LaneManager {
      * restart should undo.
      */
     async closeAll() {
-        // The main lane closes LAST, and is written back after: each close()
-        // hands "main" to the next lane, so closing in order left
-        // activeWorkflowId naming whichever lane happened to close last.
-        const main = this.mainLane()?.workflowId || null;
-        const order = [...this.lanes.keys()].filter(id => id !== main);
-        if (main) order.push(main);
-        for (const id of order) await this.close(id);
-        try {
-            this.configManager.update(c => {
-                if (main) c.workflows.activeWorkflowId = main;
-                c.workflows.extraLaneWorkflowIds = [];
-                return c;
-            });
-        } catch { /* config read-only — nothing to forget */ }
+        // A restore still under way stops here: it went on opening lanes and
+        // left their ComfyUIs running into admin mode (review, area 2).
+        this._restoreCancelled = true;
+        return this._serial(async () => {
+            // The main lane closes LAST, and is written back after: each close()
+            // hands "main" to the next lane, so closing in order left
+            // activeWorkflowId naming whichever lane happened to close last.
+            const main = this.mainLane()?.workflowId || null;
+            const order = [...this.lanes.keys()].filter(id => id !== main);
+            if (main) order.push(main);
+            for (const id of order) await this._close(id);
+            try {
+                this.configManager.update(c => {
+                    if (main) c.workflows.activeWorkflowId = main;
+                    c.workflows.extraLaneWorkflowIds = [];
+                    return c;
+                });
+            } catch { /* config read-only — nothing to forget */ }
+        });
     }
 
     /**

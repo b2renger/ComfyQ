@@ -1323,6 +1323,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             // because the student routes are mounted at boot.
             const lanes = runtime?.lanes;
             if (lanes && prevMode === 'student') {
+                // One switch at a time: a second click closed an unrelated lane
+                // while the first switch was still opening (review, area 2).
+                if (lanes.switching) return res.status(409).json({ error: 'A switch is already under way: wait for it to finish.', code: 'switching' });
                 // The new workflow must fit beside the lanes that stay. Refused
                 // before anything closes, so the machine keeps serving.
                 if (!lanes.get(workflowId)) {

@@ -32,7 +32,7 @@ plus the checking and fixing. Reviews run one at a time.
 |---|---|---|---|
 | — | MCP server | `server/mcp/`, `server/federation/peers.js`, `server/queue/booking.js` | done 2026-12-23 (15 findings, fixed) |
 | 1 | Job lifecycle | `server/queue/`, `server/executor/`, `server/realtime/`, `server/storage/` | done 2026-12-23 (16 findings: 13 fixed, 3 for the owner) |
-| 2 | Lanes and ComfyUI processes | `server/lanes/`, `server/workers/`, `server/comfyui/` | |
+| 2 | Lanes and ComfyUI processes | `server/lanes/`, `server/workers/`, `server/comfyui/` | done 2026-12-23 (16 findings: 15 fixed, 1 accepted) |
 | 3 | HTTP routes, auth, uploads, media | `server/routes/`, `server/auth/`, `server/media/`, `server/index.js` | |
 | 4 | Destructive maintenance tools | `tools/maintenance/` (wipe, seed, prune, publish, repair) | |
 | 5 | Batches and storyboards | `server/batch/`, `server/storyboard/` | |
@@ -96,8 +96,43 @@ this machine:**
 - Removing the batch 35 s into the clip's render answered in 0.7 s. ComfyUI's queue was empty, nothing was left in the batch's
   output folder, and bookings reopened.
 
+### Area 2: lanes and ComfyUI processes (review of 2026-12-23: about 334k tokens, 15 min; every finding checked in the code)
+
+Tests: `server/lanes/lanesReview.test.js`, 30 checks, all in `test:storyboard`. 28 of them fail on the code before the fixes. One
+is a control. The PowerShell read-back cannot run on the old code (its quoting function did not exist). The test uses fake
+workers and no socket. `laneManager.test.js` now writes empty model files and reports their sizes: it allocated 60 GB of the
+system drive per run. Five crashed runs filled C: on 2026-12-23; that day's four were removed.
+
+| # | Finding | State |
+|---|---|---|
+| 1 | ★ Opening, closing, switching and the boot restore were not serialised. A restore and an admin's click opened one workflow twice: two executors, and one never stopped. Two quick opens both took the install's ComfyUI. Two *Activate & serve* closed an unrelated lane. *Stop serving* during a restore left lanes running into admin mode. A batch could start beside a lane still being restored (reproduced). | fixed: `LaneManager._serial` around every lane change. A second switch during a switch is refused (409). *Stop serving* cancels the restore. No extra lane opens beside an open batch, the restore included |
+| 2 | A ComfyUI with no PID (hand-started, or #3) that died was never noticed. Every waiting job failed in turn with "connect ECONNREFUSED", and a running one stayed "executing" for ever. A hung ComfyUI with a PID failed one waiting job every 30 s (reproduced). | fixed: a submit with no answer puts the job back and the worker turns "down" until ComfyUI answers. A ComfyUI with no PID silent for 20 s counts as exited. A running job whose ComfyUI is silent for 10 min fails (`comfyui-unreachable`) |
+| 3 | A lane ComfyUI adopted by its user directory had no PID: closing the lane stopped nothing and the VRAM stayed taken (reproduced). | fixed: it takes the PID on its port (`ComfyProcess.claim`), recorded and watched |
+| 4 | `ComfyProcess.stop()` forgot a process that did not die. Its record was deleted while it held the port and the VRAM (reproduced). | fixed: it keeps the PID, record and watch, and throws "could not stop" |
+| 5 | Closing a lane left a calibration running on its ComfyUI. With nobody listening, every calibration was refused for up to 2 h. | fixed: `_close` cancels any run still on the worker |
+| 6 | An open gave up after about 6.3 min (three 2-minute waits), before the 10-minute boot patience. A fresh drive's slow first boot sent the machine to admin mode while its ComfyUI was still booting. | fixed: `bootWaitMs`, the rest of the boot patience for a ComfyUI ComfyQ started |
+| 7 | A ComfyUI from another install started from its stock `.bat` reports a relative `ComfyUI\main.py`, so it was served as this install's. Uploads went to one install, results to the other (reproduced). | fixed: its own `custom_nodes` folder (`/internal/folder_paths`) names the install |
+| 8 | A lane close during the restore cancelled the waiting jobs of the lanes not yet restored. | fixed: they count as served until the restore ends |
+| 9 | The node-schema cache outlived ComfyUI restarts. After a pack update and a restart, a job was still refused for 10 min. | fixed: cleared at every start |
+| 10 | A lane forced open with an unknown size counted as 0 GB. Admission used the static estimate when no calibration had measured the card, against CLAUDE.md. | fixed: admission on measured peaks only. A lane of unknown size makes the next `fit()` answer `lane-size-unknown`. All 112 cards are measured today, so nothing changes for them |
+| 11 | PowerShell closes a single-quoted string on `‘’‚‛` too. A path such as "Atelier’s" broke the launch, and an admin setting could run as code (reproduced). | fixed: `quotePs` doubles them; a PowerShell read-back in the test |
+| 12 | A student's Cancel could be recorded as a failure: ComfyUI's "interrupted" message can arrive before the `/interrupt` reply. | fixed: a marker set before the calls |
+| 13 | A respawn inside its launch when its lane closed brought a ComfyUI up for nothing, and its websocket reconnected for ever. | fixed: `start()` stops it and throws when the lane closed meanwhile |
+| 14 | The guide and text previews ignored a batch on the main lane, which may be set up for another card between two batch jobs. | fixed: refused during a batch (as bookings are). The previews still skip `fillOptionalImages` and `validateSelects`: latent, since no current preview card needs them. Noted, not changed |
+| 15 | An adopted ComfyUI's record held no VRAM reserve, so the calibrator assumed 1.5 GB whatever it ran with. | fixed: the record carries the reserve |
+| 16 | A PID reused by Windows within the 2 s exit check, then stopped, would kill an unrelated process tree. | accepted: it needs a ComfyUI death, a PID reuse within 2 s and a stop before the next check |
+| — | Nit: the opener's log says version 7, its file is version 10. | left (log text only) |
+
+**Live on this machine:**
+- Two *Activate & serve* sent at once: the second was refused with "A switch is already under way".
+- Two "serve alongside" for *Repaint a marked area from words · Flux2 Klein 9B* gave one lane and one ComfyUI on 8189.
+- A ComfyQ restart took back both ComfyUIs, the extra one by the same PID.
+- Closing the extra lane stopped its ComfyUI and removed its record.
+- The machine is back on its main card.
+
 ## Progress
 
 - 2026-12-23: plan (this file).
+- 2026-12-23: area 2 (lanes and ComfyUI processes) reviewed, checked, fixed, tested and live-checked; CLAUDE.md in step.
 - 2026-12-23: the owner's three answers (above): two built, tested, live-checked; committed. Discovery 2.1.2 (hiding) waits for its release.
 - 2026-12-23: area 1 (job lifecycle) reviewed, checked, fixed and tested; CLAUDE.md in step. Applied to the live checkout while idle (ComfyQ restarted and served its lane again). Two worktree-only false alarms of the doc checker fixed on the way (the runtime `server/data` folder, scripts inside `node_modules`).

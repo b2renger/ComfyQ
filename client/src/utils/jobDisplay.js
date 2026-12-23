@@ -90,6 +90,7 @@ const FAILURE_TEXT = {
     'cancelled': 'Cancelled.',
     'interrupted': 'Stopped in ComfyUI itself (its own page or another program) — book it again.',
     'prompt-lost': 'ComfyUI no longer had this job (its queue was cleared, or it restarted) — book it again.',
+    'comfyui-unreachable': 'The image engine (ComfyUI) stopped answering during this job — book it again.',
     'dependency-failed': 'Not run: a job whose result it needed failed or was removed.',
     'execution_error': 'ComfyUI reported an error without details — book it again, and tell an admin if it happens again.',
 };

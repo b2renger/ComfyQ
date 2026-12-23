@@ -17,13 +17,24 @@ const launcher = require('../workers/comfyLauncher');
 launcher.readRegistry = () => ({ procs: {}, history: [] });
 
 // A fake ComfyUI install holding four models of known size.
+// ★ The files are EMPTY and fs.statSync reports their size: ftruncate on NTFS
+// allocates real clusters, so each run took 60 GB of the system drive and a
+// crashed run left them there (2026-12-23: five runs filled C:).
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-lanes-'));
+process.on('exit', () => { try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best effort */ } });
+const fakeSize = new Map();
+const realStatSync = fs.statSync;
+fs.statSync = function (p, ...rest) {
+    const st = realStatSync.call(fs, p, ...rest);
+    const size = fakeSize.get(path.resolve(String(p)));
+    if (st && size != null) Object.defineProperty(st, 'size', { value: size });
+    return st;
+};
 const put = (kind, name, gb) => {
     const dir = path.join(root, 'models', kind);
     fs.mkdirSync(dir, { recursive: true });
-    const fd = fs.openSync(path.join(dir, name), 'w');
-    fs.ftruncateSync(fd, Math.round(gb * 1024 ** 3));   // sparse: no real bytes written
-    fs.closeSync(fd);
+    fs.writeFileSync(path.join(dir, name), '');
+    fakeSize.set(path.resolve(path.join(dir, name)), Math.round(gb * 1024 ** 3));
 };
 put('diffusion_models', 'big.safetensors', 16);
 put('diffusion_models', 'small.safetensors', 3);
@@ -40,11 +51,16 @@ const BUNDLES = {
     heavy: graph('big.safetensors'),          // 16.5 GB
     light: graph('small.safetensors'),        //  3.5 GB
     enormous: graph('huge.safetensors'),      // 40.5 GB
+    estimated: graph('small.safetensors'),    // sized from its files, never calibrated
     opaque: {                                 // names no model at all
         '1': { class_type: 'LoadImage', inputs: { image: 'x.png' } },
         '2': { class_type: 'SaveImage', inputs: { images: ['1', 0] } },
     },
 };
+
+// What calibration measured. Admission uses this alone (review of 2026-12-23,
+// area 2): the static estimate under-reported half the library.
+const MEASURED = { heavy: 16.5, light: 3.5, enormous: 40.5 };
 
 const makeManager = (vramGb) => {
     const config = {
@@ -54,7 +70,7 @@ const makeManager = (vramGb) => {
     };
     const registry = {
         get: (id) => BUNDLES[id]
-            ? { id, summary: { name: id }, meta: {}, apiWorkflow: BUNDLES[id] }
+            ? { id, summary: { name: id, calibration: MEASURED[id] ? { vramPeakGb: MEASURED[id] } : undefined }, meta: {}, apiWorkflow: BUNDLES[id] }
             : null,
     };
     return new LaneManager({ queue: {}, registry, configManager: { load: () => ({ config }) } });
@@ -64,7 +80,7 @@ const makeManager = (vramGb) => {
 const pretendLane = (mgr, workflowId, port, primary = false) => {
     mgr.lanes.set(workflowId, {
         id: `${workflowId}:${port}`, workflowId, port, primary,
-        worker: null, executor: null, vramGb: mgr.vramFor(workflowId) || 0, startedAt: Date.now(),
+        worker: null, executor: null, vramGb: mgr.measuredVram(workflowId), startedAt: Date.now(),
     });
 };
 
@@ -93,6 +109,8 @@ check('...for the right reason', enormous.reason === 'not-enough-vram');
 check('a workflow already served is not started twice', m.fit('heavy').reason === 'already-served');
 check('a workflow whose size cannot be read is not waved through',
     m.fit('opaque').reason === 'size-unknown');
+check('a workflow sized only by the static estimate is not admitted on it (calibrate first)',
+    m.vramFor('estimated') > 3 && m.fit('estimated').reason === 'size-unknown');
 check('a machine with unknown VRAM refuses rather than guesses',
     makeManager(null).fit('light').reason === 'card-unknown');
 
@@ -233,8 +251,9 @@ const closing = () => {
         const during = [];
         lm.onChange = () => during.push(lm.switching);
         lm.mainLane = () => ({ workflowId: 'old' });
-        lm.close = async () => { during.push('close:' + lm.switching); };
-        lm.open = async () => { during.push('open:' + lm.switching); throw new Error('no ComfyUI'); };
+        lm._chain = Promise.resolve();
+        lm._close = async () => { during.push('close:' + lm.switching); };
+        lm._open = async () => { during.push('open:' + lm.switching); throw new Error('no ComfyUI'); };
         await assert.rejects(() => lm.switchMain('new'), /no ComfyUI/);
         assert.deepStrictEqual(during, [true, 'close:true', 'open:true', false]);
         assert.strictEqual(lm.switching, false);

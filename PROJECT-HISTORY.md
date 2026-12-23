@@ -4,6 +4,48 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 i: Consolidation, area 2 (lanes and ComfyUI processes): 16 findings, 15 fixed; a test filled the C: drive
+
+**Area 2** covers `server/lanes`, `server/workers` and `server/comfyui`, about 3,700 lines. One blind reviewer used about 334k tokens over 15 min. All 16 findings held in the code. The full table is in [docs/code-review-2026-12.md](docs/code-review-2026-12.md).
+
+★ The worst: lane changes were not serialised. A boot restore overlapping an admin's "serve alongside" opened one workflow twice. Two executors ran, one was never stopped, and when its ComfyUI was killed it respawned for a lane that no longer existed.
+- Now `LaneManager._serial` runs every open, close, switch and restore step one at a time.
+- A second *Activate & serve* during a switch is refused.
+- *Stop serving* cancels a restore under way.
+- No extra lane opens beside an open batch.
+
+**The other fixes:**
+- A ComfyUI that stops answering now holds the queue instead of failing every waiting job in turn ("connect ECONNREFUSED"):
+  - a submit with no answer puts its job back;
+  - a ComfyUI with no PID that is silent for 20 s counts as exited;
+  - a running job whose ComfyUI is silent for 10 min fails with `comfyui-unreachable`.
+- An adopted lane takes its PID (`ComfyProcess.claim`), so closing the lane stops it.
+- A stop that leaves the process alive keeps it and says so.
+- Closing a lane stops a calibration running on it. Before, calibrations were refused for up to 2 h.
+- The boot patience is honoured: an open gave up after 6.3 min.
+- A ComfyUI from another install started from its `.bat` is recognised by its `custom_nodes` folder.
+- A close during the restore no longer cancels the jobs of lanes still to restore.
+- The node-schema cache is cleared at every start.
+- Admission uses measured peaks only. All 112 cards are measured, so nothing changes for them today.
+- PowerShell quoting covers the curly quotes `‘’‚‛`.
+- The cancel race is closed.
+- A respawn into a closed lane is stopped.
+- Previews are refused during a batch.
+- The VRAM reserve is written in the process record.
+
+**Accepted, not fixed:** a PID reused within the 2 s exit check (#16). **Noted:** the previews skip the optional-image fill; this is latent.
+
+**Tests.** `server/lanes/lanesReview.test.js`: 30 checks, 28 of which fail on the code before; one is a control. `laneManager.test.js` was updated: admission now needs measured sizes, and `switchMain` is stubbed through `_close`/`_open`. The full `test:storyboard` passes and the client builds.
+
+**Live on this machine:**
+- *Activate & serve* to *Make music or sound effects · Stable Audio 3 Medium*, and to another card at the same moment: the second was refused with "A switch is already under way".
+- Two "serve alongside" clicks for *Repaint a marked area from words · Flux2 Klein 9B* gave one lane, with one ComfyUI on 8189 (PID 20128).
+- A ComfyQ restart (nodemon) took back 8188 and 8189 by their PIDs. The history shows two `adopt` events at 14:07:35.
+- Closing the extra lane stopped PID 20128 and removed its record.
+- The machine is back on *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render*.
+
+**★ The C: drive filled.** `laneManager.test.js` "sparse" model files are not sparse on NTFS: `ftruncate` allocates the clusters. Each run therefore took 60 GB of the system drive, and a crashed run left them in `%TEMP%\comfyq-lanes-*`. Three crashed runs of mine left four folders (one partial), 200 GB in all, and C: had 153 MB free. I removed those four (only the test's placeholder files). The test now writes empty files, reports their sizes through `fs.statSync`, and cleans up on exit. Left for the owner: `comfyq-lanes-17S4l8` (60 GB, 2026-11-06) and four small `comfyq-lanes-it-*` folders (2026-11-04/05), from earlier runs.
+
 ## 2026-12-23 h: The owner's answers to area 1: a batch runs alone, deleting a running job cuts it; ten nights of consolidation
 
 **Owner**, answering the three questions of area 1 (docs/code-review-2026-12.md):

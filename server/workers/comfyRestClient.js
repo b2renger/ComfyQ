@@ -26,6 +26,12 @@ class ComfyRestClient {
     }
 
     // { queue_running: [[number, promptId, …], …], queue_pending: [...] }
+    // The folders this ComfyUI reads (models, custom_nodes, …): its install.
+    async getFolderPaths() {
+        const r = await this.http.get('/internal/folder_paths');
+        return r.data;
+    }
+
     async getQueue() {
         const r = await this.http.get('/queue');
         return r.data;

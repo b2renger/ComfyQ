@@ -97,8 +97,40 @@ class ComfyProcess extends EventEmitter {
     /** True when this ComfyUI is ours to stop, mask and respawn. */
     get owned() { return !!this.pid && launcher.pidAlive(this.pid); }
 
+    // What a ComfyUI was started with, as recorded in processes.json. The
+    // reserve is there too: an adopted ComfyUI was described as running with the
+    // default 1.5 GB whatever it ran with (review of 2026-12-23, area 2).
     _flags() {
-        return { use_sage_attention: this.useSageAttention, fp16_accumulation: this.fp16Accumulation };
+        const gb = Number(this.reserveVramGb);
+        return {
+            use_sage_attention: this.useSageAttention, fp16_accumulation: this.fp16Accumulation,
+            reserve_vram: Number.isFinite(gb) && gb > 0, reserve_vram_gb: Number.isFinite(gb) && gb > 0 ? gb : null,
+        };
+    }
+
+    /**
+     * Take a ComfyUI proven to be this lane's (its argv names the lane's own user
+     * directory) but with no record: watch it and record it, so closing the lane
+     * stops it and an exit is seen. Without a PID, close() stopped nothing.
+     */
+    claim(pid, reason = 'adopted') {
+        if (!pid || !launcher.pidAlive(pid) || this.pid === pid) return false;
+        this.pid = pid;
+        this._ownedSince = Date.now();
+        launcher.recordStart({ port: this.port, pid, userDir: this.userDir, flags: this._flags(), reason });
+        this._follow(true);
+        this._watchPid();
+        console.log(`[ComfyProcess] Took the ComfyUI on port ${this.port} as this lane's own (PID ${pid}): ${reason}.`);
+        return true;
+    }
+
+    // How long a start may wait for the API: the rest of the boot patience for a
+    // ComfyUI we started (a fresh drive's first boot can take minutes), else 2 min.
+    // Three 2-minute waits gave up after about 6 min and sent the machine to admin
+    // mode while its ComfyUI was still booting (review, area 2).
+    bootWaitMs() {
+        if (!this.owned || !this._ownedSince) return 120000;
+        return Math.max(120000, BOOT_PATIENCE_MS - (Date.now() - this._ownedSince));
     }
 
     // Is the ComfyUI answering on our port one a ComfyQ started — the PID we
@@ -472,7 +504,17 @@ class ComfyProcess extends EventEmitter {
         if (this._watch) { clearInterval(this._watch); this._watch = null; }
         await launcher.killPid(pid);
         // Let the OS release the port before anyone spawns on it again.
-        for (let i = 0; i < 20 && launcher.pidAlive(pid); i++) await new Promise(r => setTimeout(r, 250));
+        for (let i = 0; i < 20 && launcher.pidAlive(pid); i++) await new Promise(r => setTimeout(r, this._stopPollMs || 250));
+        // ★ Still alive (taskkill refused, a process stuck in the driver after a
+        // lost GPU): keep it, its record and its watch, and say so. It used to be
+        // forgotten as stopped, holding the port and the VRAM with no record, and
+        // the next open of that lane failed (review of 2026-12-23, area 2).
+        if (launcher.pidAlive(pid)) {
+            this._stopping = false;
+            this._watchPid();
+            launcher.recordEvent({ port: this.port, pid, event: 'stop-failed', reason: 'still running after a kill' });
+            throw new Error(`could not stop the ComfyUI on port ${this.port} (PID ${pid}): it is still running`);
+        }
         launcher.recordEvent({ port: this.port, pid, event: 'stop', reason: 'stopped by ComfyQ' });
         this.pid = null;
         this._ownedSince = null;
@@ -526,4 +568,4 @@ async function killProcessOnPort(port) {
     }
 }
 
-module.exports = { ComfyProcess, killProcessOnPort };
+module.exports = { ComfyProcess, killProcessOnPort, BOOT_PATIENCE_MS };
