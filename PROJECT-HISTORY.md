@@ -4,6 +4,26 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23: Nightly run 6: nothing new
+
+Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37. Steps 0, 1 and 7 only.
+
+**Step 0.** The machine was serving one lane, *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render* (port 8188, main), idle. 254 jobs, none unfinished (the one new since last night is the "MCP test" job of 2026-12-22 b); no batch (`GET /storyboard/batches`: none), the training ComfyUI not running.
+
+**Step 1.** v0.49.3 is still the newest stable tag (GitHub's tag list and ComfyQ's updater agree; the release list still shows only v0.49.0). Master is 54 commits ahead (44 last night). `comfyui-waiting.json` is empty, ComfyUI has no modified file. No update, no template, no regression; the lane was never closed.
+
+**Doc check** (`tools/doc-check/check.cjs`, its first night, exit 0): 62 markdown files, 128 routes mounted; 247 links, 67 paths, 45 routes, 25 npm scripts and 24 flags checked. All hold.
+
+**Fork watch** (`fork_watch.cjs`, exit 0): every check quiet, no SIGNAL, COMING or UNKNOWN, no upstream commit left unmerged in either fork. Every fork is still needed.
+
+**Packs:** the updater's scan now also counts two packs pinned at a detached commit, with commits that are not new but were never reported here:
+- **ComfyUI-FL-KandinskySR** (pinned 2effe40), 2 behind, both of 2026-11-30: 7c2d2d5 "Add Prune-2.7B variant to Kandinsky SR loader", 12d68e1 "Add creativity levels 9-11 and boost". Used by *Enlarge a picture 2× or 4×, in seconds · Kandinsky ImageSR 2.0*.
+- **ComfyUI-SYSTMS-Pose** (pinned ccf6f4b), 2 behind: 1477718 (2026-12-11) "0.2.0: Voice Lipsync, Ambient Face Life, Camera Motion", f64d711 (2026-12-14) "Prepare Comfy Registry publishing". Used by the four SYSTMS face cards on LTX 2.5 IC-LoRA. New nodes, possibly new cards.
+
+Unchanged from last night: comfyui-manager 476 behind, ComfyUI-HR-Endless-Sampler 14, ComfyUI-LTXVideo 8, ComfyUI-Trellis2 3, and one each for ComfyUI-Latent-Tiled-PiD, ComfyUI-MiniMaxH3-Loop and comfyui-krea2edit. Not updated, the owner's call.
+
+**For the owner:** this entry is uncommitted. The three local commits of 2026-12-22 (the MCP server, its live test, doc audit part 1) are still not pushed, waiting for the owner's answer.
+
 ## 2026-12-22 b: ComfyQ's MCP server: booking from Open WebUI, network-wide
 
 **Asked by the owner:** *"I would also like to develop a MCP for comfyQ. I want other models from LLMonLan to be able to book jobs on comfyQ from the OWUI interface."* Plan and decisions: [docs/mcp-plan.md](docs/mcp-plan.md); the contract: [docs/mcp.md](docs/mcp.md).
