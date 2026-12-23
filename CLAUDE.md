@@ -166,6 +166,7 @@ One line each; the story behind every rule is in PROJECT-HISTORY.md.
 - ★★ A test must not be able to reach a real service, and must never write into `server/data`. Inject the directory and block the transport.
 - ★ Fixtures carry what production carries: an unrealistic value can make a broken matcher pass for the wrong reason.
 - ★★ A pure-looking function must not write shared state: its own test can replace the real file.
+- ★★ On NTFS `ftruncate` allocates: a test fakes a file's size (through `fs.statSync`), never by extending the file, and cleans up on exit. A "sparse" 60 GB fixture filled C: on 2026-12-23.
 
 **Processes and Windows**
 - ★★★ On Windows a child dies with its parent unless it has no live parent. Start long-lived helpers through an exiting intermediary, with output in files, found again by PID.
