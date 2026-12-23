@@ -49,6 +49,8 @@ tools\maintenance\
   fix_resolution_combos.py   TRELLIS2 dropdown fix      (called by repair_all)
   portablize_paths.py        TRELLIS2 workflow paths    (called by repair_all)
   fix_custom_node_patches.py Qwen-Image 2.1 ControlNet pack fix (NOT called by repair_all)
+                             (no card uses that pack since 2026-12-19: both Qwen
+                             Image 2.1 ControlNet cards run on ComfyUI's own nodes)
   fix_comfy_kitchen.py       comfy-kitchen fixes: Qwen 3.5 improvers, RelayVSR on square videos
                              (run by ComfyQ's ComfyUI update itself; --check reports only)
   comfyq_paths.py            where ComfyUI is, read from ComfyQ's config.json
@@ -97,14 +99,14 @@ page does not use, is explained in [`COMFYQ-NOTES.md`](COMFYQ-NOTES.md).
 
 ## The install, in one table
 
-Figures as of 2026-11-05; the version and the counts move with every update.
+Figures as of 2026-11-05, the version and the pack count as of 2026-12-23; they move with every update.
 
 | | |
 |---|---|
-| ComfyUI | `ComfyUI_windows_portable\ComfyUI` — **0.43.2**, a git checkout (detached HEAD on the version tag). The current version is in `ComfyUI\comfyui_version.py` |
+| ComfyUI | `ComfyUI_windows_portable\ComfyUI` — **0.49.3**, a git checkout (detached HEAD on the version tag). The current version is in `ComfyUI\comfyui_version.py` |
 | Python | `ComfyUI_windows_portable\python_embeded` — **3.12.10**, **torch 2.8.0+cu128** (pinned, see notice.md §1) |
 | Models | `ComfyUI\models` — **~1.3 TB** (1282 GB in `model-audit.csv`), most of what is used on the drive |
-| Custom nodes | `ComfyUI\custom_nodes` — 45 folders (44 packs + ComfyQ's own `comfyq_opener`), 1.8 GB |
+| Custom nodes | `ComfyUI\custom_nodes` — 54 folders (53 packs + ComfyQ's own `comfyq_opener`) |
 | Launchers | `run_nvidia_gpu.bat` (+ `_fast_fp16_accumulation`, `run_cpu`) — all carry `--listen 0.0.0.0` |
 
 ### ⚠ Hardware floor — check this before plugging the drive into a new machine

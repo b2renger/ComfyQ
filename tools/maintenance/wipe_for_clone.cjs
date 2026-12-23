@@ -2,10 +2,11 @@
  * Clear a workshop's residue so the drive can be cloned as a master image.
  *
  * What makes this safe is that it does not guess which outputs to keep: the
- * files it spares are exactly the ones the PUBLISHED sweep report points at.
- * Those are the showcase examples, so keeping them and keeping the report
- * consistent are the same act. Everything else under the output dir is a
- * student's work from a past session.
+ * files it spares are exactly the ones the PUBLISHED sweep reports point at:
+ * the library's and each speciality suite's (server/data/specialities/<key>/).
+ * Those are the examples, so keeping them and keeping the reports consistent
+ * are the same act. Everything else under the output dir is a student's work
+ * from a past session.
  *
  * Deliberately NOT touched, and each for a reason:
  *   - the 688 non-ComfyQ files in ComfyUI/input: 16 months of the owner's own
@@ -120,7 +121,25 @@ const keep = new Set();
 for (const r of (pub.results || [])) {
     for (const o of (r.outputs || [])) if (o.path) keep.add(path.resolve(o.path).toLowerCase());
 }
-console.log('showcase    %d bundles in the report, %d output files to keep\n', (pub.results || []).length, keep.size);
+console.log('showcase    %d bundles in the report, %d output files to keep', (pub.results || []).length, keep.size);
+// ★ The speciality suites publish their own reports (server/data/specialities/<key>/),
+// and their examples are seeded from them (seed_examples.cjs --speciality <key>),
+// their chained inputs re-staged from earlier rows' OUTPUTS. Until 2026-12-23 only
+// the library report was read here, so a wipe deleted all 82 speciality results.
+const SPEC = path.join(DATA, 'specialities');
+for (const key of (fs.existsSync(SPEC) ? fs.readdirSync(SPEC) : []).sort()) {
+    const rp = path.join(SPEC, key, 'library-sweep-latest.json');
+    if (!fs.existsSync(rp)) continue;
+    let rep;
+    try { rep = JSON.parse(fs.readFileSync(rp, 'utf8')); }
+    catch (e) { console.error(`Cannot read ${path.relative(REPO, rp)} (${e.message}): its outputs would be deleted. Nothing was changed.`); process.exit(1); }
+    const before = keep.size;
+    for (const r of (rep.results || [])) {
+        for (const o of (r.outputs || [])) if (o.path) keep.add(path.resolve(o.path).toLowerCase());
+    }
+    console.log('speciality  %s: %d runs in the report, %d more output files to keep', key, (rep.results || []).length, keep.size - before);
+}
+console.log('');
 
 // ------------------------------------------------------------------- the wipe
 console.log('OUTPUT  (keeping only what the report points at)');
@@ -166,7 +185,8 @@ console.log('\nINPUT  (ComfyQ uploads only)');
         // go too -- not only their inputs.
         notes.push(`${seededExamples} seeded examples were in the job history; the history has been emptied `
             + `and their input files cleared with everybody else's. Run tools/maintenance/seed_examples.cjs --replace `
-            + `again to put them back -- seeding belongs AFTER this script, not before.`);
+            + `again to put them back, and seed_examples.cjs --speciality <key> --replace for each speciality `
+            + `(docs/cloning-the-drive.md, step 4) -- seeding belongs AFTER this script, not before.`);
     }
     rmTree(path.join(INP, 'clipspace'), "ComfyUI's mask-editor scratch");
     let own = 0, ownB = 0;

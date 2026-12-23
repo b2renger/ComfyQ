@@ -31,33 +31,43 @@ Vite serves over plain HTTP and proxies every backend route + the Socket.IO chan
 
 ## Layout
 
+The main files (2026-12-23; `ls` gives the rest):
+
 ```
 src/
 ├── main.jsx                  app entry
 ├── App.jsx                   router + mode-aware shell
 ├── pages/
-│   ├── AdminConfig.jsx       workflow upload + parameter selection + mode switch
-│   ├── Scheduler.jsx         vis-timeline grid; booking, drag-reorder, collision viz
+│   ├── AdminConfig.jsx       the admin panel: library, Running, Training, Manage server/ComfyUI, Maintenance, Batches
+│   ├── Scheduler.jsx         the student page: vis-timeline grid, booking, result cards, All jobs
 │   └── Dashboard.jsx         job table, filters, CSV export, admin actions
 ├── components/
 │   ├── BookingDialog.jsx     parameter form + media inputs for a new job
 │   ├── DynamicParamFields.jsx shared exposed-parameter renderer (used by BookingDialog + the editor's live preview)
-│   ├── MyJobsPanel.jsx       per-user job list with status + actions
-│   ├── WorkflowSelector.jsx  picker when multiple workflows are loaded
-│   ├── UsernameModal.jsx     student identity gate
-│   ├── ImageLightbox.jsx     result preview
-│   ├── admin/                upload, parameter selector, config preview, meta editor
-│   ├── capture/              media inputs — MediaCaptureField (image/video/audio upload) + MaskDrawField (paint-a-mask in a fullscreen modal)
-│   └── ui/                   Button, Card, Modal, Toast, Badge, ConfirmDialog, ThemeToggle, WorkflowChip, MediaPreview
+│   ├── JobCard.jsx, MyJobsPanel.jsx   a job's card, and the per-user job list
+│   ├── ImageLightbox.jsx     the job window: result viewers, prompt, ingredients
+│   ├── LayerComposer.jsx     Arrange layers (cards with resultViewer: 'layers')
+│   ├── WorkflowSelector.jsx  the admin library's cards
+│   ├── WorkflowInfoCard.jsx, PromptGuideLinks.jsx   what the served card does, its prompting guides
+│   ├── UsernameModal.jsx, AccessGate.jsx   the student's name, the access password
+│   ├── admin/                the meta editor, batch editor, library sweep, training, updates, models (downloads, readiness, prune, quarantine), node packs, maintenance scripts
+│   ├── capture/              inputs beyond a text box: MediaCaptureField (upload), MaskDrawField (paint a mask), IdeogramComposer (box layouts), CameraAngleField, KeyframeStudio
+│   └── ui/                   Button, Card, Modal, Toast, … and the viewers: ImageGallery, ImageZoomViewer, ModelViewer (3D), SplatViewer, PanoramaViewer, AudioPlayer, MediaPreview
 ├── context/
 │   ├── SocketContext.jsx     shared socket instance + live job/queue state
-│   └── ThemeContext.jsx      light/dark
+│   ├── ThemeContext.jsx      light/dark
+│   └── tabWorkflow.js        which lane this tab books
 └── utils/
     ├── api.js                fetch wrappers for the Express API
+    ├── cardLabel.js          "Title · Model", wherever a card is named
+    ├── clipboard.js          copy that works over plain HTTP
     ├── imageResize.js        client-side downscale before upload
     ├── jobDisplay.js         status/format helpers for tables and panels
+    ├── ideogramCaption.js, mossLayout.js, layerCompose.js, faceKeyframes/   the composers' and viewers' logic (tested)
     └── userColor.js          deterministic per-user color (timeline, chips)
 ```
+
+The `*.test.mjs` files beside the utils run in `npm run test:storyboard`.
 
 ## Admin vs student
 

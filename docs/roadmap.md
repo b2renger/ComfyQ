@@ -15,11 +15,15 @@ are in (2026-11-09), and the test suite is a batch table.
 sweep on a 3090 before promising more. The 3D packs need a newer card, and they
 hold the torch pin, so they stay installed.
 
-**Node 26.** Most lab machines will move to the new LTS for other reasons. See
-[the Node note in CLAUDE.md](../CLAUDE.md).
+**Node 26.** The master runs it since 2026-11-12; the other lab machines follow
+when they move to the new LTS. See [the Node note in CLAUDE.md](../CLAUDE.md).
 
-**Discovery release.** After the review and the tests of the current changes. It
-carries the scan order, the rename message and the Mac update link.
+**Discovery release.** Done: v2.1.1 (2026-11-17) carries the scan order, the rename
+message and the Mac update link.
+
+**MCP server, the rest** ([mcp-plan.md](mcp-plan.md)). Built and live-tested on one
+machine on 2026-12-22; still to do: a real Open WebUI chat with the owner's tool, a
+booking passed between two machines, and a panel for `federation.peers`.
 
 ## Later
 
@@ -32,7 +36,8 @@ lane to a GPU on a machine that has two.
 and prefers the originals. The comparison stage of the test suite shows the two
 side by side first.
 
-**Federation, F3 to F6.** Deferred. Cluster secret, cross-instance admin actions, a
+**Federation, F3 to F6.** Deferred (the MCP server of 2026-12-22 already lists and
+books across machines, through the beacon and `federation.peers`). Cluster secret, cross-instance admin actions, a
 panel in the admin page, a station picker for students. The design decisions are in
 the Phase F section of implementation_plan.md. The original plan file is gone.
 

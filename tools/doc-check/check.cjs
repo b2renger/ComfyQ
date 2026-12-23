@@ -12,7 +12,8 @@
 //   - every `npm run <script>` is a script of one of the package.json files;
 //   - every --flag given to one of our own scripts (`node tools/….cjs --flag`) is
 //     a flag that script reads;
-//   - the counts CLAUDE.md states for the library (bundles, experimental cards).
+//   - the counts CLAUDE.md states for the library (bundles, experimental cards), and
+//     the library size README.md states.
 // Exit 0: all hold. 1: something does not. 2: a check could not run (loud, never "nothing found").
 'use strict';
 
@@ -211,6 +212,12 @@ try {
         if (Number(said[1]) !== c.bundles) problems.push({ file: 'CLAUDE.md', line: claude.slice(0, said.index).split('\n').length, kind: 'count', text: `says ${said[1]} bundles; workflows/ has ${c.bundles}` });
         if (Number(said[2]) !== c.experimental) problems.push({ file: 'CLAUDE.md', line: claude.slice(0, said.index).split('\n').length, kind: 'count', text: `says ${said[2]} experimental; ${c.experimental} metas say experimental: true` });
     }
+    // README states the size of the library once, in its opening lines (2026-12-23:
+    // it said 104 there, 80 and 109 elsewhere; the other mentions now give no number).
+    const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+    const rsaid = /\*\*(\d+) ready-made workflows\*\*/.exec(readme);
+    if (!rsaid) cannot.push('README.md no longer states "**N ready-made workflows**": update this check');
+    else if (Number(rsaid[1]) !== c.bundles) problems.push({ file: 'README.md', line: readme.slice(0, rsaid.index).split('\n').length, kind: 'count', text: `says ${rsaid[1]} workflows; workflows/ has ${c.bundles}` });
 } catch (e) { cannot.push(`counting the library failed: ${e.message}`); }
 
 if (AS_JSON) {

@@ -60,6 +60,19 @@ the batch skill's `examples/` and the storyboard fixtures (content, not claims).
 | 4 | `tools/maintenance/integrations/idv2v.md:23` | Linked `patches/comfyui-idv2v-pr15139.patch`, removed on 2026-11-06 (`0efab4b`). Now says so. | fixed |
 | 5 | `tools/maintenance/integrations/idv2v.md:161` | The deleted hires bundle written as a repo path, in the sentence that says it was deleted. Now its id only. | fixed |
 | 6 | `docs/mcp.md:17` (written the same day) | LlmOnLan's `docs/context/owui-contract.md` written as a ComfyQ path. Now a link to LlmOnLan. | fixed |
+| 7 | `CLAUDE.md`, the `lora` pattern | Said `realtimeBus.js _buildParameterMap` builds the options; it moved to `server/workflows/parameterMap.js` on 2026-12-22 (the MCP work, which did not update the doc). | fixed |
+| 8 | `CLAUDE.md`, Calibration | Named the assets folder by a drive letter (`D:\_assets`); the drive mounts under other letters. | fixed |
+| 9 | `CLAUDE.md`, Prompt guides | "67 of 80 do as of 2026-11-05": 85 of 110 on 2026-12-23, the 25 without listed. | fixed |
+| 10 | `README.md` | Three different library sizes: 104 (intro), 80, 109. Now one number, 110, in the intro, and `doc-check` checks it every night (a planted 111 made it fail). | fixed |
+| 11 | `README.md`, `docs/cloning-the-drive.md` | The test suite "about 2½–3 hours for 80 bundles", "15 of the 80 runs" keepRuntime: the last full run (2026-12-11) was 140 runs, 5 h 2 min of generation; the suite has 156 runs, 16 main runs keepRuntime. | fixed |
+| 12 | `README.md`, `docs/cloning-the-drive.md` | Node 24 as the master's version and `engines` without `^26`: the master runs Node 26 since 2026-11-12, all four `package.json` accept it. | fixed |
+| 13 | `README.md`, Troubleshooting | "39 of the 95 bundles" name a calibration asset: 47 of 110. | fixed |
+| 14 | `docs/batch-format.md` | The yes/no words lacked `on`/`off`; `composite` has two more options (`key`, `feather`); the model-load figures. | fixed |
+| 15 | `docs/storyboard-format.md` | Model loads "5 to 55 s" (2026-11-04): up to 135 s, median 13 s; Sage is switched back on under *Manage ComfyUI → Startup options*, not "ComfyUI backend → Performance". | fixed |
+| 16 | `client/README.md` | The file layout predated the composers, the viewers, the layer composer, the access gate and most utils. | fixed |
+| 17 | `docs/roadmap.md` | Node 26 and the Discovery release still "next" (both done); the MCP server missing. | fixed |
+| 18 | ★ `tools/maintenance/wipe_for_clone.cjs` (code) and `docs/cloning-the-drive.md` | The clone wipe kept only the files the LIBRARY report points at, so it would have deleted all 82 speciality results, and step 4 seeded only the showcase. The wipe now also keeps every speciality report's outputs (dry run: 305 files kept instead of 210), its reminder and step 4 name `seed_examples.cjs --speciality <key> --replace`. | fixed |
+| 19 | 4 cards' descriptions | *Cut out a named thing from a picture · WeVisOne-VL 2B*, *Enlarge a picture 2× or 4×, in seconds · Kandinsky ImageSR 2.0*, *Enlarge a video twice, in one pass · RelayVSR* and *Enlarge a small video four times, in one pass · RelayVSR* still ended with "Experimental." after the owner validated them (2026-11-23, 2026-12-08). Removed. A mechanical scan of the 110 metas (title, summary, model, description present; the timings a text states against its `runtime.json`) found nothing else: the twelve timing phrases it flagged were clip lengths, the AI improver's extra time and sizes measured by hand, each read in context. | fixed |
 
 ## Progress
 
@@ -70,3 +83,10 @@ the batch skill's `examples/` and the storyboard fixtures (content, not claims).
   kind made each kind fire before the run was believed; `check.test.cjs` keeps that (18 checks), and both run in
   `test:storyboard` and every night ([nightly-update.md](nightly-update.md), step 1). What it cannot see: whether a
   sentence about BEHAVIOUR is true. That is the reading pass, next: `CLAUDE.md` and `README.md`.
+- 2026-12-23: **the reading pass**, part 2. `CLAUDE.md` (How the machine runs, Key implementation patterns: each named file,
+  function, constant, route and number looked up), `README.md` (whole), `client/README.md`, `docs/batch-format.md`,
+  `docs/storyboard-format.md` (endpoints, run order, limits), `docs/roadmap.md`, `docs/cloning-the-drive.md`. Rows 7 to 18.
+  Most claims held (the crash-loop breaker's 5 exits in 15 min, the beacon's 5 s and Discovery's 30 s / 2 min, the media
+  kinds, the prompt box's 208/104 px, the layer picking's 12 px and 40 %, the upload limits, the retention times, the env
+  vars stripped before ComfyUI starts, ...). Still to read: `docs/` (forks, nightly-update, machine-memory), `tools/`
+  READMEs and the maintenance notes, the batch skill, then the cards.

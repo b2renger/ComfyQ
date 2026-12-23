@@ -4,6 +4,34 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 c: Doc audit, part 2: the reading pass (CLAUDE.md, README, docs/, tools/), the clone wipe, four card texts
+
+**Owner:** "continue the documentation audit." Record: [docs/doc-audit-2026-12.md](docs/doc-audit-2026-12.md), findings 7 to 19.
+
+Read claim by claim against the code: CLAUDE.md (How the machine runs, Key implementation patterns: each file, function, constant, route and number looked up), README.md (whole), client/README.md, docs/batch-format.md, docs/storyboard-format.md, docs/roadmap.md, docs/cloning-the-drive.md, tools/test-suite/README.md, tools/maintenance/README.md, the batch skill's README (its example table re-run: the three storyboards give the same states, shots, model loads and estimates), the converters' READMEs, docs/forks.md (pins match the install). Most claims held.
+
+**Fixed in the docs:** CLAUDE.md's `lora` pattern still named `realtimeBus._buildParameterMap` (moved to `parameterMap.js` by the MCP work the day before, which did not update the doc), a `D:\_assets` drive letter, the prompt-guide count (85 of 110); README's three library sizes (104, 80, 109: now one number, checked every night by doc-check, which a planted 111 made fail), the suite's duration and keepRuntime count, Node 24 given as the master's (26 since 2026-11-12), the calibration-asset count; batch-format's yes/no words and the `composite` options; storyboard-format's model-load figures and a menu renamed since; client/README's file layout; the roadmap (Node 26 and the Discovery release done, the MCP added); the maintenance README's install table (0.49.3, 54 packs) and a note that the Qwen ControlNet pack fix serves no card since 2026-12-19.
+
+★ **A code defect, fixed (`tools/maintenance/wipe_for_clone.cjs`):** the clone wipe kept only the files the LIBRARY report points at, so it would have deleted all 82 speciality results, and the cloning checklist re-seeded only the showcase. It now keeps every speciality report's outputs too (`--dry`: 305 files kept instead of 210), its reminder and step 4 of docs/cloning-the-drive.md name `seed_examples.cjs --speciality <key> --replace` for the six fields.
+
+**Cards:** a scan of the 110 metas (fields present; every "about N s/min" against runtime.json, each hit read in context: clip lengths, the improver's extra time, sizes measured by hand) found one thing: *Cut out a named thing from a picture · WeVisOne-VL 2B*, *Enlarge a picture 2× or 4×, in seconds · Kandinsky ImageSR 2.0* and the two RelayVSR cards still ended their description with "Experimental." after the owner validated them; removed.
+
+Still to read: docs/nightly-update.md and the machine-memory notes in detail, the batch skill's SKILL.md and references, each card's description against its graph.
+
+## 2026-12-23 b: A blind review of the MCP server: 15 findings, fixed
+
+**Owner:** "Blind review the mcp." One reviewer (a subagent) was given the code, the contract and what to look for, not the author's conclusions; it worked read-only and probed with scripts of its own. It found 15 things; each was checked against the code before fixing, and each fix has a check that FAILED on the code before it (run against the old files to see it).
+
+- ★ **`comfyq_cancel` took the reserved names:** "storyboard" cancelled any batch's or storyboard's job (owners are public: the beacon, `comfyq_job`). Refused now, as at booking.
+- ★ **The prompt went into a switched-off field:** the main prompt was the first prompt-like textarea, so *Turn a rough 3D render photoreal · LTX 2.3 3DReal* got the words in its AI-enhanced field, off by default, and ran its sample prompt; *Remove the background · RMBG 3.0* was refused for lacking a prompt the card treats as optional. The field is now chosen among those the booked values switch on (as the storyboard planner already did), and one whose default is empty is optional.
+- **Impostors (peers.js):** a datagram from a new address replaced a checked machine's record; an id is not a secret. Now a checked machine still heard never moves (a second claimant puts it in conflict, no call goes to it for 2 min); two machines sharing a short id are not called; a datagram no longer sets a checked machine's mode or lock (the check is repeated every 30 s); at most 64 machines, 4 checks at once, one per address per 30 s (5,000 forged datagrams had made 5,000 records and 5,000 requests); with federation off, nothing listens or is listed.
+- **The door (router.js):** the key is checked before the 64 MB body is parsed; a proven key is remembered (bcrypt cost about 40 ms per request, blocking); 10 wrong keys in a minute from one address get 429 for a minute; a cross-site `Origin` gets 403.
+- **Inputs:** a picture is held to the box the booking form fits it into (1920×1080 either way, or the card's `maxInputEdge`), a text value to 50,000 characters; a chained result is copied file to file (150 MB cap) and found where `/images` finds it (extra lanes' temp folders included, inside the roots only).
+- **Smaller:** waits stop when the caller hangs up; a forwarded wait is cut to 45 s so the answer fits in the caller's 60 s, and a timed-out forwarded booking says the job may exist; forwarded answers capped at 80 MB; the guide gives a prompt's `format`; a malformed peer card no longer breaks the filtered list; `/mcp/` and `/MCP` skip the 20 MB parser; the wrong-kind message ("is a audio") reads "is a sound"; a running job no lane runs is refused with the student page's words; docs/mcp.md and the plan say what the code does.
+- Not changed: on *Wan 2.2 4 key frames* only the first motion text takes the person's words; the others are settings with their defaults, as the guide lists.
+
+Built in a worktree (`J:\ComfyQ-mcpfix`, branch `mcp-fixes`) while the pack regression ran, merged once nothing used ComfyQ. mcp.test.js 79 checks (was 67), peers.test.js 38 (was 25).
+
 ## 2026-12-23: Nightly run 6: nothing new
 
 Run of [docs/nightly-update.md](docs/nightly-update.md), started by the session cron job at 02:37. Steps 0, 1 and 7 only.

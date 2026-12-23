@@ -46,7 +46,7 @@ card's rows, and an error when it is filled. Settings the row leaves empty take 
 card's default, as on the booking form, and the job records the value it ran with.
 
 **Values.** Numbers must sit inside the card's range, and `1,5` reads as 1.5. Yes or no:
-`yes`, `no`, `true`, `false`, `1`, `0`, `oui`, `non`, `x`. A choice can be written
+`yes`, `no`, `true`, `false`, `1`, `0`, `on`, `off`, `oui`, `non`, `x` (yes). A choice can be written
 without its exact case or punctuation (`1:1 (square)`). A camera setting is JSON.
 
 **A long prompt** can come from a text file in the assets folder: `text:scene-3.txt`.
@@ -78,7 +78,7 @@ file:original.mp4 | trim(3, 2) | vscale(0.375) | encode(35)
 On a picture: `scale(f)`, `crop(x0, y0, x1, y1)` (fractions of the picture), `flip`,
 `blur(r)`, `jpeg(quality)`, `noise(sigma, seed)`, `transparent(rect|ellipse, x0, y0, x1, y1)`
 (a hole, for a mask), `circle(x0, y0, x1, y1, #colour, width)`,
-`composite(file:overlay, x0, y0, x1, y1)`. On a video: `frame(i)` first, which makes a picture,
+`composite(file:overlay, x0, y0, x1, y1, key, feather)` (the overlay's near-white pixels, every channel at or above `key`, default 242, are see-through, their edge softened by `feather` pixels, default 1). On a video: `frame(i)` first, which makes a picture,
 or `trim(start, duration)`, `vscale(f)`, `vblur(r)`, `mute`, `encode(crf)`. What the steps make
 must be what the input takes. The work is done by
 [tools/test-suite/derive_input.py](../tools/test-suite/derive_input.py), with ComfyUI's python, when
@@ -91,8 +91,8 @@ A row may use a row written below it.
 
 A job always runs after the jobs whose results it uses. Within that, the batch is
 **ordered to load models as few times as possible**, because every change of card
-unloads every model and loads the next card's: 1 to 135 s on the 5090, a median of
-12 s, measured by each card's calibration. A card that runs with other speed-up flags
+unloads every model and loads the next card's: up to 135 s on the 5090, a median of
+13 s (2026-12-23), measured by each card's calibration. A card that runs with other speed-up flags
 (one that switches off Sage attention or fp16 accumulation) also restarts ComfyUI,
 counted as about a minute. So the jobs of one card run together wherever their
 inputs allow, cards with the same flags run next to each other, and a batch queued

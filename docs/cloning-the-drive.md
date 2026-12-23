@@ -6,7 +6,7 @@ machine: a term's worth of student pictures, 2 000 per-job ingredient snapshots,
 a quarantine batch full of models you meant to delete, and a marker that makes
 the clone boot straight into serving a workflow nobody chose.
 
-This is the checklist. It takes about three hours, nearly all of it the test
+This is the checklist. It takes five to six hours, nearly all of it the test
 suite in step 1.
 
 ---
@@ -14,8 +14,9 @@ suite in step 1.
 ## 1. Verify the library still runs
 
 **Admin → Maintenance → Run the whole library → Run the test suite**, in admin
-mode (press *Stop serving* first if the machine is serving). About 2½–3 hours
-for 80 bundles on an RTX 5090; the last two runs took 2 h 31 min and 2 h 46 min.
+mode (press *Stop serving* first if the machine is serving). About 5 hours of
+generation on an RTX 5090: the last full run (2026-12-11, 140 runs) took 5 h 2 min,
+finished in three parts after the GPU was lost twice; the suite has 156 runs since.
 From a terminal, the same run is `node tools/test-suite/run-suite.cjs library`.
 
 Press **Run the test suite**, not **Run every workflow**. Both run every bundle
@@ -92,7 +93,7 @@ Roughly 5 GB on a drive that has run a few sessions. It clears:
 |---|---|
 | the job history (`comfyq.sqlite`) | students' names, prompts and results |
 | everything in `ComfyUI/output`… | past sessions, and the stale output of every earlier sweep |
-| …**except** what the report points at | those become the step-4 examples |
+| …**except** what the reports point at | the library's report and each speciality's (`server/data/specialities/<key>/`): those become the step-4 examples |
 | ComfyQ's uploads and storyboard frames in `ComfyUI/input` | `comfyq_session__*`, `comfyq__*` and `comfyq_chain__*` (a storyboard's chained frames, copied from students' results) |
 | `clipspace/` | ComfyUI's mask-editor scratch |
 | ComfyUI's `temp/` | preview scratch, which ComfyUI also empties at every start |
@@ -130,6 +131,20 @@ node tools/maintenance/seed_examples.cjs --replace
 `--replace` first removes any earlier example of each workflow, so the step can
 be repeated without leaving two examples per workflow. It removes only the
 `examples` jobs, never anyone else's.
+
+Then the examples by speciality, one command per field (the wipe kept their
+results; `--replace` above never touches them):
+
+```
+node tools/maintenance/seed_examples.cjs --speciality scenography --replace
+node tools/maintenance/seed_examples.cjs --speciality interior --replace
+node tools/maintenance/seed_examples.cjs --speciality industrial --replace
+node tools/maintenance/seed_examples.cjs --speciality transportation --replace
+node tools/maintenance/seed_examples.cjs --speciality uxui --replace
+node tools/maintenance/seed_examples.cjs --speciality graphic-motion --replace
+```
+
+(each with `--dry` first, to look).
 
 The test suite has just run every workflow once and kept what each produced,
 but it runs through the calibrator rather than the queue, so none of it is a job
@@ -210,7 +225,7 @@ also in `Readme.txt` at the root of the drive):
 
 1. **Windows 10 or 11 and a supported NVIDIA card** — see *Hardware floor* in
    [tools/maintenance/README.md](../tools/maintenance/README.md).
-2. **Node.js 24 and Git for Windows installed.**
+2. **Node.js 26 LTS and Git for Windows installed.**
 3. **`git config --global --add safe.directory "*"`**, run once before the
    first `git pull` or the admin panel's update check. It is a setting of the
    Windows user, not of the drive.

@@ -351,8 +351,8 @@ and their outputs are kept unless you pass `?keepCompleted=0`.
 
 A storyboard names a handful of workflows and uses each many times. Taken in
 document order those alternate shot by shot — `edit · title card · edit · title
-card` — and **every switch is a cold model load**: roughly 5 to 55 s per
-workflow on this rig (calibration of 2026-11-04, longer when the files are read
+card` — and **every switch is a cold model load**: up to 135 s per
+workflow on this rig, a median of 13 s (the cards' calibrations as of 2026-12-23, longer when the files are read
 from disk for the first time), for a job that may itself take twenty seconds.
 
 So within each phase the shots are ordered to keep one model resident for as
@@ -417,10 +417,10 @@ Run the checks with `npm run test:storyboard` (no ComfyUI needed).
   that uses it. The first such failure disables the flag for good, restarts
   ComfyUI without it, and **retries the shot** — the batch continues, and the
   shots waiting on it are never collapsed. Re-enable it under
-  **Admin → ComfyUI backend → Performance** if you want it back. ComfyQ cannot
+  **Manage ComfyUI → Startup options** if you want it back. ComfyQ cannot
   do this for an *external* ComfyUI it did not launch; there it just reports the
   cause.
-* **A batch still pays one cold model load per workflow** (roughly 5-55 s each
+* **A batch still pays one cold model load per workflow** (up to 135 s, a median of 13 s,
   on this rig, more on a first load from disk, on top of the sampling
   estimate). The card shows the count before
   you commit. That is the floor: the shots cannot be reordered further without
