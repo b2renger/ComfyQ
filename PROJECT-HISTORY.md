@@ -4,6 +4,25 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 e: Two cards on SYSTMS-Pose 0.2.0's new nodes: a living portrait and a talking portrait
+
+**Owner:** "build cards for the new SYSTMS-Pose nodes".
+
+**The nodes** (read in the pack: README, `engine_*.py`, examples 07 to 12): *Voice Lipsync* (13 mouth shapes from a voice), *Ambient Face Life* (blinks, glances, brows, lips, breathing, head drift; 12 moods), *Camera Motion* (a virtual camera: 13 presets, the `beat_*` ones need a music driver), *Lipsync LLM Brief* (only feeds Google Gemini, a paid API node: no card). ★ Voice Lipsync's default engine (`wav2vec2_ipa_onnx`) downloads a 318 MB model with `hf_hub_download` and no folder, so into the user's Hugging Face cache on C:, off the drive: not portable, not used. Its `acoustic_formant` engine downloads nothing (formants, noise and loudness); the cards use it. A fork that reads the ONNX model from `models/` would allow the better engine, if the owner wants it.
+
+**Built** from *Make a portrait pull a face · LTX 2.5 + SYSTMS-Pose*'s graph (LTX 2.5 distilled int8, two passes, union-control IC-LoRA, Sapiens2 face guide), its expression node replaced:
+- **`video_ltx2_5_systms_living_portrait`**, *Bring a still portrait to life*: Ambient Face Life (mood, liveliness, its own seed, random per job) → optional Camera Motion (seven non-beat presets, how much it moves) → the guide. "Move the camera" is one checkbox that switches both the pose drawn and the camera's words in the prompt (`ComfySwitchNode` ×2): with the camera at intensity 0 the preset's hint would still describe a moving camera. Default 5 s.
+- **`video_ltx2_5_systms_talking_portrait`**, *Make a portrait speak a recording*: the voice cut to the length (`TrimAudioDuration`, "Start the recording at") → Voice Lipsync (style, mouth amount) → Ambient Face Life (`respect_existing_mouth` on) → optional camera → the guide. The voice is given to LTX the way ComfyUI's own speech-to-video template does (`LTXVAudioVAEEncode` → `SetLatentNoiseMask` with a zero `SolidMask`, first pass; the second pass takes the first pass's audio), and the saved video carries the ORIGINAL recording, not the re-decoded one. Default 6 s.
+- The meta lists the on-node previews of the three new nodes in `hiddenOutputNodes`; templates by `api-to-ui` (round trip identical); `optionLabels` must be an array (an object failed the schema).
+- Test voice: no speech card exists and the only speech asset may be a real person's, so two sentences were made with Windows speech synthesis (voice Zira): `suite-inputs/speech_zira_en_short.wav` (5.9 s with its trailing silence) and `speech_zira_en.wav` (9.8 s).
+
+**Runs** (four library rows, 4/4 clean; VRAM peak 29.3 and 29.0 GB; warm 62 s / 77 s, cold 125 s / 103 s, runtime.json written by the default rows):
+- Living, calm, still camera: eyes move, the head turns a little, a faint smile at the end; the painting keeps its cracks and light. Living @nervous-handheld: knitted brows, wide eyes, a long blink, parted lips, the framing drifting. Their soundtracks are almost silent (−52 and −60 dBFS average, no clipping): measured, not listened to.
+- Talking, default: the soundtrack IS the recording (same length and rate, samples within the AAC's 5.8 %); a strip of mouth crops every 0.25 s against the voice's loudness: the mouth opens on each phrase, closes in the two pauses, rounds on "long ago", and smiles once the voice stops; one loud syllable just after 3 s passes closed. @long-voice (10 s, floating camera): speaks to the end, the framing drifts.
+- Captions written after looking, in the library suite (4 rows, 4 new columns appended to the header, every older row reads back the same).
+
+Not tried: a recording much shorter than the length (the test sentence nearly filled it), the "Preview the face guide" button on these cards, a real voice. No example seeded (the owner's call).
+
 ## 2026-12-23 d: Node packs updated; a before/after regression on every card that uses them; two fixes
 
 **Owner:** "Update packs." then "Regression tests for the packs".
