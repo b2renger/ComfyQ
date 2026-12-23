@@ -4,6 +4,16 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 f: Our SYSTMS-Pose fork: Voice Lipsync's Wav2Vec2 model on the drive; the talking card uses it
+
+**Owner:** "build the fork" (after "the Wav2Vec2 engine downloads into the user's Hugging Face cache, off the drive").
+
+**The fork:** [b2renger/ComfyUI-SYSTMS-Pose](https://github.com/b2renger/ComfyUI-SYSTMS-Pose) (MIT, created with `gh repo fork`), commit **a88ec1d** on upstream's f64d711, pushed. One function in `engine_lipsync.py`, `_onnx_model_files`: the model (`onnx/model_int8.onnx` 318 MB, `vocab.json`; Apache-2.0, checked on Hugging Face for the ONNX conversion and Meta's original) is read from `models/wav2vec2/wav2vec2-lv-60-espeak-cv-ft-ONNX/` (an `extra_model_paths.yaml` `wav2vec2` entry first) and downloaded there with `local_dir` if missing; outside ComfyUI nothing changes. README: "Why this fork" (the change, why, when to drop it). The local pack: `origin` = the fork, `upstream` = systms-ai, on `main`. The pack's own tests: 29 pass.
+
+**Checked:** the model downloaded into `models/` by the fork's call (`.cache/huggingface` metadata stays inside that folder); ComfyUI restarted; the talking card's two rows on `engine: wav2vec2_ipa_onnx`: 2/2 clean (warm 77 s, VRAM 29.5 GB, as on the formant engine), and **nothing in `~/.cache/huggingface`** before or after. The same mouth strip as 2026-12-23 e, formant above Wav2Vec2 below, same seed: Wav2Vec2 opens the mouth less, as speech does, and rests it closed once the voice stops (the formant engine held a stretched smile through the silence); both miss the same loud syllable just after 3 s. Looked at the 10 s run too: speaks to the end, a smile and a blink between two phrases.
+
+**The card:** Wav2Vec2 is the default; a new select "Mouth shapes from" keeps the formant engine (wider, for singing or noises); the model folder declared in `requirements.models` (`auto`, its source and licence); text, template (regenerated, round trip identical) and both captions rewritten after looking. Watched every night (`fork-watch.json`): upstream's `engine_lipsync.py` gaining `local_dir`, `folder_paths.models_dir` or `get_folder_paths` (the pattern fires on our fork, not on upstream; `fork_watch.test.cjs` 7 passed; tonight's state: quiet). docs/forks.md, CLAUDE.md and the six SYSTMS cards' provenance notes name the fork.
+
 ## 2026-12-23 e: Two cards on SYSTMS-Pose 0.2.0's new nodes: a living portrait and a talking portrait
 
 **Owner:** "build cards for the new SYSTMS-Pose nodes".

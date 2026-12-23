@@ -240,6 +240,48 @@
           ]
         }
       ]
+    },
+    {
+      "name": "ComfyUI-SYSTMS-Pose",
+      "kind": "fork",
+      "dir": "custom_nodes/ComfyUI-SYSTMS-Pose",
+      "fork": "https://github.com/b2renger/ComfyUI-SYSTMS-Pose",
+      "upstream": "https://github.com/systms-ai/ComfyUI-SYSTMS-Pose",
+      "upstreamRef": "upstream/main",
+      "pinned": "a88ec1d",
+      "forkedAt": "f64d711",
+      "cards": [
+        "video_ltx2_5_systms_talking_portrait",
+        "video_ltx2_5_systms_living_portrait",
+        "video_ltx2_5_systms_face_expressions",
+        "video_ltx2_5_systms_face_from_actor",
+        "video_ltx2_5_systms_face_keyframes",
+        "video_ltx2_5_systms_face_morph"
+      ],
+      "upstreamControl": {
+        "pattern": "def _load_onnx_phoneme_model",
+        "paths": [
+          "engine_lipsync.py"
+        ]
+      },
+      "changes": [
+        {
+          "what": "Voice Lipsync reads its Wav2Vec2 model (onnx/model_int8.onnx, vocab.json) from models/wav2vec2/wav2vec2-lv-60-espeak-cv-ft-ONNX/ and downloads it there when missing",
+          "why": "upstream calls hf_hub_download with no folder, so the 318 MB model goes to the user's Hugging Face cache (%USERPROFILE%\\.cache\\huggingface): off the drive, downloaded again on every machine, invisible to the model audit",
+          "dropWhen": "upstream reads the model from ComfyUI's models folder or downloads it there",
+          "signals": [
+            {
+              "where": "upstream",
+              "pattern": "local_dir|folder_paths\\.models_dir|get_folder_paths",
+              "paths": [
+                "engine_lipsync.py"
+              ],
+              "means": "upstream reads or downloads the Wav2Vec2 model in ComfyUI's models folder: test it without our fork",
+              "example": "    model_path = hf_hub_download(ONNX_REPO_ID, ONNX_MODEL_FILE, local_dir=target)"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

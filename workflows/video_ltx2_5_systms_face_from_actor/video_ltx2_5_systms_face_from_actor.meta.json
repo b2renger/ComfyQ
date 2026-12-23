@@ -92,7 +92,7 @@
       {
         "type": "other",
         "file": "sapiens2_1b_pose.safetensors",
-        "note": "Meta Sapiens2 1B pose (308 keypoints; 6.08 GB, sha256 2dab7014...af969f, checked 2026-12-08). Goes in models/sapiens2. Read by the node pack github.com/kijai/ComfyUI-Sapiens2 (pinned at 5090003); the face cards also need github.com/systms-ai/ComfyUI-SYSTMS-Pose (pinned at f64d711), and the keyframe card github.com/b2renger/ComfyUI-Face-Keyframes (pinned at 2c39b0e). Sapiens2 licence: no surveillance, no biometric identification, no impersonation or deepfakes.",
+        "note": "Meta Sapiens2 1B pose (308 keypoints; 6.08 GB, sha256 2dab7014...af969f, checked 2026-12-08). Goes in models/sapiens2. Read by the node pack github.com/kijai/ComfyUI-Sapiens2 (pinned at 5090003); the face cards also need github.com/systms-ai/ComfyUI-SYSTMS-Pose through our fork github.com/b2renger/ComfyUI-SYSTMS-Pose (pinned at a88ec1d), and the keyframe card github.com/b2renger/ComfyUI-Face-Keyframes (pinned at 2c39b0e). Sapiens2 licence: no surveillance, no biometric identification, no impersonation or deepfakes.",
         "url": "https://huggingface.co/facebook/sapiens2-pose-1b/resolve/main/sapiens2_1b_pose.safetensors",
         "source": "https://huggingface.co/facebook/sapiens2-pose-1b"
       }

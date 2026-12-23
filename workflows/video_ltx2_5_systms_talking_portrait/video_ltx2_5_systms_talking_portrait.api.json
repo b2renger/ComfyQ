@@ -1195,7 +1195,7 @@
       "mouth_exaggeration": 0.95,
       "lead_frames": 1,
       "audio_offset_sec": 0,
-      "engine": "acoustic_formant",
+      "engine": "wav2vec2_ipa_onnx",
       "coarticulation": 0.1,
       "plosive_lock": 1,
       "step_frames": 1,
