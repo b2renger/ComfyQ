@@ -1,3 +1,4 @@
+const fs = require('fs');
 const sm = require('../queue/jobStateMachine');
 const oc = require('./outputCollector');
 const { humanizeFailure, isSageIncompatibility } = require('./errorMessages');
@@ -10,6 +11,8 @@ const FAST_POLL_MS = 1000;        // first 60s
 const PROMPT_LOST_AFTER_MS = 60_000;
 const QUEUE_CHECK_MS = 30_000;
 const HISTORY_RETRY_MS = 2000;
+// How long a delete waits for an interrupted prompt to leave ComfyUI (cutJob).
+const CUT_WAIT_MS = 30_000;
 const SLOW_POLL_MS = 5000;        // after 60s
 const FAST_POLL_WINDOW_MS = 60000;
 
@@ -573,6 +576,46 @@ class JobExecutor {
             return (await this.worker.cancel(jobId)) !== false;
         }
         return false;
+    }
+
+    /**
+     * Cut a job that is being deleted: stop it, wait until ComfyUI has let go of
+     * its prompt, and return the files that prompt wrote, so the delete removes
+     * them too. ★ An interrupt lands between steps: the node in progress (a
+     * decode, a video encode) finishes first and may still save a file, which a
+     * delete that did not wait left on disk (owner, 2026-12-23: "it would be
+     * better if we could just cut the job"). Only files written since the job
+     * started are returned, so another job's file can never be among them.
+     * Returns { stopped, outputs }.
+     */
+    async cutJob(jobId, { waitMs = CUT_WAIT_MS, pollMs = 500 } = {}) {
+        const st = this.worker.getStatus?.() || {};
+        const promptId = (st.currentJobId === jobId ? st.currentPromptId : null) || this.queue.get(jobId)?.promptId || null;
+        const startedAt = (this._currentJobId === jobId ? this._jobStartedAt : null) || this.queue.get(jobId)?.startedAt || null;
+        const stopped = await this.cancelJob(jobId);
+        if (!promptId || typeof this.worker.rest?.getQueue !== 'function') return { stopped, outputs: [] };
+        const deadline = Date.now() + waitMs;
+        for (;;) {
+            let q;
+            try { q = await this.worker.rest.getQueue(); } catch { break; }
+            const ids = [...(q?.queue_running || []), ...(q?.queue_pending || [])].map(e => (Array.isArray(e) ? e[1] : null));
+            if (!ids.includes(promptId) || Date.now() >= deadline) break;
+            await new Promise(r => setTimeout(r, pollMs));
+        }
+        let outputs = [];
+        try {
+            const history = await this.worker.rest.getHistory(promptId);
+            const entry = history?.[promptId];
+            const since = startedAt ? startedAt - 2000 : null;
+            if (entry) {
+                outputs = oc.collectFromHistory(entry, this.comfyConfig, { since })
+                    .filter(o => o.text == null && (() => {
+                        const abs = oc.findOutputFile(o, this.comfyConfig);
+                        try { return !!abs && since != null && fs.statSync(abs).mtimeMs >= since; } catch { return false; }
+                    })());
+            }
+        } catch { /* nothing more to find */ }
+        return { stopped, outputs };
     }
 
     /**

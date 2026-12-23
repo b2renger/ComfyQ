@@ -23,6 +23,12 @@ const RESERVED_NAME_MESSAGE = '“examples” and “storyboard” are reserved 
 // Returns the inserted job; throws an Error whose message is for the person.
 const MAX_AHEAD_MS = 24 * 60 * 60 * 1000;
 
+// ★ A batch runs alone (owner, 2026-12-23): while one has work to do, no booking
+// is taken (student page, MCP), and Discovery and the MCP machine list hide the
+// machine (statusSnapshot's batchRunning). The student page shows this text.
+const BATCH_MESSAGE = 'This machine is running a batch of jobs for the teacher: bookings reopen when it ends.';
+const bookingsClosedReason = (queue) => (queue?.hasOpenBatch?.() ? BATCH_MESSAGE : null);
+
 function bookJob(deps, request) {
     const { registry, queue, lanes, configManager } = deps;
     const { scheduledTime, prompt, params = {}, workflowId, createdBy } = request || {};
@@ -31,6 +37,8 @@ function bookJob(deps, request) {
     // Mid-switch no lane is there to take a booking, and the check
     // below sees an empty list and would let anything through.
     if (lanes?.switching) throw new Error('Switching models, try again in a moment.');
+    const closed = bookingsClosedReason(queue);
+    if (closed) throw new Error(closed);
     const cfg = configManager.load().config;
     const wfId = workflowId || cfg.workflows.activeWorkflowId;
     if (!wfId) throw new Error('No active workflow configured');
@@ -92,4 +100,4 @@ function bookJob(deps, request) {
     });
 }
 
-module.exports = { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE };
+module.exports = { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason, BATCH_MESSAGE };

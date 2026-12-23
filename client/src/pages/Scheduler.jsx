@@ -551,6 +551,13 @@ const SchedulerPage = () => {
                             once, each in its own lane with its own queue — so list them
                             all, not just the first, or the others are invisible until
                             the booking form is opened. */}
+                        {/* A batch runs alone: the server takes no booking until it
+                            ends (server/queue/booking.js), and says why. */}
+                        {state.bookings_closed && (
+                            <div role="status" className="mt-2 max-w-2xl rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
+                                {state.bookings_closed}
+                            </div>
+                        )}
                         {servedModels.map((wf, i) => (
                             <WorkflowInfoCard key={wf.id || i} wf={wf} className="mt-2 max-w-2xl"
                                 example={exampleFor(wf.id)} onOpenExample={setLightboxJob}
@@ -565,6 +572,8 @@ const SchedulerPage = () => {
                             // No slot → ASAP (null). Double-clicking the timeline
                             // still books an explicit slot.
                             onClick={openBooking}
+                            disabled={!!state.bookings_closed}
+                            title={state.bookings_closed || undefined}
                             className="shadow-lg shadow-primary/20"
                         >
                             Schedule a job

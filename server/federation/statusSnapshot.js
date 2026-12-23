@@ -187,6 +187,10 @@ function jobsState({ runtime, registry }) {
     return { running, runningAll, scheduled };
 }
 
+function batchRunning({ runtime }) {
+    try { return !!runtime?.queue?.hasOpenBatch?.(); } catch { return false; }
+}
+
 function buildSnapshot({ configManager, registry, runtime, sysInfo }) {
     const config = configManager.load().config;
     const fed = config.federation || {};
@@ -219,6 +223,9 @@ function buildSnapshot({ configManager, registry, runtime, sysInfo }) {
         // — a fleet monitor can show a lock instead of an open "Schedule a job".
         accessLocked: !!config.auth?.accessPasswordHash,
         jobs: jobsState({ runtime, registry }),
+        // A batch has work to do: bookings are closed and Discovery hides the
+        // machine (owner, 2026-12-23). Older Discovery builds ignore it.
+        batchRunning: batchRunning({ runtime }),
         federation: { enabled: fed.enabled !== false, intervalSec: fed.intervalSec || 5 },
         // This machine answers MCP at /mcp (server/mcp): another ComfyQ forwards
         // a booking to it only when this is true. An older build never says it.

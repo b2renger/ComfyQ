@@ -626,8 +626,12 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
                     // went on to the end and wrote its files after the cleanup
                     // below. Same rule as RealtimeBus._executorFor.
                     const ex = runtime?.lanes?.get?.(job.workflowId)?.executor || c.executor;
-                    if (ex) await ex.cancelJob(job.id);
-                    else { try { c.queue.transitionStatus(job.id, sm.STATES.CANCELLED); } catch { /* terminal */ } }
+                    // cutJob also waits until ComfyUI lets go of the prompt, and
+                    // names what it wrote, so the cleanup below removes it too.
+                    if (ex) {
+                        const cut = await ex.cutJob(job.id);
+                        if (cut?.outputs?.length) job.outputs = [...(job.outputs || []), ...cut.outputs];
+                    } else { try { c.queue.transitionStatus(job.id, sm.STATES.CANCELLED); } catch { /* terminal */ } }
                     cancelled++;
                 } else if (job.status === sm.STATES.SCHEDULED) {
                     try { c.queue.transitionStatus(job.id, sm.STATES.CANCELLED); cancelled++; } catch { /* raced to terminal */ }

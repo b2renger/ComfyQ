@@ -12,7 +12,7 @@ const HEARTBEAT_MS = 5000;
 
 // Who may book under which name, and the booking itself, live in
 // queue/booking.js: the MCP server books through the same function.
-const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE } = require('../queue/booking');
+const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason } = require('../queue/booking');
 // Progress arrives once per sampler step — or per tile / frame on some nodes —
 // and every tick used to push the whole job list to every client. Changes are
 // now merged into at most one broadcast per interval.
@@ -255,11 +255,16 @@ class RealtimeBus {
                                 'Cancel those first, or remove the whole batch.'
                         });
                     }
-                    if (sm.isInFlight(job.status) || job.status === sm.STATES.SCHEDULED) {
-                        // Try cancelling first if executing; otherwise just remove.
-                        if (sm.isInFlight(job.status)) this._executorFor(job).cancelJob(jobId);
-                        else this.queue.transitionStatus(jobId, sm.STATES.CANCELLED);
+                    if (sm.isInFlight(job.status)) {
+                        // Cut it first: stop it, wait until ComfyUI lets go of
+                        // its prompt, and delete what it wrote too (cutJob).
+                        Promise.resolve(this._executorFor(job).cutJob(jobId)).then(({ outputs = [] } = {}) => {
+                            this._deleteOutputFiles({ ...job, outputs: [...(job.outputs || []), ...outputs] });
+                            this.queue.delete(jobId);
+                        }).catch((e) => socket.emit('error', { message: e.message }));
+                        return;
                     }
+                    if (job.status === sm.STATES.SCHEDULED) this.queue.transitionStatus(jobId, sm.STATES.CANCELLED);
                     this._deleteOutputFiles(job);
                     this.queue.delete(jobId);
                 } catch (e) {
@@ -539,6 +544,9 @@ class RealtimeBus {
             connected_users: Array.from(this.connectedUsers.values()),
             // Page behaviour an admin sets for every tab (Manage server).
             settings: { parkIdleTabs: cfg.server?.park_idle_tabs === true },
+            // Why bookings are closed right now (a batch runs), or null: the
+            // page says so and greys out "Schedule a job" (booking.js refuses).
+            bookings_closed: bookingsClosedReason(this.queue),
             jobs,
             workflow: { parameter_map },
             workflow_info,

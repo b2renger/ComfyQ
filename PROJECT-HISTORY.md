@@ -4,6 +4,45 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-23 h: The owner's answers to area 1: a batch runs alone, deleting a running job cuts it; ten nights of consolidation
+
+**Owner**, answering the three questions of area 1 (docs/code-review-2026-12.md):
+
+1. "when batch runs, the machine should be not visible on discovery and no job can be sent from students when a batch is running."
+2. "Yes it is by design, it's a teacher feature: because a teacher can see everything." (Every job reaches every page; any upload can be fetched by name.)
+3. "ok we can wait, but it would be better if could just cut the job."
+
+And: "We are entering a holliday, so there will be no students using the machines. You can run at night every night for the next ten days to consolidate, blind review and test."
+
+**1, built.** While a batch has work to do (`queue.hasOpenBatch()`), the following holds:
+- `bookJob` refuses every booking with `BATCH_MESSAGE` ([booking.js](server/queue/booking.js)), so the student page and MCP are both closed.
+- The student page gets the message as `bookings_closed`, shows it in a banner and greys out *Schedule a job*.
+- The beacon and `/federation/self` say `batchRunning: true`.
+- Discovery hides the machine (`visiblePeers`, renderer.js) and counts it in its subtitle. This needs Discovery 2.1.2, which is not released yet: it is the owner's call.
+- The MCP machine list gives the machine no card and the status "running a batch". MCP's `usableEntry` names the batch before anything about the card.
+
+**3, built.** `JobExecutor.cutJob(jobId)` works in four steps:
+- It cancels the job: the prompt is deleted from ComfyUI's queue, then interrupted.
+- It waits until ComfyUI's `/queue` no longer holds the prompt (at most 30 s).
+- It reads the prompt's history.
+- It returns the files written since the job started; those are the only ones taken.
+
+The student page's Delete and `DELETE /storyboard/batches/:id` remove those files with the job. Before this change, the delete went ahead without waiting for the interrupt. A node in progress (a decode, an encode) finishes after an interrupt and may still save a file, and that file stayed on disk.
+
+**Tests.** `server/queue/batchAloneAndCut.test.js`: 18 checks, 14 of which fail on the code before; the other 4 are controls. The route test's fake executors gained `cutJob`. Full `test:storyboard` passes and the client builds.
+
+**Live on this machine.** A two-row table: *Make music or sound effects · Stable Audio 3 Medium*, then *Film a multi-shot scene from text · LTX 2.5*.
+- While it ran:
+  - the beacon said `batchRunning: true` at once;
+  - a connected page received the banner text;
+  - a socket booking was refused with it;
+  - the MCP list gave this machine no card.
+- The first MCP booking was told "Still missing: Layout video …" instead of the batch. That led to the `usableEntry` check above.
+- Removing the batch 35 s into the clip's render answered in 0.7 s. ComfyUI's queue was empty and nothing was left in `output/batch-alone-check/`.
+- Bookings reopened when the batch was gone.
+
+**Ten nights.** The holiday runs to about 2027-01-02, with no students. The consolidation (one area a night, blind review, fixes with failing-first checks, docs) runs as a session cron job after the nightly update.
+
 ## 2026-12-23 g: Consolidation begins; area 1 of the code review (the job lifecycle): 16 findings, 13 fixed
 
 **Owner:** "from now on we need to consolidate, do blind reviews of our code base, and then sync doc and code state." The plan, the method and every finding: [docs/code-review-2026-12.md](docs/code-review-2026-12.md) (12 areas, riskiest first; one blind reviewer per area, every finding checked in the code, each fix with a check that fails on the old code, then the docs). CLAUDE.md points at it; saved as a standing direction.

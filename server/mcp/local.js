@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sm = require('../queue/jobStateMachine');
-const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE } = require('../queue/booking');
+const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason } = require('../queue/booking');
 const { buildParameterMap } = require('../workflows/parameterMap');
 const { isAuthorizedForJob } = require('../auth/authGate');
 const { inspectUpload } = require('../routes/uploads');
@@ -169,12 +169,18 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             name: c.instance?.name || getSysInfo?.()?.name || '',
             mode: c.mode,
             locked: !!c.auth?.accessPasswordHash,
+            // Why no booking is taken now (a batch runs), or null.
+            closed: bookingsClosedReason(runtime.queue),
         };
     }
 
     function usableEntry(workflowId) {
         const lanes = runtime.lanes?.list?.() || [];
         if (!serving()) refuse(`${machine().name || 'This machine'} is not taking bookings right now (it is being set up).`);
+        // Before anything about the card, so the model learns the real reason
+        // (it was told "Still missing: …" during a batch, live check 2026-12-23).
+        const closed = machine().closed;
+        if (closed) refuse(closed);
         if (!lanes.some(l => l.workflowId === workflowId)) {
             refuse(`The card “${workflowId}” is not served on ${machine().name || 'this machine'} right now. List the cards again.`);
         }

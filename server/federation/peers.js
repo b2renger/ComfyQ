@@ -57,6 +57,7 @@ function readSnapshot(snap) {
         mode: snap.mode,
         locked: snap.accessLocked === true,
         mcp: snap.mcp === true,
+        batch: snap.batchRunning === true,
     };
 }
 
@@ -265,7 +266,7 @@ class PeerList {
                 : shorts.get(rec.short) > 1 ? 'another machine has the same short id' : null;
             out.push({
                 id: rec.id, short: rec.short, name: rec.name, url: `http://${rec.host}:${rec.port}`,
-                mode: rec.mode, locked: rec.locked, mcp: rec.mcp, stale: now - rec.lastSeen > STALE_MS,
+                mode: rec.mode, locked: rec.locked, mcp: rec.mcp, batch: rec.batch === true, stale: now - rec.lastSeen > STALE_MS,
                 source: rec.source, ...(conflict ? { conflict } : {}),
             });
         }

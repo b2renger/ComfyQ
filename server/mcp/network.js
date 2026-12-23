@@ -34,6 +34,7 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
         const me = self();
         const machine = { machine: me.short, name: me.name, here: true, ...(baseUrl ? { address: baseUrl } : {}) };
         if (me.mode !== 'student') return { machine: { ...machine, status: 'being set up: no bookings' }, cards: [] };
+        if (me.closed) return { machine: { ...machine, status: 'running a batch: no bookings until it ends' }, cards: [] };
         const cards = local.listCards().map(c => ({
             card: `${c.workflowId}@${me.short}`,
             machine: me.name,
@@ -54,6 +55,7 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
         if (p.stale) return 'not heard from lately';
         if (!p.mcp) return 'an older ComfyQ, without this MCP server';
         if (p.mode !== 'student') return 'being set up: no bookings';
+        if (p.batch) return 'running a batch: no bookings until it ends';
         if (p.locked) return 'locked by an access password: connect to it directly, with its password';
         return null;
     }

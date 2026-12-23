@@ -42,8 +42,9 @@ let openLanes = [];
 // Serving, with a second lane: the shape server/index.js shares by reference.
 const runtime = {
     queue,
-    executor: { cancelJob: async (id) => { mainCancels.push(id); return false; } },
-    lanes: { list: () => openLanes, get: (wf) => (wf === laneWorkflowId ? { executor: { cancelJob: async (id) => { laneCancels.push(id); return true; } } } : null) },
+    // cutJob: what a delete calls (it stops the job, then names what it wrote).
+    executor: { cutJob: async (id) => { mainCancels.push(id); return { stopped: false, outputs: [] }; } },
+    lanes: { list: () => openLanes, get: (wf) => (wf === laneWorkflowId ? { executor: { cutJob: async (id) => { laneCancels.push(id); return { stopped: true, outputs: [] }; } } } : null) },
 };
 
 const restarts = [];

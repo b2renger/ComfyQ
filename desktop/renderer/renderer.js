@@ -338,8 +338,15 @@ function cardHtml(p, selfIps, wf) {
         </div>`;
 }
 
+// A machine running a batch takes no booking: it is hidden until the batch
+// ends (owner, 2026-12-23). Older servers never send batchRunning.
+function visiblePeers(list) {
+    return (list || []).filter(p => p && p.batchRunning !== true);
+}
+
 function render(data) {
-    const peers = (data.peers || []).slice().sort((a, b) => {
+    const all = data.peers || [];
+    const peers = visiblePeers(all).sort((a, b) => {
         const d = ORDER[classify(a)] - ORDER[classify(b)];
         return d !== 0 ? d : String(a.name || '').localeCompare(String(b.name || ''));
     });
@@ -352,6 +359,8 @@ function render(data) {
         : servingCount
             ? `${servingCount} serving a workflow · ${peers.length - servingCount} idle`
             : 'Machines on your network · none serving a workflow';
+    const hidden = all.length - peers.length;
+    if (hidden) subtitleEl.textContent += ` · ${hidden} hidden while running a batch`;
 
     if (data.socketError) {
         bannerEl.textContent = `Network problem: ${data.socketError}`;

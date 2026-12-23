@@ -169,6 +169,12 @@ and description); an LLM writing a table has the same list in
 [batch-skill/reference/cards.md](../batch-skill/reference/cards.md). A batch waits behind jobs students have already booked, then runs one
 job at a time on the main lane. Close any extra lane first.
 
+★ A batch runs alone (owner, 2026-12-23). From the moment it is queued until its last job ends:
+- the machine takes no booking, from the student page or MCP. The page says why and greys out *Schedule a job*.
+- Discovery hides it, from 2.1.2 on, and so does the MCP machine list.
+
+Removing a batch cuts the job it is running, and deletes what that job wrote too.
+
 A picture from the assets folder goes through the same check as an upload (no HEIC, at
 most 2048×2048 and 30 MB), at preview, so a table that names a phone photo straight from
 the camera is refused there. Resize it first; resizing on the way in is not built.

@@ -43,7 +43,7 @@ result whose text is a sentence for the person (what is missing, what to change)
 
 | Tool | Arguments | Answer |
 |---|---|---|
-| `comfyq_list_cards` | `kind?` (a word matched against the kind and the title: "picture", "video", "sound", "3D"…) | `machines`: each with `machine`, `name`, `status` (serving, being set up, locked, older ComfyQ without MCP, did not answer…) and `address` for those that answer. `cards`: `card`, `machine`, `title`, `model`, `kind`, `does`, `give` (what to give, in order), `typical`, `queue`. |
+| `comfyq_list_cards` | `kind?` (a word matched against the kind and the title: "picture", "video", "sound", "3D"…) | `machines`: each with `machine`, `name`, `status` (serving, being set up, running a batch, locked, older ComfyQ without MCP, did not answer…) and `address` for those that answer. `cards`: `card`, `machine`, `title`, `model`, `kind`, `does`, `give` (what to give, in order), `typical`, `queue`. |
 | `comfyq_card_guide` | `card` | `title`, `model`, `kind`, `summary`, `typical`, `promptGuides` (label, url, tip), `askFor` (numbered: what to ask the person for, in order), `inputs` (each: `key`, `label`, `type`, and `file`/`required`/`fitInside` for a file, or `isThePrompt`, `default`, `choices`, `min`/`max`/`step`, `seed`, `onlyWhen`), `about` (the technical description). |
 | `comfyq_upload` | `card`, `filename` (with its extension), `data_base64` | `file` (an `upload:` reference), `kind`. The file lands on the card's machine. |
 | `comfyq_generate` | `card`, `name`, `prompt?`, `files?` {input key: reference}, `settings?` {input key: value}, `wait_seconds?` (default 45, at most 55) | The job's state (below). Booked in the next free place on that card's queue, after the jobs already waiting. |
@@ -108,7 +108,7 @@ ComfyQ never fetches a file from anywhere: the program that has the file sends i
 - A call for a card or a job on another machine is forwarded, as the same call, to that machine's `/mcp`, once. The
   wait it asks for is shortened to 45 s, so the answer comes back inside the caller's 60 s; a booking that times out
   on the way says the job may have been booked there all the same. An answer larger than 80 MB is not passed on.
-- Not booked through another machine: one being set up (admin mode), one locked by an access password (connect to it
+- Not booked through another machine: one being set up (admin mode), one running a batch (no booking anywhere until it ends), one locked by an access password (connect to it
   directly, with its key), an older ComfyQ without this server (its beacon has no `mcp: true`), one not heard from
   for 30 s, and one in **conflict**: a machine id is not a secret, so a machine that is checked and still heard never
   moves to another address; a second address claiming its id, or two machines whose ids start with the same 8
