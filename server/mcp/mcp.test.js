@@ -19,7 +19,7 @@ const { JobQueue } = require('../queue/jobQueue');
 const sm = require('../queue/jobStateMachine');
 const { createLocal } = require('./local');
 const { createNetwork } = require('./network');
-const { makeMcpRouter } = require('./router');
+const { makeMcpRouter, _resetAccessMemory } = require('./router');
 
 let fails = 0, passes = 0;
 const check = (name, cond, extra = '') => {
@@ -194,8 +194,9 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     check('a HEIC is refused with the student page\'s words', r.isError && /HEIC/.test(text(r)));
     r = await call(ca, 'comfyq_upload', { card: editCard, filename: 'notes.txt', data_base64: Buffer.from('hi').toString('base64') });
     check('a file that is not media is refused', r.isError && /not a picture, video, sound or 3D/.test(text(r)));
-    r = await call(ca, 'comfyq_generate', { card: editCard, name: 'Ana', prompt: 'x', files: { image_1: up.replace('.png', '.wav') }, wait_seconds: 0 });
-    check('a reference of the wrong kind for the input is refused', r.isError);
+    const wavUp = json(await call(ca, 'comfyq_upload', { card: editCard, filename: 'clip.wav', data_base64: Buffer.from('RIFF\x24\0\0\0WAVEfmt ').toString('base64') }))?.file;
+    r = await call(ca, 'comfyq_generate', { card: editCard, name: 'Ana', prompt: 'x', files: { image_1: wavUp }, wait_seconds: 0 });
+    check('a real sound given for a picture input is refused for its KIND', !!wavUp && r.isError && /needs a picture, and .* is a sound/.test(text(r)), text(r));
 
     console.log('\nbooking');
     r = await call(ca, 'comfyq_generate', { card: editCard, name: 'Ana', prompt: 'make it night', files: { image_1: up }, settings: { steps: 33.4, size: 'small', use_ref: 'no' }, wait_seconds: 0 });
@@ -313,6 +314,72 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     try { await connect(A, { authorization: 'Bearer nope' }); } catch (e) { wrong = e; }
     check('...but not a wrong one', !!wrong);
     A.config.auth.accessPasswordHash = '';
+
+    console.log('\nthe 2026-12-23 review');
+    // A job of a batch belongs to "storyboard": nobody may cancel it by that name.
+    const shot = A.queue.insert({ userId: 'storyboard', workflowId: 't2i_card', workflowVersion: 1, scheduledAt: Date.now() + 60_000, prompt: 'shot 1', paramValues: {}, createdBy: 'batch' });
+    r = await call(ca, 'comfyq_cancel', { job: `${shot.id}@${A.short}`, name: 'storyboard' });
+    check('a batch\'s job cannot be cancelled by giving its reserved name', r.isError && /batch/.test(text(r)) && A.queue.get(shot.id).status === 'scheduled', text(r));
+    if (A.queue.get(shot.id).status === 'scheduled') A.queue.transitionStatus(shot.id, sm.STATES.CANCELLED);
+
+    // A third machine, alone, with the cards the review named.
+    const pngOf = (w, h) => {        // a PNG header with those dimensions: all the checks read
+        const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+        const len = Buffer.alloc(4); len.writeUInt32BE(13);
+        return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), len, Buffer.from('IHDR'), ihdr, Buffer.alloc(4), Buffer.from('0000000049454e44ae426082', 'hex')]);
+    };
+    const C = makeMachine('Machine C', 'cccccccc-1111-2222-3333-444444444444', [
+        // RMBG 3.0's shape: an optional prompt with an empty default.
+        entry('cutout_card', 'Cut out', 'preprocessor', [
+            { key: 'image_1', nodeId: '1', field: 'image', type: 'image', label: 'Picture', order: 0, required: true },
+            { key: 'ai_hint', nodeId: '2', field: 'switch', type: 'checkbox', label: 'Let the AI write it', default: true, order: 1 },
+            { key: 'hint_text', nodeId: '3', field: 'value', type: 'textarea', label: 'What it is made of (optional)', default: '', format: 'plain-hint', disabledWhen: { param: 'ai_hint', equals: false }, order: 2 },
+        ]),
+        // LTX 2.3 3DReal's shape: an AI-enhanced prompt and an as-is one behind a toggle.
+        entry('real_card', 'Make it real', 'video-edit', [
+            { key: 'enhance', nodeId: '1', field: 'value', type: 'checkbox', label: 'Enhance with AI', default: false, order: 0 },
+            { key: 'textgen_prompt_9', nodeId: '2', field: 'prompt', type: 'textarea', label: 'Prompt (AI-enhanced)', default: 'sample A', disabledWhen: { param: 'enhance', equals: false }, order: 1 },
+            { key: 'switch_on_false_8', nodeId: '3', field: 'on_false', type: 'textarea', label: 'Prompt (as is)', default: 'sample B', disabledWhen: { param: 'enhance', equals: true }, order: 2 },
+        ]),
+    ]);
+    await listen(C);
+    const cc = await connect(C);
+    r = await call(cc, 'comfyq_generate', { card: `real_card@${C.short}`, name: 'Ana', prompt: 'a ship at dusk', wait_seconds: 0 });
+    let pc = C.queue.get(json(r)?.job?.split('@')[0])?.paramValues || {};
+    check('the words go to the prompt field that is switched ON (the as-is one, by default)', pc.switch_on_false_8 === 'a ship at dusk' && pc.textgen_prompt_9 === 'sample A', JSON.stringify(pc) + ' ' + text(r));
+    r = await call(cc, 'comfyq_generate', { card: `real_card@${C.short}`, name: 'Ana', prompt: 'a ship at dusk', settings: { enhance: true }, wait_seconds: 0 });
+    pc = C.queue.get(json(r)?.job?.split('@')[0])?.paramValues || {};
+    check('...and to the AI-enhanced one when the booking switches it on', pc.textgen_prompt_9 === 'a ship at dusk' && pc.switch_on_false_8 === 'sample B', JSON.stringify(pc));
+    j = json(await call(cc, 'comfyq_card_guide', { card: `cutout_card@${C.short}` }));
+    check('an optional prompt is said to be optional, with its format', /optional/.test(j.askFor[1] || '') && j.inputs.find(i => i.key === 'hint_text')?.format === 'plain-hint', JSON.stringify(j.askFor));
+    check('a card with no maxInputEdge fits pictures inside 1920×1080, as the form does', /1920×1080/.test(j.askFor[0] || ''), JSON.stringify(j.askFor));
+    const big = json(await call(cc, 'comfyq_upload', { card: `cutout_card@${C.short}`, filename: 'big.png', data_base64: pngOf(2000, 1200).toString('base64') }))?.file;
+    r = await call(cc, 'comfyq_generate', { card: `cutout_card@${C.short}`, name: 'Ana', files: { image_1: big }, wait_seconds: 0 });
+    check('a picture larger than the card\'s box is refused, with the box', r.isError && /2000×1200/.test(text(r)) && /1920×1080/.test(text(r)), text(r));
+    const fits = json(await call(cc, 'comfyq_upload', { card: `cutout_card@${C.short}`, filename: 'ok.png', data_base64: pngOf(1000, 1900).toString('base64') }))?.file;
+    r = await call(cc, 'comfyq_generate', { card: `cutout_card@${C.short}`, name: 'Ana', files: { image_1: fits }, wait_seconds: 0 });
+    check('an optional prompt may be left out (a portrait picture inside the box)', !r.isError && json(r)?.status === 'scheduled', text(r));
+    r = await call(cc, 'comfyq_generate', { card: `real_card@${C.short}`, name: 'Ana', prompt: 'x'.repeat(50_001), wait_seconds: 0 });
+    check('a prompt longer than 50,000 characters is refused', r.isError && /too long/.test(text(r)), text(r).slice(0, 200));
+    await cc.close();
+
+    // The door, before the body: a locked machine answers 401 to a bad body too.
+    _resetAccessMemory();   // the wrong-key count is per process: A's door tests above counted too
+    C.config.auth.accessPasswordHash = bcrypt.hashSync('sesame', 4);
+    const post = (headers, body) => fetch(`${C.url}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body });
+    let res = await post({}, '{ not json');
+    check('a locked machine checks the key before it reads the body', res.status === 401, res.status);
+    res = await post({ origin: 'http://evil.example' }, '{}');
+    check('a web page from another address is refused', res.status === 403, res.status);
+    _resetAccessMemory();   // a request with no key counts as a wrong one too
+    const statuses = [];
+    for (let i = 0; i < 11; i++) statuses.push((await post({ authorization: 'Bearer wrong' }, '{}')).status);
+    check('after 10 wrong keys from one address, it answers 429 without checking', statuses.slice(0, 10).every(x => x === 401) && statuses[10] === 429, statuses.join(','));
+    _resetAccessMemory();
+    res = await post({ authorization: 'Bearer sesame', origin: C.url }, JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'comfyq_list_cards', arguments: {} } }));
+    check('the right key, from a page on the machine\'s own address, is let in', res.status === 200, res.status);
+    C.config.auth.accessPasswordHash = '';
+    C.server.close(); C.queue.db?.close?.();
 
     console.log('\nadmin mode');
     A.config.mode = 'admin';

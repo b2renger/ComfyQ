@@ -13,6 +13,15 @@
 // written inside it) answers with the same id. Memory only, nothing on disk.
 // Timings are the Discovery app's: stale after 30 s, dropped after 120 s
 // (10 min for an address added by hand).
+//
+// ★ A machine id is not a secret (the beacon carries it), so the check above
+// proves only that an address answers with that id. Since the review of
+// 2026-12-23: a machine that is checked and still heard never moves to another
+// address (a second address claiming its id marks it in CONFLICT, and no call
+// goes to it until that stops); what a datagram says about a checked machine
+// (mode, lock, mcp) is taken only from the check, repeated every 30 s; the list
+// is capped, and so are the checks (4 at a time, one per address per 30 s).
+// With federation switched off, nothing listens, polls or is listed.
 'use strict';
 
 const dgram = require('dgram');
@@ -24,6 +33,9 @@ const ADDED_DROP_MS = 600_000;
 const POLL_ADDED_MS = 10_000;
 const VERIFY_TIMEOUT_MS = 3000;
 const VERIFY_RETRY_MS = 30_000;       // a failed check is not retried before this
+const REFRESH_MS = 30_000;            // a checked machine is asked again this often
+const MAX_PEERS = 64;                 // machines remembered; unchecked ones make room first
+const MAX_VERIFYING = 4;              // checks in flight at once
 const MAX_SNAPSHOT_BYTES = 256 * 1024;
 const DEFAULT_API_PORT = 3000;
 
@@ -77,18 +89,23 @@ class PeerList {
         this.socket = null;
         this.timer = null;
         this._lastPoll = 0;
+        this.hostTry = new Map();       // host → when it was last asked
+        this._verifying = 0;
     }
 
     _fed() {
         try { return this.configManager.load().config.federation || {}; } catch { return {}; }
     }
+    _enabled() { return this._fed().enabled !== false; }
     _selfId() {
         try { return this.configManager.load().config.instance?.id || ''; } catch { return ''; }
     }
 
     start() {
         const fed = this._fed();
-        if (fed.enabled !== false) this._listen(fed.group || '239.255.42.99', fed.port || 41999);
+        // Switched off: this machine is a single instance, as before the MCP server.
+        if (fed.enabled === false) { this.log.log?.('[Peers] federation is switched off: no other machine is listed'); return; }
+        this._listen(fed.group || '239.255.42.99', fed.port || 41999);
         this.timer = setInterval(() => this.tick(), 5000);
         if (this.timer.unref) this.timer.unref();
         this.tick();
@@ -116,24 +133,47 @@ class PeerList {
 
     onDatagram(msg, rinfo) {
         if (!msg || msg.length > 65507 || rinfo?.family !== 'IPv4') return;
+        if (!this._enabled()) return;
         let snap;
         try { snap = readSnapshot(JSON.parse(msg.toString('utf8'))); } catch { return; }
         if (!snap || snap.id === this._selfId()) return;
         const host = rinfo.address;
         const now = this.now();
         let rec = this.peers.get(snap.id);
-        if (rec && rec.source === 'added' && rec.verified) {
-            // An address added by hand is checked on its own schedule; a beacon only keeps it fresh.
-            if (rec.host === host) rec.lastSeen = now;
+        const elsewhere = rec && (rec.host !== host || rec.port !== snap.apiPort);
+        if (rec && rec.verified && now - rec.lastSeen <= STALE_MS && elsewhere) {
+            // A checked machine still heard at its address does not move: a second
+            // address claiming its id is a conflict, and nobody gets calls.
+            rec.conflictUntil = now + DROP_MS;
             return;
         }
-        if (!rec || rec.host !== host || rec.port !== snap.apiPort) {
+        if (rec && rec.source === 'added' && rec.verified) {
+            // An address added by hand is checked on its own schedule; a beacon only keeps it fresh.
+            if (!elsewhere) rec.lastSeen = now;
+            return;
+        }
+        if (!rec || elsewhere) {
+            // New, or moved after going quiet (stale): start over at this address.
+            if (!rec && this.peers.size >= MAX_PEERS && !this._evictUnchecked()) return;
             rec = { ...snap, host, port: snap.apiPort, source: 'beacon', verified: false, lastTry: 0, lastSeen: now };
             this.peers.set(snap.id, rec);
         } else {
-            Object.assign(rec, { name: snap.name, mode: snap.mode, locked: snap.locked, mcp: snap.mcp, lastSeen: now });
+            rec.lastSeen = now;
+            // Unchecked: listed nowhere, so its words cost nothing. Checked: its
+            // mode, lock and MCP are what the check at its address says.
+            if (!rec.verified) Object.assign(rec, { name: snap.name, mode: snap.mode, locked: snap.locked, mcp: snap.mcp });
         }
-        if (!rec.verified && now - rec.lastTry >= VERIFY_RETRY_MS) this._verify(rec);
+        const due = now - rec.lastTry >= (rec.verified ? REFRESH_MS : VERIFY_RETRY_MS);
+        if (due) this._verify(rec);
+    }
+
+    // Room for a new machine: the unchecked one heard longest ago goes.
+    _evictUnchecked() {
+        let oldest = null;
+        for (const [id, r] of this.peers) if (!r.verified && r.source !== 'added' && (!oldest || r.lastSeen < oldest[1].lastSeen)) oldest = [id, r];
+        if (!oldest) return false;
+        this.peers.delete(oldest[0]);
+        return true;
     }
 
     async _fetchSelf(host, port) {
@@ -149,8 +189,15 @@ class PeerList {
     }
 
     async _verify(rec) {
-        rec.lastTry = this.now();
+        const now = this.now();
+        // At most MAX_VERIFYING at once, and one per address per 30 s: a flood of
+        // datagrams (new ids, new ports) starts no flood of requests.
+        if (this._verifying >= MAX_VERIFYING) return;
+        if (now - (this.hostTry.get(rec.host) || 0) < VERIFY_RETRY_MS) return;
+        this.hostTry.set(rec.host, now);
+        rec.lastTry = now;
         rec.verifying = true;
+        this._verifying++;
         try {
             const snap = await this._fetchSelf(rec.host, rec.port);
             // The machine at that address must be the one that announced itself.
@@ -161,6 +208,7 @@ class PeerList {
             rec.why = e.message;
         } finally {
             rec.verifying = false;
+            this._verifying--;
         }
     }
 
@@ -190,6 +238,8 @@ class PeerList {
     // Prune, and ask the added addresses again when it is time. Returns when done (tests await it).
     async tick() {
         const now = this.now();
+        if (!this._enabled()) { this.peers.clear(); this.addedState.clear(); return; }
+        for (const [h, t] of this.hostTry) if (now - t > DROP_MS) this.hostTry.delete(h);
         for (const [id, rec] of this.peers) {
             const ttl = rec.source === 'added' ? ADDED_DROP_MS : DROP_MS;
             if (now - rec.lastSeen > ttl) this.peers.delete(id);
@@ -202,14 +252,21 @@ class PeerList {
 
     // The machines a call may go to: only those checked at their address.
     list() {
+        if (!this._enabled()) return [];
         const now = this.now();
         const out = [];
+        // Two machines whose ids begin alike would share a short id, the one a
+        // card reference names: neither is called (an id is not a secret).
+        const shorts = new Map([[shortOf(this._selfId()), 1]]);
+        for (const rec of this.peers.values()) if (rec.verified) shorts.set(rec.short, (shorts.get(rec.short) || 0) + 1);
         for (const rec of this.peers.values()) {
             if (!rec.verified || rec.id === this._selfId()) continue;
+            const conflict = (rec.conflictUntil || 0) > now ? 'another device on the network claims to be this machine'
+                : shorts.get(rec.short) > 1 ? 'another machine has the same short id' : null;
             out.push({
                 id: rec.id, short: rec.short, name: rec.name, url: `http://${rec.host}:${rec.port}`,
                 mode: rec.mode, locked: rec.locked, mcp: rec.mcp, stale: now - rec.lastSeen > STALE_MS,
-                source: rec.source,
+                source: rec.source, ...(conflict ? { conflict } : {}),
             });
         }
         // An address added by hand that does not answer is still named, so the person learns why.
@@ -231,4 +288,4 @@ class PeerList {
     }
 }
 
-module.exports = { PeerList, readSnapshot, parseAdded, shortOf, STALE_MS, DROP_MS };
+module.exports = { PeerList, readSnapshot, parseAdded, shortOf, STALE_MS, DROP_MS, MAX_PEERS, MAX_VERIFYING };

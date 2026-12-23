@@ -13,7 +13,12 @@ any MCP client. Why it is built this way, and the owner's decisions: [mcp-plan.m
   `mcp` 2.3.0 library, which Open WebUI 0.14.3 uses, connecting the way Open WebUI connects (it first probes for
   the newer stateless protocol, then falls back to the handshake).
 - **Key:** none while the machine has no access password. With one: `Authorization: Bearer <the access password>`,
-  or the token `POST /access/login` gives for it, or that token as `x-access-token`. A wrong or missing key: 401.
+  or the token `POST /access/login` gives for it, or that token as `x-access-token`. A wrong or missing key: 401,
+  answered before the request's body is read. After 10 refused requests in a minute from one address, that address is
+  answered 429 for a minute (`Retry-After`).
+- **Origin:** a request carrying an `Origin` header from another address than the one it reached is refused (403): a
+  web page a student opens cannot drive the tools. Programs (Open WebUI's server, the SDK clients, a forwarding
+  machine) send no `Origin`.
 - **Open WebUI** (LlmOnLan's shell sets its tool servers in `TOOL_SERVER_CONNECTIONS`, [docs/context/owui-contract.md](https://github.com/b2renger/LlmOnLan/blob/main/docs/context/owui-contract.md)
   in LlmOnLan). An entry like the Computer's: `{"type": "mcp", "url": "http://<machine>:3000/mcp", "auth_type":
   "bearer", "key": "<access password, or empty>", "config": {"enable": true}, "info": {"id": "comfyq", "name":
@@ -43,7 +48,7 @@ result whose text is a sentence for the person (what is missing, what to change)
 | `comfyq_upload` | `card`, `filename` (with its extension), `data_base64` | `file` (an `upload:` reference), `kind`. The file lands on the card's machine. |
 | `comfyq_generate` | `card`, `name`, `prompt?`, `files?` {input key: reference}, `settings?` {input key: value}, `wait_seconds?` (default 45, at most 55) | The job's state (below). Booked in the next free place on that card's queue, after the jobs already waiting. |
 | `comfyq_job` | `job`, `wait_seconds?` (default 0, at most 55) | `job`, `card`, `title`, `name`, `status`, and: waiting: `ahead`, `estimatedStart`; running: `progress` ("2/3"), `typical`; done: `results` (each `n`, `kind`, `file`, `link`, `reuse`, `shown` when it came as an item; text results as `text`); failed or cancelled: `reason` (ComfyQ's own message, as the student page shows it). |
-| `comfyq_cancel` | `job`, `name` | The job's state. Only the name that booked it. |
+| `comfyq_cancel` | `job`, `name` | The job's state. Only the name that booked it; never a batch's, a storyboard's or the examples' jobs (`storyboard` and `examples` are refused as names here, as at booking). A running job no lane runs is refused with the student page's words. |
 
 The server's `instructions` tell a model the order: list, guide, ask the person for their name and what the guide
 lists, generate, follow the job.
@@ -55,8 +60,16 @@ lists, generate, follow the job.
 
 - every setting not given takes its default; every seed is drawn fresh for the job; numbers snap to their step and
   bounds; a choice is accepted as its value or as the words the form shows for it; on/off as true/false (or yes/no);
-- `prompt` goes into the card's main prompt (the one the form shows first, never a negative one). A card with a
-  main prompt refuses a booking without one, rather than running its sample prompt;
+- `prompt` goes into the card's main prompt: among its text fields that are switched ON by the values booked (a card
+  with an AI-enhanced and an as-is prompt behind a toggle gets the words in the one the toggle uses), the one the form
+  treats as the prompt (`prompt`, then a "positive" key, then a "prompt" key; never a negative one). A main prompt
+  with a sample text refuses a booking without words, rather than running the sample; one whose default is empty is
+  optional (`optional: true` in the guide), and the card runs without it. Words given to a card whose prompt is
+  switched off are not used, and the answer says so;
+- a text value (the prompt included) is at most 50,000 characters;
+- a picture must fit the box the booking form fits it into: 1920×1080 either way round for most cards, or the card's
+  own square (`fitInside` in the guide); the student page resizes, a program must resize before sending. A result of
+  an earlier job is held to the same box;
 - the files the card needs are checked before booking, with the form's rule for optional ones (an optional picture
   switched on by a toggle is needed only while it is on);
 - an unknown setting or file input is refused, naming the card's real ones;
@@ -72,11 +85,12 @@ ComfyQ never fetches a file from anywhere: the program that has the file sends i
   access token as `x-access-token` on a locked machine). It answers `{"filename": "comfyq_session__…"}`; pass it as
   `upload:<filename>`. The machine's address is in `comfyq_list_cards` → `machines[].address`.
 - **The same checks as the student page's uploads:** pictures (`.png .jpg .jpeg .webp .bmp .gif`) at most 30 MB and
-  within 2048×2048 pixels (a card's input may say smaller, `fitInside`: the student page resizes pictures before
-  sending them, a program must too); HEIC/HEIF refused; videos `.mp4 .webm .mov .mkv .avi`, sounds
+  within 2048×2048 pixels at upload; at booking, within the card's box (`fitInside`: 1920×1080 either way round
+  unless the card says otherwise; the student page resizes pictures before sending them, a program must too); HEIC/HEIF refused; videos `.mp4 .webm .mov .mkv .avi`, sounds
   `.wav .mp3 .flac .ogg .aac .m4a`, 3D `.glb .gltf .obj .fbx .ply`.
 - A file stays on the machine it was sent to (ComfyUI's `input/` folder, never swept): upload it to the card's machine.
-- A result of an earlier job feeds the next card on the same machine with `job:<job>#<n>` (the `reuse` of a result).
+- A result of an earlier job feeds the next card on the same machine with `job:<job>#<n>` (the `reuse` of a result),
+  copied into the inputs (150 MB at most), found where the result links find it (an extra lane's temporary files too).
 
 ## Results
 
@@ -91,10 +105,18 @@ ComfyQ never fetches a file from anywhere: the program that has the file sends i
   (`239.255.42.99:41999`, every 5 s), used only after `GET /federation/self` at the address the datagram came from
   answers with the same id; and the addresses in `config.json` → `federation.peers` (`["10.10.17.20",
   "10.10.17.21:3000"]`), for the other subnet, where announcements do not reach. There is no panel for that list yet.
-- A call for a card or a job on another machine is forwarded, as the same call, to that machine's `/mcp`, once.
+- A call for a card or a job on another machine is forwarded, as the same call, to that machine's `/mcp`, once. The
+  wait it asks for is shortened to 45 s, so the answer comes back inside the caller's 60 s; a booking that times out
+  on the way says the job may have been booked there all the same. An answer larger than 80 MB is not passed on.
 - Not booked through another machine: one being set up (admin mode), one locked by an access password (connect to it
   directly, with its key), an older ComfyQ without this server (its beacon has no `mcp: true`), one not heard from
-  for 30 s.
+  for 30 s, and one in **conflict**: a machine id is not a secret, so a machine that is checked and still heard never
+  moves to another address; a second address claiming its id, or two machines whose ids start with the same 8
+  characters, put it in conflict, and no call goes to it until that stops (2 min). A machine that really moves is used
+  at its new address once its old one has been quiet for 30 s.
+- What a datagram says about a checked machine (serving or not, locked or not) is not taken: the check at its address
+  is repeated every 30 s. At most 64 machines are remembered, 4 checks run at once, one per address per 30 s.
+- With `federation.enabled` false, nothing is heard, polled or listed: the machine answers for itself only.
 
 ## What a booking shows and keeps
 
@@ -104,10 +126,15 @@ uploaded files, results) in its history until its operator clears it.
 
 ## Checked
 
-- `server/mcp/mcp.test.js` (67 checks): two ComfyQ stand-ins on loopback, driven through the official SDK client:
+- `server/mcp/mcp.test.js` (79 checks): ComfyQ stand-ins on loopback, driven through the official SDK client:
   listing across machines, guides, every refusal, uploads, booking values, chaining, waiting, cancelling,
-  forwarding and its one-hop rule, the key, admin mode. `server/federation/peers.test.js` (25): forged datagrams,
-  an address answering for another machine, moving, going quiet, addresses added by hand.
+  forwarding and its one-hop rule, the key, admin mode, and the review of 2026-12-23 (a batch's job by its reserved
+  name, the prompt behind a toggle, an optional prompt, the picture box, a long prompt, the key before the body, the
+  wrong-key limit, Origin). `server/federation/peers.test.js` (38): forged datagrams, an address answering for
+  another machine, an impostor of a checked machine, two machines with the same short id, moving after going quiet,
+  a flood, addresses added by hand, federation switched off.
+- **A blind review** (2026-12-23, one reviewer given the code and not the author's conclusions) found 15 things; the
+  fixes are recorded in PROJECT-HISTORY (2026-12-23 b). Each new check above failed on the code before the fix.
 - Live on AN-5090-2, 2026-12-22: the six tools through the JS SDK client; one job booked on *Turn a 3D layout
   animation into a finished shot · LTX 2.5 Layout to Render* with the suite's two inputs uploaded through
   `comfyq_upload`: done in about 3 min, a 4.8 s 1984×1088 video with sound, looked at. AN-4090-2 was heard and

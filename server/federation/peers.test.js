@@ -5,7 +5,7 @@
 // sent, nothing listens.
 'use strict';
 
-const { PeerList, readSnapshot, parseAdded } = require('./peers');
+const { PeerList, readSnapshot, parseAdded, DROP_MS, MAX_PEERS, MAX_VERIFYING } = require('./peers');
 
 let fails = 0, passes = 0;
 const check = (name, cond, extra = '') => {
@@ -79,17 +79,62 @@ const settle = () => new Promise(r => setTimeout(r, 0));
     await settle();
     check('an oversized answer to the check is refused', !list.list().some(x => x.id === C));
 
-    console.log('\nmoving and going quiet');
+    console.log('\nimpostors, and moving (2026-12-23 review)');
+    // Another device claims B's id from its own address, and answers the check with it.
     answers.set('10.0.0.3:3000', snap(B));
+    asked.length = 0;
     datagram(snap(B), '10.0.0.3');
-    check('a machine heard at a new address is checked again before use', !list.get('11111111'));
     await settle();
-    check('...then used at the new address', list.get('11111111')?.url === 'http://10.0.0.3:3000');
+    p = list.get('11111111');
+    check('a checked machine still heard does not move to an address that claims its id', p?.url === 'http://10.0.0.2:3000', JSON.stringify(p));
+    check('...it is marked in conflict, so no call goes to it', !!p?.conflict, JSON.stringify(p));
+    check('...and the claiming address is not even asked', asked.length === 0, asked.join(' '));
+    // What a datagram says about a checked machine is not taken.
+    datagram(snap(B, { mode: 'admin', accessLocked: true }), '10.0.0.2');
+    check('a datagram does not change a checked machine\'s mode or lock', list.get('11111111')?.mode === 'student' && list.get('11111111')?.locked === false);
+    clock += DROP_MS + 1000;                          // the conflict ends; B was quiet meanwhile
+    await list.tick();
+    check('dropped after 120 s without a beacon', !list.list().some(x => x.id === B));
+    // A machine that really moves: heard at a new address once the old one is quiet.
+    datagram(snap(B), '10.0.0.2');
+    await settle();
     clock += 31_000;
     check('stale after 30 s', list.get('11111111')?.stale === true);
-    clock += 100_000;
+    datagram(snap(B), '10.0.0.3');
+    check('a machine heard at a new address after going quiet is checked again before use', !list.get('11111111'));
+    await settle();
+    check('...then used at the new address, with no conflict', list.get('11111111')?.url === 'http://10.0.0.3:3000' && !list.get('11111111')?.conflict, JSON.stringify(list.list()));
+    // The check is repeated: a machine that goes into admin mode is seen as such.
+    answers.set('10.0.0.3:3000', snap(B, { mode: 'admin' }));
+    clock += 31_000;
+    datagram(snap(B), '10.0.0.3');
+    await settle();
+    check('a checked machine is asked again every 30 s, and its answer is what counts', list.get('11111111')?.mode === 'admin', JSON.stringify(list.get('11111111')));
+    answers.set('10.0.0.3:3000', snap(B));
+    // Two ids that begin alike share a short id: neither is called.
+    const B2 = '11111111-ffff-ffff-ffff-ffffffffffff';
+    answers.set('10.0.0.4:3000', snap(B2));
+    clock += 31_000;
+    datagram(snap(B), '10.0.0.3');
+    datagram(snap(B2), '10.0.0.4');
+    await settle();
+    check('two machines with the same short id are both in conflict', list.list().filter(x => x.short === '11111111').every(x => x.conflict) && list.list().filter(x => x.short === '11111111').length === 2, JSON.stringify(list.list()));
+    clock += DROP_MS + 60_000;
     await list.tick();
-    check('dropped after 120 s', !list.list().some(x => x.id === B));
+
+    console.log('\na flood of datagrams');
+    asked.length = 0;
+    for (let i = 0; i < 500; i++) datagram(snap(`f${String(i).padStart(7, '0')}-aaaa-bbbb-cccc-000000000000`), `10.2.${i >> 8}.${i & 255}`);
+    check(`at most ${MAX_PEERS} machines are remembered`, list.peers.size <= MAX_PEERS, list.peers.size);
+    check(`at most ${MAX_VERIFYING} checks run at once`, asked.length <= MAX_VERIFYING, asked.length);
+    await settle();
+    asked.length = 0;
+    clock += 31_000;
+    for (let port = 3001; port < 3201; port++) datagram(snap(C, { apiPort: port }), '10.0.0.99');
+    await settle();
+    check('one address rotating ids or ports is asked at most once per 30 s', asked.length <= 1, asked.length);
+    clock += DROP_MS + 60_000;
+    await list.tick();
 
     console.log('\naddresses added by hand');
     config.federation.peers = ['10.1.0.5', '10.1.0.6:3100', 'http://evil'];
@@ -117,6 +162,28 @@ const settle = () => new Promise(r => setTimeout(r, 0));
     clock += 20_000;
     await list.tick();
     check('an added address that is this machine is not listed', !list.list().some(x => x.id === SELF || x.id === 'added:10.1.0.9:3000'));
+
+    console.log('\nfederation switched off');
+    answers.set('10.0.0.2:3000', snap(B));
+    datagram(snap(B), '10.0.0.2');
+    await settle();
+    check('(a machine is listed while it is on)', list.list().some(x => x.id === B));
+    config.federation.enabled = false;
+    check('switched off: nothing is listed', list.list().length === 0);
+    await list.tick();
+    clock += 31_000;
+    datagram(snap(B), '10.0.0.2');
+    asked.length = 0;
+    config.federation.peers = ['10.1.0.5'];
+    clock += 20_000;
+    await list.tick();
+    check('switched off: no datagram is taken and no added address is asked', list.peers.size === 0 && asked.length === 0, asked.join(' '));
+    const off = new PeerList({ configManager: { load: () => ({ config }) }, fetchImpl, now: () => clock, log: {},
+        dgramImpl: { createSocket: () => { throw new Error('listened while switched off'); } } });
+    let started = true;
+    try { off.start(); } catch { started = false; }
+    check('switched off: start() neither listens nor sets a timer', started && off.timer === null && off.socket === null);
+    off.stop();
 
     console.log(`\npeers: ${fails ? `${fails} FAILED, ` : ''}${passes} checks passed`);
     process.exit(fails ? 1 : 0);

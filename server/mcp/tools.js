@@ -77,8 +77,9 @@ function buildMcpServer(ctx) {
     );
 
     // Run a tool body; a PersonError is an answer for the person, anything else a fault.
-    const run = (fn) => async (args) => {
-        try { return await fn(args || {}); }
+    // `extra.signal` ends when the caller hangs up: a wait stops with it.
+    const run = (fn) => async (args, extra) => {
+        try { return await fn(args || {}, extra?.signal || null); }
         catch (e) {
             if (e instanceof PersonError) return errorResult(e.message);
             console.warn('[MCP] tool failed:', e);
@@ -101,7 +102,8 @@ function buildMcpServer(ctx) {
     }, run(async ({ kind }) => {
         const listing = await network.listCards({ forwarded: ctx.forwarded, baseUrl: ctx.baseUrl });
         const k = String(kind || '').trim().toLowerCase();
-        const cards = k ? listing.cards.filter(c => c.kind.toLowerCase().includes(k) || c.title.toLowerCase().includes(k)) : listing.cards;
+        // String(): a card from another machine is data, and may lack either field.
+        const cards = k ? listing.cards.filter(c => String(c.kind || '').toLowerCase().includes(k) || String(c.title || '').toLowerCase().includes(k)) : listing.cards;
         return textResult({
             machines: listing.machines,
             cards,
@@ -159,13 +161,13 @@ function buildMcpServer(ctx) {
             settings: z.record(z.union([z.string(), z.number(), z.boolean()])).optional().describe('Input key → value, only for what changes from its default'),
             wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for the result, in seconds (default 45, at most 55)'),
         },
-    }, run(async (args) => {
+    }, run(async (args, signal) => {
         const { id, machine } = splitRef(args.card, 'card');
         return onMachine(machine, 'comfyq_generate', args, async () => {
             const booked = local.generate({ workflowId: id, name: args.name, prompt: args.prompt, files: args.files, settings: args.settings });
-            const state = await local.waitFor(booked.job.id, args.wait_seconds ?? DEFAULT_GENERATE_WAIT_SEC);
+            const state = await local.waitFor(booked.job.id, args.wait_seconds ?? DEFAULT_GENERATE_WAIT_SEC, signal);
             const res = jobContent(state, { machineShort: local.machine().short, baseUrl: ctx.baseUrl, resultBytes: local.resultBytes });
-            if (booked.ignoredPrompt) res.content[0].text += '\n(This card takes no prompt; the words given were not used.)';
+            if (booked.ignoredPrompt) res.content[0].text += '\n(The words given were not used: this card takes no prompt, or its prompt is switched off by its settings.)';
             return res;
         });
     }));
@@ -178,17 +180,17 @@ function buildMcpServer(ctx) {
             wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for it to finish, in seconds (default 0, at most 55)'),
         },
         annotations: { readOnlyHint: true },
-    }, run(async ({ job, wait_seconds }) => {
+    }, run(async ({ job, wait_seconds }, signal) => {
         const { id, machine } = splitRef(job, 'job');
         return onMachine(machine, 'comfyq_job', { job, wait_seconds }, async () => {
-            const state = await local.waitFor(id, wait_seconds ?? 0);
+            const state = await local.waitFor(id, wait_seconds ?? 0, signal);
             return jobContent(state, { machineShort: local.machine().short, baseUrl: ctx.baseUrl, resultBytes: local.resultBytes });
         });
     }));
 
     server.registerTool('comfyq_cancel', {
         title: 'Cancel a job',
-        description: 'Cancels a job that waits or runs. Only the name that booked it can cancel it.',
+        description: 'Cancels a job that waits or runs. Only the name that booked it can cancel it; a batch\'s jobs and the examples cannot be cancelled here.',
         inputSchema: {
             job: z.string().describe('<job>@<machine>'),
             name: z.string().describe('The name the job was booked under'),

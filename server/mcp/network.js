@@ -11,7 +11,15 @@
 const { PersonError, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC } = require('./local');
 
 const LIST_TIMEOUT_MS = 4000;
-const CALL_TIMEOUT_MS = 30_000;          // plus the wait the call asks for
+const CALL_TIMEOUT_MS = 30_000;          // plus the wait the call asks for...
+// ...but never past this: the caller's own client gives up at 60 s, and a call
+// that times out here after the other machine booked would invite a second
+// booking. A forwarded wait is shortened to leave the room (2026-12-23 review).
+const FORWARD_MAX_MS = 58_000;
+const FORWARD_MAX_WAIT_SEC = 45;
+// An answer larger than this is not read: a peer's results carry at most a few
+// pictures or sounds inline (16 MB each, base64).
+const ANSWER_MAX_BYTES = 80 * 1024 * 1024;
 const PROTOCOL_VERSION = '2025-11-25';
 const FORWARD_HEADER = 'x-comfyq-forwarded-by';
 
@@ -42,6 +50,7 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
 
     // Why a peer takes no forwarded call, or null when it does.
     function unreachableReason(p) {
+        if (p.conflict) return `not used: ${p.conflict}`;
         if (p.stale) return 'not heard from lately';
         if (!p.mcp) return 'an older ComfyQ, without this MCP server';
         if (p.mode !== 'student') return 'being set up: no bookings';
@@ -63,7 +72,12 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
             redirect: 'error',
         });
         if (!res.ok) throw new PersonError(`${peer.name || peer.short} answered ${res.status}.`);
-        const body = await res.json();
+        const declared = Number(res.headers.get('content-length'));
+        if (Number.isFinite(declared) && declared > ANSWER_MAX_BYTES) throw new PersonError(`${peer.name || peer.short} sent an answer too large to pass on.`);
+        const raw = await res.text();
+        if (raw.length > ANSWER_MAX_BYTES) throw new PersonError(`${peer.name || peer.short} sent an answer too large to pass on.`);
+        let body;
+        try { body = JSON.parse(raw); } catch { throw new PersonError(`${peer.name || peer.short} did not answer as a ComfyQ machine does.`); }
         if (body.error) throw new PersonError(`${peer.name || peer.short}: ${body.error.message || 'error'}`);
         return body.result;
     }
@@ -98,12 +112,17 @@ function createNetwork({ local, peers = null, fetchImpl = globalThis.fetch }) {
         if (!p) throw new PersonError(`No ComfyQ machine “${short}” is known here. List the cards again.`);
         const why = unreachableReason(p);
         if (why) throw new PersonError(`${p.name || short} takes no booking from here: ${why}.`);
-        const wait = Math.min(Number(args?.wait_seconds ?? (tool === 'comfyq_generate' ? DEFAULT_GENERATE_WAIT_SEC : 0)) || 0, MAX_WAIT_SEC);
+        const asked = Math.min(Number(args?.wait_seconds ?? (tool === 'comfyq_generate' ? DEFAULT_GENERATE_WAIT_SEC : 0)) || 0, MAX_WAIT_SEC);
+        const wait = Math.min(asked, FORWARD_MAX_WAIT_SEC);
+        const sent = (tool === 'comfyq_generate' || tool === 'comfyq_job') ? { ...args, wait_seconds: wait } : args;
         try {
-            return await call(p, tool, args, CALL_TIMEOUT_MS + wait * 1000);
+            return await call(p, tool, sent, Math.min(CALL_TIMEOUT_MS + wait * 1000, FORWARD_MAX_MS));
         } catch (e) {
             if (e instanceof PersonError) throw e;
-            throw new PersonError(`${p.name || short} did not answer (${e.name === 'TimeoutError' ? 'timed out' : e.message}).`);
+            const timedOut = e.name === 'TimeoutError';
+            const maybeBooked = timedOut && tool === 'comfyq_generate'
+                ? ' The job may have been booked there all the same: list the cards (its queue) before booking again.' : '';
+            throw new PersonError(`${p.name || short} did not answer (${timedOut ? 'timed out' : e.message}).${maybeBooked}`);
         }
     }
 

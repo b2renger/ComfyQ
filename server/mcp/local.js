@@ -15,7 +15,8 @@ const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE } = require('../queue/b
 const { buildParameterMap } = require('../workflows/parameterMap');
 const { isAuthorizedForJob } = require('../auth/authGate');
 const { inspectUpload } = require('../routes/uploads');
-const { resolveOutputPath } = require('../executor/outputCollector');
+const { _resolveSafe, LANES_DIR } = require('../media/mediaStore');
+const sizeOf = require('image-size');
 const { classify } = require('../media/mediaTypes');
 const { isSeedParam } = require('../benchmark/benchmarkService');
 
@@ -51,6 +52,23 @@ const MAX_WAIT_SEC = 55;
 const DEFAULT_GENERATE_WAIT_SEC = 45;
 const INLINE_MAX_BYTES = 16 * 1024 * 1024;   // larger results come back as links only
 const NAME_MAX = 40;
+// A text value longer than this is refused. The socket the student page books
+// through stops at 1 MB; a chat's model has no reason to send more than this.
+const TEXT_MAX_CHARS = 50_000;
+// The largest result file a chained job may copy into the inputs (the upload
+// route's own ceiling).
+const CHAIN_MAX_BYTES = 150 * 1024 * 1024;
+// The box the booking form fits a picture into before it is sent
+// (client/src/components/capture/uploadBox.js): 1920×1080 in either orientation
+// for a card that declares no maxInputEdge, else a square of that edge, at most
+// the server's 2048. The form resizes; a program cannot be resized for, so a
+// picture that does not fit is refused with the box (2026-12-23 review).
+function pictureBox(p) {
+    if (p?.maxInputEdge == null) return { long: 1920, short: 1080 };
+    const e = Math.min(Number(p.maxInputEdge) || 2048, 2048);
+    return { long: e, short: e };
+}
+const boxWords = (b) => b.long === b.short ? `${b.long}×${b.short}` : `${b.long}×${b.short} (either way round)`;
 
 class PersonError extends Error {}   // a message for the person, not a crash
 const refuse = (msg) => { throw new PersonError(msg); };
@@ -88,16 +106,32 @@ function randomSeed(config) {
 }
 const seedish = (key, config) => isSeedParam({ key, field: config?.field });
 
-// The form's headline prompt (BookingDialog pickHeadlinePrompt): the textarea a
-// student types the request in, never a negative one.
-function headlinePromptKey(paramMap) {
-    if (paramMap.prompt?.type === 'textarea') return 'prompt';
-    const score = (k) => (/positive/i.test(k) ? 0 : /prompt/i.test(k) ? 1 : 2);
+// Whether a field is switched off by another one's value (the form greys it out).
+const isOff = (p, values) => !!p?.disabledWhen && values[p.disabledWhen.param] === p.disabledWhen.equals;
+
+// The textarea the person's words go into: the form's headline prompt
+// (BookingDialog pickHeadlinePrompt: `prompt` first, then a "positive" key, then a
+// "prompt" key, never a negative one), among the fields NOT switched off by the
+// values being booked. ★ A card whose prompt has an AI-enhanced and an as-is
+// field behind a toggle (LTX 2.3 3DReal) used to get the words in the switched-off
+// one, and ran its sample prompt (2026-12-23 review). Ties go to the form's order.
+function headlinePromptKey(paramMap, values = null) {
+    const vals = values || defaultValues(paramMap);
+    const score = (k) => (k === 'prompt' ? -1 : /positive/i.test(k) ? 0 : /prompt/i.test(k) ? 1 : 2);
     return Object.entries(paramMap)
-        .filter(([, p]) => p?.type === 'textarea')
-        .map(([k]) => k)
-        .filter(k => !/negative|neg/i.test(k))
-        .sort((a, b) => score(a) - score(b))[0] || null;
+        .filter(([k, p]) => p?.type === 'textarea' && !/negative|neg/i.test(k) && !isOff(p, vals))
+        .sort(([ka, a], [kb, b]) => score(ka) - score(kb) || (a.order ?? 0) - (b.order ?? 0))
+        .map(([k]) => k)[0] || null;
+}
+// A prompt field whose default is empty is optional (RMBG 3.0's "what it is made
+// of"): the card runs without it. One with a sample prompt needs the person's words.
+const promptOptional = (p) => !(typeof p?.default === 'string' && p.default.trim());
+
+// The values the form opens with, for choosing the prompt field before any setting.
+function defaultValues(paramMap) {
+    const v = {};
+    for (const [k, p] of Object.entries(paramMap)) if (p && p.default !== undefined) v[k] = p.default;
+    return v;
 }
 
 function orderedParams(paramMap) {
@@ -169,7 +203,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         const promptKey = headlinePromptKey(paramMap);
         for (const [key, p] of orderedParams(paramMap)) {
             if (MEDIA_KIND_FOR[p.type] && p.required !== false) words.push(`a ${p.type === 'mask' ? 'picture with a painted area' : TYPE_WORDS[p.type]} (${p.label || key})`);
-            else if (key === promptKey) words.push('a prompt');
+            else if (key === promptKey) words.push(promptOptional(p) ? 'a prompt (optional)' : 'a prompt');
         }
         return words.join(', then ') || 'nothing (only optional settings)';
     }
@@ -206,11 +240,13 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             out.file = true;
             out.required = p.required !== false;
             if (p.disabledWhen) out.onlyWhen = `${p.disabledWhen.param} is not ${JSON.stringify(p.disabledWhen.equals)}`;
-            if (MEDIA_KIND_FOR[p.type] === 'image') {
-                out.fitInside = p.maxInputEdge ? `${p.maxInputEdge}×${p.maxInputEdge}` : '2048×2048';
-            }
+            if (MEDIA_KIND_FOR[p.type] === 'image') out.fitInside = boxWords(pictureBox(p));
         } else {
-            if (key === promptKey) out.isThePrompt = true;
+            if (key === promptKey) {
+                out.isThePrompt = true;
+                if (promptOptional(p)) out.optional = true;
+            }
+            if (p.format) out.format = p.format;
             if (seedish(key, p)) out.seed = 'a new random seed for each job unless given';
             else if (p.default !== undefined && p.default !== '' && key !== promptKey) out.default = p.default;
             if (Array.isArray(p.options) && p.options.length) {
@@ -238,7 +274,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         const ask = [];
         for (const i of inputs) {
             if (i.file && i.required) ask.push(`${ask.length + 1}. ${i.label}: a ${i.type}${i.fitInside ? `, fitting inside ${i.fitInside} pixels` : ''}`);
-            else if (i.isThePrompt) ask.push(`${ask.length + 1}. ${i.label}: what to make, in words`);
+            else if (i.isThePrompt) ask.push(`${ask.length + 1}. ${i.label}: what to make, in words${i.optional ? ' (optional: the card runs without it)' : ''}${i.format ? ` (written as ${i.format}: see the prompt guides)` : ''}`);
         }
         return {
             workflowId,
@@ -257,6 +293,34 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
 
     // --- files -------------------------------------------------------------
 
+    // A finished job's file, looked up where /images finds it (server/media/mediaStore.js):
+    // the output folder, the install's temp, then each extra lane's temp, never outside them.
+    function outputFile(o) {
+        const c = comfyConfig() || {};
+        const roots = [c.output_dir || path.join(c.root_path || '', 'output'), path.resolve(c.root_path || '', 'temp')];
+        try {
+            for (const d of fs.readdirSync(LANES_DIR, { withFileTypes: true })) if (d.isDirectory()) roots.push(path.join(LANES_DIR, d.name, 'temp'));
+        } catch { /* no lanes folder */ }
+        for (const r of roots) {
+            let abs = null;
+            try { abs = _resolveSafe(r, o.filename); } catch { abs = null; }
+            if (abs && fs.existsSync(abs)) return abs;
+        }
+        return null;
+    }
+
+    // A picture that does not fit the box the form would have fitted it into.
+    function checkPictureBox(abs, p, label) {
+        let dim = null;
+        try { dim = sizeOf(fs.readFileSync(abs)); } catch { return; }   // the upload check read it already
+        if (!dim?.width || !dim?.height) return;
+        const box = pictureBox(p);
+        const long = Math.max(dim.width, dim.height), short = Math.min(dim.width, dim.height);
+        if (long > box.long || short > box.short) {
+            refuse(`${label}: the picture is ${dim.width}×${dim.height}; this card takes pictures that fit inside ${boxWords(box)}. Resize it (keeping its proportions) and send it again.`);
+        }
+    }
+
     function writeUpload(filename, buffer) {
         const dir = inputDir();
         fs.mkdirSync(dir, { recursive: true });
@@ -264,6 +328,23 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         const name = `comfyq_session__${Date.now()}_${crypto.randomInt(0, 1e6)}__${safe}`;
         const abs = path.join(dir, name);
         fs.writeFileSync(abs, buffer, { flag: 'wx' });
+        const verdict = inspectUpload(abs, safe);
+        if (!verdict.ok) {
+            try { fs.unlinkSync(abs); } catch { /* best effort */ }
+            refuse(verdict.error);
+        }
+        return name;
+    }
+
+    // A result copied into the inputs under an upload's name, file to file (a
+    // video result is not read into memory), then checked like an upload.
+    function copyIntoInputs(filename, srcAbs) {
+        const dir = inputDir();
+        fs.mkdirSync(dir, { recursive: true });
+        const safe = String(filename || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120) || 'file';
+        const name = `comfyq_session__${Date.now()}_${crypto.randomInt(0, 1e6)}__${safe}`;
+        const abs = path.join(dir, name);
+        fs.copyFileSync(srcAbs, abs, fs.constants.COPYFILE_EXCL);
         const verdict = inspectUpload(abs, safe);
         if (!verdict.ok) {
             try { fs.unlinkSync(abs); } catch { /* best effort */ }
@@ -285,7 +366,8 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
 
     // A file reference → the input file name a job reads, checked against the
     // kind of file the input takes.
-    function resolveFileRef(ref, wantKind, label) {
+    const kindWords = (k) => ({ image: 'a picture', video: 'a video', audio: 'a sound', model3d: 'a 3D model', svg: 'an SVG drawing', json: 'a JSON file', text: 'text' }[k] || `a ${k} file`);
+    function resolveFileRef(ref, wantKind, label, p = null) {
         const s = String(ref || '').trim();
         let m;
         if ((m = /^upload:(.+)$/.exec(s)) || UPLOAD_NAME.test(s)) {
@@ -294,7 +376,8 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             const abs = path.join(inputDir(), name);
             if (!fs.existsSync(abs)) refuse(`${label}: the file “${name}” is not on this machine (uploads stay on the machine they were sent to).`);
             const kind = classify(name.replace(/^comfyq_session__\d+_\d+__/, '')).kind;
-            if (kind !== wantKind) refuse(`${label} needs a ${wantKind === 'image' ? 'picture' : wantKind}, and “${name}” is a ${kind}.`);
+            if (kind !== wantKind) refuse(`${label} needs ${kindWords(wantKind)}, and “${name}” is ${kindWords(kind)}.`);
+            if (wantKind === 'image') checkPictureBox(abs, p, label);
             return name;
         }
         if ((m = /^job:([0-9a-f-]{36})#(\d+)$/i.exec(s))) {
@@ -305,10 +388,12 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             const o = files[Number(m[2]) - 1];
             if (!o) refuse(`${label}: job ${m[1]} has ${files.length} result file(s); there is no #${m[2]}.`);
             const kind = classify(o.filename).kind;
-            if (kind !== wantKind) refuse(`${label} needs a ${wantKind === 'image' ? 'picture' : wantKind}, and result #${m[2]} of that job is a ${kind}.`);
-            const abs = resolveOutputPath(o, comfyConfig());
-            if (!abs || !fs.existsSync(abs)) refuse(`${label}: that result's file is gone from this machine.`);
-            return writeUpload(`job_${m[1].slice(0, 8)}_${m[2]}${path.extname(o.filename)}`, fs.readFileSync(abs));
+            if (kind !== wantKind) refuse(`${label} needs ${kindWords(wantKind)}, and result #${m[2]} of that job is ${kindWords(kind)}.`);
+            const abs = outputFile(o);
+            if (!abs) refuse(`${label}: that result's file is gone from this machine.`);
+            if (fs.statSync(abs).size > CHAIN_MAX_BYTES) refuse(`${label}: that result is larger than ${CHAIN_MAX_BYTES / 1024 / 1024} MB, more than an input may be.`);
+            if (wantKind === 'image') checkPictureBox(abs, p, label);
+            return copyIntoInputs(`job_${m[1].slice(0, 8)}_${m[2]}${path.extname(o.filename)}`, abs);
         }
         refuse(`${label}: “${s}” is not a file reference. Give an upload (upload:…) or a result of an earlier job (job:<id>#<n>).`);
     }
@@ -319,10 +404,9 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     // files and the settings given, each checked as the form would.
     function bookingValues(entry, { prompt, files = {}, settings = {} }) {
         const map = paramMapOf(entry);
-        const promptKey = headlinePromptKey(map);
         const values = {};
         const unknown = Object.keys(settings).filter(k => !map[k] || MEDIA_KIND_FOR[map[k].type]);
-        if (unknown.length) refuse(`Unknown setting(s): ${unknown.join(', ')}. This card's settings: ${Object.keys(map).filter(k => !MEDIA_KIND_FOR[map[k].type] && k !== promptKey).join(', ') || 'none'}.`);
+        if (unknown.length) refuse(`Unknown setting(s): ${unknown.join(', ')}. This card's settings: ${Object.keys(map).filter(k => !MEDIA_KIND_FOR[map[k].type]).join(', ') || 'none'}.`);
         const unknownFiles = Object.keys(files).filter(k => !map[k] || !MEDIA_KIND_FOR[map[k].type]);
         if (unknownFiles.length) refuse(`Unknown file input(s): ${unknownFiles.join(', ')}. This card's file inputs: ${Object.keys(map).filter(k => MEDIA_KIND_FOR[map[k].type]).join(', ') || 'none'}.`);
 
@@ -351,16 +435,21 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
                 if (v === undefined) refuse(`${label} is one of: ${p.options.join(', ')}.`);
                 values[key] = v;
             } else if (typeof given === 'string' || typeof given === 'number') {
+                if (String(given).length > TEXT_MAX_CHARS) refuse(`${label} is too long (at most ${TEXT_MAX_CHARS} characters).`);
                 values[key] = String(given);
             } else {
                 refuse(`${label} takes text.`);
             }
         }
 
-        // The prompt goes where the form puts it.
+        // The prompt goes where the form puts it: the field that is switched ON by
+        // the values just set (a setting can turn the AI-enhanced prompt on).
+        const promptKey = headlinePromptKey(map, values);
         const text = typeof prompt === 'string' ? prompt.trim() : '';
+        if (text.length > TEXT_MAX_CHARS) refuse(`The prompt is too long (at most ${TEXT_MAX_CHARS} characters).`);
         if (promptKey) {
-            if (!text && !(typeof settings[promptKey] === 'string' && settings[promptKey].trim())) {
+            const givenInSettings = typeof settings[promptKey] === 'string' && settings[promptKey].trim();
+            if (!text && !givenInSettings && !promptOptional(map[promptKey])) {
                 refuse('This card needs a prompt: say what to make.');
             }
             if (text) values[promptKey] = text;
@@ -371,7 +460,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         for (const [key, p] of orderedParams(map)) {
             if (!MEDIA_KIND_FOR[p.type]) continue;
             const label = p.label || key;
-            if (files[key]) values[key] = resolveFileRef(files[key], MEDIA_KIND_FOR[p.type], label);
+            if (files[key]) values[key] = resolveFileRef(files[key], MEDIA_KIND_FOR[p.type], label, p);
             else if (isMediaNeeded(p, values, map)) missing.push(`${label} (${key})`);
         }
         if (missing.length) refuse(`Still missing: ${missing.join(' · ')}. Upload ${missing.length > 1 ? 'them' : 'it'} and pass the reference in “files”.`);
@@ -435,10 +524,11 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         return out;
     }
 
-    async function waitFor(jobId, waitSec) {
+    // `signal`: the request's, so a caller that hangs up stops the wait.
+    async function waitFor(jobId, waitSec, signal = null) {
         const until = Date.now() + Math.min(Math.max(0, Number(waitSec) || 0), MAX_WAIT_SEC) * 1000;
         let state = jobState(jobId);
-        while (!sm.isTerminal(state.status) && Date.now() < until) {
+        while (!sm.isTerminal(state.status) && Date.now() < until && !signal?.aborted) {
             await new Promise(r => setTimeout(r, 1000));
             state = jobState(jobId);
         }
@@ -451,7 +541,8 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         const job = runtime.queue?.get?.(jobId);
         const o = job?.outputs?.[n - 1];
         if (!o?.filename) return null;
-        const abs = resolveOutputPath(o, comfyConfig());
+        const abs = outputFile(o);
+        if (!abs) return null;
         try {
             const st = fs.statSync(abs);
             if (st.size > INLINE_MAX_BYTES) return null;
@@ -462,15 +553,24 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     async function cancel(jobId, name) {
         const job = runtime.queue?.get?.(jobId);
         if (!job) refuse(`No job ${jobId} on this machine.`);
-        const auth = isAuthorizedForJob({ socketUserId: String(name || '').trim(), providedPassword: null, job, configManager });
+        const n = String(name || '').trim();
+        // ★ The reserved names (a batch's or a storyboard's jobs, the examples) are
+        // refused here as at booking: on the socket they need the admin password, and
+        // a job's owner is public (2026-12-23 review: "storyboard" cancelled a batch).
+        if (isReservedUserId(n)) refuse('Jobs of a batch, a storyboard or the examples cannot be cancelled from here: ask an admin.');
+        const auth = isAuthorizedForJob({ socketUserId: n, providedPassword: null, job, configManager });
         if (!auth.allowed) refuse('Only the name that booked a job can cancel it here.');
         if (sm.isTerminal(job.status)) return jobState(jobId);
         const executor = runtime.lanes?.get?.(job.workflowId)?.executor || runtime.executor;
-        await executor?.cancelJob?.(jobId);
+        const done = await executor?.cancelJob?.(jobId);
+        const now = runtime.queue.get(jobId);
+        if (!done && now && sm.isInFlight(now.status)) {
+            refuse('This job could not be stopped from here: no lane on this machine is running it. If it does not stop on its own in a moment, it will be marked failed the next time this machine starts serving.');
+        }
         return jobState(jobId);
     }
 
     return { machine, listCards, guide, upload, generate, jobState, waitFor, resultBytes, cancel };
 }
 
-module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, headlinePromptKey, isMediaNeeded };
+module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, TEXT_MAX_CHARS, headlinePromptKey, isMediaNeeded, pictureBox };

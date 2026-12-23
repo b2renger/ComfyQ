@@ -222,7 +222,9 @@ async function main() {
     app.use(cors());
     // /mcp parses its own body: a picture sent as base64 is past 20 MB (server/mcp/router.js).
     const json20mb = express.json({ limit: '20mb' });
-    app.use((req, res, next) => (req.path === '/mcp' ? next() : json20mb(req, res, next)));
+    // Express routes /mcp/ and /MCP to the MCP router too: skip them all (2026-12-23 review).
+    const isMcpPath = (p) => String(p || '').replace(/\/+$/, '').toLowerCase() === '/mcp';
+    app.use((req, res, next) => (isMcpPath(req.path) ? next() : json20mb(req, res, next)));
     const server = http.createServer(app);
 
     const gate = adminGate(configManager);

@@ -3,7 +3,7 @@
 **Asked by the owner, 2026-12-22:** *"I would like to develop a MCP for comfyQ. I want other models from
 LLMonLan (https://github.com/b2renger/LlmOnLan) to be able to book jobs on comfyQ from the OWUI interface."*
 
-Status (2026-12-22): **steps 1 to 3 and 5 built, step 4 half done.** Live on AN-5090-2: one job booked through
+Status (2026-12-22): **steps 1 to 3 and 5 built, step 4 half done.** (2026-12-23: a blind review found 15 things, among them a batch's jobs cancellable by their reserved name and the prompt going into a switched-off field; fixed and tested, [mcp.md](mcp.md) → Checked.) Live on AN-5090-2: one job booked through
 the MCP and looked at, and the same tools through the Python library Open WebUI uses. Not yet: a real Open WebUI
 chat (the owner's tool for the chat's files comes with it), and a booking forwarded between two real machines
 (each needs this version). The contract as built: [mcp.md](mcp.md). Changed from this plan while building: a call
@@ -54,7 +54,7 @@ passes one value it copied from the list. A **job** is named the same way, `<job
 | `comfyq_upload(card, filename, data_base64)` | For a program (the owner's Open WebUI tool), not for a model to write: puts a picture, video or sound on the card's machine, checked as the student page's uploads are, and answers with a file reference for `comfyq_generate`. The same file can also go to `POST http://<machine>:3000/upload` directly. |
 | `comfyq_generate(card, name, prompt?, files?, settings?, wait_seconds?)` | Books a job with no time slot (the next free one, after the jobs already waiting: no priority), under `name`. `files` maps an input to a file reference (an upload, or `job:<job>#<n>`: a result of an earlier job on the same machine, so a picture made in the chat can be edited or animated next). Checks everything a booking needs before booking (required inputs, types, choices, ranges, reserved names). Answers with the job, its place in the line and its estimated start; with `wait_seconds` (up to 55), waits and answers with the result if it is done by then. |
 | `comfyq_job(job, wait_seconds?)` | Where a job is: waiting (how many ahead, estimated start), running, done, failed (ComfyQ's own message, as the student sees it), cancelled. Done: pictures and sounds as items Open WebUI shows in the chat; videos, 3D files and anything else as links; text results as text. |
-| `comfyq_cancel(job, name)` | Cancels a job booked under that name (ComfyQ's own rule: your own jobs only). |
+| `comfyq_cancel(job, name)` | Cancels a job booked under that name (ComfyQ's own rule: your own jobs only; the reserved names are refused here too, since the review of 2026-12-23). |
 
 ## How the network-wide part works
 
@@ -79,7 +79,7 @@ passes one value it copied from the list. A **job** is named the same way, `<job
   `server/realtime/realtimeBus.js`, moved into one shared function first, so the two cannot drift).
 - A file reference must name a file on the card's machine that ComfyQ itself wrote (`comfyq_session__` uploads,
   or a job's own result). No path, no address: ComfyQ never fetches a URL.
-- Results link to `/images/…` and `/download/…`, which are open already (an `<img>` cannot send a key).
+- Results link to `/images/…`, which is open already (an `<img>` cannot send a key).
 - The name is the person's, asked in the chat (decision 3); `examples` and `storyboard` stay reserved.
 
 ## Steps
