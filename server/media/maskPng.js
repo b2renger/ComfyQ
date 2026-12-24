@@ -13,6 +13,12 @@ const zlib = require('zlib');
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const RGBA = 6, GRAY = 0, RGB = 2;
 const CHANNELS = { [GRAY]: 1, [RGB]: 3, [RGBA]: 4 };
+// ★ A mask is the size of its picture, which the upload guard keeps inside
+// 2048×2048 (routes/uploads.js). Without a bound, a 65 KB file inflated to 64 MB
+// on the event loop per request, and a 4 MB one to gigabytes (review of
+// 2026-12-24). Twice the guard's side, for any older file; inflating stops at
+// exactly the size the header announces.
+const MAX_SIDE = 4096;
 
 function paeth(a, b, c) {
     const p = a + b - c;
@@ -38,9 +44,10 @@ function decodeRgba(buf) {
         at += 12 + len;
     }
     if (depth !== 8 || colour !== RGBA || interlace !== 0 || !width || !height || !idat.length) return null;
+    if (width > MAX_SIDE || height > MAX_SIDE) return null;
 
     let raw;
-    try { raw = zlib.inflateSync(Buffer.concat(idat)); } catch { return null; }
+    try { raw = zlib.inflateSync(Buffer.concat(idat), { maxOutputLength: (width * 4 + 1) * height }); } catch { return null; }
     const stride = width * 4;
     if (raw.length < (stride + 1) * height) return null;
 
@@ -117,4 +124,4 @@ function splitMaskFile(buf) {
     return { picture: picturePng(img), mask: maskPng(img) };
 }
 
-module.exports = { splitMaskFile, decodeRgba, encode, RGBA, GRAY, RGB };
+module.exports = { splitMaskFile, decodeRgba, encode, RGBA, GRAY, RGB, MAX_SIDE };

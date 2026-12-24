@@ -45,13 +45,17 @@ fs.writeFileSync(path.join(output, 'svg', 'drawing_00001_.svg'), '<svg xmlns="ht
 fs.writeFileSync(path.join(output, 'audio', 'track.mp3'), 'mp3');
 fs.writeFileSync(path.join(comfyRoot, 'output_old', 'secret.png'), 'secret');
 fs.writeFileSync(path.join(comfyRoot, 'config.json'), '{}');
+fs.writeFileSync(path.join(output, '100%_done.png'), 'pct');
+fs.writeFileSync(path.join(output, 'page.html'), '<script>alert(1)</script>');
 
 console.log('\n_resolveSafe');
 check('a plain name resolves inside the root', _resolveSafe(output, 'pic.png') === path.join(output, 'pic.png'));
 check('a subfolder name resolves inside the root', _resolveSafe(output, 'audio/track.mp3') === path.join(output, 'audio', 'track.mp3'));
 check('an absolute path inside the root is allowed', _resolveSafe(output, path.join(output, 'pic.png')) === path.join(output, 'pic.png'));
 check('".." is refused', _resolveSafe(output, '../config.json') === null);
-check('an encoded ".." is refused', _resolveSafe(output, '%2e%2e%2fconfig.json') === null);
+// Express has decoded the name already: _resolveSafe must not decode it again.
+check('a name is not decoded a second time ("%2e%2e%2f" stays a literal name inside the root)',
+    String(_resolveSafe(output, '%2e%2e%2fconfig.json')).startsWith(output + path.sep));
 check('a twice-encoded ".." is only a literal name inside the root',
     String(_resolveSafe(output, '%252e%252e%252fconfig.json')).startsWith(output + path.sep));
 check('an absolute path elsewhere is refused', _resolveSafe(output, path.join(comfyRoot, 'config.json')) === null);
@@ -98,6 +102,17 @@ const srv = app.listen(0, async () => {
         check('the sibling folder is not served', r.status === 404, String(r.status));
         r = await fetch(`${base}/images/${encodeURIComponent(path.join(comfyRoot, 'config.json'))}`);
         check('a file outside the roots is not served', r.status === 404, String(r.status));
+        r = await fetch(`${base}/images/%2e%2e%2fconfig.json`);
+        check('an encoded ".." in the URL is refused (Express decodes it first)', r.status === 404, String(r.status));
+        r = await fetch(`${base}/images/100%25_done.png`);
+        check('a file whose name holds "%" is served (a second decode threw: 500)',
+            r.status === 200 && (await r.text()) === 'pct', String(r.status));
+        r = await fetch(`${base}/images/page.html`);
+        check('an HTML file is served sandboxed, its scripts never run on this origin',
+            /^sandbox\b/.test(r.headers.get('content-security-policy') || '') && r.headers.get('x-content-type-options') === 'nosniff',
+            String(r.headers.get('content-security-policy')));
+        r = await fetch(`${base}/images/pic.png`);
+        check('every file is sent with nosniff', r.headers.get('x-content-type-options') === 'nosniff');
         r = await fetch(`${base}/images/lane_preview.png`);
         check('a lane\'s temp file is found under COMFYQ_LANES_DIR, where laneManager puts lanes',
             r.status === 200 && (await r.text()) === 'lane', String(r.status));

@@ -4,6 +4,7 @@ const os = require('os');
 const { Server } = require('socket.io');
 const sm = require('../queue/jobStateMachine');
 const { isAuthorizedForJob, isAccessLocked, verifyAccessToken } = require('../auth/authGate');
+const { allowSocketRequest } = require('../auth/sameOrigin');
 const { removeJobArtifacts } = require('../storage/jobCleanup');
 const ingredientsStore = require('../storage/ingredientsStore');
 const { buildParameterMap } = require('../workflows/parameterMap');
@@ -129,9 +130,9 @@ class RealtimeBus {
         this._seq = 0;                // bumped per send; clients detect a gap
         this._lastFullAt = 0;
 
-        this.io = new Server(httpServer, {
-            cors: { origin: '*', methods: ['GET', 'POST'] }
-        });
+        // No `cors`: the pages reach the socket through Vite's proxy, on their own
+        // origin. A handshake from another site is refused (auth/sameOrigin.js).
+        this.io = new Server(httpServer, { allowRequest: allowSocketRequest });
         this._wireAccessGate();
         this._wireEvents();
 

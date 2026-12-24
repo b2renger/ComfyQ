@@ -18,6 +18,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { buildGuidePreviewGraph, buildTextDraftGraph } = require('../workers/guidePreview');
+const { guardRouter } = require('./guardAsync');
 const oc = require('../executor/outputCollector');
 const { bookingsClosedReason } = require('../queue/booking');
 
@@ -39,7 +40,9 @@ function sweepOld(dir, now = Date.now()) {
 }
 
 function makeRouter({ lanes, registry, comfyConfig, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
-    const router = express.Router();
+    // An async throw answers 500 instead of taking Node down (guardAsync.js):
+    // run() had a finally and no catch (review of 2026-12-24).
+    const router = guardRouter(express.Router(), 'Preview');
     const inFlight = new Set();
 
     // One preview: find the card and its idle lane, build, submit, wait for what

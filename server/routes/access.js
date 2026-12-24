@@ -1,7 +1,7 @@
 const os = require('os');
 const express = require('express');
 const {
-    isAccessLocked, loginWithAccessPassword, verifyAccessToken, tokenFromRequest
+    isAccessLocked, loginWithAccessPassword, verifyAccessToken, tokenFromRequest, requester, tooMany
 } = require('../auth/authGate');
 
 // Access router — the pre-connection handshake for the student client.
@@ -29,9 +29,10 @@ function makeRouter({ configManager }) {
     // socket handshake / uploads / job listing.
     router.post('/login', express.json(), (req, res) => {
         const { password } = req.body || {};
-        const { ok, token } = loginWithAccessPassword(password, configManager);
-        if (!ok) return res.status(401).json({ error: 'Wrong password' });
-        res.json({ ok: true, token, locked: isAccessLocked(configManager) });
+        const r = loginWithAccessPassword(password, configManager, requester(req));
+        if (r.status === 429) return tooMany(res, r, 'access');
+        if (!r.ok) return res.status(401).json({ error: 'Wrong password' });
+        res.json({ ok: true, token: r.token, locked: isAccessLocked(configManager) });
     });
 
     return router;

@@ -40,8 +40,11 @@ const TEMP_CACHE = 'public, max-age=60';
 // absolute filename, and a bare startsWith let `<root>_old\x` through -- a
 // sibling folder whose name begins with the output or temp folder's. Folded to
 // lower case on Windows, where J:\X and j:\x are the same folder.
+//
+// `fileRel` is already decoded: Express decodes route parameters. A second
+// decode threw on a name holding "%" (a 500) and served `a%41b.png` as aAb.png.
 function _resolveSafe(rootDir, fileRel) {
-    const decoded = decodeURIComponent(fileRel);
+    const decoded = String(fileRel);
     if (decoded.includes('..')) return null;
     const root = path.resolve(rootDir);
     const abs = path.resolve(root, decoded);
@@ -62,6 +65,20 @@ function _findInRoots(roots, fileRel) {
 
 // Styles and embedded pictures only: no script, no fetch, no frame, no form.
 const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox";
+
+// ★ What a browser would open as a document and run (review of 2026-12-24): an
+// HTML file a student uploaded, or one written into ComfyUI's output (ComfyUI's
+// own /upload/image accepts type=output), ran its script on ComfyQ's origin
+// when its link was opened. Served sandboxed: it shows, it does not run.
+const DOCUMENT_MIME = /^(text\/html|application\/xhtml\+xml|text\/xml|application\/xml|application\/[a-z0-9.+-]*\+xml|text\/xsl)\b/i;
+
+// Headers for any file this server sends: never sniffed into another type; an
+// SVG drawn but never scripted; an HTML or XML page inert.
+function safeFileHeaders(res, { mime, kind }) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (kind === 'svg') res.setHeader('Content-Security-Policy', SVG_CSP);
+    else if (DOCUMENT_MIME.test(String(mime || ''))) res.setHeader('Content-Security-Policy', 'sandbox');
+}
 
 function makeRouter(comfyConfig) {
     const router = express.Router();
@@ -90,11 +107,9 @@ function makeRouter(comfyConfig) {
         res.type(mime);
         // ★ An SVG is a document: one a model wrote can carry a <script>, which runs on
         // ComfyQ's origin when the file is opened in its own tab. Inside an <img> scripts
-        // never run; this policy covers the direct open and the download preview.
-        if (kind === 'svg') {
-            res.setHeader('Content-Security-Policy', SVG_CSP);
-            res.setHeader('X-Content-Type-Options', 'nosniff');
-        }
+        // never run; this policy covers the direct open and the download preview. HTML
+        // and XML the same way (safeFileHeaders).
+        safeFileHeaders(res, { mime, kind });
         res.setHeader('Cache-Control', immutable ? IMMUTABLE_CACHE : TEMP_CACHE);
         const wantDownload = req.query.download === '1' || req.path.startsWith('/download');
         if (wantDownload) {
@@ -118,4 +133,4 @@ function makeRouter(comfyConfig) {
     return router;
 }
 
-module.exports = { makeRouter, KIND_BY_EXT, _resolveSafe, LANES_DIR, SVG_CSP };
+module.exports = { makeRouter, KIND_BY_EXT, _resolveSafe, LANES_DIR, SVG_CSP, safeFileHeaders };

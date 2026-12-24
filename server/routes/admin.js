@@ -4,7 +4,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const os = require('os');
 const multer = require('multer');
-const { setAdminPassword, checkAdminPassword, setAccessPassword } = require('../auth/authGate');
+const { setAdminPassword, checkAdminPassword, adminPasswordVerdict, setAccessPassword, requester, tooMany } = require('../auth/authGate');
 const { defaultConfig } = require('../config/configManager');
 const { WorkflowMeta } = require('../config/schemas');
 const { validateApiWorkflow } = require('../workflows/workflowValidator');
@@ -69,24 +69,8 @@ function _openQueueAdHoc(resolvedConfig) {
     }
 }
 
-// ★ Express 4 ignores the promise an async handler returns. A throw inside one
-// (POST /nodepacks/pip with no folder did it) became an unhandled rejection,
-// and Node exits on those -- taking a serving rig down with the admin panel.
-// makeRouter passes every handler through this, so a throw answers 500 with
-// its message instead. Error middleware (4 arguments) is left as it is.
-function guardAsync(fn) {
-    if (typeof fn !== 'function' || fn.length > 3) return fn;
-    return function guarded(req, res, next) {
-        const out = fn.call(this, req, res, next);
-        if (out && typeof out.then === 'function') {
-            out.then(undefined, (e) => {
-                console.error(`[Admin] ${req.method} ${req.originalUrl} failed:`, e);
-                if (!res.headersSent) res.status(500).json({ error: e?.message || String(e) });
-            });
-        }
-        return out;
-    };
-}
+// Every handler answers 500 on a throw instead of taking Node down (guardAsync.js).
+const { guardRouter } = require('./guardAsync');
 
 // What the workflow editor is handed: every primitive detected in the graph,
 // with the stored settings of the ones already exposed folded in.
@@ -153,11 +137,7 @@ function mergeEditData(detected, exposedParameters) {
 }
 
 function makeRouter({ configManager, registry, adminGate, exitForRestart, runtime }) {
-    const router = express.Router();
-    for (const method of ['get', 'post', 'put', 'delete']) {
-        const register = router[method].bind(router);
-        router[method] = (routePath, ...handlers) => register(routePath, ...handlers.map(guardAsync));
-    }
+    const router = guardRouter(express.Router(), 'Admin');
     const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
 
     router.get('/mode', (req, res) => {
@@ -1142,15 +1122,16 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     // Light-touch endpoint: returns whether the X-Admin-Password header
     // matches the configured password. Used by the admin UI to turn the
     // "Admin password is set" chip green once the operator has typed the
-    // correct password — no destructive side effects, no rate-limit risk
-    // since the chip only re-checks on input change.
+    // correct password. No side effects, but each wrong answer counts toward
+    // the per-computer limit (authGate checkPassword): the chip re-checks each
+    // time the typing pauses, and anyone else can call it too.
     router.post('/verify-password', (req, res) => {
         const { config } = configManager.load();
         const configured = !!config.auth.adminPasswordHash;
         if (!configured) return res.json({ configured: false, valid: true });
-        const provided = req.headers['x-admin-password'];
-        const valid = checkAdminPassword(provided, configManager);
-        res.json({ configured: true, valid });
+        const r = adminPasswordVerdict(req.headers['x-admin-password'], configManager, requester(req));
+        if (r.status === 429) return tooMany(res, r, 'admin');
+        res.json({ configured: true, valid: r.ok });
     });
 
     // Set / clear the admin password. Allowed without auth ONLY when no
@@ -1161,12 +1142,12 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             const { config } = configManager.load();
             const hasExisting = !!config.auth.adminPasswordHash;
             if (hasExisting) {
-                const provided = req.headers['x-admin-password'];
-                if (!checkAdminPassword(provided, configManager)) {
-                    return res.status(401).json({ error: 'admin password required' });
-                }
+                const r = adminPasswordVerdict(req.headers['x-admin-password'], configManager, requester(req));
+                if (r.status === 429) return tooMany(res, r, 'admin');
+                if (!r.ok) return res.status(401).json({ error: 'admin password required' });
             }
             const { password } = req.body || {};
+            if (password != null && typeof password !== 'string') return res.status(400).json({ error: 'The password must be text.' });
             setAdminPassword(password || '', configManager);
             res.json({ ok: true });
         } catch (e) { res.status(400).json({ error: e.message }); }
@@ -1531,6 +1512,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     });
 
     router.post('/restart-server', adminGate, (req, res) => {
+        // A restart kills a library sweep mid-bundle and loses its report
+        // (sweepGuard.js), like every other restart route (review of 2026-12-24).
+        if (sweepBlocksRestart(runtime)) return res.status(409).json({ error: SWEEP_RUNNING_MESSAGE });
         res.json({ ok: true });
         // Neutral: a machine that was serving comes back serving. Use
         // "Reset to admin" to actually stop.
@@ -1858,6 +1842,11 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     router.put('/workflows/:id/meta', adminGate, express.json({ limit: '5mb' }), (req, res) => {
         try {
             const id = req.params.id;
+            // Express decodes %2F and %5C inside a parameter: an id like ..%2F..%2Fx
+            // wrote x.meta.json outside the library (review of 2026-12-24).
+            if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
+                return res.status(400).json({ error: 'invalid workflow id' });
+            }
             const cfg = configManager.load().config;
             const baseDir = cfg.workflows.dir.startsWith('.')
                 ? path.resolve(__dirname, '../..', cfg.workflows.dir)

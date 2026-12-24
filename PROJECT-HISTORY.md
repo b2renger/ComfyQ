@@ -4,6 +4,32 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-24 a: Consolidation, area 3 (HTTP routes, auth, uploads, media): 14 findings, 12 fixed
+
+**Area 3** covers `server/routes`, `server/auth`, `server/media` and `server/index.js`, about 4,300 lines. One blind reviewer used about 281k tokens over 13 min. All 14 findings held in the code. The full table is in [docs/code-review-2026-12.md](docs/code-review-2026-12.md).
+
+★ The worst: the server answered every origin (`cors()`, socket.io `origin: '*'`). Any web page someone on the LAN opened could drive a machine with no admin password, including installing a node pack and restarting ComfyUI, which runs the pack's code.
+- Now `sameOriginGuard` ([server/auth/sameOrigin.js](server/auth/sameOrigin.js)) refuses a request that changes something from another address, and the socket refuses such a handshake.
+- ★ Behind Vite the browser's address is in X-Forwarded-Host (trusted from loopback only), and Vite adds none to a websocket upgrade. A first design that compared Origin with Host alone would have refused every student's socket; the proxy's code was read before writing it.
+- DNS rebinding is not covered: a question for the owner.
+
+The others:
+- Uploads and outputs that a browser runs (HTML, SVG) are served `nosniff` and sandboxed. An upload of an unknown kind is sent as a download (`safeFileHeaders`).
+- The mask PNG decoder is bounded (a 65 KB file inflated to 64 MB per request).
+- HTTP password checks: 10 wrong ones a minute from one computer, then a minute refused, and no bcrypt for a password already proven right (`checkPassword`).
+- The upload cap reads the content, not the name (`.jfif`, `.tif` and names with no extension walked past it), and refuses animations whose frames outweigh one 2048×2048 picture.
+- multer limits on fields and parts; no second URL decode in mediaStore.
+- No stack traces in answers (`finalErrorHandler`).
+- The meta write checks its id (`..%2F`).
+- The storyboard and preview routers catch async throws (`guardRouter`).
+- A restart waits for a library sweep.
+- Accepted: the per-route JSON limits are below the global 20 MB and do nothing.
+- For area 11: three heavy GETs need no password, because the admin panel calls them without one.
+
+Tests: [server/routes/httpReview.test.js](server/routes/httpReview.test.js), 52 checks (26 fail on the old code), in `test:storyboard`. ★ On its first old-code run one FAIL line was invisible: the test muted `console.error` around two requests, and FAIL lines go there. It counted 26 failures but printed 25. Fixed: never check while the console is muted.
+
+Live: cross-site POSTs refused straight and through Vite; the page's own requests and socket (polling, then websocket) pass; the student page loads in headless Chrome with no console error.
+
 ## 2026-12-23 j: Discovery 2.1.2 released: a machine running a batch is hidden
 
 At the owner's yes, `npm run release:patch` in `desktop/` (commit 965fdfc, tag `v2.1.2`). The one change since 2.1.1 is the renderer's `visiblePeers`: a machine whose beacon says `batchRunning` is left out, and the subtitle counts it ("1 hidden while running a batch"). It is the Discovery half of the owner's decision "a batch runs alone" (2026-12-23 h). `desktop/discovery.test.js` passed before the release. Windows and Linux apps update themselves; Macs need a manual download. An older server never sends `batchRunning`, so its machine is always shown.

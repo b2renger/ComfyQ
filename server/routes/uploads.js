@@ -27,6 +27,8 @@ const IMAGE_MAX_LONG = 2048;
 const IMAGE_MAX_SHORT = 2048;
 
 const { splitMaskFile } = require('../media/maskPng');
+const { classify } = require('../media/mediaTypes');
+const { safeFileHeaders } = require('../media/mediaStore');
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
 const HEIC_EXTS = new Set(['.heic', '.heif']);
@@ -38,6 +40,72 @@ function isHeicBuffer(buf) {
     if (buf.toString('ascii', 4, 8) !== 'ftyp') return false;
     const brand = buf.toString('ascii', 8, 12);
     return ['heic', 'heix', 'heif', 'hevc', 'hevx', 'mif1', 'msf1'].includes(brand);
+}
+
+// ★ A picture is told by its first bytes, not its name (review of 2026-12-24):
+// ComfyUI's LoadImage reads by content, and a 6000×4000 photo named .jfif,
+// .tif, with no extension or with a trailing space walked past the caps.
+function imageMagic(b) {
+    if (!b || b.length < 12) return false;
+    if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return true;                       // JPEG
+    if (b[0] === 0x89 && b.toString('ascii', 1, 4) === 'PNG') return true;                  // PNG
+    if (b.toString('ascii', 0, 4) === 'GIF8') return true;                                  // GIF
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') return true;
+    if (b.toString('ascii', 0, 2) === 'BM' && b.readUInt32LE(6) === 0) return true;          // BMP (reserved bytes zero)
+    const t = b.toString('latin1', 0, 4);
+    return t === 'II*\0' || t === 'MM\0*';                                                   // TIFF
+}
+
+// How many pictures LoadImage would stack from this file: it reads EVERY frame
+// of an animated GIF, PNG or WebP (ImageSequence), so a long animation at an
+// allowed size is many pictures' worth of memory.
+function frameCount(b, type) {
+    try {
+        if (type === 'gif') {
+            let at = 13, frames = 0;
+            if (b[10] & 0x80) at += 3 * (1 << ((b[10] & 7) + 1));
+            while (at < b.length) {
+                const t = b[at];
+                if (t === 0x3B) break;                       // trailer
+                if (t === 0x21) {                            // extension: label, sub-blocks
+                    at += 2;
+                    while (at < b.length && b[at] !== 0) at += b[at] + 1;
+                    at += 1;
+                } else if (t === 0x2C) {                     // an image
+                    frames++;
+                    if (at + 10 > b.length) break;
+                    const f = b[at + 9];
+                    at += 10;
+                    if (f & 0x80) at += 3 * (1 << ((f & 7) + 1));
+                    at += 1;                                 // LZW code size
+                    while (at < b.length && b[at] !== 0) at += b[at] + 1;
+                    at += 1;
+                } else break;
+            }
+            return Math.max(1, frames);
+        }
+        if (type === 'png') {
+            for (let at = 8; at + 8 <= b.length;) {
+                const len = b.readUInt32BE(at);
+                const kind = b.toString('ascii', at + 4, at + 8);
+                if (kind === 'acTL') return Math.max(1, b.readUInt32BE(at + 8));
+                if (kind === 'IDAT' || kind === 'IEND') break;
+                at += 12 + len;
+            }
+            return 1;
+        }
+        if (type === 'webp') {
+            let frames = 0;
+            for (let at = 12; at + 8 <= b.length;) {
+                const kind = b.toString('ascii', at, at + 4);
+                const len = b.readUInt32LE(at + 4);
+                if (kind === 'ANMF') frames++;
+                at += 8 + len + (len & 1);
+            }
+            return Math.max(1, frames);
+        }
+    } catch { /* a damaged file: LoadImage decides */ }
+    return 1;
 }
 
 const HEIC_MSG = 'HEIC/HEIF images aren’t supported. On iPhone, take a new photo with the camera button (it saves as JPEG), or pick a JPEG/PNG/WebP from your gallery.';
@@ -73,9 +141,10 @@ function inspectUpload(absPath, originalName) {
         return { ok: false, status: 415, error: HEIC_MSG };
     }
 
-    // Only images get the dimension/size cap; videos and other inputs are
-    // bounded by the multer file-size ceiling alone.
-    if (!IMAGE_EXTS.has(ext)) return { ok: true };
+    // Only pictures get the dimension/size cap; videos and other inputs are
+    // bounded by the multer file-size ceiling alone. A picture is a picture by
+    // its name OR its first bytes.
+    if (!IMAGE_EXTS.has(ext) && !imageMagic(header)) return { ok: true };
 
     if (stat.size > IMAGE_MAX_BYTES) {
         return {
@@ -85,9 +154,10 @@ function inspectUpload(absPath, originalName) {
         };
     }
 
-    let dim;
+    let dim, whole;
     try {
-        dim = sizeOf(fs.readFileSync(absPath));
+        whole = fs.readFileSync(absPath);
+        dim = sizeOf(whole);
     } catch {
         return { ok: false, status: 400, error: 'Could not read this image. Please use a standard JPEG, PNG, or WebP.' };
     }
@@ -101,6 +171,14 @@ function inspectUpload(absPath, originalName) {
             ok: false,
             status: 413,
             error: `Image is too large (${dim.width}×${dim.height}). Maximum is ${IMAGE_MAX_LONG}×${IMAGE_MAX_SHORT}. Please resize it and try again.`
+        };
+    }
+    const frames = frameCount(whole, dim?.type);
+    if (frames > 1 && frames * (dim.width || 0) * (dim.height || 0) > IMAGE_MAX_LONG * IMAGE_MAX_SHORT) {
+        return {
+            ok: false,
+            status: 413,
+            error: `This picture is animated (${frames} frames at ${dim.width}×${dim.height}): every frame would be loaded. Save one frame as a PNG or JPEG and upload that.`
         };
     }
     return { ok: true };
@@ -120,7 +198,9 @@ function makeRouter({ comfyConfig }) {
             cb(null, `comfyq_session__${ts}_${rand}__${safe}`);
         }
     });
-    const upload = multer({ storage, limits: { fileSize: UPLOAD_MAX_BYTES } });
+    // One file per request, and a bound on everything else multer would hold in
+    // memory (text fields were unlimited in number and size).
+    const upload = multer({ storage, limits: { fileSize: UPLOAD_MAX_BYTES, files: 1, fields: 20, fieldSize: 64 * 1024, parts: 25 } });
 
     // Wrap multer so its errors (notably LIMIT_FILE_SIZE) come back as clean
     // JSON the client can surface, instead of a 500.
@@ -170,10 +250,19 @@ function makeRouter({ comfyConfig }) {
             if (!parts) return res.status(404).end();
             return res.type('png').send(parts[part]);
         }
+        // ★ Never run on this origin (review of 2026-12-24): an uploaded .html or
+        // .svg opened from its link ran its script here. A picture, video, sound or
+        // model is shown; anything else is sent as a download.
+        const info = classify(name);
+        safeFileHeaders(res, info);
+        if (info.kind === 'binary') {
+            res.type('application/octet-stream');
+            res.setHeader('Content-Disposition', 'attachment');
+        }
         res.sendFile(full, { cacheControl: false });
     });
 
     return router;
 }
 
-module.exports = { makeRouter, inspectUpload, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, IMAGE_MAX_BYTES };
+module.exports = { makeRouter, inspectUpload, imageMagic, frameCount, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, IMAGE_MAX_BYTES };

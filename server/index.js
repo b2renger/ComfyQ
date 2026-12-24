@@ -8,7 +8,8 @@
 
 const express = require('express');
 const http = require('http');
-const cors = require('cors');
+const { sameOriginGuard } = require('./auth/sameOrigin');
+const { finalErrorHandler } = require('./routes/finalError');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -219,7 +220,8 @@ async function main() {
     // the loopback address only (what the proxy sends with `xfwd`) gives each
     // browser's own address; a request from anywhere else cannot set it.
     app.set('trust proxy', 'loopback');
-    app.use(cors());
+    // No cors(): a page from another site must not drive this server (auth/sameOrigin.js).
+    app.use(sameOriginGuard);
     // /mcp parses its own body: a picture sent as base64 is past 20 MB (server/mcp/router.js).
     const json20mb = express.json({ limit: '20mb' });
     // Express routes /mcp/ and /MCP to the MCP router too: skip them all (2026-12-23 review).
@@ -376,6 +378,7 @@ async function main() {
                 .then(() => console.log('[ComfyQ] ComfyUI backend started (admin default)'))
                 .catch(e => console.warn('[ComfyQ] could not auto-start ComfyUI backend:', e.message));
         }
+        app.use(finalErrorHandler);   // last: after every route of this mode
         const port = config.server.port;
         const host = config.server.host;
         server.listen(port, host, () => {
@@ -559,6 +562,7 @@ async function main() {
     // Periodic input dir sweep.
     setInterval(() => worker.uploader.sweepStale(), 60_000);
 
+    app.use(finalErrorHandler);   // last: after every route of this mode
     const port = config.server.port;
     const host = config.server.host;
     server.listen(port, host, () => {

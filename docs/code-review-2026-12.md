@@ -33,7 +33,7 @@ plus the checking and fixing. Reviews run one at a time.
 | — | MCP server | `server/mcp/`, `server/federation/peers.js`, `server/queue/booking.js` | done 2026-12-23 (15 findings, fixed) |
 | 1 | Job lifecycle | `server/queue/`, `server/executor/`, `server/realtime/`, `server/storage/` | done 2026-12-23 (16 findings: 13 fixed, 3 for the owner) |
 | 2 | Lanes and ComfyUI processes | `server/lanes/`, `server/workers/`, `server/comfyui/` | done 2026-12-23 (16 findings: 15 fixed, 1 accepted) |
-| 3 | HTTP routes, auth, uploads, media | `server/routes/`, `server/auth/`, `server/media/`, `server/index.js` | |
+| 3 | HTTP routes, auth, uploads, media | `server/routes/`, `server/auth/`, `server/media/`, `server/index.js` | done 2026-12-24 (14 findings: 12 fixed, 1 accepted, 1 for area 11; 2 questions for the owner) |
 | 4 | Destructive maintenance tools | `tools/maintenance/` (wipe, seed, prune, publish, repair) | |
 | 5 | Batches and storyboards | `server/batch/`, `server/storyboard/` | |
 | 6 | Calibration and the library sweep | `server/benchmark/` | |
@@ -130,9 +130,42 @@ system drive per run. Five crashed runs filled C: on 2026-12-23; that day's four
 - Closing the extra lane stopped its ComfyUI and removed its record.
 - The machine is back on its main card.
 
+### Area 3: HTTP routes, auth, uploads, media (review of 2026-12-24: about 281k tokens, 13 min; every finding checked in the code)
+
+Tests: `server/routes/httpReview.test.js`, 52 checks, in `test:storyboard`. 26 of them fail on the code before the fixes. The
+others are controls, or checks of a module that did not exist then. `mediaStore.test.js` now feeds names the way Express hands
+them over (already decoded), and gains the `%` name and the HTML policy. A bcrypt stand-in keeps the test instant.
+
+| # | Finding | State |
+|---|---|---|
+| 1 | ★ The server answered every origin (`cors()`, socket.io `origin: '*'`). Any web page a teacher or a student opened on the LAN could drive a machine with no admin password: clone a node pack into `custom_nodes`, restart ComfyUI (which imports the pack: code execution), clear the history, book or cancel over the socket. | fixed: no `cors()`; `sameOriginGuard` refuses a POST, PUT, PATCH or DELETE whose Origin is another address, and the socket refuses such a handshake (`auth/sameOrigin.js`). Behind Vite, the browser's address is X-Forwarded-Host, trusted from loopback only. Vite sends no X-Forwarded-Host on a websocket upgrade, so a handshake that comes that way passes when its Origin names this machine. **For the owner:** DNS rebinding (a site whose name resolves to the machine) is not covered; it would need a list of the machine's names checked in Host |
+| 2 | An uploaded `.html` (or `.svg`) opened from its `/input-media` link ran its script on ComfyQ's origin. It could read the access token, act as the victim over the socket, or draw a fake admin login. The same was true of `/images` for an HTML file in ComfyUI's output, which ComfyUI's own `/upload/image?type=output` accepts. | fixed: `safeFileHeaders` (mediaStore): every file `nosniff`, SVG with its no-script CSP, HTML and XML `sandbox`ed; in `/input-media`, an upload of an unknown kind is sent as a download |
+| 3 | The mask PNG decoder inflated without a bound (reproduced: a 65 KB file → 64 MB, 335 ms of event loop per request, ~1000×). A student could freeze the server with `?part=mask`. | fixed: at most 4096 px a side, and inflating stops at the size the header announces |
+| 4 | The HTTP password checks had no limit, and each bcrypt compare blocked the event loop for about 40 ms: `adminGate`, the admin fallback of `accessGate`, `/access/login`, `/admin/verify-password`, `PUT /admin/admin-password`. That allowed a freeze and a brute force; `{"password":5}` gave a 500 with a stack. | fixed: `checkPassword` in authGate. 10 wrong passwords a minute from one computer, then a minute of 429. A password proven right is remembered as `sha256(hash\0password)`. No password, or one that is not text, is a plain 401 and is not counted. 10, not 5, because the panel's chip re-checks each time the typing pauses |
+| 5 | The 2048×2048 upload cap went by extension. A 6000×4000 photo named `.jfif`, `.tif`, with no extension or a trailing space reached ComfyUI, whose LoadImage reads by content (reproduced). An animated GIF, APNG or WebP passed on one frame's size, and LoadImage stacks every frame. | fixed: a picture is told by its first bytes as well; an animation whose frames together outweigh one 2048×2048 picture is refused with a message |
+| 6 | multer limited only the file size: text fields were unlimited in number and size, all kept in memory. Session uploads are never swept (by design) and there is no disk quota. | fixed: one file, 20 fields of at most 64 KB, 25 parts. **For the owner:** a quota or a free-space check for `comfyq_session__` uploads |
+| 7 | mediaStore decoded the file name a second time: `100%_done.png` gave a 500, `a%41b.png` served `aAb.png` (reproduced). Its test fed encoded names, so it tested the wrong layer. | fixed, and the test feeds what Express hands over |
+| 8 | Express's own error handler sent `err.stack`, with the machine's paths, for a malformed JSON body, a bad URL encoding or a throw: NODE_ENV is set nowhere. | fixed: `finalErrorHandler` (JSON, the message for a 4xx only, the stack in the log), last in both modes |
+| 9 | The per-route JSON limits (1 MB preview, 2 MB training, 4 MB storyboard, 5 MB meta) do nothing: the app-wide 20 MB parser runs first (reproduced). | accepted: the 20 MB limit is what applies, and lowering it globally risks the routes that need it. Low (a 20 MB parse) |
+| 10 | `PUT /admin/workflows/:id/meta` did not check its id; Express decodes `%2F` inside a parameter, so `..%2Fx` wrote `x.meta.json` outside the library (admin password needed). | fixed: the same id check as the delete route |
+| 11 | Two routers had no catch for an async throw: `/storyboard` (`ctx()` outside the `try`) and `/preview` (`try/finally`). Node 26 exits on an unhandled rejection. | fixed: `guardRouter` (one guard for admin, storyboard and preview, `routes/guardAsync.js`) |
+| 12 | `POST /admin/restart-server` restarted during a library sweep, which killed it and lost its report. | fixed: refused while a sweep runs, like the other restarts |
+| 13 | Heavy synchronous GETs need no password: `/admin/models/usage?fresh=1`, the sweep's `report.txt`, `/workflows/refresh`. Any LAN client could stall a rig. | for area 11: the admin panel calls the three without its password (*Model prune*, *Library sweep*, the meta editor), so a gate needs the client to send it. A server-side throttle would let a rescan right after a deletion read a stale cache, which a prune must not |
+| 14 | Drift. (a) On a machine with an access password and no admin password, any `X-Admin-Password` passes the access gate: everyone is admin, so the open admin routes could lift the access password anyway. README called the access password standalone. (b) CLAUDE.md's 2048 cap held for six extensions only (#5). (c) The SVG policy existed in mediaStore only (#2). (d) The `verify-password` comment said there was no rate-limit risk. (e) `/images` and `/input-media` take the ComfyUI paths at boot, unlike the calibrator. | (a)–(d) fixed in the docs and comments. (e) noted: a path saved under Manage ComfyUI reaches them at the next ComfyQ start |
+
+**Live on this machine (2026-12-24, after the copy into the checkout):**
+- A cross-site POST got 403, both straight to :3000 and through Vite on :5173. The page's own origin (localhost and the LAN address) and a request with no Origin passed.
+- The socket, through Vite: the page's handshakes connected over polling and websocket-only. The three cross-site handshakes were refused (through Vite, straight to :3000, websocket-only).
+- The student page in headless Chrome: it loaded, its socket polled (200) and upgraded (101), with no console errors.
+- A malformed JSON body: a 400 with the parser's message, no stack. `/images/%25zz.png`: 404, no longer a 500.
+- Admin mode has no socket server, so the socket checks ran after the machine served its card again.
+
+Carried from area 2 and not in this area's code: the adopt event's reason "ComfyQ restarted; …" is also written for a live switch (text only); the opener's log version.
+
 ## Progress
 
 - 2026-12-23: plan (this file).
+- 2026-12-24: area 3 (HTTP routes, auth, uploads, media) reviewed, checked, fixed, tested and live-checked; CLAUDE.md and README in step. Built in a worktree during the nightly regression, copied in once the GPU work was done.
 - 2026-12-23: area 2 (lanes and ComfyUI processes) reviewed, checked, fixed, tested and live-checked; CLAUDE.md in step.
 - 2026-12-23: the owner's three answers (above): two built, tested, live-checked; committed. Discovery 2.1.2 (hiding) released the same day at the owner's yes.
 - 2026-12-23: area 1 (job lifecycle) reviewed, checked, fixed and tested; CLAUDE.md in step. Applied to the live checkout while idle (ComfyQ restarted and served its lane again). Two worktree-only false alarms of the doc checker fixed on the way (the runtime `server/data` folder, scripts inside `node_modules`).

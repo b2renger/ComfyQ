@@ -30,6 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const multer = require('multer');
+const { guardRouter } = require('./guardAsync');
 const { v4: uuidv4 } = require('uuid');
 const { JobQueue } = require('../queue/jobQueue');
 const sm = require('../queue/jobStateMachine');
@@ -74,7 +75,9 @@ function labelOf(job) {
 }
 
 function makeRouter({ configManager, registry, runtime, adminGate, exitForRestart }) {
-    const router = express.Router();
+    // An async throw answers 500 instead of taking Node down (guardAsync.js):
+    // ctx() opens the queue outside some handlers' try (review of 2026-12-24).
+    const router = guardRouter(express.Router(), 'Storyboard');
     const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES } });
 
     // Everything the routes need, resolved fresh per request so a mode switch
