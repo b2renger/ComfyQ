@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "3d_trellis2_turbo_image_to_model",
+  "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+  "title": "Picture to textured 3D model, with fewer steps",
+  "summary": "Give a picture of one object and get a textured 3D model (GLB). The shape stages run in 4 steps instead of 12.",
+  "description": "TRELLIS.2 Turbo by Voyager (huggingface.co/voyager-so/TRELLIS.2-Turbo, MIT) is Microsoft's TRELLIS.2 with the two shape stages distilled to 4 steps. This card uses it on ComfyUI's own nodes, so nothing extra is installed. Its authors say most of the stock run time is the mesh export, so do not expect a large speed-up from the weights alone.\n\nExperimental: compare it with the Pixal3D / TRELLIS.2 card on the same picture.",
+  "category": "3d",
+  "tags": [
+    "trellis2",
+    "turbo",
+    "3d",
+    "image-to-3d",
+    "mesh",
+    "glb"
+  ],
+  "thumbnail": null,
+  "author": "Microsoft (TRELLIS.2), Voyager (Turbo)",
+  "version": "0.1.0",
+  "workflowFile": "3d_trellis2_turbo_image_to_model.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 16,
+    "models": [
+      {
+        "type": "unet",
+        "file": "trellis_2_turbo_int8_convrot.safetensors",
+        "source": "https://huggingface.co/voyager-so/TRELLIS.2-Turbo",
+        "note": "The four TRELLIS.2 flows with the shape stages distilled to 4 steps, int8, 5.3 GB (MIT). In models/diffusion_models/.",
+        "url": "https://huggingface.co/voyager-so/TRELLIS.2-Turbo/resolve/main/comfyui/trellis_2_turbo_int8_convrot.safetensors"
+      },
+      {
+        "type": "vae",
+        "file": "trellis_2_shape_vae_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Pixal3D",
+        "note": "Shape VAE.",
+        "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors"
+      },
+      {
+        "type": "vae",
+        "file": "trellis_2_texture_vae_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Pixal3D",
+        "note": "Texture VAE.",
+        "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors"
+      },
+      {
+        "type": "other",
+        "file": "dino_v3_vit_l.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/TRELLIS.2",
+        "note": "DINOv3 ViT-L image encoder, 1.2 GB. In models/clip_vision/.",
+        "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/clip_vision/dino_v3_vit_l.safetensors"
+      },
+      {
+        "type": "other",
+        "file": "birefnet.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/BiRefNet",
+        "note": "Background removal, in models/background_removal/.",
+        "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors"
+      }
+    ]
+  },
+  "estimatedDurationSec": 120,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_1",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "Picture of the object (one object, whole in frame)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "remove_bg_switch_13",
+      "nodeId": "13",
+      "field": "switch",
+      "type": "checkbox",
+      "label": "Remove the background (off if the picture already has a transparent one)",
+      "default": true,
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "decimate_target_face_count_42",
+      "nodeId": "42",
+      "field": "target_face_count",
+      "type": "number",
+      "label": "Triangles in the model",
+      "default": 700000,
+      "required": false,
+      "order": 2,
+      "min": 20000,
+      "max": 1000000,
+      "step": 10000
+    },
+    {
+      "key": "bake_texture_size_45",
+      "nodeId": "45",
+      "field": "texture_size",
+      "type": "number",
+      "label": "Texture size",
+      "default": 2048,
+      "required": false,
+      "order": 3,
+      "min": 1024,
+      "max": 4096,
+      "step": 1024
+    },
+    {
+      "key": "structure_seed_21",
+      "nodeId": "21",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed (another number gives another try)",
+      "default": 42,
+      "required": false,
+      "order": 4,
+      "min": 0,
+      "max": 2147483647,
+      "step": 1
+    }
+  ]
+}

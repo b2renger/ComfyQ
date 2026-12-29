@@ -1,0 +1,288 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": ""
+    },
+    "_meta": {
+      "title": "Your video"
+    }
+  },
+  "2": {
+    "class_type": "Video Slice",
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": 4,
+      "strict_duration": false
+    },
+    "_meta": {
+      "title": "Video Slice"
+    }
+  },
+  "3": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "4": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "3",
+        0
+      ],
+      "resize_type": "scale total pixels",
+      "resize_type.megapixels": 0.9,
+      "scale_method": "lanczos"
+    },
+    "_meta": {
+      "title": "ResizeImageMaskNode"
+    }
+  },
+  "5": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "4",
+        0
+      ],
+      "resize_type": "scale to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    },
+    "_meta": {
+      "title": "ResizeImageMaskNode"
+    }
+  },
+  "6": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "7": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ltx-2.5-video-vae-bf16.safetensors"
+    },
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "8": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "9": {
+    "class_type": "StereoGraftDepthLoader",
+    "inputs": {
+      "model_name": "depth_anything_3_large_comfy.safetensors"
+    },
+    "_meta": {
+      "title": "StereoGraftDepthLoader"
+    }
+  },
+  "10": {
+    "class_type": "StereoGraftEncode",
+    "inputs": {
+      "vae": [
+        "7",
+        0
+      ],
+      "width": [
+        "6",
+        0
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "num_frames": [
+        "6",
+        2
+      ],
+      "frames": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "StereoGraftEncode"
+    }
+  },
+  "11": {
+    "class_type": "StereoGraftDepthMaps",
+    "inputs": {
+      "encoded": [
+        "10",
+        0
+      ],
+      "depth_model": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "StereoGraftDepthMaps"
+    }
+  },
+  "12": {
+    "class_type": "StereoGraftSampler",
+    "inputs": {
+      "model": [
+        "8",
+        0
+      ],
+      "encoded": [
+        "10",
+        0
+      ],
+      "depth_maps": [
+        "11",
+        0
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "steps": 8,
+      "cfg": 1,
+      "seed": 42,
+      "max_disparity": 64,
+      "padding": 1,
+      "shift": 3,
+      "invert_iters": 2,
+      "audio_cfg": 7,
+      "stg_scale": 1,
+      "stg_blocks": "28",
+      "modality_scale": 3,
+      "rescale": 0.7
+    },
+    "_meta": {
+      "title": "StereoGraftSampler"
+    }
+  },
+  "13": {
+    "class_type": "StereoGraftDecode",
+    "inputs": {
+      "encoded": [
+        "10",
+        0
+      ],
+      "left_latent": [
+        "12",
+        0
+      ],
+      "right_latent": [
+        "12",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "StereoGraftDecode"
+    }
+  },
+  "14": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "13",
+        2
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "audio": [
+        "3",
+        1
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "15": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "14",
+        0
+      ],
+      "filename_prefix": "video/stereograft_sbs",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto"
+    },
+    "_meta": {
+      "title": "Side by side"
+    }
+  },
+  "16": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "13",
+        3
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "audio": [
+        "3",
+        1
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "17": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "16",
+        0
+      ],
+      "filename_prefix": "video/stereograft_anaglyph",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto"
+    },
+    "_meta": {
+      "title": "Red/cyan"
+    }
+  }
+}

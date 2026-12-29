@@ -189,5 +189,29 @@
     "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors",
     "source": "https://huggingface.co/Comfy-Org/Ming-Image",
     "note": "Ming-Image VAE, 4-channel (RGBA) input (254 MB, sha256 7f5bed40...0b90a, checked 2026-12-08). Goes in models/vae."
+  },
+  "trellis_2_turbo_int8_convrot.safetensors": {
+    "override": true,
+    "url": "https://huggingface.co/voyager-so/TRELLIS.2-Turbo/resolve/main/comfyui/trellis_2_turbo_int8_convrot.safetensors",
+    "source": "https://huggingface.co/voyager-so/TRELLIS.2-Turbo",
+    "note": "The four TRELLIS.2 flows with the shape stages distilled to 4 steps, int8, 5.3 GB (MIT). In models/diffusion_models/."
+  },
+  "dino_v3_vit_l.safetensors": {
+    "override": true,
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/clip_vision/dino_v3_vit_l.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/TRELLIS.2",
+    "note": "DINOv3 ViT-L image encoder, 1.2 GB. In models/clip_vision/."
+  },
+  "ID4.6_Up_lora.safetensors": {
+    "override": true,
+    "url": "https://huggingface.co/Mayradai/ID4.6_Upscale_lora/resolve/main/ID4.6_Up_lora.safetensors",
+    "source": "https://huggingface.co/Mayradai/ID4.6_Upscale_lora",
+    "note": "Restore and upscale LoRA for Ideogram 4.6, 100 MB, Ideogram 4.6 Non-Commercial licence. In models/loras/."
+  },
+  "depth_anything_3_large_comfy.safetensors": {
+    "override": true,
+    "url": "https://huggingface.co/smthem/DA3-LARGE/resolve/main/depth_anything_3_large_comfy.safetensors",
+    "source": "https://huggingface.co/smthem/DA3-LARGE",
+    "note": "Depth Anything 3 Large in ComfyUI layout, 1.6 GB. In models/geometry_estimation/. Read by the ComfyUI-StereoGraft node pack (github.com/smthemex/ComfyUI-StereoGraft, installed at f3a0df9), installed separately."
   }
 }

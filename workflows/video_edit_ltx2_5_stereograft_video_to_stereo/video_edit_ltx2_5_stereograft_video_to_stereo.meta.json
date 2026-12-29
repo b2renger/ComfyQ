@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_ltx2_5_stereograft_video_to_stereo",
+  "name": "StereoGraft · video to stereo 3D (experimental)",
+  "title": "Turn a video into a left/right stereo pair",
+  "summary": "Give a short video and get it back in stereo: side by side for a headset or 3D screen, and as a red/cyan picture for paper glasses.",
+  "description": "StereoGraft (Ben David and others, 2026, MIT) makes a second eye for a video without any training: it estimates depth with Depth Anything 3, warps the clip and lets LTX-2.5 fill what the second eye would see. ComfyUI nodes: github.com/smthemex/ComfyUI-StereoGraft, installed at f3a0df9.\n\nYour own video is the left eye. \"Depth strength\" is the largest shift between the eyes. The method moves the picture in whole blocks of 32 pixels, so only 32, 64 and 96 differ, and 16 or less gives no depth at all. In our test (one dancer, 960 px) 64 was clean, while 32 and 96 left ghosts beside the body. The depth is strong and comes in a few layers rather than smoothly: a larger picture size makes the same shift gentler on the eyes. Keep clips short, with one shot: scene cuts and fast depth changes are a known weakness of the method.\n\nExperimental.",
+  "category": "video-edit",
+  "tags": [
+    "stereograft",
+    "stereo",
+    "3d-video",
+    "sbs",
+    "anaglyph",
+    "ltx-2.5",
+    "video-to-video"
+  ],
+  "thumbnail": null,
+  "author": "StereoGraft (Ben David et al.), ComfyUI-StereoGraft (smthemex)",
+  "version": "0.1.0",
+  "workflowFile": "video_edit_ltx2_5_stereograft_video_to_stereo.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "note": "LTX-2.5 distilled, shared with the other LTX-2.5 cards.",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-video-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "note": "LTX-2.5 video VAE.",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+      },
+      {
+        "type": "other",
+        "file": "depth_anything_3_large_comfy.safetensors",
+        "source": "https://huggingface.co/smthem/DA3-LARGE",
+        "note": "Depth Anything 3 Large in ComfyUI layout, 1.6 GB. In models/geometry_estimation/. Read by the ComfyUI-StereoGraft node pack (github.com/smthemex/ComfyUI-StereoGraft, installed at f3a0df9), installed separately.",
+        "url": "https://huggingface.co/smthem/DA3-LARGE/resolve/main/depth_anything_3_large_comfy.safetensors"
+      }
+    ]
+  },
+  "estimatedDurationSec": 120,
+  "exposedParameters": [
+    {
+      "key": "source_video_file_1",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Source video (one shot)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "video_slice_duration_2",
+      "nodeId": "2",
+      "field": "duration",
+      "type": "number",
+      "label": "Seconds used from the start",
+      "default": 4,
+      "required": false,
+      "order": 1,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "key": "resize_resize_type.megapixels_4",
+      "nodeId": "4",
+      "field": "resize_type.megapixels",
+      "type": "number",
+      "label": "Size of each eye (megapixels)",
+      "default": 0.9,
+      "required": false,
+      "order": 2,
+      "min": 0.3,
+      "max": 1.2,
+      "step": 0.1
+    },
+    {
+      "key": "stereograft_max_disparity_12",
+      "nodeId": "12",
+      "field": "max_disparity",
+      "type": "number",
+      "label": "Depth strength (steps of 32 pixels; 64 gave the cleanest result)",
+      "default": 64,
+      "required": false,
+      "order": 3,
+      "min": 32,
+      "max": 96,
+      "step": 32
+    },
+    {
+      "key": "stereograft_seed_12",
+      "nodeId": "12",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed (another number gives another try)",
+      "default": 42,
+      "required": false,
+      "order": 4,
+      "min": 0,
+      "max": 2147483647,
+      "step": 1
+    }
+  ]
+}

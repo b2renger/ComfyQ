@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "image_edit_ideogram4_6_restore_upscale",
+  "name": "Ideogram 4.6 · restore and upscale a damaged picture (non-commercial)",
+  "title": "Repair a small, blurry or over-compressed picture",
+  "summary": "Give a small or damaged picture and get it back sharp at about 4 megapixels. Non-commercial use only.",
+  "description": "A restoration LoRA for Ideogram 4.6 (huggingface.co/Mayradai/ID4.6_Upscale_lora) removes blur, noise and JPEG blocks and redraws edges, hair and texture. It follows the author's reference workflow; the prompt is fixed because the LoRA was trained on that exact sentence.\n\nIn our test a cat photo cut to 276 pixels and crushed as a JPEG came back sharp at 2048 pixels, but its green eyes came back yellow. It redraws detail that is gone, so never use it to identify a person or read a number plate or a document. If smooth skin or scales grow thin hair-like lines, lower the strength to 0.7 or 0.8.\n\nIdeogram 4.6 Non-Commercial licence. Experimental.",
+  "category": "image-edit",
+  "tags": [
+    "ideogram",
+    "restore",
+    "upscale",
+    "super-resolution",
+    "lora",
+    "non-commercial"
+  ],
+  "thumbnail": null,
+  "author": "Ideogram (model), Mayradai (LoRA)",
+  "version": "0.1.0",
+  "workflowFile": "image_edit_ideogram4_6_restore_upscale.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "ideogram_4.6_int8_convrot.safetensors",
+        "source": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+        "note": "Gated: accept the Ideogram 4.6 Non-Commercial licence on Hugging Face, then download with a token. In models/diffusion_models/."
+      },
+      {
+        "type": "clip",
+        "file": "qwen3vl_8b_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1",
+        "note": "Qwen3-VL 8B text encoder.",
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+      },
+      {
+        "type": "vae",
+        "file": "flux2-vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/flux2-dev",
+        "note": "VAE used by our Ideogram 4.6 cards.",
+        "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"
+      },
+      {
+        "type": "lora",
+        "file": "ID4.6_Up_lora.safetensors",
+        "source": "https://huggingface.co/Mayradai/ID4.6_Upscale_lora",
+        "note": "Restore and upscale LoRA for Ideogram 4.6, 100 MB, Ideogram 4.6 Non-Commercial licence. In models/loras/.",
+        "url": "https://huggingface.co/Mayradai/ID4.6_Upscale_lora/resolve/main/ID4.6_Up_lora.safetensors"
+      }
+    ]
+  },
+  "estimatedDurationSec": 90,
+  "exposedParameters": [
+    {
+      "key": "loadimage_image_4",
+      "nodeId": "4",
+      "field": "image",
+      "type": "image",
+      "label": "Damaged or small picture",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "scale_megapixels_7",
+      "nodeId": "7",
+      "field": "megapixels",
+      "type": "number",
+      "label": "Output size (megapixels)",
+      "default": 4,
+      "required": false,
+      "order": 1,
+      "min": 1,
+      "max": 4,
+      "step": 0.5
+    },
+    {
+      "key": "lora_strength_model_5",
+      "nodeId": "5",
+      "field": "strength_model",
+      "type": "number",
+      "label": "Restore strength (lower if it invents hairs)",
+      "default": 1,
+      "required": false,
+      "order": 2,
+      "min": 0.5,
+      "max": 1,
+      "step": 0.05
+    },
+    {
+      "key": "noise_noise_seed_11",
+      "nodeId": "11",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed (another number gives another try)",
+      "default": 42,
+      "required": false,
+      "order": 3,
+      "min": 0,
+      "max": 2147483647,
+      "step": 1
+    }
+  ]
+}
