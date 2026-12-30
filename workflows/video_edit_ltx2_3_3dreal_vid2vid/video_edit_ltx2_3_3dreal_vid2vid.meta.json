@@ -179,5 +179,8 @@
       "order": 8
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "loadimage_image_200": "asset:standard/layout-look.jpg",
+    "loadvideo_file_199": "asset:standard/layout.mp4"
+  }
 }

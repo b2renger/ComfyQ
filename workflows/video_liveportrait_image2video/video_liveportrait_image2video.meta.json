@@ -74,8 +74,8 @@
     }
   ],
   "warmupParams": {
-    "loadimage_image_196": "asset:Woman.png",
-    "vhs_loadvideo_video_8": "asset:d6.mp4"
+    "loadimage_image_196": "asset:standard/portrait.jpg",
+    "vhs_loadvideo_video_8": "asset:standard/actor.mp4"
   },
   "promptGuides": [
     {

@@ -50,7 +50,7 @@
   ],
   "estimatedDurationSec": 110,
   "warmupParams": {
-    "loadaudio_audio_45": "asset:stable_audio_tropical_house.mp3"
+    "loadaudio_audio_45": "asset:standard/song.mp3"
   },
   "exposedParameters": [
     {

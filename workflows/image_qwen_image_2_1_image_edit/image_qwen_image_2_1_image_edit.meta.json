@@ -307,7 +307,7 @@
   "warmupParams": {
     "textencodeqwenimage21_prompt_459_474": "make the background a plain studio grey",
     "ksampler_steps_459_458": 25,
-    "loadimage_image_470": "asset:Woman.png",
+    "loadimage_image_470": "asset:standard/portrait.jpg",
     "loadimage_image_475": null,
     "loadimage_image_476": null,
     "loadimage_image_477": null,

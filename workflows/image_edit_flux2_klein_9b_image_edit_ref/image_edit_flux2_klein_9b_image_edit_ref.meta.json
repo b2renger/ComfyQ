@@ -153,6 +153,8 @@
     }
   ],
   "warmupParams": {
-    "cliptextencode_text_92_113": "calibration"
+    "cliptextencode_text_92_113": "Put the chair of the second picture into the room of the first picture, standing on the floor in the foreground. Keep the room, its light and the camera position unchanged.",
+    "loadimage_image_76": "asset:standard/room.jpg",
+    "loadimage_image_81": "asset:standard/chair.jpg"
   }
 }

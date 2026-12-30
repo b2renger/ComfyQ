@@ -204,8 +204,10 @@
     }
   ],
   "warmupParams": {
+    "prompt_138": "subject_definitions:\n<Subject 1> is the person in <Picture 1>: short curly black hair, round glasses, a white T-shirt, mustard-yellow dungarees, a teal belt with two pouches and red canvas shoes.\n\nsummary:\n[reference generation] The target video is a 5-second, two-shot live-action film. The person walks through a sunlit carpentry workshop, stops at a workbench and picks up a small wooden toy boat.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved - the face, hair, glasses, clothes, belt and shoes are retained.\n\ndetailed_description:\nThe target video is a warm, naturally lit live-action film with gentle camera moves.\n[Shot 1] A full-length shot: <Subject 1> walks toward the camera between wooden shelves, with dust floating in the window light, and the camera moves slowly back.\n[Shot 2] At 00:02.500, the shot cuts to a medium close-up: <Subject 1> lifts a small wooden toy boat from the workbench, turns it in both hands and smiles.\n\noverall_soundscape:\nFootsteps on a wooden floor, a quiet room, the light knock of wood on wood.\n\nnon_diegetic_music:\nA soft, slow acoustic guitar.",
     "ref_image_300": null,
     "ref_image_301": null,
-    "ref_image_302": null
+    "ref_image_302": null,
+    "ref_image_137": "asset:standard/person.jpg"
   }
 }

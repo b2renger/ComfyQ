@@ -138,7 +138,10 @@
       "order": 5
     }
   ],
-  "warmupParams": {},
+  "warmupParams": {
+    "source_image_114": "asset:standard/room.jpg",
+    "reference_image_104": "asset:standard/chair.jpg"
+  },
   "promptGuides": [
     {
       "label": "Bernini — official example edits",

@@ -18,6 +18,7 @@ The numbers of cards are in [CLAUDE.md](../../CLAUDE.md) and checked by `tools/d
 | KandinskySR | ComfyUI-FL-KandinskySR, 7c2d2d5 | its model is a folder of 9.8 GB |
 | `video_minimax_h3_t2v_2k` | ComfyUI-Open-H3-Regenerate-2K (1038lab), 5552c70 | fills a 5090 |
 | `video_edit_ltx2_5_stereograft_video_to_stereo` | ComfyUI-StereoGraft, f3a0df9 | *Depth strength* works in steps of 32 |
+| `audio_stem_fission_split_song` | [ComfyUI-Song-Stems](https://github.com/b2renger/ComfyUI-Song-Stems), ours, ae2fc2e | 5.9 GB of weights in `models/stem_fission/`. *Best* takes about twice the length of the song, *Fast* a few seconds. Its four results have a player each |
 
 Every other card runs on ComfyUI's own nodes. The adapter of the LTX 2.5 deblur card is Lightricks' *Pixel Spatial Upscaler* (no trigger word), not their Deblur LoRA. ComfyUI-QwenImage21-FunControlNet is installed and no card uses it since 2026-12-19.
 
@@ -40,7 +41,7 @@ Every other card runs on ComfyUI's own nodes. The adapter of the LTX 2.5 deblur 
 - A release can change what a seed draws, at the same quality: 0.48 did, for FLUX.3 Klein, Ideogram 4.0, MOSS-Image, Pika H3, Bernini-R and Pixal3D. *Use these settings* on an older example then gives another picture.
 - ComfyUI's order of outputs can change with a release, which changes an example's thumbnail.
 - The owner's listening pass goes in [showcase-feedback-2026-11-09.md](../showcase-feedback-2026-11-09.md). The research behind the prompts: [showcase-research/](../showcase-research/README.md).
-- The files the examples and the calibrations start from are in the assets folder of the drive, not in git. On 2026-12-30 this drive lacked 13 of them, so the suite rows of seven cards are skipped on it, and the gauge refuses five of those cards (the owner copies the files over after 4 January 2027): `node tools/test-suite/run-suite.cjs library --check` lists them.
+- The files the examples start from are in the assets folder of the drive, not in git. On 2026-12-30 this drive lacked 13 of them, so the showcase rows of seven cards are skipped on it (the owner copies the files over after 4 January 2027): `node tools/test-suite/run-suite.cjs library --check` lists them. The gauge and the plain sweep need none of them: they run on [the standard test files](../../tools/test-suite/standard/README.md), which come with git.
 
 ## The admin library
 

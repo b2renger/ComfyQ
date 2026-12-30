@@ -140,5 +140,10 @@
   "loadimage_image_55": "asset:agora_ecole_de_design1.jpg",
   "loadimage_image_64": null,
   "loadimage_image_65": null
- }
+ },
+  "warmupParams": {
+    "loadimage_image_55": "asset:standard/layout-look.jpg",
+    "loadimage_image_64": null,
+    "loadimage_image_65": null
+  }
 }

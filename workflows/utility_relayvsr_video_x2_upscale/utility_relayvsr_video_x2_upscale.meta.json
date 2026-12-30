@@ -101,5 +101,7 @@
       "order": 4
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "source_video_1": "asset:standard/clip.mp4"
+  }
 }

@@ -224,8 +224,8 @@
     }
   ],
   "warmupParams": {
-    "loadimage_image_2004": "asset:suite-inputs/painted_portrait.png",
-    "loadvideo_file_9970": "asset:d6.mp4"
+    "loadimage_image_2004": "asset:standard/portrait.jpg",
+    "loadvideo_file_9970": "asset:standard/actor.mp4"
   },
   "guidePreview": {
     "node": "9943",

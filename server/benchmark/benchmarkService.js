@@ -4,6 +4,7 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { graphHash } = require('../workflows/vramEstimate');
 const { effectiveComfyConfig, flagsFromArgv, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
+const { assetFile, STANDARD_DIR } = require('./suitePlan');
 const { runningLaunch, cardGb, gaugeReserveGb } = require('../workers/launchSettings');
 
 // BenchmarkService — runs each workflow's `warmupParams` once and writes a
@@ -203,6 +204,7 @@ class BenchmarkService {
                 this.comfyConfig?.output_dir || (this.comfyConfig?.root_path ? path.join(this.comfyConfig.root_path, 'output') : null),
                 this.comfyConfig?.root_path ? path.join(this.comfyConfig.root_path, 'input') : null,
                 this.assetsDir || null,
+                STANDARD_DIR,
                 path.resolve(__dirname, '..', 'data', 'suite-inputs'),
                 ...(extraRoots || []),
             ].filter(Boolean).map(r => path.resolve(r).toLowerCase() + path.sep);
@@ -214,13 +216,9 @@ class BenchmarkService {
         }
         if (typeof value !== 'string' || !value.startsWith('asset:')) return undefined;
         const name = value.slice('asset:'.length).trim();
-        const full = this.assetsDir ? path.join(this.assetsDir, name) : '';
-        // Inside the assets folder — a sub-folder is fine (Keyframes/…), an
-        // escape (../) is not.
-        const rootDir = this.assetsDir ? path.resolve(this.assetsDir).toLowerCase() + path.sep : null;
-        const ok = full && rootDir && path.resolve(full).toLowerCase().startsWith(rootDir)
-            && fs.existsSync(full) && fs.statSync(full).isFile();
-        if (ok) return full;
+        const full = assetFile(this.assetsDir, name);
+        if (full) return full;
+        if (/^standard[\\/]/.test(name)) return refuse(`This card is measured on the ${what} "${name}", which comes with ComfyQ and is not in ${STANDARD_DIR}: run git pull`);
         return refuse(`This card is measured on the ${what} "${name}", which is not in ${this.assetsDir || 'the assets folder (none is set)'}: copy it there, or put a similar one there under that name`);
     }
 

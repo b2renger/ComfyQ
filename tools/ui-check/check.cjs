@@ -18,7 +18,7 @@ const { sleep } = rig;
 const { encode, decodeRgba, RGBA } = rig.need('./media/maskPng');
 
 const T2I = 'image_flux3_klein_t2i', EDIT = 'image_edit_flux3_klein_image_edit';
-const FACE = 'video_ltx2_5_systms_face_keyframes', LAYERS = 'image_edit_ming_image_0_2_design_layer', COMPOSER = 'image_ideogram4_t2i';
+const FACE = 'video_ltx2_5_systms_face_keyframes', LAYERS = 'image_edit_ming_image_0_2_design_layer', STEMS = 'audio_stem_fission_split_song', COMPOSER = 'image_ideogram4_t2i';
 const FILE = 'form input[type=file]', FORM = "!!document.querySelector('form textarea')";
 const MINUTE = 60e3;
 
@@ -170,6 +170,28 @@ const GROUPS = {
         await p.ev('document.activeElement.blur()'); await p.escape(); await sleep(300);
         check('closing an unsaved arrangement asks', await p.has('Close without saving'));
         await shot(p, 'layers');
+        check('no script error', p.errors.length === 0, p.errors);
+        await p.close();
+    },
+
+    // A song split into its parts: ComfyUI hands the files over in any order, named as
+    // the server names them (server/workers/saveNames.test.js).
+    async sounds() {
+        server.set({ active: STEMS, uploadDelay: 0 });
+        const JOB = 'ana_20261230_224500_0a1b2c3d~', files = ['3-bass', '1-vocals', '4-other', '2-drums'].map(n => `${JOB}${n}_00001.mp3`), dir = path.join(home, 'comfy', 'output');
+        fs.mkdirSync(dir, { recursive: true });
+        for (const f of files) fs.copyFileSync(path.join(rig.REPO, 'tools/test-suite/standard/voice.mp3'), path.join(dir, f));
+        server.job({ userId: 'ana', workflowId: STEMS, scheduledAt: past(10), prompt: 'four sounds' }, { ...done(20), outputs: JSON.stringify(files.map(filename => ({ filename, kind: 'audio', type: 'output' }))) });
+        const p = await open(); await sleep(400);
+        check('a job with several sounds says how many', await p.has('4 sounds'));
+        await words(p, 'four sounds'); await sleep(900);
+        const players = "[...document.querySelectorAll('.fixed audio')]";
+        check('each sound has its player, its name and its place', (await p.ev(`${players}.map(a => a.getAttribute('aria-label')).join()`)) === 'vocals,drums,bass,other', await p.ev("document.querySelector('.fixed')?.innerText"));
+        check('and its file', await p.ev(`${players}.every(a => a.duration > 1) && [...document.querySelectorAll('.fixed a[download]')].map(a => a.download).join() === '${['1-vocals', '2-drums', '3-bass', '4-other'].map(n => `${JOB}${n}_00001.mp3`)}'`));
+        await p.ev(`(async () => { const [a, b] = ${players}; a.muted = b.muted = true; await a.play(); await b.play(); })()`); await sleep(200);
+        check('starting a sound pauses the one that plays', (await p.ev(`${players}.map(a => a.paused).join()`)) === 'true,false,true,true');
+        check('all of them can be downloaded at once', await p.has('Download all (4)'));
+        await shot(p, 'sounds');
         check('no script error', p.errors.length === 0, p.errors);
         await p.close();
     },

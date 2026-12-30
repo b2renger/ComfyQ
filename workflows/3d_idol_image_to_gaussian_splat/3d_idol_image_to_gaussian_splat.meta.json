@@ -115,5 +115,7 @@
       "order": 4
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "loadimage_image_99": "asset:standard/person.jpg"
+  }
 }

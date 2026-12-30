@@ -7,6 +7,7 @@ import { copyToClipboard } from '../utils/clipboard';
 import ModelViewer from './ui/ModelViewer';
 import SplatViewer from './ui/SplatViewer';
 import AudioPlayer from './ui/AudioPlayer';
+import SoundList from './ui/SoundList';
 import ImageGallery from './ui/ImageGallery';
 import ImageZoomViewer from './ui/ImageZoomViewer';
 import PanoramaViewer from './ui/PanoramaViewer';
@@ -18,7 +19,7 @@ import { liveParamMap, labelMapFromExposed } from '../utils/paramLabels';
 import { isSeedParam } from '../utils/seedParam';
 import { cardLabel } from '../utils/cardLabel';
 import { specialityLabel } from '../utils/specialities';
-import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, failureText, statusBadgeVariant } from '../utils/jobDisplay';
+import { deriveViewLabel, getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, getSounds, failureText, statusBadgeVariant } from '../utils/jobDisplay';
 
 const downloadFile = (filename) => {
     if (!filename) return;
@@ -28,20 +29,6 @@ const downloadFile = (filename) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-};
-
-// Derive a human label from a ComfyUI output filename's prefix, dropping the
-// trailing `_00001_` counter + extension and a leading "ComfyUI[-_]". Returns
-// '' when nothing meaningful remains (generic "ComfyUI_00001_.png"), so the
-// gallery only labels views when the workflow named them (e.g. the multi-angle
-// workflow's "ComfyUI-close_up", "ComfyUI-45_right").
-const deriveViewLabel = (filename) => {
-    if (!filename) return '';
-    const base = filename.split('/').pop();
-    const m = base.match(/^(.+?)_\d+_?\.\w+$/);
-    let p = (m ? m[1] : base.replace(/\.\w+$/, ''));
-    p = p.replace(/^ComfyUI[-_]?/i, '').replace(/[-_]+/g, ' ').trim();
-    return p;
 };
 
 const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
@@ -136,6 +123,9 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     const primaryFilename = getPrimaryDownloadFilename(job);
     const isVid = !is3D && isVideo(job.result_filename);
     const isAud = !is3D && isAudio(job.result_filename);
+    // Several sounds (a song split into its parts): one player each.
+    const sounds = isAud ? getSounds(job) : [];
+    const isMultiSound = sounds.length > 1;
 
     // Multi-image jobs (Qwen multi-angle, batch outputs) → gallery. Prefer
     // persistent outputs; a single image keeps the plain <img> path.
@@ -164,7 +154,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
         e.stopPropagation();
         // Best-effort sequential downloads (browsers may throttle past the
         // first few; the gallery's per-image button is the reliable fallback).
-        galleryImages.forEach((im, k) => setTimeout(() => downloadFile(im.filename), k * 250));
+        (isMultiSound ? sounds : galleryImages).forEach((f, k) => setTimeout(() => downloadFile(f.filename), k * 250));
     };
 
     const downloadMedia = (e) => {
@@ -218,6 +208,8 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                             ) : (
                                 <ModelViewer url={getImageUrl((meshOutput || splatOutput).filename)} />
                             )
+                        ) : isMultiSound ? (
+                            <SoundList sounds={sounds} />
                         ) : isAud ? (
                             <AudioPlayer url={getImageUrl(job.result_filename)} filename={job.result_filename} />
                         ) : isMultiImage ? (
@@ -494,14 +486,14 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                                     </Button>
                                 )}
                             </div>
-                        ) : isMultiImage ? (
+                        ) : (isMultiImage || isMultiSound) ? (
                             <Button
                                 variant="primary"
                                 className="w-full"
                                 icon={Download}
                                 onClick={downloadAll}
                             >
-                                Download all ({galleryImages.length})
+                                Download all ({(isMultiSound ? sounds : galleryImages).length})
                             </Button>
                         ) : isTextJob ? (
                             <Button

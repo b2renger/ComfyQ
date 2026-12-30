@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "audio_stem_fission_split_song",
+  "name": "Stem Fission v1 - song to vocals, drums, bass and other",
+  "title": "Split a song into voice, drums, bass and the rest",
+  "summary": "Give it a song and get four sounds back: the voice alone, the drums, the bass, and everything else.",
+  "description": "Upload a song and get it back as four separate recordings: vocals, drums, bass and other (guitars, keys, strings, effects: everything that is not one of the first three). Each has the length of the song and its sample rate, so the four line up when you put them on the tracks of an editor such as Reaper, Audacity or Live.\n\nUse it to make a karaoke or an a cappella version, to sample one part, to remix, to write down what the bass plays, or to clean the music from under a voice.\n\nHOW TO SPLIT IT: 'Best' runs Stem Fission v1-Large, which refines its answer three times and gives the cleanest voice. It takes longer than the song lasts: about a minute and a half for a 40-second song on an RTX PRO 6000. 'Fast' runs v1-Small, a few seconds for the same song. The two do not always agree on where soft, high hits belong (drums or other), so try the other one when a part is not what you expected.\n\nAdding the four together gives the song back: with Best, exactly, because 'other' is what remains once the three others are taken away.\n\nWHAT TO EXPECT: a part that the song does not have comes back almost silent, with faint traces of the others. Mono songs give stereo files.\n\nResult: four audio files (FLAC, without loss). Licence: Stem Fission is by Meta, MIT, free for any use. The song keeps its own rights: only publish what you have the right to use.",
+  "category": "audio",
+  "tags": [
+    "audio",
+    "music",
+    "song",
+    "stems",
+    "vocals",
+    "drums",
+    "bass",
+    "karaoke",
+    "remix",
+    "stem-fission"
+  ],
+  "thumbnail": null,
+  "author": "b2renger",
+  "version": "1.0.0",
+  "workflowFile": "audio_stem_fission_split_song.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 8,
+    "models": [
+      {
+        "type": "other",
+        "file": "stem-fission-v1-Large-encoder-8045edcd.pt",
+        "url": "https://huggingface.co/facebook/stem-fission/resolve/main/stem-fission-v1-Large-encoder-8045edcd.pt",
+        "source": "https://huggingface.co/facebook/stem-fission",
+        "note": "For Best. In models/stem_fission/. Read by our node pack github.com/b2renger/ComfyUI-Song-Stems (ae2fc2e), installed separately."
+      },
+      {
+        "type": "other",
+        "file": "stem-fission-v1-Large-vocals-9b7b98a7.pt",
+        "url": "https://huggingface.co/facebook/stem-fission/resolve/main/stem-fission-v1-Large-vocals-9b7b98a7.pt",
+        "source": "https://huggingface.co/facebook/stem-fission",
+        "note": "For Best. In models/stem_fission/."
+      },
+      {
+        "type": "other",
+        "file": "stem-fission-v1-Large-drums-d6cba0a7.pt",
+        "url": "https://huggingface.co/facebook/stem-fission/resolve/main/stem-fission-v1-Large-drums-d6cba0a7.pt",
+        "source": "https://huggingface.co/facebook/stem-fission",
+        "note": "For Best. In models/stem_fission/."
+      },
+      {
+        "type": "other",
+        "file": "stem-fission-v1-Large-bass-ebeedc44.pt",
+        "url": "https://huggingface.co/facebook/stem-fission/resolve/main/stem-fission-v1-Large-bass-ebeedc44.pt",
+        "source": "https://huggingface.co/facebook/stem-fission",
+        "note": "For Best. In models/stem_fission/."
+      },
+      {
+        "type": "other",
+        "file": "stem-fission-v1-Small-encoder-da2aaa09.pt",
+        "url": "https://huggingface.co/facebook/stem-fission/resolve/main/stem-fission-v1-Small-encoder-da2aaa09.pt",
+        "source": "https://huggingface.co/facebook/stem-fission",
+        "note": "For Fast. In models/stem_fission/."
+      },
+      {
+        "type": "other",
+        "file": "stem-fission-v1-Small-separator-967e9642.pt",
+        "url": "https://huggingface.co/facebook/stem-fission/resolve/main/stem-fission-v1-Small-separator-967e9642.pt",
+        "source": "https://huggingface.co/facebook/stem-fission",
+        "note": "For Fast. In models/stem_fission/."
+      }
+    ]
+  },
+  "warmupParams": {
+    "loadaudio_audio_1": "asset:standard/song.mp3"
+  },
+  "exposedParameters": [
+    {
+      "key": "loadaudio_audio_1",
+      "nodeId": "1",
+      "field": "audio",
+      "type": "audio",
+      "label": "The song to split",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "songstemsloader_model_2",
+      "nodeId": "2",
+      "field": "model",
+      "type": "select",
+      "label": "How to split it",
+      "default": "v1-Large",
+      "options": [
+        "v1-Large",
+        "v1-Small"
+      ],
+      "optionLabels": [
+        "Best (Stem Fission v1-Large)",
+        "Fast (Stem Fission v1-Small)"
+      ],
+      "required": false,
+      "order": 1
+    }
+  ]
+}

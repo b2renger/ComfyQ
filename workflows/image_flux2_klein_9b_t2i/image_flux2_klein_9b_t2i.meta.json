@@ -152,8 +152,5 @@
       "required": false,
       "order": 7
     }
-  ],
-  "warmupParams": {
-    "primitivestringmultiline_value_76": "calibration"
-  }
+  ]
 }

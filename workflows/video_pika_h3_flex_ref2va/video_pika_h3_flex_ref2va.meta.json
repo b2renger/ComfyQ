@@ -207,6 +207,7 @@
   "warmupParams": {
     "ref_image_150": null,
     "ref_image_300": null,
-    "ref_image_301": null
+    "ref_image_301": null,
+    "ref_image_149": "asset:standard/chair.jpg"
   }
 }

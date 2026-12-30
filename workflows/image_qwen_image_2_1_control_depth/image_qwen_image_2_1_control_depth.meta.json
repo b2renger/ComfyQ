@@ -165,6 +165,7 @@
     }
   ],
   "warmupParams": {
-    "textencodeqwenimage21_prompt_459_452": "a stone lighthouse on a cliff at sunset, photograph"
+    "textencodeqwenimage21_prompt_459_452": "a stone lighthouse on a cliff at sunset, photograph",
+    "loadimage_image_900": "asset:standard/room.jpg"
   }
 }

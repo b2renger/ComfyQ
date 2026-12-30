@@ -127,7 +127,9 @@
       "order": 4
     }
   ],
-  "warmupParams": {},
+  "warmupParams": {
+    "source_image_114": "asset:standard/room.jpg"
+  },
   "promptGuides": [
     {
       "label": "Bernini — official example edits",

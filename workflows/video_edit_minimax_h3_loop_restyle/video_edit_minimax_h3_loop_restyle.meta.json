@@ -212,5 +212,7 @@
       "order": 8
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "control_video_34": "asset:standard/loop.mp4"
+  }
 }

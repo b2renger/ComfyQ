@@ -11,7 +11,7 @@ Read before updating ComfyUI, touching a node pack, a Python package, a model fo
 ## What must not move
 
 - ★★ **torch stays at 2.8.** The compiled modules of ComfyUI-Trellis2, ComfyUI-BLIP-3D (`o_voxel`, `flex_gemm`, `cumesh`, `flash_attn`) and ComfyUI-H3-Splat (gsplat) are built for it. Never run `update_comfyui_and_python_dependencies.bat`. Those modules need an RTX 40, 50 or PRO card: not a 3090 nor an RTX A6000.
-- ★★ **comfy-kitchen is patched** ([fix_comfy_kitchen.py](../../tools/maintenance/fix_comfy_kitchen.py)): without it every Qwen 3.5 prompt improver fails, and RelayVSR fails on square videos. pip puts the unpatched one back, so ComfyQ's ComfyUI update and dependency install run the fix by themselves, finished or not. It is also the Maintenance task *Re-apply the comfy-kitchen fixes*.
+- ★★ **comfy-kitchen is patched** ([fix_comfy_kitchen.py](../../tools/maintenance/fix_comfy_kitchen.py)): without it every Qwen 3.5 prompt improver fails, RelayVSR fails on square videos, and Direct3D-V3 fails on some 3D models (one point alone in a cube of its grid; found 2026-12-30). ★ Two of the three are the same fault, a dimension of size one read as a wrong stride: suspect it first when a kitchen kernel refuses a shape. pip puts the unpatched one back, so ComfyQ's ComfyUI update and dependency install run the fix by themselves, finished or not. It is also the Maintenance task *Re-apply the comfy-kitchen fixes*.
 - **Repair the ComfyUI install** ([repair_all.py](../../tools/maintenance/repair_all.py), or `REPAIR.bat`) puts back the other hand fixes after a pack update; `--check` only reports. Last needed on 2026-12-30: five menus of ComfyUI-Trellis2, which no card uses. Restart ComfyUI after it.
 - Nothing on the drive may hold an absolute path or a drive letter: it mounts under other letters ([why, and what was found](../machine-memory/portable-no-drive-letters.md)). The embedded Python ignores `PYTHONPATH` ([embedded-python-pth.md](../machine-memory/embedded-python-pth.md)).
 
@@ -19,7 +19,7 @@ Read before updating ComfyUI, touching a node pack, a Python package, a model fo
 
 - ★★ **A fork exists only for portability, and is temporary** (owner, 2026-12-21): nothing to compile or install, nothing written off the drive, no absolute path. Each change has its reason and its exit condition in [forks.md](../forks.md) and in the fork's README, and goes as soon as the official way is in a stable release and works. `tools/maintenance/fork_watch.cjs` looks every night.
 - A pack is pinned to a commit in the text of the cards that use it: [library.md](library.md#cards-that-need-more-than-comfyui). A change to a pack is live only after ComfyUI restarts.
-- Our own packs, not workarounds: [ComfyUI-BLIP-3D](https://github.com/b2renger/ComfyUI-BLIP-3D), [ComfyUI-Face-Keyframes](https://github.com/b2renger/ComfyUI-Face-Keyframes).
+- Our own packs, not workarounds: [ComfyUI-BLIP-3D](https://github.com/b2renger/ComfyUI-BLIP-3D), [ComfyUI-Face-Keyframes](https://github.com/b2renger/ComfyUI-Face-Keyframes), [ComfyUI-Song-Stems](https://github.com/b2renger/ComfyUI-Song-Stems).
 - After a pack update, run the cards that use it before and after, and look: PROJECT-HISTORY 2026-12-23 d.
 
 ## Models

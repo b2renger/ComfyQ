@@ -149,8 +149,8 @@
   "warmupParams": {
     "primitivestringmultiline_value_605": "Character appearance description: a person in casual clothes, full body. Background description: a sunny city street.",
     "primitivestringmultiline_value_604": "a person dancing",
-    "loadvideo_file_240": "asset:2795750-uhd_3840_2160_25fps_1_1.mp4",
-    "loadimage_image_189": "asset:Flux2-Klein_00003_.png"
+    "loadvideo_file_240": "asset:standard/dancer.mp4",
+    "loadimage_image_189": "asset:standard/person.jpg"
   },
   "promptGuides": [
     {

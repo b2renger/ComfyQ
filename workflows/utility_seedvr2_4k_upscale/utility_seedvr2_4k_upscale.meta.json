@@ -90,5 +90,7 @@
       "order": 3
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "source_image_16": "asset:standard/cat.jpg"
+  }
 }

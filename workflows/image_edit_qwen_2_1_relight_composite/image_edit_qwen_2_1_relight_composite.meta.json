@@ -189,7 +189,7 @@
     "textencodeqwenimage21_prompt_474": "Apply consistent lighting to the product or object, enhance specular highlights，front-back spatial relationship，add natural contact shadow, and blend it seamlessly into the background。",
     "loraloadermodelonly_strength_model_900": 1,
     "ksampler_steps_458": 25,
-    "loadimage_image_470": "asset:Woman.png",
+    "loadimage_image_470": "asset:standard/room-composite.jpg",
     "loadimage_image_475": null,
     "loadimage_image_476": null
   }

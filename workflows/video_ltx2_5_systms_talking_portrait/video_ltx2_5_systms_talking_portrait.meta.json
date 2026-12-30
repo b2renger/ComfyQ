@@ -111,8 +111,8 @@
     "9972"
   ],
   "warmupParams": {
-    "loadimage_image_2004": "asset:suite-inputs/painted_portrait.png",
-    "loadaudio_audio_9970": "asset:suite-inputs/speech_zira_en.wav"
+    "loadimage_image_2004": "asset:standard/portrait.jpg",
+    "loadaudio_audio_9970": "asset:standard/voice.mp3"
   },
   "guidePreview": {
     "node": "9943",

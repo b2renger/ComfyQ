@@ -51,5 +51,5 @@ A fork is temporary. **We track ComfyUI's development (stable releases AND maste
 ## Not forks, tracked elsewhere
 
 - Hand patches to ComfyUI's own files waiting for a release: [tools/maintenance/comfyui-waiting.json](../tools/maintenance/comfyui-waiting.json), checked by ComfyQ's updater.
-- comfy-kitchen fixes (upstream issue #274 and the window-attention cache): [tools/maintenance/fix_comfy_kitchen.py](../tools/maintenance/fix_comfy_kitchen.py), re-applied by the updater.
-- Our own packs that are not workarounds (ComfyUI-BLIP-3D, ComfyUI-Face-Keyframes) are not watched here.
+- comfy-kitchen fixes (upstream issue #274, the same fault in the two-step INT8 attention, not reported, and the window-attention cache): [tools/maintenance/fix_comfy_kitchen.py](../tools/maintenance/fix_comfy_kitchen.py), re-applied by the updater.
+- Our own packs that are not workarounds (ComfyUI-BLIP-3D, ComfyUI-Face-Keyframes, ComfyUI-Song-Stems) are not watched here.

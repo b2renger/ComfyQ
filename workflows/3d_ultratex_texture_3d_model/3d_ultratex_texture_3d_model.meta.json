@@ -136,7 +136,7 @@
     }
   ],
   "warmupParams": {
-    "load3dadvanced_model_file_234": "asset:sir_frog.obj",
-    "loadimage_image_14": "asset:sir_frog.png"
+    "load3dadvanced_model_file_234": "asset:standard/chair.glb",
+    "loadimage_image_14": "asset:standard/chair.jpg"
   }
 }

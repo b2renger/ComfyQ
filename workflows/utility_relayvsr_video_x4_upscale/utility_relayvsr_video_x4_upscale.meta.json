@@ -102,6 +102,6 @@
     }
   ],
   "warmupParams": {
-    "source_video_1": "asset:suite-inputs/video_minimax_h3_t2v_turbo.mp4"
+    "source_video_1": "asset:standard/clip.mp4"
   }
 }

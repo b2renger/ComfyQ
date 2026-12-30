@@ -200,7 +200,12 @@
       "order": 11
     }
   ],
-  "warmupParams": {},
+  "warmupParams": {
+    "loadimage_image_62": "asset:standard/pose-1.jpg",
+    "loadimage_image_122": "asset:standard/pose-2.jpg",
+    "loadimage_image_124": "asset:standard/pose-3.jpg",
+    "loadimage_image_126": "asset:standard/pose-4.jpg"
+  },
   "promptGuides": [
     {
       "label": "Wan 2.2 in ComfyUI — first/last frame",

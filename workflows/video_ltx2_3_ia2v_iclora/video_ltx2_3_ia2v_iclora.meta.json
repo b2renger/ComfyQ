@@ -172,5 +172,8 @@
       "order": 8
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "loadimage_image_269": "asset:standard/portrait.jpg",
+    "loadaudio_audio_276": "asset:standard/voice.mp3"
+  }
 }

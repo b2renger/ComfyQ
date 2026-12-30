@@ -102,7 +102,7 @@
     "9961"
   ],
   "warmupParams": {
-    "loadimage_image_2004": "asset:suite-inputs/painted_portrait.png"
+    "loadimage_image_2004": "asset:standard/portrait.jpg"
   },
   "guidePreview": {
     "node": "9943",

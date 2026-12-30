@@ -1,0 +1,93 @@
+{
+  "1": {
+    "inputs": {
+      "audio": "song.mp3"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Load Audio"
+    }
+  },
+  "2": {
+    "inputs": {
+      "model": "v1-Large"
+    },
+    "class_type": "SongStemsLoader",
+    "_meta": {
+      "title": "Load Stem Fission"
+    }
+  },
+  "3": {
+    "inputs": {
+      "quality": "highest",
+      "model": [
+        "2",
+        0
+      ],
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "SongStemsSeparate",
+    "_meta": {
+      "title": "Split Song into Stems (Stem Fission)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "stems/1-vocals",
+      "format": "flac",
+      "audio": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {
+      "title": "Save vocals"
+    }
+  },
+  "5": {
+    "inputs": {
+      "filename_prefix": "stems/2-drums",
+      "format": "flac",
+      "audio": [
+        "3",
+        1
+      ]
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {
+      "title": "Save drums"
+    }
+  },
+  "6": {
+    "inputs": {
+      "filename_prefix": "stems/3-bass",
+      "format": "flac",
+      "audio": [
+        "3",
+        2
+      ]
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {
+      "title": "Save bass"
+    }
+  },
+  "7": {
+    "inputs": {
+      "filename_prefix": "stems/4-other",
+      "format": "flac",
+      "audio": [
+        "3",
+        3
+      ]
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {
+      "title": "Save other"
+    }
+  }
+}

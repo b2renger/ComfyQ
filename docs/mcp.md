@@ -40,6 +40,14 @@ asked for a name. Reword them only together with LlmOnLan; `mcp.test.js` holds t
 
 It also replaces `next` for a finished job, and reads the text item as JSON.
 
+Its next client (after v0.2.34) asks the person for a card's files itself, and reads these too:
+
+- in the list, a card's `give` (*"a picture (Source image), then a prompt"*) and each machine's `machine`, `name` and `address`;
+- in the guide, `inputs` (`key`, `label`, `type`, `file`, `required`, `fitInside`) and the `askFor` lines, *"<n>. <label>: a <type>"*;
+- the name `comfyq_upload` in the description of `files` (`comfyq_generate`) and in `howToBook`;
+- `POST /upload` on the card's own machine, with the field `file`, which answers `{"filename"}`;
+- the refusal *"no job <id> on this machine"*.
+
 ## Names
 
 | Thing | Form | Example |

@@ -144,7 +144,7 @@
     }
   ],
   "warmupParams": {
-    "loadvideo_file_1": "asset:idv2v_demo_source.mp4",
-    "loadimage_image_10": "asset:naive_drawing.png"
+    "loadvideo_file_1": "asset:standard/dancer.mp4",
+    "loadimage_image_10": "asset:standard/style.jpg"
   }
 }

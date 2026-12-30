@@ -29,7 +29,7 @@ const KNOWN_DIRS = new Set([
     'latent_upscale_models', 'background_removal', 'geometry_estimation',
     'frame_interpolation', 'detection', 'face_detection', 'optical_flow',
     'depthanything', 'depthanything3', 'videodepthanything', 'liveportrait',
-    'rembg', 'sam2', 'sam3d', 'sapiens2', 'ultralytics', 'yolo', 'llm', 'llama_cpp',
+    'rembg', 'sam2', 'sam3d', 'sapiens2', 'stem_fission', 'ultralytics', 'yolo', 'llm', 'llama_cpp',
 ]);
 
 // A bundle's declared `type` -> the folder this install keeps that kind in.

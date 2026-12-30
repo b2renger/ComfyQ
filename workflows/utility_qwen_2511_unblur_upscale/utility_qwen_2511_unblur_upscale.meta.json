@@ -124,7 +124,8 @@
     }
   ],
   "warmupParams": {
-    "textencodeqwenimageeditplus_prompt_427_221_151": ""
+    "textencodeqwenimageeditplus_prompt_427_221_151": "",
+    "loadimage_image_25": "asset:standard/damaged.jpg"
   },
   "promptGuides": [
     {

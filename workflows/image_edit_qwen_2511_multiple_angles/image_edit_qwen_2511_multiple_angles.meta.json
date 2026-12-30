@@ -66,7 +66,7 @@
   ],
   "estimatedDurationSec": 12,
   "warmupParams": {
-    "loadimage_image_1": "asset:Woman.png",
+    "loadimage_image_1": "asset:standard/chair.jpg",
     "cameraangle_221": "{\"horizontal\": 180, \"vertical\": 0, \"zoom\": 5}"
   },
   "exposedParameters": [

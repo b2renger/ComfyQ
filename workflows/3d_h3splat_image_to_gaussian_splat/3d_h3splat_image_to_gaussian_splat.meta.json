@@ -140,6 +140,6 @@
     "102"
   ],
   "warmupParams": {
-    "loadimage_image_2": "asset:3d-clay-man-character-white-background-295562039.webp"
+    "loadimage_image_2": "asset:standard/chair.jpg"
   }
 }

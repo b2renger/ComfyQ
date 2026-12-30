@@ -75,7 +75,7 @@
       "nodeId": "378",
       "field": "image",
       "type": "image",
-      "label": "Left side view",
+      "label": "Left side view (the side on your right as you face it)",
       "default": "",
       "required": true,
       "order": 1
@@ -95,7 +95,7 @@
       "nodeId": "379",
       "field": "image",
       "type": "image",
-      "label": "Right side view",
+      "label": "Right side view (the side on your left as you face it)",
       "default": "",
       "required": true,
       "order": 3
@@ -154,9 +154,9 @@
     }
   ],
   "warmupParams": {
-    "loadimage_image_364": "asset:e0c02414604575.563121c5934f5.JPG",
-    "loadimage_image_378": "asset:e0c02414604575.563121c5934f5.JPG",
-    "loadimage_image_380": "asset:e0c02414604575.563121c5934f5.JPG",
-    "loadimage_image_379": "asset:e0c02414604575.563121c5934f5.JPG"
+    "loadimage_image_364": "asset:standard/chair-front.jpg",
+    "loadimage_image_378": "asset:standard/chair-left.jpg",
+    "loadimage_image_380": "asset:standard/chair-back.jpg",
+    "loadimage_image_379": "asset:standard/chair-right.jpg"
   }
 }

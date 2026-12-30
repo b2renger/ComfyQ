@@ -1,0 +1,72 @@
+# The standard test files
+
+Every card that takes a picture, a film, a sound or a 3D model is measured and tested on a
+file of this folder. They come with git, so after a `git pull` any machine can press the
+gauge on any card, or run the whole library, with no assets folder, and two machines time
+the same job.
+
+A card names its files in the `warmupParams` of its `meta.json`, as `asset:standard/<file>`.
+That name always means this folder, never a folder called `standard` in the machine's own
+assets folder. `tools/test-suite/standard.test.cjs` fails when an input of a card names no
+file, or when a file here is used by no card.
+
+**All of it is made by machine: nobody here exists**, and nothing was taken from a photo, a
+film or a stock library. The pictures are from FLUX.2 Klein 9B, the films and the voice from
+LTX 2.5, the song from ACE Music v1 Flash, the chair in 3D from TRELLIS.2 Turbo; the licences
+of the four leave their results free to publish (read on 2026-12-30). `layout.mp4` and
+`loop.mp4` are drawn by scripts. The files say so in their EXIF or their `comment`: keep that
+mark when you change one.
+
+⚠ Make no file of this folder with MiniMax H3 (or a card built on it: FastH3, Pika H3,
+P-H3-Image): its licence excludes the European Union, the United Kingdom, South Korea and the
+USA, for its results too, and this repository is public. Put no photo of a real person here
+either, nor a file from the assets folder.
+
+| file | what it is | made by |
+|---|---|---|
+| `person.jpg` | a whole character, from the front | row `person` |
+| `portrait.jpg` | a face, from the front | row `portrait` |
+| `room.jpg` | an interior by day | row `room` |
+| `room-evening.jpg` | the same room at night: the last frame, where `room.jpg` is the first | row `room-evening`, an edit of it |
+| `room-hole.webp` | the room with a see-through hole in the empty wall: the mask of the inpainting cards | from `room.jpg` |
+| `room-composite.jpg` | the chair pasted flat into the room, to be relit | from `room.jpg` and `chair.jpg` |
+| `sheet.jpg` | a reference sheet: character, face, chair and room, edge to edge | from those four |
+| `chair.jpg` | one object on white | row `chair` |
+| `chair.glb` | the chair in 3D, 100,000 triangles, with its UV map and textures | TRELLIS.2 Turbo, from `chair.jpg` |
+| `chair-front.jpg`, `chair-left.jpg`, `chair-back.jpg`, `chair-right.jpg` | its four sides, seen square on | [chair_views.py](../assets/chair_views.py), from `chair.glb` |
+| `chair-clay.jpg`, `chair-rough.glb` | a grey render, and a rough model to refine | the same script |
+| `cat.jpg` | fine fur, to enlarge | row `cat` |
+| `damaged.jpg` | the cat, small, blurred, noisy and badly compressed | from `cat.jpg` |
+| `glass.jpg` | glass and thin stems, to cut out | row `glass` |
+| `drawing.jpg` | flat shapes and thick outlines | row `drawing` |
+| `style.jpg` | a linocut: a style to copy | row `style` |
+| `texture.jpg` | a floor from straight above | row `texture` |
+| `poster.jpg` | words and flat shapes | row `poster` |
+| `dancer.mp4` | a whole body that moves, with sound, 9 s | row `dancer` |
+| `dancer-look.jpg` | its first frame, repainted | row `dancer-look` |
+| `pose-1.jpg`, `pose-2.jpg`, `pose-3.jpg`, `pose-4.jpg` | four of its poses, in line | rows `pose-1` to `pose-4` |
+| `actor.mp4` | a face that acts, 10 s | row `actor` |
+| `expression-1.jpg`, `expression-2.jpg` | two frames of it | from `actor.mp4` |
+| `clip.mp4` | a small film with sound, 5 s, to enlarge | row `clip` |
+| `layout.mp4` | a grey 3D street, a car and a moving camera, 10 s | [layout_clip.py](../assets/layout_clip.py) |
+| `layout-look.jpg` | its first frame as it should look | row `layout-look` |
+| `loop.mp4` | a depth pass that loops without a seam | [tunnel_depth_loop.py](../assets/tunnel_depth_loop.py) |
+| `voice.mp3` | one voice, close and dry | row `speaker`, its sound |
+| `song.mp3` | a song, 40 s | row `song` |
+
+## Making one again
+
+The rows are those of [standard.suite.csv](../standard.suite.csv), with their prompts and seeds.
+The files here are the standard, not the recipe: another version of a model gives another
+picture from the same row, and a changed file changes the time and the memory measured on it.
+So change one only for a reason, measure its cards again, and look at the result.
+
+From the root of ComfyQ, in admin mode, with ComfyUI's python as `<python>`:
+
+```bash
+node tools/test-suite/run-suite.cjs standard --only image_flux2_klein_9b_t2i@cat --data-dir <a scratch folder>
+<python> -I tools/test-suite/assets/standard_files.py <that folder>/library-sweep-latest.json [blender.exe]
+```
+
+The second command writes what the report holds, and what is made from it. Rows that start from
+a finished file (the edits) come after it. Blender is needed for the chair's views only.

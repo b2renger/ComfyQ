@@ -246,6 +246,7 @@ const settle = async (dl, key, tries = 200) => {
         check('a file copied there by hand during the download is left alone', j.status === 'failed' && /appeared/.test(j.error)
             && fs.readFileSync(abs, 'utf8') === 'copied by hand');
     }
+    check('the weights of the song splitter have their folder', destinationFor({ url: 'https://huggingface.co/o/r/resolve/main/x.pt', type: 'other', note: 'For Best. In models/stem_fission/.' }).dir === 'stem_fission');
     check('the pose model of the face cards has its folder', resolveDestination({ comfyRoot: comfy, url: 'https://x/a.safetensors', dir: 'sapiens2' }).dir === 'sapiens2');
 
     // A cancelled download's partial file goes with its row.

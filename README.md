@@ -6,7 +6,7 @@ One computer in the room has the graphics card. ComfyQ runs on it. Everyone else
 
 ![The page a student sees: what the machine makes at the moment, the button to schedule a job, the timeline of everyone's jobs, and their own results on the right](docs/images/student-page.webp)
 
-Under the hood the work is done by [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a well-known tool for running open AI models. ComfyUI is made for one expert at a time. ComfyQ adds what a class needs: a queue, simple forms, and a library of **115 ready-made workflows**. Everything runs on your own machine; no prompt (the text you write) and no picture is sent to an online AI service.
+Under the hood the work is done by [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a well-known tool for running open AI models. ComfyUI is made for one expert at a time. ComfyQ adds what a class needs: a queue, simple forms, and a library of **116 ready-made workflows**. Everything runs on your own machine; no prompt (the text you write) and no picture is sent to an online AI service.
 
 A few words used everywhere:
 
@@ -36,7 +36,7 @@ A few words used everywhere:
 | | Needed | Good to know |
 |---|---|---|
 | **System** | Windows 10 or 11 | The code has paths for Linux, but we do not run or test it there. |
-| **Graphics card** | NVIDIA, **RTX 40 series, 50 series or RTX PRO** | Ours: two RTX 4090, two RTX 5090, one RTX PRO 6000, and an older RTX A6000. Nearly all the library is measured on an RTX 5090. On the older ones (RTX 30 series, RTX A6000), the workflows that make 3D models do not run, and we have not measured the others. |
+| **Graphics card** | NVIDIA, **RTX 40 series, 50 series or RTX PRO** | Ours: two RTX 4090, two RTX 5090, one RTX PRO 6000, and an older RTX A6000. The library is measured on an RTX 5090, or on the RTX PRO 6000 held to the memory of a 5090. On the older ones (RTX 30 series, RTX A6000), the workflows that make 3D models do not run, and we have not measured the others. |
 | **Graphics memory (VRAM)** | **24 GB** for about half the library, **32 GB** for all of it | See the table below. |
 | **Memory (RAM)** | Our machines have **128 GB** | We have not tried with less. The models (about 30 GB for a typical card) pass through it on their way to the graphics card. |
 | **Disk** | About **30 GB of models** for a typical card, about **1 TB** for all of them | An SSD: loading a model reads all of it. |
@@ -45,14 +45,14 @@ A few words used everywhere:
 | **Git for Windows** | To get ComfyQ, to update it and to add node packs | Not needed while it runs. |
 | **Internet** | To install, to update and to fetch models | Not needed to make things, with one exception: eleven cards fetch a model the first time they run. Run a card once before the class. |
 
-How many of the 115 cards fit, from the graphics memory each one used when we ran it:
+How many of the 116 cards fit, from the graphics memory each one used when we ran it:
 
 | Graphics memory | Cards that fit | What that covers |
 |---|---|---|
 | 12 GB | 34 | sound, captions, most 3D, a few image cards |
-| 16 GB | 37 | the same, and a few more image cards |
+| 16 GB | 38 | the same, and a few more image cards |
 | 24 GB | 61 | most image generation and editing, almost all 3D |
-| 32 GB | 115 | all of them |
+| 32 GB | 116 | all of them |
 
 ComfyUI can move part of a model to normal memory when the graphics memory is too small, so some of the others may still run, more slowly. We have not measured that.
 

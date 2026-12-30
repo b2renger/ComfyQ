@@ -103,5 +103,8 @@
       "max": 2147483647,
       "step": 1
     }
-  ]
+  ],
+  "warmupParams": {
+    "loadimage_image_4": "asset:standard/damaged.jpg"
+  }
 }

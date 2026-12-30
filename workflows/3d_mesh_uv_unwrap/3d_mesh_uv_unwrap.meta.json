@@ -27,7 +27,7 @@
   },
   "estimatedDurationSec": 45,
   "warmupParams": {
-    "load3dadvanced_model_file_6": "asset:trellis2_mesh.glb"
+    "load3dadvanced_model_file_6": "asset:standard/chair.glb"
   },
   "exposedParameters": [
     {

@@ -35,6 +35,33 @@ export function getJobText(job) {
     return t ? t.text : null;
 }
 
+// Derive a human label from a ComfyUI output filename's prefix, dropping the
+// trailing `_00001_` counter + extension and a leading "ComfyUI[-_]". Returns
+// '' when nothing meaningful remains (generic "ComfyUI_00001_.png"), so the
+// gallery only labels views when the workflow named them. A job's files start
+// with the job's own name ("ana_20261230_224500_0a1b2c3d"), which says nothing
+// here; the workflow's name for each comes after a "~" (localComfyUIWorker.js,
+// _materializeWorkflow).
+export const deriveViewLabel = (filename) => {
+    if (!filename) return '';
+    const base = filename.split('/').pop();
+    const m = base.match(/^(.+?)_\d+_?\.\w+$/);
+    let p = (m ? m[1] : base.replace(/\.\w+$/, ''));
+    p = p.includes('~') ? p.slice(p.lastIndexOf('~') + 1) : p.replace(/^.*_\d{8}_\d{6}_[0-9a-f]{8}$/, '');
+    p = p.replace(/^ComfyUI[-_]?/i, '').replace(/[-_]+/g, ' ').trim();
+    return p;
+};
+
+// The sounds a job made, each with its label, in the order of their names. A card
+// with several (a song split into its voice, drums, bass…) numbers its files
+// "1-vocals", "2-drums": ComfyUI's own order of outputs changes when it restarts.
+export function getSounds(job) {
+    return (job?.outputs || [])
+        .filter(o => o && o.kind === 'audio' && o.type !== 'temp' && o.filename)
+        .sort((a, b) => a.filename.localeCompare(b.filename, 'en', { numeric: true }))
+        .map(o => ({ filename: o.filename, label: deriveViewLabel(o.filename).replace(/^\d+ /, '') }));
+}
+
 const MODEL3D_RX = /\.(glb|gltf)$/i;
 
 // Pick the file the user actually wants to download for a job. For 2D/video

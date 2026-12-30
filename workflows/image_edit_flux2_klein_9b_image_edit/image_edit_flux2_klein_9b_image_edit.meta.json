@@ -129,6 +129,6 @@
     }
   ],
   "warmupParams": {
-    "cliptextencode_text_75_74": "calibration"
+    "loadimage_image_76": "asset:standard/room.jpg"
   }
 }

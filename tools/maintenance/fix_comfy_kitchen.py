@@ -7,8 +7,8 @@ throws a local fix away. That is why the fix text lives here, in the repo: the
 admin panel runs this from Maintenance, and ComfyQ's own ComfyUI update runs it
 again as soon as the update finishes.
 
-The two fixes (found 2026-11-12, kitchen 0.2.41, torch 2.8.0+cu128, RTX 5090)
----------------------------------------------------------------------------
+The fixes (1 and 2 found 2026-11-12, kitchen 0.2.41, torch 2.8.0+cu128, RTX 5090)
+---------------------------------------------------------------------------------
 1. ``flash_attention_decode_gqa`` / ``flash_attention_decode_tree_merge``: the
    CUDA binding checks the strides of every dimension exactly, and PyTorch's
    DLPack export gives a size-1 dimension stride 1. With batch 1 (always, here)
@@ -24,6 +24,14 @@ The two fixes (found 2026-11-12, kitchen 0.2.41, torch 2.8.0+cu128, RTX 5090)
    the size of tensor b (1156)". RelayVSR's VSRDecode fails on every square
    video. This path runs because ComfyUI disables kitchen's CUDA backend below
    torch cu130. Not reported upstream as of 2026-11-12.
+3. ``int8_attention_from_prequantized`` (found 2026-12-30, kitchen 0.2.44): the
+   stride check of fix 1 again, in the two-step INT8 attention. One head, one
+   query or one key and it fails: "sage_sdpa_prequantized: quantized tensors and
+   output must be contiguous". Direct3D-V3 calls it once per cube of the model's
+   grid, so *Add fine detail to a rough 3D model* dies on any model with one
+   point alone in a cube. Not fixed in 0.2.45 nor on main that day; no report
+   found upstream but #274. The fix does those calls in one step
+   (``_int8_attention_cuda``), which takes them.
 
 Rules, as in fix_custom_node_patches.py
 ---------------------------------------
@@ -70,6 +78,19 @@ AXIS_KEY_PATCH = (
     "        # reads the y axis's table whenever the tiles are not square.\n"
     "        key = (q0, q1, size, window)\n"
 )
+PREQUANT_ANCHOR = "    original_head_dim = q.shape[-1]\n    input_dtype = q.dtype\n"
+PREQUANT_PATCH = (
+    "    # " + MARK + ": the two-step kernel rejects the stride DLPack gives a size-1\n"
+    "    # dimension, so one head, one query or one key is done here, in one step (see kitchen #274).\n"
+    "    if _hip_backend is None and 1 in (*q.shape[1:3], *k.shape[1:3]):\n"
+    "        done = _int8_attention_cuda(q, k, v, scale=scale, attn_mask=attn_mask)\n"
+    "        return PrequantizedInt8Attention(done, None, None, None, None, None, q.shape[-1], q.dtype, 0.0, 0, None)\n"
+) + PREQUANT_ANCHOR
+PREQUANT_USE_ANCHOR = "    packed_tensors = (\n        quantized.q,\n"
+PREQUANT_USE_PATCH = (
+    "    if quantized.k is None:  # " + MARK + ": already done\n"
+    "        return quantized.q\n"
+) + PREQUANT_USE_ANCHOR
 
 FIXES = [
     {
@@ -85,6 +106,13 @@ FIXES = [
         'why': 'RelayVSR fails on square videos: "The size of tensor a (...) must match the size of tensor b (...)"',
         'marker': 'key = (q0, q1, size, window)',
         'edits': [(AXIS_KEY_ANCHOR, AXIS_KEY_PATCH)],
+    },
+    {
+        'file': 'sage_attention.py',
+        'label': 'INT8 attention in two steps: one head, one query or one key is done in one step',
+        'why': 'Direct3D-V3 fails on some 3D models: "sage_sdpa_prequantized: quantized tensors and output must be contiguous"',
+        'marker': '1 in (*q.shape[1:3], *k.shape[1:3])',
+        'edits': [(PREQUANT_ANCHOR, PREQUANT_PATCH), (PREQUANT_USE_ANCHOR, PREQUANT_USE_PATCH)],
     },
 ]
 

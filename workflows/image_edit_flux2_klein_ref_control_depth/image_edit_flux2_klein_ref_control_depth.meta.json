@@ -126,6 +126,8 @@
     }
   ],
   "warmupParams": {
-    "cliptextencode_text_113": "refcontrol"
+    "cliptextencode_text_113": "refcontrol",
+    "loadimage_image_81": "asset:standard/person.jpg",
+    "loadimage_image_119": "asset:standard/dancer-look.jpg"
   }
 }

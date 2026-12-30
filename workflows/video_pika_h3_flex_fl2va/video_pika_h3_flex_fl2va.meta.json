@@ -144,6 +144,7 @@
     }
   ],
   "warmupParams": {
-    "last_frame_147": null
+    "last_frame_147": null,
+    "first_frame_148": "asset:standard/room.jpg"
   }
 }

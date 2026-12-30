@@ -193,5 +193,7 @@
       "order": 9
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "photo_55": "asset:standard/portrait.jpg"
+  }
 }

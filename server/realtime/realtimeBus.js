@@ -373,8 +373,12 @@ class RealtimeBus {
         // renderer; splats are viewed in the lightbox gallery only.
         const firstImage = job.outputs?.find(o => o.kind === 'image');
         const firstGlb = job.outputs?.find(o => /\.(glb|gltf)$/i.test(o.filename || ''));
+        // Several sounds (a song split into its parts): the first by name, "1-vocals".
+        // ComfyUI's own order of outputs changes when it restarts.
+        const firstSound = (job.outputs || []).filter(o => o.kind === 'audio' && o.type !== 'temp' && o.filename)
+            .sort((a, b) => a.filename.localeCompare(b.filename, 'en', { numeric: true }))[0];
         const firstAny = job.outputs?.[0];
-        const resultFilename = (firstImage || firstGlb || firstAny)?.filename || null;
+        const resultFilename = (firstImage || firstGlb || (firstAny?.kind === 'audio' && firstSound) || firstAny)?.filename || null;
         return {
             id: job.id,
             user_id: job.userId,

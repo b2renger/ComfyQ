@@ -596,11 +596,15 @@ class LocalComfyUIWorker extends Worker {
         // 3) Inject filename_prefix into every node that already has that
         //    field. Generic — works for SaveImage, SaveVideo, VHS_VideoCombine,
         //    custom save nodes. Doesn't add the field where it didn't exist.
-        for (const node of Object.values(wf)) {
-            if (node && node.inputs && Object.prototype.hasOwnProperty.call(node.inputs, 'filename_prefix')) {
-                node.inputs.filename_prefix = filenamePrefix;
-            }
-        }
+        //    A graph that saves several results under different names (the four parts
+        //    of a song, the maps of a material) keeps each name after the job's, behind
+        //    a "~", which no job name holds: the result window labels them from it
+        //    (deriveViewLabel, client/src/utils/jobDisplay.js).
+        const saves = Object.values(wf).filter(n => n?.inputs && Object.prototype.hasOwnProperty.call(n.inputs, 'filename_prefix'));
+        const ownNames = saves.map(n => typeof n.inputs.filename_prefix === 'string'
+            ? n.inputs.filename_prefix.split(/[\\/]/).pop().replace(/[^A-Za-z0-9._-]+/g, '_') : '');
+        const several = new Set(ownNames).size > 1;
+        saves.forEach((n, i) => { n.inputs.filename_prefix = several && ownNames[i] ? `${filenamePrefix}~${ownNames[i]}` : filenamePrefix; });
         return wf;
     }
 

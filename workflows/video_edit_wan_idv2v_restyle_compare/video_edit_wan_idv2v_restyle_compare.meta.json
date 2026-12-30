@@ -133,8 +133,8 @@
   ],
   "warmupParams": {
     "cliptextencode_text_3": "a person dancing",
-    "vhs_loadvideo_video_33": "asset:2795750-uhd_3840_2160_25fps_1_1.mp4",
-    "loadimage_image_189": "asset:Flux2-Klein_00003_.png"
+    "vhs_loadvideo_video_33": "asset:standard/dancer.mp4",
+    "loadimage_image_189": "asset:standard/dancer-look.jpg"
   },
   "promptGuides": [
     {

@@ -108,5 +108,7 @@
       "order": 3
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "loadimage_image_26": "asset:standard/room.jpg"
+  }
 }

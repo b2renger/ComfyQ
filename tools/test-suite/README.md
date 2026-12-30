@@ -8,9 +8,10 @@ what to look at. `seed_examples.cjs` turns the runs into the `examples` jobs, th
 note becomes the example's caption ("What this example shows"), and each card on
 the scheduling page offers **See an example**.
 
-The plain sweep feeds every workflow whatever the assets folder holds (the median
-photo, the smallest video) and its own literal prompt: that answers *does it
-run*, and nothing else. A suite says, for every workflow, **what to ask it and
+The plain sweep (**Run the whole library**) feeds every workflow the
+[standard test files](standard/README.md) its card names and its own literal
+prompt: that answers *does it run*, on any machine after a `git pull`, and nothing
+else. A suite says, for every workflow, **what to ask it and
 which earlier result to feed it**:
 
 - a picture made from words becomes what an edit card edits, what a character
@@ -34,6 +35,8 @@ them into the `examples` jobs students can browse in **All jobs**.
 |---|---|
 | [`library.suite.csv`](library.suite.csv) | every workflow in the library, in five stages with a showcase example each, then the comparisons and the options (rebuilt 2026-11-04 from per-family research). Since 2026-11-09 a batch table ([docs/batch-format.md](../../docs/batch-format.md)): open, edit, save and run it from the admin panel's **Batches** tab, nothing to upload. One row per run; its id is the card, or `card@variant`; the suite's own columns are `stage`, `caption` and `keepRuntime`; an input is `file:NAME`, with steps when it is prepared (`file:clip.mp4 \| frame(0) \| crop(0, 0.16, 1, 0.91)`), or `empty` to leave it empty on purpose. The JSON it replaced is in git history |
 | `speciality-<key>.suite.csv` | one suite per field the school teaches (2026-11-16): [scenography](speciality-scenography.suite.csv), [interior architecture](speciality-interior.suite.csv), [industrial design](speciality-industrial.suite.csv), [transportation design](speciality-transportation.suite.csv), [UX/UI design](speciality-uxui.suite.csv), [graphic and motion design](speciality-graphic-motion.suite.csv). Not every card, but the projects a student of that field would do: see *Speciality suites* below |
+| [`standard/`](standard/README.md) | the standard test files: what every card is measured and swept on, made by machine, published with the repository. [`standard.test.cjs`](standard.test.cjs) holds the rule that every input of every card names one |
+| [`standard.suite.csv`](standard.suite.csv) | the recipe of the standard files, not a test of the library: run it only to make them again (see [their page](standard/README.md)) |
 | [`archive_report.cjs`](archive_report.cjs) | keeps a run's REPORT in the repo, not its media: `node tools/test-suite/archive_report.cjs` writes the library report and every speciality report to [`results/`](results/) as `<date>-<suite>.json` (settings, seeds, inputs, timings, VRAM, output sizes), absolute paths rewritten as `output/`, `input/`, `assets/`; it never overwrites an archive. The pictures, videos and 3D files stay on the drive (about 1 GB a full run) |
 | [`to_table.cjs`](to_table.cjs) | writes a JSON suite as a table and proves the table reads back the same, run by run (`node tools/test-suite/to_table.cjs <name>`; refuses to overwrite a table) |
 | [`run-suite.cjs`](run-suite.cjs) | runs a suite from the command line |

@@ -52,5 +52,7 @@
       "order": 1
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "source_image_10": "asset:standard/person.jpg"
+  }
 }

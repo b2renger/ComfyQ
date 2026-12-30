@@ -41,6 +41,10 @@ const path = require('path');
 // as an example.
 
 const SUITE_DIR = path.resolve(__dirname, '..', '..', 'tools', 'test-suite');
+// ★ The standard files come with git, so every machine measures and tests the same jobs.
+// `asset:standard/<file>` always means this folder, never one of that name in the
+// machine's own assets folder: a file there would quietly take the standard one's place.
+const STANDARD_DIR = path.join(SUITE_DIR, 'standard');
 const MEDIA_TYPES = ['image', 'video', 'audio', 'mask', 'model3d'];
 // Image ops (the result is a picture) and video ops (the result is a clip) —
 // see tools/test-suite/derive_input.py for what each does.
@@ -88,14 +92,16 @@ function parseMediaSpec(spec) {
 /**
  * The file an `asset:<name>` names inside the assets folder (sub-folders
  * allowed), or null when it is not there, is not a file, or escapes the folder.
- * The sweep resolves plain assets, `from` and `fallback` with it, and
- * `run-suite.cjs --check` uses it to list missing assets before a run, so the two
- * cannot disagree about what is there.
+ * The sweep resolves plain assets, `from` and `fallback` with it, the gauge the
+ * files a card names, and `run-suite.cjs --check` lists missing assets with it
+ * before a run, so they cannot disagree about what is there.
  */
 function assetFile(assetsDir, spec) {
+    let name = String(spec).replace(/^asset:/, '').trim();
+    if (/^standard[\\/]/.test(name)) { assetsDir = STANDARD_DIR; name = name.slice('standard/'.length); }
     if (!assetsDir) return null;
     const root = path.resolve(assetsDir);
-    const full = path.resolve(root, String(spec).replace(/^asset:/, ''));
+    const full = path.resolve(root, name);
     if (full === root || !(full.toLowerCase() + path.sep).startsWith(root.toLowerCase() + path.sep)) return null;
     try { return fs.statSync(full).isFile() ? full : null; } catch { return null; }
 }
@@ -284,4 +290,4 @@ function validateSuite(suite, registry) {
     return { errors, warnings };
 }
 
-module.exports = { loadSuite, suiteFromTable, validateSuite, parseMediaSpec, kindForParam, assetFile, suitePath, SUITE_DIR, MEDIA_TYPES, DERIVE_OPS, VIDEO_DERIVE_OPS };
+module.exports = { loadSuite, suiteFromTable, validateSuite, parseMediaSpec, kindForParam, assetFile, suitePath, SUITE_DIR, STANDARD_DIR, MEDIA_TYPES, DERIVE_OPS, VIDEO_DERIVE_OPS };

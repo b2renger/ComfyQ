@@ -164,6 +164,6 @@
     }
   ],
   "warmupParams": {
-    "loadimage_image_10": "asset:naive_drawing.png"
+    "loadimage_image_10": "asset:standard/style.jpg"
   }
 }

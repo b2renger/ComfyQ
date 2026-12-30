@@ -187,8 +187,8 @@
     }
   ],
   "warmupParams": {
-    "load3dadvanced_model_file_4": "asset:direct3d_frog_coarse.obj",
-    "loadimage_image_1": "asset:direct3d_frog_clay.png",
+    "load3dadvanced_model_file_4": "asset:standard/chair-rough.glb",
+    "loadimage_image_1": "asset:standard/chair-clay.jpg",
     "loadimage_image_40": null,
     "loadimage_image_42": null,
     "loadimage_image_44": null

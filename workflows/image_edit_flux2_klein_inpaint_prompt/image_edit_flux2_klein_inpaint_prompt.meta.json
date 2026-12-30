@@ -101,6 +101,7 @@
     }
   ],
   "warmupParams": {
-    "cliptextencode_text_6": "a small potted plant"
+    "cliptextencode_text_6": "a small potted plant",
+    "loadimage_image_1": "asset:standard/room-hole.webp"
   }
 }

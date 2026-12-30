@@ -116,7 +116,7 @@ Follow [the recipe for a new card](context/cards.md#the-recipe-for-a-new-card) a
 
 1. Download the weights the template names; every model gets its source via `tools/model-provenance`.
 2. Convert with `tools/ui-to-api/convert.mjs`.
-3. Write the meta: `experimental: true`, title, summary, description and `warmupParams`. Name the model on every mention (`cardLabel`).
+3. Write the meta: `experimental: true`, title, summary, description and `warmupParams` (one of [the standard test files](../tools/test-suite/standard/README.md) for each input, never a file of this drive only). Name the model on every mention (`cardLabel`).
 4. Keep the template's own graph as `<id>_template.json`: its notes hold the download links step 1 reads. (`tools/api-to-ui` is for a card that has only an api.json.)
 5. Add a library suite row, run it (`--only`), and **open the output** (look; listen to sound).
 6. Write the caption only after that.

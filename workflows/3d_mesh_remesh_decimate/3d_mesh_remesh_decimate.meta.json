@@ -27,7 +27,7 @@
   },
   "estimatedDurationSec": 10,
   "warmupParams": {
-    "load3dadvanced_model_file_6": "asset:pixal3d_multi_views_mesh.glb"
+    "load3dadvanced_model_file_6": "asset:standard/chair.glb"
   },
   "exposedParameters": [
     {

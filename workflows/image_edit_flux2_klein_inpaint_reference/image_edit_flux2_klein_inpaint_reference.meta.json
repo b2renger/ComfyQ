@@ -112,6 +112,8 @@
     }
   ],
   "warmupParams": {
-    "cliptextencode_text_6": "insert the reference object into the masked area"
+    "cliptextencode_text_6": "insert the reference object into the masked area",
+    "loadimage_image_1": "asset:standard/room-hole.webp",
+    "loadimage_image_22": "asset:standard/chair.jpg"
   }
 }

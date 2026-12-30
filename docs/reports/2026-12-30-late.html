@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-30, late: a song split into four, and test files that come with ComfyQ</title>
+<meta name="date" content="2026-12-30">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, late evening. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 18:11 to 23:06</p>
+<h1>A song split into four, and test files that come with ComfyQ</h1>
+<p>The Stem Fission card works on the graphics card and in the student page. Its node pack is public. The standard test files are ready, and 65 of the 91 cards that use them have run clean. The last 26 wait for your farm to be closed. You said yes at 23:05, and all of it is published in ComfyQ.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (1)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-stems">
+<h3>1. A new card: split a song into voice, drums, bass and the rest</h3>
+<p>You give it a song and get four files back. <b>Best</b> takes about twice the length of the song: 88 seconds for our 39-second song. <b>Fast</b> takes 3 seconds. It is marked experimental, for you to try.</p>
+<figure><img src="assets/2026-12-30/song-split.webp" alt="Five bands, one for the song and one for each part: the voice is black between the sung lines, the drums are short strokes, the bass starts in the second half" width="1210" height="775"><figcaption>The song above, its four parts below, from left to right in time. High sounds are at the top of each band. Between the sung lines, the voice's band is black: nothing else is left in it.</figcaption></figure>
+<figure><audio src="assets/2026-12-30/best-voice.mp3" controls preload="metadata"></audio><figcaption>The voice, with Best.</figcaption></figure>
+<figure><audio src="assets/2026-12-30/best-drums.mp3" controls preload="metadata"></audio><figcaption>The drums, with Best.</figcaption></figure>
+<figure><audio src="assets/2026-12-30/fast-drums.mp3" controls preload="metadata"></audio><figcaption>The drums, with Fast. It counts more of the soft, high hits as drums.</figcaption></figure>
+<figure><audio src="assets/2026-12-30/best-bass.mp3" controls preload="metadata"></audio><figcaption>The bass, with Best.</figcaption></figure>
+<figure><audio src="assets/2026-12-30/best-rest.mp3" controls preload="metadata"></audio><figcaption>The rest, with Best: the guitar, and some of those high hits.</figcaption></figure>
+<p>I cannot listen, so your ears are needed on one point: with Best, some soft, high hits stay in <q>the rest</q>, where Fast calls them drums. They may be the brushes of the drums or the guitar's strings.</p>
+<p class="proof">Checked by: the four parts of Best add up to the song again; a five-minute song, a one-second mono sound and Cancel; Gemma writes nearly the same lyrics from the separated voice as from the song.</p>
+</article>
+
+<article id="done-pack">
+<h3>2. Its node pack is public</h3>
+<p><a href="https://github.com/b2renger/ComfyUI-Song-Stems">github.com/b2renger/ComfyUI-Song-Stems</a>, under the MIT licence like Meta's code, which is inside it. Installing it changes nothing in ComfyUI's Python. I have not registered it in ComfyUI-Manager.</p>
+<p class="proof">Checked by: the public copy, downloaded without an account, is the one that ran here.</p>
+</article>
+
+<article id="done-names">
+<h3>3. Every result keeps its name</h3>
+<p>A job that made several files gave them all the same name, so <q>Drums</q> or <q>Bass</q> could not be told apart. My first check had missed it, on names I had made up. Now each file keeps its own, and the result window has a player and a download for each sound. The Tatami material cards should gain from it too, with their five maps: I have not run one since.</p>
+<figure><img src="assets/2026-12-30/four-sounds.webp" alt="The result window with four players named Vocals, Drums, Bass and Other" width="1280" height="900"><figcaption>A real booking, made by clicks in the student page: 5 seconds with Fast.</figcaption></figure>
+<p class="proof">Checked by: five new tests, one real booking, and the page checks (104 of 104).</p>
+</article>
+
+<article id="done-standard">
+<h3>4. The standard test files: 37 files, 15 MB</h3>
+<p>Any computer can now test the cards after a <code>git pull</code>, without the <code>_assets</code> folder. All of it is made by machine, by models whose licence allows it, and nobody in it exists. 91 cards use them, and Stem Fission.</p>
+<figure><img src="assets/2026-12-30/standard-set.webp" alt="The whole set: a cat, a chair from every side, rooms, portraits, a dancer, drawings, a poster, a linocut, a wooden floor" width="1800" height="1652"><figcaption>The whole set. The two sounds are the song above and a man's voice that opens a workshop; the two 3D models are the chair.</figcaption></figure>
+<p>Running the cards on them found real faults, now corrected: Direct3D-V3 stopped on some models (a third fault of comfy-kitchen), one card took its left and right pictures the wrong way round, and three cards had <q>calibration</q> for a prompt and drew one.</p>
+<p class="proof">Checked by: 65 of 91 cards run clean with an empty assets folder, their results opened; the voice says its text word for word.</p>
+</article>
+
+<article id="done-tatami">
+<h3>5. The two Tatami cards are together, in 3D</h3>
+<p>One was in Image generation and the other in Utilities. Both make a material for a 3D program, so they now sit beside the cards that prepare and paint a 3D model.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. When can the farm close for two and a half hours?</h3>
+<p>The last 26 cards, and four whose prompt I corrected, wait for that. The graphics card has room beside the farm, but Windows runs low: it counts graphics memory as well as its own, 183 GB in all today, and the farm's engine takes 65. I tried two of the heavier cards and stopped both when 8 and 11 GB were left. I did not risk the farm on the others.</p>
+<dl><dt>Recommended</dt><dd>Saturday 2 January, when nobody uses it.</dd><dt>If no answer</dt><dd>I do not run them: I never close the farm without your word.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>The last 26 cards on the standard files</h3>
+<dl><dt>Done when</dt><dd>All 91 have run clean, and their results are opened.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>Your other ComfyQ machines, <code>git pull</code>; in Maintenance, <b>Re-apply the comfy-kitchen fixes</b>; restart ComfyUI; for Stem Fission, the node pack and 5.9 GB of models.</li>
+<li>The red seat of the test chair comes out brown from the Pixal3D card that takes several views.</li>
+<li>After 4 January: the 13 missing pictures for the showcase, which still needs <code>_assets</code>.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>Not run on the standard files: the edited and guided films of MiniMax H3, Pika H3, LTX 2.3 and 2.5, Bernini-R, Wan and SCAIL-2, two SeedVR2 upscalers, and H3 Splat. The full list is in PROJECT-HISTORY.md.</li>
+<li>Stem Fission was not tried on a 5090 or a 4090, only on the RTX PRO 6000.</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li>The gauge reads the memory every two seconds and misses short peaks: it said 3.2 GB for Stem Fission, which reaches 6.7. I corrected that card by hand. Others may be too low as well: not looked at.</li>
+<li>The MOSS card that keeps a photo's colours and depth is tested with a man's portrait and a prompt that asks for a young woman: it draws something between the two. Its prompt should be another.</li>
+<li>Two cards need more memory than we wrote: FLUX.3 Klein's edit 12.7 GB (it was 11.4), and the Wan restyle comparison 27.1 (it was 22.6).</li>
+</ul>
+<h3>The run</h3>
+<p id="run">On the RTX PRO 6000, ComfyUI 0.49.3, beside the farm from 22:24. The farm answered all along, and nobody was using it. ComfyQ and ComfyUI are stopped and their settings are as they were. The report before: <a href="2026-12-30-night.html">the night</a>.</p>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

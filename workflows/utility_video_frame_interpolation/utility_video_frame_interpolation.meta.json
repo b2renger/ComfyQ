@@ -67,5 +67,7 @@
       "order": 2
     }
   ],
-  "warmupParams": {}
+  "warmupParams": {
+    "source_video_4": "asset:standard/clip.mp4"
+  }
 }

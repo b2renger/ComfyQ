@@ -176,6 +176,7 @@
     }
   ],
   "warmupParams": {
-    "primitivestringmultiline_value_398_376": "The camera slowly pushes in as the subject turns their head; soft wind."
+    "primitivestringmultiline_value_398_376": "The camera slowly pushes in as the subject turns their head; soft wind.",
+    "loadimage_image_395": "asset:standard/portrait.jpg"
   }
 }

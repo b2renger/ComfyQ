@@ -113,6 +113,6 @@
     }
   ],
   "warmupParams": {
-    "source_video_file_1": "asset:idv2v_demo_source.mp4"
+    "source_video_file_1": "asset:standard/dancer.mp4"
   }
 }

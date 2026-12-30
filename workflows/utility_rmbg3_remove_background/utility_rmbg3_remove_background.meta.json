@@ -119,6 +119,6 @@
     }
   ],
   "warmupParams": {
-    "loadimage_image_10": "asset:withered_hydrangeas_still_life_vintage_lit.png"
+    "loadimage_image_10": "asset:standard/glass.jpg"
   }
 }

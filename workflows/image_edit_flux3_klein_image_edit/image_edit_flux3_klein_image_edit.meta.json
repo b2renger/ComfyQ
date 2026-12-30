@@ -51,7 +51,7 @@
   },
   "estimatedDurationSec": 72,
   "warmupParams": {
-    "image": "asset:Woman.png"
+    "image": "asset:standard/person.jpg"
   },
   "exposedParameters": [
     {

@@ -7,7 +7,7 @@ import WorkflowChip from './ui/WorkflowChip';
 import ProgressViz from './ui/ProgressViz';
 import { getDownloadUrl } from '../utils/api';
 import { getUserColor } from '../utils/userColor';
-import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, statusBadgeVariant, failureText, jobAction } from '../utils/jobDisplay';
+import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, getSounds, statusBadgeVariant, failureText, jobAction } from '../utils/jobDisplay';
 import { computeEtaSeconds } from '../utils/jobEta';
 
 // One result card in the Scheduler grid.
@@ -30,6 +30,7 @@ const JobCard = React.memo(function JobCard({
     const color = getUserColor(job.user_id);
     const genMs = getGenerationMs(job);
     const imgCount = (job.outputs || []).filter(o => o.kind === 'image' && o.type !== 'temp').length;
+    const soundCount = getSounds(job).length;
 
     const requestAction = (e) => {
         e.stopPropagation();
@@ -90,9 +91,9 @@ const JobCard = React.memo(function JobCard({
                     {job.status === 'completed' ? (
                         <div className="relative w-full h-full group/img">
                             <MediaPreview filename={getPrimaryDownloadFilename(job) || job.result_filename} text={getJobText(job)} />
-                            {imgCount > 1 && (
+                            {(imgCount > 1 || (!imgCount && soundCount > 1)) && (
                                 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-semibold backdrop-blur-md border border-white/10 pointer-events-none">
-                                    {imgCount} views
+                                    {imgCount > 1 ? `${imgCount} views` : `${soundCount} sounds`}
                                 </span>
                             )}
                             <button

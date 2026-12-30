@@ -69,9 +69,10 @@ const TASKS = [
         // dependency install (updater.js, reapplyKitchenFixes): those are the
         // two moments pip reinstalls comfy-kitchen and drops the fix, and a
         // button nobody remembers to press after an update is not a guard.
-        blurb: 'comfy-kitchen, the kernel package ComfyUI installs with each update, has two bugs on'
+        blurb: 'comfy-kitchen, the kernel package ComfyUI installs with each update, has three bugs on'
             + ' this rig (torch 2.8+cu128): every Qwen 3.5 prompt improver fails ("Unsupported Flash'
-            + ' Attention tensor strides"), and RelayVSR fails on square videos. This patches both'
+            + ' Attention tensor strides"), RelayVSR fails on square videos, and Direct3D-V3 fails on'
+            + ' some meshes ("quantized tensors and output must be contiguous"). This patches all three'
             + ' in python_embeded. Safe to run twice; it REFUSES if kitchen has changed under the'
             + ' patch (perhaps fixed upstream). A ComfyUI update runs it by itself afterwards.'
             + ' ⚠ It modifies site-packages, and ComfyUI must be restarted afterwards.',

@@ -185,7 +185,10 @@
       "step": 16
     }
   ],
-  "warmupParams": {},
+  "warmupParams": {
+    "loadvideo_file_47": "asset:standard/dancer.mp4",
+    "loadimage_image_104": "asset:standard/person.jpg"
+  },
   "promptGuides": [
     {
       "label": "Bernini — official example edits",

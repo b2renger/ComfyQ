@@ -67,7 +67,9 @@
       "order": 2
     }
   ],
-  "warmupParams": {},
+  "warmupParams": {
+    "source_video_6": "asset:standard/clip.mp4"
+  },
   "promptGuides": [
     {
       "label": "Gemma — understanding video (Google)",

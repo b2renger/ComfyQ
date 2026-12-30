@@ -1,17 +1,19 @@
 {
   "schemaVersion": 1,
-  "calibratedAt": "2026-11-03T21:32:23.127Z",
-  "estimatedDurationSec": 2,
-  "warmDurationSec": 2,
-  "coldDurationSec": 2,
-  "modelLoadSec": 1,
+  "calibratedAt": "2026-12-30T18:07:06.430Z",
+  "estimatedDurationSec": 1,
+  "warmDurationSec": 1,
+  "coldDurationSec": 1,
+  "modelLoadSec": 0,
   "samplesPerSec": null,
   "steps": 1,
-  "durationMs": 2405,
-  "gpu": "NVIDIA GeForce RTX 5090 : cudaMallocAsync",
+  "durationMs": 534,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
   "vramPeakGb": 0.02,
   "vramTorchPeakGb": 0.02,
   "vramResidentGb": 0.02,
-  "vramCardPeakGb": 1.87,
-  "source": "benchmark"
+  "vramCardPeakGb": 2.78,
+  "source": "benchmark",
+  "vramLastPeakGb": 0.02,
+  "vramGraph": "0537a53c097e"
 }

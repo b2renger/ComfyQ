@@ -175,8 +175,8 @@
   "warmupParams": {
     "cliptextencode_text_213_3": "A person walking through a sunny park, natural daylight.",
     "cliptextencode_text_213_191": "person",
-    "loadvideo_file_155": "asset:2795750-uhd_3840_2160_25fps_1_1.mp4",
-    "loadimage_image_30": "asset:Flux2-Klein_00003_.png"
+    "loadvideo_file_155": "asset:standard/dancer.mp4",
+    "loadimage_image_30": "asset:standard/person.jpg"
   },
   "promptGuides": [
     {

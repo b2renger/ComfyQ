@@ -188,7 +188,7 @@
     }
   ],
   "warmupParams": {
-    "loadvideo_file_5001": "asset:rough3Drender.mp4",
-    "loadimage_image_2004": "asset:rough3Drender_reference.png"
+    "loadvideo_file_5001": "asset:standard/layout.mp4",
+    "loadimage_image_2004": "asset:standard/layout-look.jpg"
   }
 }

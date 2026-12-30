@@ -372,6 +372,18 @@ const run = async () => {
         const warm = { meta: { warmupParams: { image: 'asset:nope.png' } }, effective: entry.effective };
         assert.throws(() => svc._buildCalibrationParams(warm, 'bwarm000', null, null, { worker }),
             (e) => e.missingInput === true && /"nope\.png", which is not in/.test(e.message) && e.message.includes(assets));
+        // ★ The standard files come with git: found on a machine with no assets folder, and
+        // never replaced by a file of the same name in the machine's own.
+        const { STANDARD_DIR } = require('./suitePlan');
+        const std = fs.readdirSync(STANDARD_DIR).find(f => /\.jpg$/.test(f));
+        fs.mkdirSync(path.join(assets, 'standard'));
+        fs.writeFileSync(path.join(assets, 'standard', std), 'not the standard one');
+        for (const dir of ['', assets]) {
+            svc.assetsDir = dir;
+            assert.strictEqual(svc._namedAsset(`asset:standard/${std}`, 'image'), path.join(STANDARD_DIR, std));
+            assert.throws(() => svc._namedAsset('asset:standard/../README.md', 'image'), /run git pull/, 'nothing outside its folder');
+        }
+        fs.rmSync(path.join(assets, 'standard'), { recursive: true });
         // A slot the card names nothing for still gets a file: a gauge with no suite runs.
         assert.ok(svc._buildCalibrationParams(entry, 'bwarm001', null, null, { worker }).image.endsWith('pick.png'));
         fs.rmSync(root, { recursive: true, force: true });
