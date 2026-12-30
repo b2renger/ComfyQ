@@ -40,7 +40,7 @@ Every other card runs on ComfyUI's own nodes. The adapter of the LTX 2.5 deblur 
 - A release can change what a seed draws, at the same quality: 0.48 did, for FLUX.3 Klein, Ideogram 4.0, MOSS-Image, Pika H3, Bernini-R and Pixal3D. *Use these settings* on an older example then gives another picture.
 - ComfyUI's order of outputs can change with a release, which changes an example's thumbnail.
 - The owner's listening pass goes in [showcase-feedback-2026-11-09.md](../showcase-feedback-2026-11-09.md). The research behind the prompts: [showcase-research/](../showcase-research/README.md).
-- The files the examples and the calibrations start from are in the assets folder of the drive, not in git. On 2026-12-30 this drive lacked 13 of them, so the suite rows of seven cards are skipped on it, and five of those cards would be calibrated on a stand-in: `node tools/test-suite/run-suite.cjs library --check` lists them.
+- The files the examples and the calibrations start from are in the assets folder of the drive, not in git. On 2026-12-30 this drive lacked 13 of them, so the suite rows of seven cards are skipped on it, and the gauge refuses five of those cards (the owner copies the files over after 4 January 2027): `node tools/test-suite/run-suite.cjs library --check` lists them.
 
 ## The admin library
 

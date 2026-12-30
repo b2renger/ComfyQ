@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useId } from 'react';
+import React, { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { Power, Save, ArrowLeft, Upload, RefreshCw, Settings, KeyRound, CheckCircle2, AlertTriangle, Pencil, Trash2, OctagonAlert, ShieldCheck, XCircle, RotateCcw, Eraser, History, Server, Globe, Square, HardDrive, ScanSearch, Lock, LockOpen, Gauge, Clapperboard, Table2, ListChecks, Sparkles, Wrench, GraduationCap } from 'lucide-react';
 import WorkflowSelector from '../components/WorkflowSelector';
 import WorkflowMetaEditor from '../components/admin/WorkflowMetaEditor';
@@ -242,9 +242,12 @@ const AdminConfig = () => {
         }
     };
 
+    // It stays long enough to be read: a refusal of three sentences was gone in 4 seconds.
+    const toastTimer = useRef(null);
     const showToast = (msg, kind = 'ok') => {
+        clearTimeout(toastTimer.current);
         setToast({ msg, kind });
-        setTimeout(() => setToast(null), 4000);
+        toastTimer.current = setTimeout(() => setToast(null), Math.max(4000, String(msg).length * 60));
     };
 
     // Per-card "Open in ComfyUI" — stages the editable template into ComfyUI's
@@ -934,7 +937,7 @@ const AdminConfig = () => {
             if (!res.ok) throw new Error(data.error || 'Calibration failed');
             const r = data.runtime || {};
             const cold = r.coldDurationSec ?? null;
-            showToast(`Calibrated "${id}": ~${r.estimatedDurationSec}s generation${cold ? ` · first run ~${cold}s (incl. ~${r.modelLoadSec}s model load)` : ''}`);
+            showToast(`Calibrated "${id}": ~${r.estimatedDurationSec}s generation${cold ? ` · first run ~${cold}s (incl. ~${r.modelLoadSec}s model load)` : ''}${r.pickedInputs?.length ? ` · measured on ${r.pickedInputs.map(i => i.file).join(', ')}, which ComfyQ picked` : ''}`);
             setRefreshKey(k => k + 1);
         } catch (err) {
             showToast(err.message, 'err');
@@ -1097,9 +1100,11 @@ const AdminConfig = () => {
 
 
             {toast && (
-                <div className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 ${toast.kind === 'err' ? 'bg-danger/20 text-danger border border-danger/30' : 'bg-primary/20 text-primary border border-primary/30'}`}>
-                    {toast.kind === 'err' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
-                    {toast.msg}
+                <div role={toast.kind === 'err' ? 'alert' : 'status'} className="fixed top-4 right-4 z-50 max-w-[min(36rem,calc(100%-2rem))] rounded-lg bg-surface shadow-lg">
+                    <div className={`px-4 py-2 rounded-lg flex items-center gap-2 ${toast.kind === 'err' ? 'bg-danger/20 text-danger border border-danger/30' : 'bg-primary/20 text-primary border border-primary/30'}`}>
+                        {toast.kind === 'err' ? <AlertTriangle size={16} className="flex-shrink-0" /> : <CheckCircle2 size={16} className="flex-shrink-0" />}
+                        {toast.msg}
+                    </div>
                 </div>
             )}
 

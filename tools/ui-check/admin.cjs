@@ -189,6 +189,25 @@ module.exports = ({ check, server: theServer, open, shot, sleep, home }) => {
             await p.close(); server.set({ password: '' });
         },
 
+        async adminGauge() {
+            const server = theServer();
+            const { runtime } = server.registry.get(OTHER);
+            server.registry.writeRuntime(OTHER, { ...runtime, pickedInputs: [{ input: 'Picture', file: 'a-picked-file.png' }] });
+            const p = await panel('admin', 'Workflows', { width: 390, height: 844 });
+            await find(p, OTHER);
+            check('a card that names no file says which one it was measured on', await p.has('measured on a-picked-file.png'));
+            await find(p, T2I);
+            check('and one that ComfyQ picked nothing for does not', !(await p.has('measured on')));
+            // The gauge refuses with a sentence or three: it left after four seconds.
+            server.set({ gaugeSays: `${'This card is measured on a file that is not in the assets folder. '.repeat(4)}THE END` });
+            await p.click('button[title^="Calibrate"]'); await sleep(6000);
+            const seen = await p.ev("(() => { const e = document.querySelector('[role=alert]'); if (!e) return 'gone'; const r = e.getBoundingClientRect(), under = getComputedStyle(e).backgroundColor; if (/rgba|\\//.test(under)) return `see-through: ${under}`; return e.textContent.includes('THE END') && r.left >= 8 && r.right <= innerWidth && r.bottom <= innerHeight ? 'in sight' : JSON.stringify(r); })()");
+            check('a long refusal stays long enough to be read, whole, on a phone too', seen === 'in sight', seen);
+            await shot(p, 'admin-gauge');
+            await p.close();
+            server.registry.writeRuntime(OTHER, runtime);
+        },
+
         async adminComfy() {
             const server = theServer();
             const p = await panel('admin', 'Manage ComfyUI');

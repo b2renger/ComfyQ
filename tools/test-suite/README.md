@@ -88,7 +88,8 @@ which needs the admin password if one is set).
 
 It runs through `AdminCalibrator`, one workflow at a time, so each workflow's
 `disabledPerfFlags` are masked and each run **is** a calibration: `runtime.json`
-gets the measured times and VRAM. Suite settings are each card's defaults except
+gets the measured times and VRAM. On a graphics card larger than 32 GB, ComfyUI is held to
+the memory of an RTX 5090 for the whole run ([why](../../docs/context/cards.md#calibration)). Suite settings are each card's defaults except
 prompts, inputs, and choices that leave the job's cost about the same: an aspect
 ratio, a width/height at about the same pixel count, a LoRA, colour-correction or
 time-of-day choice, an optional input switched off. So those times describe the

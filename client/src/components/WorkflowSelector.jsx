@@ -588,6 +588,12 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                                             <Cpu size={12} />{w.calibration.gpu}
                                         </span>
                                     )}
+                                    {w.calibration?.pickedInputs?.length > 0 && (
+                                        <span className="flex items-center gap-1"
+                                            title="This card does not say which file it is measured on, so ComfyQ took one from the assets folder. Its time and its memory are those of that file. To choose it, see “Calibration” in docs/troubleshooting.md.">
+                                            <Gauge size={12} />measured on {w.calibration.pickedInputs.map(i => i.file).join(', ')}
+                                        </span>
+                                    )}
                                     {w.disabledPerfFlags?.length > 0 && (
                                         <span className="flex items-center gap-1"
                                             title="This workflow produces black images with these ComfyUI speed-ups, so ComfyUI is restarted without them while it is served or calibrated. Other workflows keep them.">

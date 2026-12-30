@@ -4,7 +4,7 @@ const { killProcessOnPort } = require('../workers/comfyProcess');
 const { BenchmarkService } = require('./benchmarkService');
 const { ensureInstalled: ensureOpenerInstalled } = require('../comfyui/openerExtension');
 const { effectiveComfyConfig, runningPerfFlags, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
-const { reserveVramGb } = require('../workers/launchSettings');
+const { reserveVramGb, cardGb, gaugeReserveGb } = require('../workers/launchSettings');
 
 // After this much idle time, release the calibration ComfyUI's VRAM (but keep
 // the process up so a follow-up calibrate — or a switch to student mode, which
@@ -50,6 +50,11 @@ class AdminCalibrator {
         // bounced again by a generic launch / "Open in ComfyUI".
         this._spawnFlagSig = null;
         this._spawnMasked = false;
+        // The graphics card's memory, once a ComfyUI has said it: above 32 GB the gauge
+        // holds ComfyUI to a 5090's room (launchSettings, GAUGE_ROOM_GB). And whether the
+        // one running now keeps another reserve than the settings, which is that hold.
+        this._cardGb = null;
+        this._spawnHeld = false;
         // Whether the currently-running ComfyUI is one we spawned with the ComfyQ
         // opener extension installed (so its "Open in ComfyUI" auto-open works).
         // False for an attached external instance or before we've spawned.
@@ -104,7 +109,9 @@ class AdminCalibrator {
     async _ensureWorker({ network = false, workflowId = null } = {}) {
         const base = this.comfyConfig; // fresh read for this call
         const entry = workflowId ? this.registry.get(workflowId) : null;
-        const cfg = entry && !entry.unavailable ? effectiveComfyConfig(base, entry.meta) : base;
+        let cfg = entry && !entry.unavailable ? effectiveComfyConfig(base, entry.meta) : base;
+        const hold = workflowId ? gaugeReserveGb(this._cardGb) : null;
+        if (hold) cfg = { ...cfg, reserve_vram: true, reserve_vram_gb: hold };
         if (this.worker && this.worker.getStatus().state === 'down') {
             // ★ Its ComfyUI exited (a crash mid-run: this worker does not respawn on
             // its own). Shut it down before replacing it: overwriting it left its
@@ -123,8 +130,16 @@ class AdminCalibrator {
             // calibration needs a flag off that it was started with.
             const needRebind = network && !this._workerNetwork && !this._external;
             const pathsChanged = !this._external && this._spawnSig && this._spawnSig !== this._pathSig(cfg);
+            // …and after a gauge that held ComfyUI on a large card, a launch for anything
+            // else gives it the whole card back, unless a measurement still needs it.
+            const giveBack = this._spawnHeld && !this._calibrating && !this._reservation;
             const flagsChanged = !this._external && this._spawnFlagSig && this._spawnFlagSig !== this._flagSig(cfg)
-                && (!!workflowId || !this._spawnMasked);
+                && (!!workflowId || !this._spawnMasked || giveBack);
+            if (flagsChanged && !needRebind && !pathsChanged && !!hold !== this._spawnHeld && await this._comfyHasJobs()) {
+                if (!workflowId) return;            // the next launch gives it back
+                throw new Error('ComfyUI is working on a job started from its own page, and measuring on this graphics card needs it restarted: '
+                    + 'wait for that job, or cancel it there, and press the gauge again.');
+            }
             const blockers = (this._external && workflowId) ? blockingFlags(cfg, await runningPerfFlags(this.worker.rest)) : [];
             if (needRebind || pathsChanged || flagsChanged) {
                 const why = pathsChanged ? 'ComfyUI paths changed'
@@ -160,9 +175,7 @@ class AdminCalibrator {
                 // panel. Best-effort — a failure here must not block the launch.
                 try { ensureOpenerInstalled(cfg.root_path); } catch (e) { console.warn(`[AdminCalibrator] opener install skipped: ${e.message}`); }
                 console.log(`[AdminCalibrator] starting ComfyUI${network ? ' (network-bound)' : ''} at ${cfg.root_path} (a cold boot can take 30–90s)…`);
-                const worker = new LocalComfyUIWorker({
-                    comfyConfig, queueConfig: this.queueConfig, onMilestone: this.onMilestone
-                });
+                const worker = this._makeWorker({ comfyConfig, queueConfig: this.queueConfig, onMilestone: this.onMilestone });
                 const res = await worker.start();
                 this.worker = worker;
                 this._external = !!res?.external;
@@ -170,6 +183,7 @@ class AdminCalibrator {
                 this._spawnSig = this._pathSig(cfg);
                 this._spawnFlagSig = this._flagSig(cfg);
                 this._spawnMasked = cfg !== base;
+                this._spawnHeld = !!hold;
                 if (res?.adopted) {
                     // A ComfyUI a previous ComfyQ started (see comfyLauncher): it
                     // is ours again, but it runs with the flags and the bind it
@@ -179,6 +193,7 @@ class AdminCalibrator {
                     const flags = worker.process.adoptedFlags || {};
                     this._spawnFlagSig = this._flagSig(flags);
                     this._spawnMasked = this._spawnFlagSig !== this._flagSig(base);
+                    this._spawnHeld = reserveVramGb(flags) !== reserveVramGb(base);
                     try {
                         const argv = ((await worker.rest.ping())?.system?.argv || []).map(String);
                         const i = argv.indexOf('--listen');
@@ -209,6 +224,17 @@ class AdminCalibrator {
         }
     }
 
+    /** Whether ComfyUI has a prompt running or waiting. Asked outside a calibration, so not ours. */
+    async _comfyHasJobs() {
+        try {
+            const q = await this.worker.rest.getQueue();
+            return (q?.queue_running?.length || 0) + (q?.queue_pending?.length || 0) > 0;
+        } catch { return false; }
+    }
+
+    // A method so the tests can replace it: the real one starts a ComfyUI.
+    _makeWorker(opts) { return new LocalComfyUIWorker(opts); }
+
     // Stop talking to an external ComfyUI and kill whatever listens on the port,
     // then wait for it to free so the next spawn doesn't re-attach to the dying
     // instance. Callers relaunch with _ensureWorker.
@@ -231,6 +257,7 @@ class AdminCalibrator {
         this._spawnSig = null;
         this._spawnFlagSig = null;
         this._spawnMasked = false;
+        this._spawnHeld = false;
         this._openerLoaded = false;
         if (w) {
             // Its run ends here. For a ComfyUI we did not start nothing else says so (no
@@ -324,7 +351,13 @@ class AdminCalibrator {
         }
         this._calibrating = workflowId;
         try {
-            await this._ensureWorker({ workflowId });
+            // Twice: only a ComfyUI that is up says how big the card is, and one that was
+            // starting for something else, or was left by the ComfyQ before, has no hold yet.
+            // The second call does nothing when nothing differs.
+            for (let i = 0; i < 2; i++) {
+                this._cardGb ??= cardGb(await this.worker?.rest?.ping().catch(() => null));
+                await this._ensureWorker({ workflowId });
+            }
             this.bench.assetsDir = this.assetsDir;      // Settings may have changed it since ComfyUI started
             this._clearIdle();
             try {

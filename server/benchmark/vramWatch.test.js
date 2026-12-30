@@ -16,6 +16,7 @@ const os = require('os');
 const path = require('path');
 const { BenchmarkService, isSeedParam, keepHighestVram } = require('./benchmarkService');
 const { AdminCalibrator } = require('./adminCalibrator');
+const { runningLaunch, reserveVramGb } = require('../workers/launchSettings');
 
 // No test may reach a real service on this machine (AdminCalibrator asks a
 // ComfyUI port for its extension list).
@@ -209,6 +210,55 @@ const run = async () => {
         await assert.rejects(() => svc.calibrate('marigold'), reachedRun);
     });
 
+    // --- what the figures were measured on -----------------------------------
+    await atest('the figures say which file ComfyQ picked, by name only, and nothing when the card names it', async () => {
+        // ★ The stereo card named no clip: one drive measured it on a dancer, another on a
+        // depth loop, and nothing on the page said so (2026-12-30).
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-picked-'));
+        fs.writeFileSync(path.join(root, 'loop.mp4'), Buffer.alloc(10));
+        const params = [{ key: 'clip', label: 'Source video', type: 'video', nodeId: '1', field: 'file' }, { key: 'extra', label: 'First image', type: 'image', nodeId: '2', field: 'image' }];
+        const gauge = async (warmupParams) => {
+            const written = [];
+            const svc = new BenchmarkService({
+                worker: stubWorker(), assetsDir: root, comfyConfig: {},
+                registry: { get: () => ({ meta: { warmupParams }, effective: { exposedParameters: params }, apiWorkflow: {} }), writeRuntime: (id, r) => written.push(r) },
+            });
+            svc._ensureCalibrationImage = () => 'reference.png';
+            svc._watchVram = () => ({ stop: async () => ({}) });
+            svc._runOnce = async () => FAKE_RUN;
+            await svc.calibrate('stereo');
+            return written[0];
+        };
+        const picked = await gauge({});
+        assert.deepStrictEqual(picked.pickedInputs, [{ input: 'Source video', file: 'loop.mp4' }, { input: 'First image', file: 'the built-in test picture' }]);
+        assert.ok(!JSON.stringify(picked).includes(path.basename(root)), 'runtime.json is committed: no folder of this machine in it');
+        assert.ok(!('pickedInputs' in await gauge({ clip: 'asset:loop.mp4', extra: null })), 'named, or left empty on purpose: nothing to say');
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    // --- a card larger than the 32 GB the library is measured at --------------
+    // ★ ComfyUI keeps models loaded while there is room: the same job, in the same time,
+    // peaked at 45.5 GB on a 96 GB card and 29.7 on a 5090. That peak only goes up, and
+    // decides what the smaller machines may serve.
+    const onCard = (totalGb, args) => {
+        const svc = stubFor([], ['main.py', ...args]);
+        const ping = svc.worker.rest.ping;
+        svc.worker.rest.ping = async () => ({ ...(await ping()), devices: [{ type: 'cuda', vram_total: totalGb * GB, vram_free: totalGb * GB }] });
+        svc._waitForVramSettle = async () => {};
+        return svc;
+    };
+    await atest('a ComfyUI free to fill a 96 GB card is not measured, and the message says what to do', async () => {
+        for (const args of [[], ['--reserve-vram', '1.5']]) {
+            await assert.rejects(() => onCard(95.55, args).calibrate('x'), (e) => /96 GB/.test(e.message) && /admin mode/.test(e.message));
+        }
+        await assert.rejects(() => onCard(47.99, ['--reserve-vram', '1.5']).calibrate('x'), /48 GB/);
+    });
+    await atest('one held to the room of a 5090 is measured, and so is any card of 32 GB or less', async () => {
+        await assert.rejects(() => onCard(95.55, ['--reserve-vram', '65.25']).calibrate('x'), reachedRun);
+        await assert.rejects(() => onCard(31.84, []).calibrate('x'), reachedRun, 'a real 5090, even with no reserve');
+        await assert.rejects(() => onCard(23.99, ['--reserve-vram', '1.5']).calibrate('x'), reachedRun);
+    });
+
     // --- one calibration at a time -------------------------------------------
     console.log('calibration guards:');
     const plainRegistry = (params = []) => ({
@@ -316,9 +366,14 @@ const run = async () => {
             { worker, inputRoots: [path.join(root, 'data', 'suite-inputs')] }), /outside the folders/);
         assert.throws(() => svc._buildCalibrationParams(entry, 'bsuite03', { image: 'asset:nope.png' }, null, { worker }),
             /"nope\.png", which is not in/);
-        // warmupParams keep the automatic pick: a gauge with no suite still runs.
+        // ★ Nor is a file the card itself names. The gauge took another one, said so in the
+        // log only, and saved the figures: on 2026-12-30 a face card was measured on a
+        // screenshot. The error is marked, so a sweep skips the card instead of failing it.
         const warm = { meta: { warmupParams: { image: 'asset:nope.png' } }, effective: entry.effective };
-        assert.ok(svc._buildCalibrationParams(warm, 'bwarm000', null, null, { worker }).image.endsWith('pick.png'));
+        assert.throws(() => svc._buildCalibrationParams(warm, 'bwarm000', null, null, { worker }),
+            (e) => e.missingInput === true && /"nope\.png", which is not in/.test(e.message) && e.message.includes(assets));
+        // A slot the card names nothing for still gets a file: a gauge with no suite runs.
+        assert.ok(svc._buildCalibrationParams(entry, 'bwarm001', null, null, { worker }).image.endsWith('pick.png'));
         fs.rmSync(root, { recursive: true, force: true });
     });
 
@@ -475,6 +530,101 @@ const run = async () => {
         cal.worker = { currentJobId: 'bench_1', emit: (ev, d) => said.push([ev, d.jobId, d.errorReason]), shutdown: async () => {}, process: null, getStatus: () => ({ state: 'busy' }) };
         await cal._stopWorker();
         assert.deepStrictEqual(said, [['failed', 'bench_1', 'comfyui-process-exited']]);
+    });
+
+    // --- on a card larger than 32 GB, the admin gauge holds ComfyUI by itself --
+    // Every ComfyUI it starts is recorded with its reserve; `adopted` is one a previous
+    // ComfyQ left running with the flags given.
+    const bigCard = ({ totalGb = 95.55, comfy = {}, adopted = null, external = null } = {}) => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-hold-'));
+        process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
+        const comfy_ui = { root_path: root, python_executable: 'python', api_port: 8199, ...comfy };
+        const cal = new AdminCalibrator({ configManager: { load: () => ({ config: { comfy_ui, queue: {}, assets: {} } }) }, registry: { get: () => ({ meta: {} }) } });
+        const started = [], theirJobs = [], ran = [];
+        let first = true;
+        cal._waitForPortFree = async () => true;
+        cal._scheduleIdleFree = () => {};
+        cal._makeWorker = ({ comfyConfig }) => {
+            const found = first ? (external || adopted) : null;
+            first = false;
+            const reserve = reserveVramGb(found || comfyConfig);
+            return {
+                process: { stop: async () => {}, adoptedFlags: adopted },
+                start: async () => { if (!found) started.push(reserve); return { external: !!found && !!external, adopted: !!found && !!adopted }; },
+                shutdown: async () => {}, getStatus: () => ({ state: 'idle' }),
+                rest: {
+                    ping: async () => ({ system: { argv: ['main.py', ...(reserve ? ['--reserve-vram', String(reserve)] : [])] }, devices: [{ type: 'cuda', vram_total: totalGb * GB }] }),
+                    getQueue: async () => ({ queue_running: theirJobs, queue_pending: [] }),
+                },
+            };
+        };
+        // The run itself is not what these check: only the ComfyUI it would run on.
+        const gauge = () => cal.calibrate('x');
+        const ensure = cal._ensureWorker.bind(cal);
+        cal._ensureWorker = async (o) => { await ensure(o); cal.bench.calibrate = async () => { ran.push(runningLaunch((await cal.worker.rest.ping()).system.argv).reserveVramGb); return {}; }; };
+        return { cal, started, ran, theirJobs, gauge };
+    };
+
+    await atest('the gauge restarts ComfyUI once with the room of a 5090, and keeps it for the next card', async () => {
+        const { started, ran, gauge } = bigCard();
+        await gauge(); await gauge();
+        assert.deepStrictEqual(ran, [65.25, 65.25]);
+        assert.deepStrictEqual(started, [1.5, 65.25], 'one normal start, which tells how big the card is, and one restart');
+    });
+    await atest('a card of 32 GB is measured on the ComfyUI already there', async () => {
+        const { started, ran, gauge } = bigCard({ totalGb: 31.84 });
+        await gauge();
+        assert.deepStrictEqual([started, ran], [[1.5], [1.5]]);
+    });
+    await atest('an admin who turned the reserve off gets the hold all the same', async () => {
+        const { ran, gauge } = bigCard({ comfy: { reserve_vram: false } });
+        await gauge();
+        assert.deepStrictEqual(ran, [65.25]);
+    });
+    await atest('a ComfyUI left by the ComfyQ before is held too', async () => {
+        const { started, ran, gauge } = bigCard({ adopted: { reserve_vram: true, reserve_vram_gb: 1.5 } });
+        await gauge();
+        assert.deepStrictEqual([started, ran], [[65.25], [65.25]]);
+        // One it had left held is right as it is: not restarted twice to end the same.
+        const held = bigCard({ adopted: { reserve_vram: true, reserve_vram_gb: 65.25 } });
+        await held.cal._ensureWorker({});
+        await held.gauge();
+        assert.deepStrictEqual([held.started, held.ran], [[], [65.25]]);
+    });
+    await atest('opening ComfyUI afterwards gives it the whole card back, but never under a measurement', async () => {
+        const { cal, started, gauge } = bigCard();
+        await gauge();
+        cal._calibrating = 'x';
+        await cal.launchBackend().catch(() => {});
+        assert.strictEqual(started.at(-1), 65.25, 'a card is being measured: left alone');
+        cal._calibrating = null;
+        const hold = cal.reserve('the library sweep');
+        await cal._ensureWorker({});
+        assert.strictEqual(started.at(-1), 65.25, 'between two cards of a sweep: left alone');
+        hold.release();
+        await cal._ensureWorker({});
+        assert.strictEqual(started.at(-1), 1.5);
+        // Also one held by a ComfyQ that was restarted since.
+        const later = bigCard({ adopted: { reserve_vram: true, reserve_vram_gb: 65.25 } });
+        await later.cal._ensureWorker({}); await later.cal._ensureWorker({});
+        assert.deepStrictEqual(later.started, [1.5]);
+    });
+    await atest('a job started from ComfyUI\'s own page is never cut for a measurement', async () => {
+        const { cal, started, theirJobs, gauge } = bigCard();
+        await cal._ensureWorker({});
+        theirJobs.push(['their prompt']);
+        await assert.rejects(gauge, /own page/);
+        assert.deepStrictEqual(started, [1.5], 'not restarted');
+        theirJobs.length = 0;
+        await gauge();
+        theirJobs.push(['their prompt']);
+        await cal._ensureWorker({});
+        assert.deepStrictEqual(started, [1.5, 65.25], 'nor to give the card back: the next launch does');
+    });
+    await atest('a ComfyUI started by hand is left running: the refusal is the run\'s own', async () => {
+        const { started, ran, gauge } = bigCard({ external: { reserve_vram: false } });
+        await gauge();
+        assert.deepStrictEqual([started, ran], [[], [null]]);
     });
 
     // --- the end of a run that nobody announces -------------------------------

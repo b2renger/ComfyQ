@@ -557,7 +557,8 @@ class LibrarySweep {
                     rec.runtimeKept = "the card had no calibration before this run, so this run's timing was not kept";
                 }
             } catch (e) {
-                rec.error = e.message;
+                rec.error = e.missingInput ? `skipped — ${e.message}` : e.message;
+                if (e.missingInput) rec.skipped = true;
                 rec.traceback = e.traceback || null;
                 rec.exceptionType = e.exceptionType || null;
                 rec.failedNode = e.failedNode || null;

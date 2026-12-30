@@ -107,7 +107,7 @@ async function startServer(home) {
     app.use('/admin', need('./routes/admin').makeRouter({ configManager, registry, adminGate: gate, exitForRestart, runtime }));
     app.use('/storyboard/preview', slow('previewDelay'));
     app.use('/storyboard', need('./routes/storyboard').makeRouter({ configManager, registry, runtime, adminGate: gate, exitForRestart }));
-    app.use('/workflows', need('./routes/workflows').makeRouter({ registry, configManager, adminGate: gate }));
+    app.use('/workflows', need('./routes/workflows').makeRouter({ registry, configManager, adminGate: gate, benchmarkService: { calibrate: async () => { throw new Error(state.gaugeSays); } } }));
     app.use('/upload', slow('uploadDelay'));
     app.use(need('./routes/uploads').makeRouter({ comfyConfig: config.comfy_ui }));
     app.use(need('./media/mediaStore').makeRouter(config.comfy_ui));

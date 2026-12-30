@@ -3,7 +3,8 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { graphHash } = require('../workflows/vramEstimate');
-const { effectiveComfyConfig, runningPerfFlags, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
+const { effectiveComfyConfig, flagsFromArgv, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
+const { runningLaunch, cardGb, gaugeReserveGb } = require('../workers/launchSettings');
 
 // BenchmarkService — runs each workflow's `warmupParams` once and writes a
 // sidecar `<id>.runtime.json` with measured wall-time + samples-per-sec.
@@ -179,19 +180,16 @@ class BenchmarkService {
      * @param {object} [opts]
      * @param {string[]} [opts.extraRoots]  more folders a `file:` value may come
      *   from — a sweep run with its own data dir derives its inputs there
-     * @param {boolean} [opts.strict]  the value is a TEST SUITE's input: refuse it
-     *   with an error instead of falling back to an automatic pick
+     * @returns {string|undefined}  the file, or undefined when the value names none
      */
-    _namedAsset(value, type, { extraRoots = [], strict = false } = {}) {
-        // ★ A value that cannot be used. For warmupParams the gauge picks a file of
-        // the right type instead and says so. A test suite's input is never swapped:
-        // the result would become an example that pretends to follow from a file
-        // it never saw, while the report still named the one asked for. The run
-        // stops with the reason instead.
+    _namedAsset(value, type, { extraRoots = [] } = {}) {
+        // ★ A named file that cannot be used stops the run, whoever named it. Another
+        // file in its place made an example that pretends to follow from a file it
+        // never saw, and (2026-12-30) a face card measured on a screenshot.
+        // `missingInput`: a sweep skips the card instead of calling it broken.
+        const what = type === 'model3d' ? '3D model' : type;
         const refuse = (why) => {
-            if (strict) throw new Error(`${why} — a test-suite input is never replaced with a random file, so this run was not made`);
-            console.warn(`[Benchmark]   ${why} — picking a ${type} automatically`);
-            return null;
+            throw Object.assign(new Error(`${why}. A named input is never replaced with a random file, so this run was not made.`), { missingInput: true });
         };
         // `file:<absolute path>` — what a test suite passes when it feeds one
         // workflow's RESULT to the next (see suitePlan.js). Accepted only inside
@@ -212,7 +210,7 @@ class BenchmarkService {
             let isFile = false;
             try { isFile = fs.statSync(full).isFile(); } catch { /* missing */ }
             if (inside && isFile) return full;
-            return refuse(`a ${type} input asks for ${full}, which is ${isFile ? 'outside the folders ComfyQ works with' : 'not there'}`);
+            return refuse(`A ${what} input asks for ${full}, which is ${isFile ? 'outside the folders ComfyQ works with' : 'not there'}`);
         }
         if (typeof value !== 'string' || !value.startsWith('asset:')) return undefined;
         const name = value.slice('asset:'.length).trim();
@@ -223,7 +221,7 @@ class BenchmarkService {
         const ok = full && rootDir && path.resolve(full).toLowerCase().startsWith(rootDir)
             && fs.existsSync(full) && fs.statSync(full).isFile();
         if (ok) return full;
-        return refuse(`a ${type} input asks for the asset "${name}", which is not in ${this.assetsDir || '(no assets dir)'}`);
+        return refuse(`This card is measured on the ${what} "${name}", which is not in ${this.assetsDir || 'the assets folder (none is set)'}: copy it there, or put a similar one there under that name`);
     }
 
     // Stage the assets each image/video/audio input needs into ComfyUI/input and
@@ -247,8 +245,7 @@ class BenchmarkService {
         this._lastMedia = {};
         for (const p of entry.effective.exposedParameters) {
             if (!['image', 'video', 'audio', 'mask', 'model3d'].includes(p.type)) continue;
-            const fromSuite = !!overrides && Object.prototype.hasOwnProperty.call(overrides, p.key);
-            const named = this._namedAsset(paramValues[p.key], p.type, { extraRoots: inputRoots, strict: fromSuite });
+            const named = this._namedAsset(paramValues[p.key], p.type, { extraRoots: inputRoots });
             if (named) {
                 const rec = worker.uploader.copy({
                     jobId: benchJobId, paramKey: p.key,
@@ -261,7 +258,6 @@ class BenchmarkService {
                 console.log(`[Benchmark]   ${p.type} input "${p.key}" ← ${path.basename(named)} (${how})`);
                 continue;
             }
-            if (named === null) delete paramValues[p.key];
             if (paramValues[p.key] !== undefined && paramValues[p.key] !== '') continue;
             const asset = this._resolveAsset(p.type);
             if (asset) {
@@ -270,13 +266,13 @@ class BenchmarkService {
                     originalName: path.basename(asset), source: asset
                 });
                 paramValues[p.key] = rec.comfyFilename;
-                this._lastMedia[p.key] = { source: asset, staged: rec.comfyFilename, how: 'resolved from the assets dir' };
+                this._lastMedia[p.key] = { source: asset, staged: rec.comfyFilename, how: 'resolved from the assets dir', picked: path.basename(asset) };
                 console.log(`[Benchmark]   ${p.type} input "${p.key}" ← ${path.basename(asset)}`);
             } else if (p.type === 'image' || p.type === 'mask') {
                 paramValues[p.key] = this._ensureCalibrationImage();
                 this._lastMedia[p.key] = {
                     source: '(built-in reference PNG — no asset matched)',
-                    staged: paramValues[p.key], how: 'fallback',
+                    staged: paramValues[p.key], how: 'fallback', picked: 'the built-in test picture',
                 };
                 console.log(`[Benchmark]   ${p.type} input "${p.key}" ← built-in reference PNG (no asset found)`);
             } else {
@@ -587,8 +583,8 @@ class BenchmarkService {
         // fp16_accumulation, Marigold and Qwen-Image-Edit under Sage). Timing a
         // black run and writing it to runtime.json as fact is worse than not
         // measuring at all, so say plainly what is wrong and what to do.
-        const blocked = blockingFlags(effectiveComfyConfig(this.comfyConfig, entry.meta),
-            await runningPerfFlags(worker.rest));
+        const stats = await worker.rest.ping().catch(() => null);
+        const blocked = blockingFlags(effectiveComfyConfig(this.comfyConfig, entry.meta), flagsFromArgv(stats?.system?.argv));
         if (blocked.length) {
             const names = blocked.map(k => PERF_FLAG_LABELS[k] || k).join(' and ');
             throw new Error(
@@ -596,6 +592,16 @@ class BenchmarkService {
                 + `which this workflow lists as incompatible — the run would produce black output and the `
                 + `timing would be meaningless. Stop serving and calibrate from admin mode (which relaunches `
                 + `ComfyUI without it), or open a lane for this workflow.`);
+        }
+        // On a card larger than 32 GB, only a ComfyUI held to a 5090's room gives the
+        // job's figure (launchSettings, GAUGE_ROOM_GB). AdminCalibrator holds its own;
+        // one that is serving, or that somebody started by hand, is not ours to restart.
+        const launch = runningLaunch(stats?.system?.argv);
+        const hold = launch && gaugeReserveGb(cardGb(stats));
+        if (hold && (launch.reserveVramGb || 0) < hold - 1) {
+            throw new Error(`Cannot calibrate ${workflowId}: this graphics card has ${Math.round(cardGb(stats))} GB and this ComfyUI may fill it, `
+                + 'so the memory figure would be too high for a smaller machine. Stop serving, close any ComfyUI started by hand, '
+                + 'and calibrate from admin mode: ComfyQ then starts ComfyUI with the room of a 32 GB card.');
         }
 
         const benchJobId = `bench-${workflowId}-${Date.now()}`;
@@ -690,6 +696,8 @@ class BenchmarkService {
                 console.warn(`[Benchmark] could not capture GPU info: ${e.message}`);
             }
 
+            const picked = entry.effective.exposedParameters.filter(p => this.lastRun.media[p.key]?.picked)
+                .map(p => ({ input: p.label || p.key, file: this.lastRun.media[p.key].picked }));
             const runtime = keepHighestVram({
                 schemaVersion: 1,
                 calibratedAt: new Date().toISOString(),
@@ -711,6 +719,9 @@ class BenchmarkService {
                 vramTorchPeakGb: vramPeak.torchPeakGb,
                 vramResidentGb: vramPeak.residentGb,
                 vramCardPeakGb: vramPeak.cardPeakGb,
+                // The inputs the card names no file for, and what they got: two drives can
+                // measure two different jobs. The file's name only, since this is committed.
+                ...(picked.length ? { pickedInputs: picked } : {}),
                 source: 'benchmark'
             }, entry.runtime, entry.apiWorkflow);
             this.registry.writeRuntime(workflowId, runtime);

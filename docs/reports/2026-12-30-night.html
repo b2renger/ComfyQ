@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-30, night: the gauge guards its measurements, and a first batch on a real card</title>
+<meta name="date" content="2026-12-30">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, the night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 16:49 to 17:31</p>
+<h1>The gauge guards its measurements, and a batch has run on a real card</h1>
+<p>The three changes you approved at 16:49 are written and tried on the graphics card. ComfyQ then served for two minutes, with a batch and two workflows at once: 24 checks of 24. Nothing of this is published yet.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (1)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-guards">
+<h3>1. The gauge no longer measures the wrong job</h3>
+<ul>
+<li><b>A missing file stops it.</b> I pressed the gauge on a card whose 3D model is not on this drive. It wrote no figure. The message now reads: <q>This card is measured on the 3D model "sir_frog.obj", which is not in E:\_assets: copy it there, or put a similar one there under that name.</q></li>
+<li><b>A file it chose is shown.</b> When a card names no file, the card says "measured on" and the name of the file ComfyQ took.</li>
+<li><b>A large graphics card is held to 32 GB by itself.</b> The first press starts ComfyUI, sees 96 GB, and restarts it once with less room. Serving gives the whole card back.</li>
+</ul>
+<p>The panel's message box is corrected too: it left after four seconds, and you could see the cards through it. It now stays long enough to be read.</p>
+<p>One consequence: a computer without the <code>_assets</code> folder can no longer measure the cards that name a file, about four in ten. Before, it measured them on something else.</p>
+<p class="proof">Checked by: new tests that failed on the old code, the page checks, and the real runs below.</p>
+</article>
+
+<article id="done-cards">
+<h3>2. Four cards are measured again, through the new gauge</h3>
+<div class="scroll"><table>
+<thead><tr><th>Card</th><th>Time</th><th>Memory, before</th><th>Memory, now</th></tr></thead>
+<tbody>
+<tr><td>Animate a portrait from typed keyframes (the control)</td><td>46 s</td><td>30.2 GB</td><td>30.2 GB</td></tr>
+<tr><td>Turn a video into a left/right stereo pair, on the dancer</td><td>60 s</td><td>26.4 GB</td><td>26.4 GB</td></tr>
+<tr><td>TRELLIS.2 Turbo, a picture to a 3D model</td><td>58 s</td><td>10.0 GB</td><td>8.6 GB</td></tr>
+<tr><td>Ideogram 4.6, repair a damaged picture</td><td>41 s</td><td>19.1 GB</td><td>19.1 GB</td></tr>
+</tbody></table></div>
+<p>The control gives the figure I had found by hand this afternoon, so the automatic hold works. The stereo card's 26 GB is now final, on its own clip. TRELLIS.2 Turbo took 48 seconds yesterday, on another picture and with the whole graphics card free: I do not know which of the two makes the ten seconds.</p>
+<figure><img src="assets/2026-12-30/four-cards.webp" alt="Six pictures: a painted portrait raising an eyebrow, a dancer seen by the left and the right eye, a wooden chair in 3D, and a blurred photo of a cat beside the same photo repaired" width="1260" height="840"><figcaption>What they made. Above: the portrait, then the dancer for the left eye and the right eye. Below: the chair in 3D, then the damaged photo and its repair.</figcaption></figure>
+<p class="proof">Checked by: every result opened.</p>
+</article>
+
+<article id="done-live">
+<h3>3. ComfyQ served on the real card, with its first batch</h3>
+<ul>
+<li>A picture booked over the network address, made, and opened over the network.</li>
+<li>A batch of four: two pictures, then two edits of the first, in 47 seconds. While it ran, bookings and a second workflow were refused with the reason, and they opened again after it.</li>
+<li>A sound workflow beside the picture one, both working at the same time.</li>
+<li>That sound workflow closed with one job running and two booked: the three ended with a reason, and the other workflow's booking stayed.</li>
+</ul>
+<figure><img src="assets/2026-12-30/first-batch.webp" alt="A potter in a dark apron, the same potter twice with an orange apron, and a blue bowl" width="1680" height="420"><figcaption>The batch. The first picture, its two edits ("The apron is now orange"), and the fourth picture.</figcaption></figure>
+<p class="proof">Checked by: a script that made the bookings and read ComfyQ's answers (24 checks), and the four pictures opened.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. Shall I publish these changes?</h3>
+<p>They are on this computer only. Published, they reach your other machines at their next <code>git pull</code>.</p>
+<dl><dt>Recommended</dt><dd>Yes. Your A6000 machine would otherwise still write figures that are too high.</dd><dt>If no answer</dt><dd>They stay here, not committed.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>Your other ComfyQ machines</h3>
+<p>They still need this afternoon's update, for the flaw in Vite: close ComfyQ, <code>git pull</code>, <b>Start-ComfyQ.bat</b>. <a href="2026-12-30-afternoon.html#update">How</a>.</p>
+<dl><dt>Done when</dt><dd>Each machine runs the new version, and a student's computer has booked one job on one of them.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>After 4 January: copy the 13 test files, then measure and test the seven cards that wait for them.</li>
+<li>A batch in which one job fails, then <b>Retry failed</b>, on a real card.</li>
+<li>Give Ideogram 4.6's repair card a damaged picture of its own in the assets folder, so that the gauge measures what its test does.</li>
+<li>Five cards have a second, optional picture that nobody chose for the measurement: the LTX 2.5 video upscale, the three LTX 2.5 video-to-video cards (edges, pose, depth), and FastVideo FastH3. The gauge fills it and says so; each card should say it stays empty.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>No booking came from a second computer: this one called its own network address, so its firewall was not in the way.</li>
+<li>Ideogram 4.6's repair card still names no picture: the damaged photo is made by its test, and is not a file of the assets folder. Its figures above come from that test. Pressing the gauge on it measures another picture, and says which.</li>
+<li>The question ComfyQ asks before it closes a workflow with booked jobs was not pressed by hand here. The page checks press it.</li>
+</ul>
+<h3>Left on this computer</h3>
+<ul id="found">
+<li>In ComfyUI's output folder: five more <code>bench_</code> files, a folder <code>live-test</code> with the batch's four pictures, and the results of the five other jobs (four pictures and a sound).</li>
+<li>Your list of jobs is untouched: the test used a list of its own.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">On the RTX PRO 6000, 17:19 to 17:28, ComfyUI 0.49.3. ComfyQ and ComfyUI are stopped and their settings are as they were. The report before: <a href="2026-12-30-evening.html">the evening</a>.</p>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

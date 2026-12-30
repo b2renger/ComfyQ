@@ -213,7 +213,9 @@ class WorkflowRegistry {
                     vramPeakGb: runtime.vramPeakGb || null,
                     // The card's graph was changed after that: the figure may be too low.
                     graphChanged: !!runtime.vramGraph && runtime.vramGraph !== graphHash(apiJson),
-                    vramResidentGb: runtime.vramResidentGb || null
+                    vramResidentGb: runtime.vramResidentGb || null,
+                    // Inputs the card names no file for: which one the gauge took.
+                    pickedInputs: runtime.pickedInputs || []
                 } : null,
                 parameterCount: merged.exposedParameters.filter(p => p.enabled !== false).length,
                 hidden: merged.hidden === true,

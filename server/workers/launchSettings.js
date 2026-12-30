@@ -28,6 +28,25 @@ function reserveVramGb(comfyConfig) {
     return Number.isFinite(gb) && gb > 0 ? gb : DEFAULT_RESERVE_VRAM_GB;
 }
 
+// ★ The library's memory figures are those of a 32 GB card. ComfyUI keeps models loaded
+// while there is room, so on a larger card a figure says how big the card is, not what
+// the job needs: 45.5 GB on a 96 GB card, 29.7 on a 5090, in the same time (2026-12-30).
+// A ComfyUI that measures there is held to the room a 5090 leaves it: 31.8 GB, less the
+// 1.5 kept for the screens. Checked by hand that day: 30.2 GB, and the 5090's times.
+const GAUGE_ROOM_GB = 30.3;
+
+// The graphics card's memory in GB as ComfyUI reports it (/system_stats), or null.
+function cardGb(stats) {
+    const dev = (stats?.devices || []).find(d => d?.type === 'cuda') || stats?.devices?.[0];
+    return dev?.vram_total > 0 ? dev.vram_total / 1024 ** 3 : null;
+}
+
+// The --reserve-vram a ComfyUI needs to measure a card, or null when the graphics card
+// has 32 GB or less and the settings' own will do.
+function gaugeReserveGb(totalGb) {
+    return totalGb > 33 ? +(totalGb - GAUGE_ROOM_GB).toFixed(2) : null;
+}
+
 // What a running ComfyUI was started with, from its argv. null when ComfyUI
 // does not report one (nothing can be compared, so nothing is called different).
 function runningLaunch(argv) {
@@ -106,4 +125,4 @@ function launchDrift(wanted, running) {
     return out;
 }
 
-module.exports = { runningLaunch, launchDrift, listensToAll, reserveVramGb, DEFAULT_RESERVE_VRAM_GB };
+module.exports = { runningLaunch, launchDrift, listensToAll, reserveVramGb, cardGb, gaugeReserveGb, DEFAULT_RESERVE_VRAM_GB };

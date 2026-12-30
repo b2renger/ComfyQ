@@ -3,8 +3,9 @@
 A draft for the owner to correct. It replaces the experimental storyboard planner.
 Written 2026-11-06.
 
-**Status (2026-11-09):** stages 1 and 2 are written and tested with stand-ins, not yet
-on a real batch. The format is in [batch-format.md](batch-format.md), the code in
+**Status (2026-12-30):** stages 1 and 2 are written, tested with stand-ins, and one small
+batch has run on a real graphics card (two pictures and two edits of the first, 47 s; a
+failed job and a retry have not been tried there). The format is in [batch-format.md](batch-format.md), the code in
 [server/batch/](../server/batch/). A `.csv` dropped on the storyboard card is read as a
 table, previewed and queued by the same routes; `folder:` and `repeat` (stage 5) came
 with stage 1. The card has its own **Batches** tab in the admin panel. The owner
@@ -14,7 +15,7 @@ they asked for is stage 7.
 **2026-11-10:** a batch is ordered for the fewest model loads and ComfyUI restarts its
 inputs allow ([server/batch/runOrder.js](../server/batch/runOrder.js), "The run order"
 in [batch-format.md](batch-format.md)), asked for by the owner. Tested with stand-ins
-and against brute force; not yet run on a real batch.
+and against brute force; on the real card, the two pictures ran before the two edits.
 
 ## What the owner asked for
 

@@ -31,8 +31,10 @@
  * panel's route sits behind the admin password; it refuses unless the machine
  * is in admin mode (not serving), exactly as the panel does.
  *
- * The ComfyUI already running is used as it is. If a workflow needs a flag off
- * that it runs with, it is replaced by one this process starts. That one is
+ * The ComfyUI already running is used as it is, unless a workflow needs a flag off
+ * that it runs with, or the graphics card has more than 32 GB and it is not held to
+ * a 5090's room (docs/context/cards.md, Calibration): then this process starts another,
+ * or says to close it when somebody started it by hand. The one it starts is
  * left running at the end: ComfyUI outlives the process that started it (see
  * server/workers/comfyLauncher.js), and ComfyQ adopts it on its next start
  * instead of cold-booting another.

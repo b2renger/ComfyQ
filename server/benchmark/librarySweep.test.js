@@ -321,6 +321,18 @@ console.log('\na failure must still say what it was fed, and why it broke');
     ok('...with the failing node and exception type', r.failedNode === '42 (KSampler)' && r.exceptionType === 'RuntimeError');
 }
 
+console.log('\na card that names a file this drive lacks is skipped, not failed');
+{
+    // The gauge refuses it (2026-12-30); a report that calls the card broken would be wrong.
+    const err = Object.assign(new Error('"face.png", which is not in J:/_assets'), { missingInput: true });
+    const { sweep, written } = make({ entries: [entry('face')], calibrator: { calibrate: async () => { throw err; } } });
+    await sweep.start();
+    for (let i = 0; i < 100 && sweep.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+    const r = sweep.status().results[0];
+    ok('it is marked skipped, with the reason', r.skipped === true && /^skipped — .*face\.png/.test(r.error));
+    ok('and no figure is written', written.length === 0);
+}
+
 console.log('\na seed the suite named is the seed that ran, and one it did not name says so');
 {
     // Since 2026-11-06 a suite run keeps its seeds, so an example can be repeated.
