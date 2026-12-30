@@ -91,7 +91,7 @@ const readPromptBoxHeight = (kind) => {
     return PROMPT_BOX_HEIGHT[kind];
 };
 
-const PromptTextarea = ({ kind, disabled, value, onChange, placeholder }) => {
+const PromptTextarea = ({ id, kind, disabled, value, onChange, placeholder }) => {
     const ref = React.useRef(null);
     const [height] = React.useState(() => readPromptBoxHeight(kind));
     // The resize handle has no event of its own: compare the height when the
@@ -106,6 +106,7 @@ const PromptTextarea = ({ kind, disabled, value, onChange, placeholder }) => {
     };
     return (
         <textarea
+            id={id}
             ref={ref}
             style={{ height }}
             onPointerDown={watchResize}
@@ -130,6 +131,7 @@ const DynamicParamFields = ({
     // field which drafts its content (the booking form's POST /preview/text).
     textDraft = null,
 }) => {
+    const uid = React.useId();
     if (!paramMap) return null;
     const setVal = (key, value) => onValueChange && onValueChange(key, value);
     const noop = () => () => {};
@@ -150,6 +152,7 @@ const DynamicParamFields = ({
             {sortedParams.map(([key, config]) => {
                 const label = config.label || key.charAt(0).toUpperCase() + key.slice(1);
                 const type = config.type || 'text';
+                const fieldId = `${uid}${key}`;   // ties the label to its control
 
                 // Conditional gray-out: a field can declare `disabledWhen`
                 // ({ param, equals }) to render disabled while another param
@@ -203,7 +206,7 @@ const DynamicParamFields = ({
                     if (!disabled) return field;
                     return (
                         <div key={key} className="space-y-1">
-                            <div className="opacity-50 pointer-events-none" aria-disabled="true">{field}</div>
+                            <div className="opacity-50" inert="">{field}</div>
                             <p className="text-[11px] text-muted italic ml-1">
                                 Not used right now — change “{ctrlLabel}” to add one
                             </p>
@@ -260,8 +263,9 @@ const DynamicParamFields = ({
                     const empty = opts.length === 0;
                     return (
                         <div key={key} className={`space-y-1.5 ${disabled ? 'opacity-50' : ''}`}>
-                            <label className="text-sm font-medium text-slate-300 flex items-center gap-2 flex-wrap">{label}{disabledNote}</label>
+                            <label htmlFor={fieldId} className="text-sm font-medium text-slate-300 flex items-center gap-2 flex-wrap">{label}{disabledNote}</label>
                             <select
+                                id={fieldId}
                                 disabled={empty || disabled}
                                 className="w-full bg-background border border-border rounded-lg p-2.5 text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 value={values[key] || ''}
@@ -315,7 +319,7 @@ const DynamicParamFields = ({
                         : null;
                     return (
                         <div key={key} className={`space-y-1.5 ${disabled ? 'opacity-50' : ''}`}>
-                            <label className="text-sm font-medium text-slate-300 flex items-center gap-2 flex-wrap">
+                            <label htmlFor={fieldId} className="text-sm font-medium text-slate-300 flex items-center gap-2 flex-wrap">
                                 {label}
                                 {disabled && (
                                     <span className="text-[10px] font-normal text-muted normal-case">
@@ -324,6 +328,7 @@ const DynamicParamFields = ({
                                 )}
                             </label>
                             <PromptTextarea
+                                id={fieldId}
                                 kind={/negative/i.test(`${key} ${label}`) ? 'negative' : 'prompt'}
                                 disabled={disabled}
                                 value={values[key] || ''}
@@ -374,9 +379,10 @@ const DynamicParamFields = ({
                 if (isSeedParam(key, config)) {
                     return (
                         <div key={key} className="space-y-1.5">
-                            <label className="text-sm font-medium text-slate-300">{label}</label>
+                            <label htmlFor={fieldId} className="text-sm font-medium text-slate-300">{label}</label>
                             <div className="flex items-center gap-2">
                                 <input
+                                    id={fieldId}
                                     type="number"
                                     className="flex-1 bg-background border border-border rounded-lg p-2.5 text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                                     value={values[key] ?? ''}
@@ -408,8 +414,9 @@ const DynamicParamFields = ({
                 // Default Input (Text/Number)
                 return (
                     <div key={key} className={`space-y-1.5 ${disabled ? 'opacity-50' : ''}`}>
-                        <label className="text-sm font-medium text-slate-300 flex items-center gap-2 flex-wrap">{label}{disabledNote}</label>
+                        <label htmlFor={fieldId} className="text-sm font-medium text-slate-300 flex items-center gap-2 flex-wrap">{label}{disabledNote}</label>
                         <input
+                            id={fieldId}
                             type={type === 'number' ? 'number' : 'text'}
                             disabled={disabled}
                             min={type === 'number' && Number.isFinite(config.min) ? config.min : undefined}

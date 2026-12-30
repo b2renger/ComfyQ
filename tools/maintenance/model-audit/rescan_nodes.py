@@ -9,18 +9,20 @@ and friends all show up as belonging to that pack. Core attribution IS still
 trustworthy there (core nodes report `nodes` / `comfy_extras.*`), so that half is
 taken from the live server and only the custom half is resolved by grep.
 """
-import json, io, os, re
+import json, io, os, re, sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OI_PATH = os.path.join(HERE, "object_info.json")
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-from comfyq_paths import comfy_root, labelled_workflow_dirs, repo_root, walk_workflows
+from comfyq_paths import comfy_root, labelled_workflow_dirs, walk_workflows
+if len(sys.argv) > 1:
+    # It writes as soon as it runs, so an option (it has none) stops it.
+    sys.exit(__doc__ + "\nIt takes no options. Nothing was changed.")
 # From ComfyQ's config rather than this file's position. See comfyq_paths.py.
 CUSTOM = os.path.join(comfy_root(), "custom_nodes")
 OUT = os.path.join(HERE, "nodes.json")
-COMFY = os.path.normpath(os.path.join(CUSTOM, ".."))
 # The same collections as rescan.py, from the one shared list. The old
 # Downloads\workflows_a_tester staging folder was retired 2026-09-11; its
 # workflows now live in ComfyQ\workflows\_candidate_workflows and are

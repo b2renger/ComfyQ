@@ -553,6 +553,103 @@ console.log('\na kept run keeps the calibration the card has WHEN it runs');
     sweep.clear();
 }
 
+console.log('\na sweep that may not start leaves the last report alone');
+{
+    // ★ Started while a card's gauge was running, it was accepted, and every bundle
+    // then failed as "Another calibration is running", written over the rows of the
+    // last good sweep.
+    const { AdminCalibrator } = require('./adminCalibrator');
+    const cal = new AdminCalibrator({
+        configManager: { load: () => ({ config: { comfy_ui: {}, queue: {}, assets: {} } }) }, registry: { get: () => null } });
+    cal._calibrating = 'image_x';
+    const dir = path.join(tmp, 'gauge');
+    fs.mkdirSync(dir);
+    const latest = path.join(dir, 'library-sweep-latest.json');
+    fs.writeFileSync(latest, '{"results":[{"id":"a","ok":true}]}');
+    const sweep = new LibrarySweep({ registry: { list: () => [entry('a')], get: () => entry('a') }, calibrator: () => cal,
+        config: () => ({ comfy_ui: { root_path: root, output_dir: outDir } }), mode: () => 'admin', dataDir: dir });
+    const r = await sweep.start();
+    await new Promise(res => setTimeout(res, 50));
+    ok('refused while a card is being calibrated, naming it', r.ok === false && /image_x is being calibrated/.test(r.error));
+    ok('...nothing was written', fs.readdirSync(dir).length === 1 && JSON.parse(fs.readFileSync(latest, 'utf8')).results[0].ok === true);
+
+    // And a start that breaks halfway gives everything back.
+    cal._calibrating = null;
+    sweep._machine = async () => { throw new Error('no such drive'); };
+    const broken = await sweep.start().catch(e => ({ thrown: e.message }));
+    ok('a start that breaks is an answer, not a run left "running" for ever',
+        broken.ok === false && /no such drive/.test(broken.error) && sweep.status()?.state !== 'running');
+    ok('...and the calibrator is free again', !cal._reservation);
+}
+
+console.log('\ntwo programs on one machine: the panel and run-suite.cjs');
+{
+    const lockFile = path.join(tmp, 'lock', '.sweep-running');
+    let finish;
+    const slow = { calibrate: () => new Promise(res => { finish = () => res({ estimatedDurationSec: 5 }); }) };
+    const mk = (calibrator, dir) => new LibrarySweep({ registry: { list: () => [entry('one')], get: () => entry('one'), writeRuntime() {} },
+        calibrator: () => calibrator, config: () => ({ comfy_ui: { root_path: root, output_dir: outDir } }),
+        mode: () => 'admin', dataDir: path.join(tmp, dir), lockFile });
+    const terminal = mk(slow, 'terminal'), panel = mk({ calibrate: async () => ({ estimatedDurationSec: 5 }) }, 'panel');
+    await terminal.start();
+    ok('the panel sees a sweep that runs in a terminal', panel.elsewhere?.() === true && terminal.elsewhere() === false);
+    const r = await panel.start();
+    ok('...and does not start a second one', r.ok === false && /Another program/.test(r.error));
+    for (let i = 0; i < 100 && !finish; i++) await new Promise(res => setTimeout(res, 10));
+    finish();
+    for (let i = 0; i < 100 && terminal.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+    await new Promise(res => setTimeout(res, 20));
+    ok('over, it gives the machine back', !fs.existsSync(lockFile) && panel.elsewhere() === false);
+    // A program that was killed no longer touches its file.
+    fs.writeFileSync(lockFile, '1 gone');
+    fs.utimesSync(lockFile, new Date(Date.now() - 5 * 60000), new Date(Date.now() - 5 * 60000));
+    ok('a sweep that was killed does not block for ever', panel.elsewhere() === false && (await panel.start()).ok === true);
+    for (let i = 0; i < 100 && panel.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+}
+
+console.log('\nwhat a row says is about this run');
+{
+    // The gauge keeps the highest VRAM a card ever needed; a row has what it just measured.
+    const calibrator = { calibrate: async () => ({ estimatedDurationSec: 5, vramPeakGb: 22.3, vramLastPeakGb: 15.1 }) };
+    const { sweep } = make({ entries: [entry('solo')], calibrator });
+    await sweep.start();
+    for (let i = 0; i < 100 && sweep.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+    ok('its VRAM is this run\'s peak, not the highest on record', sweep.status().results[0].vramPeakGb === 15.1);
+    sweep.clear();
+
+    // No Python in ComfyUI's place, or a time-out: the file was listed as clean.
+    sweep._runStats = async () => [];
+    const file = path.join(outDir, 'bench_never_1700000000000_00001_.png');
+    fs.writeFileSync(file, 'x');
+    const [out] = await sweep._describeOutputs('never', 0);
+    ok('a result nobody could measure is flagged, not good', out.file === 'bench_never_1700000000000_00001_.png' && (out.flags || []).includes('unmeasured'));
+    fs.unlinkSync(file);
+}
+
+console.log('\na stopped sweep stays "stopped" until the rest has run');
+{
+    const dir = path.join(tmp, 'unreached');
+    const lib = [entry('a'), entry('b'), entry('c')];
+    let stop = null;
+    const calibrator = { calibrate: async (id) => { if (id === 'a') stop?.(); return { estimatedDurationSec: 5 }; } };
+    const mk = () => new LibrarySweep({ registry: { list: () => lib, get: (id) => lib.find(e => e.id === id), writeRuntime() {} },
+        calibrator: () => calibrator, config: () => ({ comfy_ui: { root_path: root, output_dir: outDir } }), mode: () => 'admin', dataDir: dir });
+    const go = async (opts) => {
+        const s = mk();
+        stop = opts?.stop ? () => s.stop() : null;
+        await s.start(opts?.ids ? { ids: opts.ids } : {});
+        for (let i = 0; i < 100 && ['running', 'stopping'].includes(s.status().state); i++) await new Promise(res => setTimeout(res, 20));
+        return JSON.parse(fs.readFileSync(path.join(dir, 'library-sweep-latest.json'), 'utf8'));
+    };
+    const first = await go({ stop: true });
+    ok('stopped after one: the two it did not reach are named', first.state === 'stopped' && first.unreached?.join() === 'b,c');
+    // ★ This read "done", with b and c never run.
+    const again = await go({ ids: ['a'] });
+    ok('running one card again does not make the whole "done"', again.state === 'stopped' && again.unreached?.join() === 'b,c');
+    const rest = await go({ ids: ['b', 'c'] });
+    ok('the rest run: done, nothing missing', rest.state === 'done' && rest.unreached.length === 0 && rest.results.length === 3);
+}
+
 console.log('\nthe recorder\'s absence must be visible, not read as "nothing was opened"');
     {
         // ★ With no log on disk, "0 models opened" and "we were not recording" look

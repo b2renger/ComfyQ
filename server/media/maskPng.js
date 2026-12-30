@@ -27,6 +27,24 @@ function paeth(a, b, c) {
     return pb <= pc ? b : c;
 }
 
+// Whether ComfyUI's LoadImage finds a mask in this picture: true, false, or null
+// when this cannot tell (a WebP). A PNG says it in its header (colour types 4 and 6
+// carry alpha) or in a tRNS chunk before its pixels; a JPEG never has one.
+function hasAlphaChannel(buffer) {
+    if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+    if (buffer[0] === 0xff && buffer[1] === 0xd8) return false;
+    if (buffer.length < 33 || !buffer.subarray(0, 8).equals(SIGNATURE)) return null;
+    const colour = buffer[25];
+    if (colour === 4 || colour === RGBA) return true;
+    for (let at = 8; at + 8 <= buffer.length;) {
+        const type = buffer.toString('latin1', at + 4, at + 8);
+        if (type === 'tRNS') return true;
+        if (type === 'IDAT' || type === 'IEND') return false;
+        at += 12 + buffer.readUInt32BE(at);
+    }
+    return false;
+}
+
 // → { width, height, pixels } (top row first, 4 bytes a pixel), or null.
 function decodeRgba(buf) {
     if (!Buffer.isBuffer(buf) || buf.length < 45 || !buf.subarray(0, 8).equals(SIGNATURE)) return null;
@@ -124,4 +142,4 @@ function splitMaskFile(buf) {
     return { picture: picturePng(img), mask: maskPng(img) };
 }
 
-module.exports = { splitMaskFile, decodeRgba, encode, RGBA, GRAY, RGB, MAX_SIDE };
+module.exports = { hasAlphaChannel, splitMaskFile, decodeRgba, encode, RGBA, GRAY, RGB, MAX_SIDE };

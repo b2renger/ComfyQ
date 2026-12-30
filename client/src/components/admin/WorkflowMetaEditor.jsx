@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useId } from 'react';
 import { Save, X, Eye, EyeOff, AlertTriangle, RefreshCw, CheckCircle2, Filter, ArrowUp, ArrowDown, Search, ExternalLink, Download, Monitor, FlaskConical } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
@@ -28,7 +28,10 @@ const INFRASTRUCTURE_FIELDS = new Set([
     'megapixels', 'batch_size'
 ]);
 
-const isInfrastructureParam = (p) => INFRASTRUCTURE_FIELDS.has(p.field);
+// Or any text box that holds the name of a weight file (a checkpoint, a LoRA, a control
+// model): left on the form, one wrong letter in it fails the job.
+const isInfrastructureParam = (p) => INFRASTRUCTURE_FIELDS.has(p.field)
+    || (p.type === 'text' && /\.(safetensors|sft|ckpt|pt|pth|gguf|onnx|bin)$/i.test(String(p.default ?? '')));
 
 const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => {
     const [loading, setLoading] = useState(true);
@@ -62,6 +65,9 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
         let cancelled = false;
         (async () => {
             setLoading(true); setError(null);
+            // ★ Emptied first: when a card did not load, the one before stayed in the form
+            // under the new title, and Save wrote it there (review of 2026-12-30).
+            setMeta(null); setParams([]); setApiWorkflow(null); setTemplateWorkflow(null);
             try {
                 const res = await fetch(`${SERVER_URL}/admin/workflows/${workflowId}/edit-data`, { headers });
                 const data = await res.json();
@@ -69,6 +75,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                 if (cancelled) return;
                 setMeta(data.meta);
                 setParams(data.detectedParameters);
+                asLoaded.current = JSON.stringify([data.meta, data.detectedParameters]);
                 setApiWorkflow(data.apiWorkflow || null);
                 setTemplateWorkflow(data.templateWorkflow || null);
             } catch (e) {
@@ -79,6 +86,14 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
         })();
         return () => { cancelled = true; };
     }, [workflowId, headers]);
+
+    const asLoaded = useRef('');
+    // Escape, the cross, Cancel and a click beside the window.
+    const askClose = () => {
+        if (meta && JSON.stringify([meta, params]) !== asLoaded.current
+            && !window.confirm('Close without saving? What you changed on this card is lost.')) return;
+        onClose();
+    };
 
     const updateMeta = (patch) => setMeta(m => ({ ...m, ...patch }));
 
@@ -223,7 +238,6 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Save failed');
-            await fetch(`${SERVER_URL}/workflows/refresh`, { method: 'POST' });
             if (onSaved) onSaved(workflowId);
             onClose();
         } catch (e) {
@@ -236,7 +250,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
     if (!workflowId) return null;
 
     return (
-        <Modal isOpen={!!workflowId} onClose={onClose} title={`Edit workflow: ${workflowId}`} maxWidth={showPreview ? 'max-w-7xl' : 'max-w-5xl'}>
+        <Modal isOpen={!!workflowId} onClose={askClose} title={`Edit workflow: ${workflowId}`} maxWidth={showPreview ? 'max-w-7xl' : 'max-w-5xl'}>
             {loading && (
                 <div className="flex items-center justify-center py-12 text-muted">
                     <RefreshCw className="w-5 h-5 animate-spin mr-2" />
@@ -244,7 +258,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                 </div>
             )}
 
-            {!loading && error && (
+            {!loading && error && !meta && (
                 <div className="p-4 bg-danger/10 border border-danger/30 rounded-lg flex items-center gap-2 text-danger">
                     <AlertTriangle size={16} /> {error}
                 </div>
@@ -518,12 +532,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                                                     {p.type === 'select' && p.enabled && (
                                                         <div className="md:col-span-12 space-y-1">
                                                             <label className="text-[10px] uppercase tracking-wider text-muted font-semibold">Options (comma-separated)</label>
-                                                            <input type="text"
-                                                                value={(p.options || []).join(', ')}
-                                                                onChange={e => updateParam(idx, {
-                                                                    options: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
-                                                                })}
-                                                                className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-white" />
+                                                            <OptionsField value={p.options} onChange={options => updateParam(idx, { options })} />
                                                         </div>
                                                     )}
                                                     {p.type === 'number' && p.enabled && (
@@ -570,8 +579,9 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                         </div>
                     </section>
 
-                    <div className="flex justify-end gap-2 pt-2 border-t border-border">
-                        <Button variant="ghost" onClick={onClose} icon={X}>Cancel</Button>
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border">
+                        {error && <p role="alert" className="mr-auto text-sm text-danger flex items-center gap-2"><AlertTriangle size={16} className="shrink-0" /> Not saved: {error}</p>}
+                        <Button variant="ghost" onClick={askClose} icon={X}>Cancel</Button>
                         <Button variant="primary" onClick={save} icon={saving ? RefreshCw : Save}
                             disabled={saving}>
                             {saving ? 'Saving…' : 'Save metadata'}
@@ -717,25 +727,42 @@ const StudentPreview = ({ params, headers }) => {
     );
 };
 
-const Field = ({ label, value, onChange, type = 'text', options }) => (
+// Keeps the text as typed: rebuilt from the list at each key, it lost the comma just
+// typed, and the next option was joined to the last one.
+const OptionsField = ({ value, onChange }) => {
+    const [text, setText] = useState((value || []).join(', '));
+    return (
+        <input type="text" aria-label="Options (comma-separated)" value={text}
+            onChange={e => {
+                setText(e.target.value);
+                onChange(e.target.value.split(',').map(s => s.trim()).filter(Boolean));
+            }}
+            className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-white" />
+    );
+};
+
+const Field = ({ label, value, onChange, type = 'text', options }) => {
+    const id = useId();
+    return (
     <div className="space-y-1.5">
-        <label className="text-xs uppercase tracking-wider text-muted font-semibold">{label}</label>
+        <label htmlFor={id} className="text-xs uppercase tracking-wider text-muted font-semibold">{label}</label>
         {type === 'select' ? (
-            <select value={value || ''} onChange={(e) => onChange(e.target.value)}
+            <select id={id} value={value || ''} onChange={(e) => onChange(e.target.value)}
                 className="w-full bg-background border border-border rounded-lg p-2 text-white text-sm">
                 {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
         ) : (
-            <input type={type} value={value ?? ''} onChange={(e) => onChange(e.target.value)}
+            <input id={id} type={type} value={value ?? ''} onChange={(e) => onChange(e.target.value)}
                 className="w-full bg-background border border-border rounded-lg p-2 text-white text-sm" />
         )}
     </div>
-);
+    );
+};
 
 const NumField = ({ label, value, onChange }) => (
     <div className="space-y-1">
         <label className="text-[10px] uppercase tracking-wider text-muted font-semibold">{label}</label>
-        <input type="number"
+        <input type="number" aria-label={label}
             value={value ?? ''}
             onChange={(e) => onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))}
             className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-white" />

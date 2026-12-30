@@ -11,12 +11,12 @@ what runs.
 
 A ComfyQ bundle counts as ONE workflow spanning up to three files
 (<id>.api.json runs, <id>_template.json is what opens in the editor,
-<id>.meta.json holds the exposed parameters). A swap has to hit all of them or
-the bundle silently disagrees with itself.
+<id>.meta.json holds the exposed parameters). A swap edits the first two together,
+and says when the third still names the old model.
 
-Imported by build_csv.py; can also be run directly to dump links.json.
+Imported by audit_ui.py and swap_model.py; run it directly to dump links.json.
 """
-import json, io, os, re, sys
+import json, io, os, sys
 from collections import defaultdict
 
 BS = chr(92)
@@ -57,13 +57,6 @@ def basename(text):
     return os.path.basename(text.replace(BS, '/').strip()).lower()
 
 
-def _node_id(node, fallback):
-    for k in ('id', 'ID'):
-        if k in node:
-            return str(node[k])
-    return str(fallback)
-
-
 def _node_type(node):
     return node.get('type') or node.get('class_type') or '?'
 
@@ -93,48 +86,34 @@ def sites_in_node(node, nid, relfile):
     return out
 
 
-def walk_nodes(obj, relfile, out, seen_ids=None, path='root'):
-    """Find nodes at any depth, including inside subgraph definitions."""
-    if seen_ids is None:
-        seen_ids = [0]
+def iter_nodes(obj, key='', listed=False):
+    """(id, node) for every node at any depth -- subgraph definitions too -- each once
+    and always in the same order. In an API file the id is the key.
+
+    ★ A site names its node by its place in this order (`at`), not by its id: two
+    subgraphs can each have a node 5. swap_model.py walks with this same function,
+    so what was found and what is edited cannot differ."""
     if isinstance(obj, dict):
-        if 'widgets_values' in obj or ('class_type' in obj and 'inputs' in obj):
-            seen_ids[0] += 1
-            out.extend(sites_in_node(obj, _node_id(obj, seen_ids[0]), relfile))
+        if listed or 'widgets_values' in obj or ('class_type' in obj and 'inputs' in obj):
+            yield str(obj.get('id', obj.get('ID', key))), obj
         for k, v in obj.items():
             if k == 'nodes' and isinstance(v, list):
                 for n in v:
-                    if isinstance(n, dict):
-                        seen_ids[0] += 1
-                        out.extend(sites_in_node(n, _node_id(n, seen_ids[0]), relfile))
-                        walk_nodes(n, relfile, out, seen_ids, path + '/nodes')
+                    yield from iter_nodes(n, k, isinstance(n, dict))
             else:
-                walk_nodes(v, relfile, out, seen_ids, path + '/' + str(k))
+                yield from iter_nodes(v, k)
     elif isinstance(obj, list):
         for v in obj:
-            walk_nodes(v, relfile, out, seen_ids, path)
+            yield from iter_nodes(v, key)
 
 
 def scan_file(path, relfile):
     try:
-        doc = json.load(io.open(path, encoding='utf-8'))
+        doc = json.load(io.open(path, encoding='utf-8-sig'))
     except Exception:
         return []
-    out = []
-    # API format: a flat {id: {class_type, inputs}} map with no "nodes" array
-    if isinstance(doc, dict) and not doc.get('nodes'):
-        for nid, v in doc.items():
-            if isinstance(v, dict) and 'class_type' in v:
-                out.extend(sites_in_node(v, str(nid), relfile))
-    walk_nodes(doc, relfile, out)
-    # de-duplicate: the flat pass and the walk can both reach a node
-    seen, uniq = set(), []
-    for s in out:
-        k = (s['file'], s['node'], s['where'], str(s['slot']), s['value'])
-        if k not in seen:
-            seen.add(k)
-            uniq.append(s)
-    return uniq
+    return [{**s, 'at': at} for at, (nid, node) in enumerate(iter_nodes(doc))
+            for s in sites_in_node(node, nid, relfile)]
 
 
 def bundle_key(collection, relpath):
@@ -209,6 +188,8 @@ def build(here, models_root, unit_by_name=None):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        sys.exit(__doc__ + '\nIt takes no options. Nothing was changed.')
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     HERE = os.path.dirname(os.path.abspath(__file__))
     inv = json.load(io.open(os.path.join(HERE, 'inventory.json'), encoding='utf-8'))

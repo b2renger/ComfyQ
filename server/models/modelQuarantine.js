@@ -43,6 +43,27 @@ function sameVolume(a, b) {
 }
 
 /**
+ * Move a file; between two volumes, copy it and check the copy before the original
+ * goes. A truncated copy plus a deleted source is the one outcome worse than not
+ * moving at all, in either direction: a restore used to skip the check.
+ * @returns {number} its size
+ */
+function moveFile(from, to) {
+    const bytes = fs.statSync(from).size;
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    if (sameVolume(from, to)) { fs.renameSync(from, to); return bytes; }
+    try {
+        fs.copyFileSync(from, to);
+        if (fs.statSync(to).size !== bytes) throw new Error('the copy came out the wrong size; the original is where it was');
+    } catch (e) {
+        try { fs.rmSync(to, { force: true }); } catch { /* best effort */ }
+        throw e;
+    }
+    fs.rmSync(from);
+    return bytes;
+}
+
+/**
  * Move one model out of the tree.
  *
  * @returns {{ok: boolean, to?: string, bytes?: number, error?: string}}
@@ -52,21 +73,7 @@ function quarantineFile({ abs, rel, root, batch }) {
     // `rel` is models/<kind>/<name>; keep that shape under the batch.
     const target = path.join(root, batch, rel.split('/').join(path.sep));
     try {
-        const bytes = fs.statSync(abs).size;
-        fs.mkdirSync(path.dirname(target), { recursive: true });
-        if (sameVolume(abs, target)) {
-            fs.renameSync(abs, target);
-        } else {
-            // A different volume means a real copy. Do it, but verify the size
-            // before unlinking the original — a truncated copy plus a deleted
-            // source is the one outcome worse than not pruning at all.
-            fs.copyFileSync(abs, target);
-            if (fs.statSync(target).size !== bytes) {
-                try { fs.rmSync(target); } catch { /* best effort */ }
-                return { ok: false, error: 'the copy to quarantine came out the wrong size' };
-            }
-            fs.rmSync(abs);
-        }
+        const bytes = moveFile(abs, target);
         return { ok: true, to: target, bytes };
     } catch (e) {
         return { ok: false, error: e.message };
@@ -138,9 +145,7 @@ function restoreFile({ root, batch, rel, comfyRoot }) {
     if (!fs.existsSync(from)) return { ok: false, error: 'not in quarantine' };
     if (fs.existsSync(back)) return { ok: false, error: 'a file is already at that path — look before replacing it' };
     try {
-        fs.mkdirSync(path.dirname(back), { recursive: true });
-        if (sameVolume(from, back)) fs.renameSync(from, back);
-        else { fs.copyFileSync(from, back); fs.rmSync(from); }
+        moveFile(from, back);
         return { ok: true, to: `models/${rel.replace(/^models\//, '')}` };
     } catch (e) {
         return { ok: false, error: e.message };

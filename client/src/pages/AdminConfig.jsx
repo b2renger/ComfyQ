@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useId } from 'react';
 import { Power, Save, ArrowLeft, Upload, RefreshCw, Settings, KeyRound, CheckCircle2, AlertTriangle, Pencil, Trash2, OctagonAlert, ShieldCheck, XCircle, RotateCcw, Eraser, History, Server, Globe, Square, HardDrive, ScanSearch, Lock, LockOpen, Gauge, Clapperboard, Table2, ListChecks, Sparkles, Wrench, GraduationCap } from 'lucide-react';
 import WorkflowSelector from '../components/WorkflowSelector';
 import WorkflowMetaEditor from '../components/admin/WorkflowMetaEditor';
@@ -24,7 +24,7 @@ import { useComfyOpener } from '../hooks/useComfyOpener';
 import { reserveStudentTab, waitForStudentMode, STUDENT_TAB, studentUrl } from '../utils/studentTab';
 import LinkOut from '../components/ui/ExternalLink';
 
-// The admin panel's four jobs, in the order an admin needs them: what this
+// The admin panel's tabs, in the order an admin needs them: what this
 // machine runs, then the server itself, then the ComfyUI behind it, then upkeep.
 const ADMIN_TABS = [
     { key: 'workflows', label: 'Workflows', icon: Sparkles },
@@ -67,12 +67,18 @@ const AdminConfig = () => {
     // fit alongside them on this machine's card.
     const [lanes, setLanes] = useState([]);
     const [laneFit, setLaneFit] = useState({});
+    const [batchJobs, setBatchJobs] = useState(0);      // jobs a batch still has to run
     const [laneCard, setLaneCard] = useState(null);
     const [comfyRestarts, setComfyRestarts] = useState(null);
     const [serveAlongsideId, setServeAlongsideId] = useState(null);
     const [closingLaneId, setClosingLaneId] = useState(null);
     const [adminPassword, setAdminPassword] = useState('');
-    const [passwordValid, setPasswordValid] = useState(false);
+    // The password the server said yes to. While another one is being typed, nothing counts
+    // as verified: the Batches cards fetch as soon as they are given a password, and one
+    // given letter by letter locked this computer out for a minute (review of 2026-12-30).
+    const [verifiedPassword, setVerifiedPassword] = useState(null);
+    const passwordValid = hasAdminPassword && !!adminPassword && verifiedPassword === adminPassword;
+    const [passwordNote, setPasswordNote] = useState('');
     const [newAdminPassword, setNewAdminPassword] = useState('');
     const [pwSaving, setPwSaving] = useState(false);
     // Student access password — gates who may USE this machine (see below).
@@ -169,27 +175,29 @@ const AdminConfig = () => {
     // endpoint whenever the operator pauses typing, so the "Admin password is
     // set" chip can switch green once the correct password is entered. No
     // side effects on the server; never requested when no password is
-    // configured (chip isn't rendered in that case).
+    // configured (chip isn't rendered in that case). The server blocks a computer for a
+    // minute after ten wrong ones: that is said, and asked again when the minute is over.
     useEffect(() => {
-        if (!hasAdminPassword || !adminPassword) {
-            setPasswordValid(false);
-            return;
-        }
+        setPasswordNote('');
+        if (!hasAdminPassword || !adminPassword || passwordValid) return undefined;
         let cancelled = false;
-        const t = setTimeout(async () => {
+        let t = null;
+        const check = async () => {
             try {
                 const res = await fetch(`${SERVER_URL}/admin/verify-password`, {
                     method: 'POST',
                     headers: { 'X-Admin-Password': adminPassword }
                 });
                 const data = await res.json();
-                if (!cancelled) setPasswordValid(!!data.valid);
-            } catch {
-                if (!cancelled) setPasswordValid(false);
-            }
-        }, 300);
+                if (cancelled) return;
+                if (data.valid) { setVerifiedPassword(adminPassword); return; }
+                setPasswordNote(data.error || 'This is not the password.');
+                if (res.status === 429) t = setTimeout(check, (Number(res.headers.get('Retry-After')) || 60) * 1000 + 500);
+            } catch { /* the server is restarting: the buttons still say why they refuse */ }
+        };
+        t = setTimeout(check, 700);
         return () => { cancelled = true; clearTimeout(t); };
-    }, [adminPassword, hasAdminPassword]);
+    }, [adminPassword, hasAdminPassword, passwordValid]);
 
     // Only the first load shows the full-page spinner (`loading` starts true and
     // is never set again): a later reload — a live switch, a closed lane, a saved
@@ -585,22 +593,38 @@ const AdminConfig = () => {
         finally { setComfyBusy(false); }
     };
 
-    // The buttons win over a sweep, but not silently: the bundle being measured
-    // gets recorded as failed.
-    const sweepConfirmed = (action) => !sweepRunning || window.confirm(
-        `A library sweep is running. ${action} ComfyUI now will fail the card it is measuring, and that card will read as broken until it is run again. Continue?`);
+    // The buttons win over a sweep or a calibration, but not silently: the server refuses
+    // with what is running, and the admin decides. null = the admin kept it.
+    const cutComfy = async (what) => {
+        const send = async (query = '') => {
+            const res = await fetch(`${SERVER_URL}/admin/comfyui/${what}${query}`, { method: 'POST', headers: adminHeaders() });
+            return { res, data: await res.json() };
+        };
+        let { res, data } = await send();
+        if (data.code === 'running') {
+            if (!window.confirm(`${data.error}\n\n${what === 'stop' ? 'Stop' : 'Restart'} ComfyUI anyway? What it is doing now will fail.`)) return null;
+            ({ res, data } = await send('?force=1'));
+        }
+        if (!res.ok) throw new Error(data.error || `Could not ${what} ComfyUI`);
+        return data;
+    };
 
-    // Who loses a job. Empty when nothing is running on those lanes.
-    const stoppedJobsLine = (list) => list.filter(l => l.busy).map(l =>
-        `“${l.name}”${l.currentJob ? ` is generating for ${l.currentJob.userId}` : ' is generating'}`).join('; ');
+    // Who loses a job when these lanes close: the one being made, and every booked one
+    // that waits for the same card. Empty when nobody does.
+    const stoppedJobsLine = (list) => list.map(l => {
+        const cut = l.busy ? `“${l.name}”${l.currentJob ? ` is generating for ${l.currentJob.userId}` : ' is generating'}: that job stops, and will read as failed. ` : '';
+        const waiting = l.waiting ? `${l.waiting} booked job${l.waiting === 1 ? ' waits' : 's wait'} for “${l.name}” and will be cancelled. ` : '';
+        return cut + waiting;
+    }).join('');
+    // A batch goes on after a switch or a stop, minus the job it was running; until it
+    // ends nobody can book, so say so before (review of 2026-12-30).
+    const batchLine = batchJobs ? `A batch has ${batchJobs} job${batchJobs === 1 ? '' : 's'} left: the others go on as soon as the machine serves a card again, and nobody can book until they end. To drop them, use Stop & remove in the Batches tab first. ` : '';
 
     const restartComfy = async () => {
-        if (!sweepConfirmed('Restarting')) return;
         setComfyBusy(true);
         try {
-            const res = await fetch(`${SERVER_URL}/admin/comfyui/restart`, { method: 'POST', headers: adminHeaders() });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Restart failed');
+            const data = await cutComfy('restart');
+            if (!data) return;
             setComfyStatus(data);
             await reloadConfig({ drafts: false });
             showToast(data.restarted === false
@@ -611,12 +635,10 @@ const AdminConfig = () => {
     };
 
     const stopComfy = async () => {
-        if (!sweepConfirmed('Stopping')) return;
         setComfyBusy(true);
         try {
-            const res = await fetch(`${SERVER_URL}/admin/comfyui/stop`, { method: 'POST', headers: adminHeaders() });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Stop failed');
+            const data = await cutComfy('stop');
+            if (!data) return;
             setComfyStatus(data);
             showToast(data.stopped === false ? (data.note || 'Left external ComfyUI running') : 'ComfyUI stopped');
         } catch (e) { showToast(e.message, 'err'); }
@@ -632,6 +654,10 @@ const AdminConfig = () => {
             });
             if (!res.ok) throw new Error((await res.json()).error || 'Failed to set password');
             showToast(newAdminPassword ? 'Admin password set' : 'Admin password cleared');
+            // The panel goes on with the new one: it kept the old, "verified", and every
+            // action after that was refused.
+            setAdminPassword(newAdminPassword);
+            setVerifiedPassword(newAdminPassword || null);
             setNewAdminPassword('');
             await reloadConfig({ drafts: false });
         } catch (e) {
@@ -689,6 +715,10 @@ const AdminConfig = () => {
     const activate = async (workflowId) => {
         const id = workflowId || pickedWorkflow?.id;
         if (!id) return;
+        // A switch while serving closes the main lane, and the job on it.
+        const main = lanes.find(l => l.primary);
+        const cut = main && !lanes.some(l => l.workflowId === id) ? stoppedJobsLine([main]) : '';
+        if ((cut || (batchJobs && main)) && !window.confirm(`${cut}${batchLine}Switch?`)) return;
         setActivatingId(id);
         // The student page opens in its own tab; this one stays the admin
         // panel. Reserved now, inside the click, or a popup blocker eats it.
@@ -760,7 +790,8 @@ const AdminConfig = () => {
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || 'Cleanup failed');
             const errs = data.errors?.length ? `, ${data.errors.length} error(s)` : '';
-            const skipped = data.skippedInFlight ? `, ${data.skippedInFlight} in-flight skipped` : '';
+            const skipped = (data.skippedInFlight ? `, ${data.skippedInFlight} in-flight skipped` : '')
+                + (data.keptForWaiting ? `, ${data.keptForWaiting} kept because a waiting job uses them` : '');
             showToast(`Cleaned ${data.filesDeleted} file(s) across ${data.jobsCleared} job(s)${skipped}${errs}`);
             setShowCleanupConfirm(false);
         } catch (e) {
@@ -803,6 +834,7 @@ const AdminConfig = () => {
             const data = await res.json();
             setLanes(data.lanes || []);
             setLaneFit(data.fit || {});
+            setBatchJobs(data.batchJobs || 0);
             setLaneCard(data.card || null);
             setComfyRestarts(data.restarts || null);
         } catch { /* the panel still works without lane info */ }
@@ -862,7 +894,7 @@ const AdminConfig = () => {
 
     const closeLane = async (workflowId) => {
         const running = stoppedJobsLine(lanes.filter(l => l.workflowId === workflowId));
-        if (running && !window.confirm(`${running}. Closing this lane stops that job, and it will read as failed. Continue?`)) return;
+        if (running && !window.confirm(`${running}Close this lane?`)) return;
         setClosingLaneId(workflowId);
         try {
             const res = await fetch(`${SERVER_URL}/admin/lanes/${encodeURIComponent(workflowId)}`, {
@@ -880,7 +912,7 @@ const AdminConfig = () => {
 
     const resetToAdmin = async () => {
         const running = stoppedJobsLine(lanes);
-        if (running && !window.confirm(`${running}. Stopping serving stops those jobs, and they will read as failed. Continue?`)) return;
+        if ((running || batchJobs) && !window.confirm(`${running}${batchLine}Stop serving?`)) return;
         setDeactivating(true);
         try {
             const res = await fetch(`${SERVER_URL}/admin/reset-to-admin`, {
@@ -974,7 +1006,7 @@ const AdminConfig = () => {
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Upload failed');
             showToast(`Workflow "${data.id}" registered (${data.parameterCount} parameters detected)`);
-            await fetch(`${SERVER_URL}/workflows/refresh`, { method: 'POST' });
+            setRefreshKey(k => k + 1);   // the card is there, whatever becomes of its editor
             setEditingWorkflowId(data.id);
         } catch (err) { showToast(err.message, 'err'); }
         finally { setUploading(false); e.target.value = ''; }
@@ -1019,7 +1051,7 @@ const AdminConfig = () => {
                     </div>
                 </div>
             )}
-            <header className="flex items-center justify-between">
+            <header className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-surface border border-border rounded-xl flex items-center justify-center">
                         <Settings className="w-5 h-5 text-muted" />
@@ -1029,7 +1061,7 @@ const AdminConfig = () => {
                         <p className="text-xs text-muted">Server is in <Badge variant={config.mode === 'student' ? 'success' : 'warning'}>{config.mode}</Badge> mode</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <ThemeToggle />
                     {config.mode === 'student' && (
                         <Button variant="ghost" icon={GraduationCap}
@@ -1082,10 +1114,11 @@ const AdminConfig = () => {
                     <p className="text-xs text-muted mb-3">
                         {passwordValid
                             ? 'You can perform destructive actions below.'
-                            : 'Provide the password to make changes below.'}
+                            : passwordNote || 'Provide the password to make changes below.'}
                     </p>
                     <input
                         type="password"
+                        aria-label="Admin password"
                         value={adminPassword}
                         onChange={(e) => setAdminPassword(e.target.value)}
                         placeholder="Admin password"
@@ -1121,10 +1154,10 @@ const AdminConfig = () => {
                         )}
                     </div>
                     <WorkflowSelector
-                        key={refreshKey}
+                        refreshKey={refreshKey}
                         headers={adminHeaders()}
                         nodePackGaps={nodePackGaps}
-                        selectedWorkflowId={config.workflows.activeWorkflowId}
+                        selectedWorkflowId={pickedWorkflow?.id || config.workflows.activeWorkflowId}
                         activeWorkflowId={config.workflows.activeWorkflowId}
                         onSelect={(w) => setPickedWorkflow(w)}
                         onEdit={(id) => setEditingWorkflowId(id)}
@@ -1202,7 +1235,7 @@ const AdminConfig = () => {
                         checked as you go, and Export gives back the .csv. The test suite is a table too: Open the test
                         suite edits it, saves it back and runs it, with nothing to load.
                     </p>
-                    <BatchEditor adminPassword={adminPassword} notify={showToast} />
+                    <BatchEditor adminPassword={passwordValid ? adminPassword : ''} notify={showToast} />
                 </Card>
                 <Card>
                     <div className="flex items-center justify-between mb-3">
@@ -1221,7 +1254,7 @@ const AdminConfig = () => {
                         still works too, and is experimental. Queueing starts the machine if it is idle.
                     </p>
                     <StoryboardUpload
-                        adminPassword={adminPassword}
+                        adminPassword={passwordValid ? adminPassword : ''}
                         serving={config?.mode === 'student'}
                         notify={showToast}
                     />
@@ -1245,7 +1278,7 @@ const AdminConfig = () => {
                             : 'Anyone on the network can use this machine. Set a password to reserve it for one group — they will be asked for it when they open the student page.'}
                     </p>
                     <div className="flex items-center gap-2">
-                        <input type="password" value={newAccessPassword}
+                        <input type="password" value={newAccessPassword} aria-label="Access password for students"
                             onChange={(e) => setNewAccessPassword(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter' && newAccessPassword) saveAccessPassword(); }}
                             placeholder={hasAccessPassword ? 'New access password' : 'Access password for students'}
@@ -1291,7 +1324,7 @@ const AdminConfig = () => {
                             : 'No password set yet. Anyone with access to /admin can change settings. Set one to gate destructive actions.'}
                     </p>
                     <div className="flex items-center gap-2">
-                        <input type="password" value={newAdminPassword}
+                        <input type="password" value={newAdminPassword} aria-label="New admin password"
                             onChange={(e) => setNewAdminPassword(e.target.value)}
                             placeholder="New admin password (blank to clear)"
                             className="flex-1 bg-background border border-border rounded-lg p-2.5 text-white" />
@@ -1322,6 +1355,7 @@ const AdminConfig = () => {
                         <div className="flex flex-wrap gap-2">
                             <input
                                 type="text"
+                                aria-label="This machine is called"
                                 value={machineName}
                                 onChange={(e) => setMachineName(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter') saveMachineName(machineName); }}
@@ -1400,6 +1434,7 @@ const AdminConfig = () => {
                             <HardDrive size={16} className="text-primary shrink-0" />
                             <span className="text-sm font-medium">Drive letter</span>
                             <select
+                                aria-label="Drive letter"
                                 value={currentDrive}
                                 onChange={(e) => applyDriveLetter(e.target.value)}
                                 className="bg-background border border-border rounded-md px-2 py-1.5 text-sm text-white"
@@ -1437,6 +1472,7 @@ const AdminConfig = () => {
                             <label className="text-xs uppercase tracking-wider text-muted font-semibold">Assets directory (calibration media)</label>
                             <input
                                 type="text"
+                                aria-label="Assets directory"
                                 value={pathDraft.assets_dir || ''}
                                 onChange={(e) => setPathDraft({ ...pathDraft, assets_dir: e.target.value })}
                                 placeholder="G:\\_assets"
@@ -1466,6 +1502,7 @@ const AdminConfig = () => {
                             <div className="flex gap-2">
                                 <input
                                     type="password"
+                                    aria-label="HuggingFace access token"
                                     value={hfTokenDraft}
                                     onChange={(e) => setHfTokenDraft(e.target.value)}
                                     placeholder={hasHfToken ? '•••••••• (a token is stored — type a new one to replace it)' : 'hf_…'}
@@ -1639,7 +1676,7 @@ const AdminConfig = () => {
                                 SageAttention
                                 <span className="block text-xs text-muted">
                                     Adds <code>--use-sage-attention</code>. Replaces the attention kernel for every
-                                    workflow — the biggest wins are on video models. Needs the <code>sageattention</code>
+                                    workflow — the biggest wins are on video models. Needs the <code>sageattention</code>{' '}
                                     package installed in ComfyUI's Python; if it isn't, ComfyUI just falls back to its
                                     default kernel.
                                 </span>
@@ -1962,10 +1999,13 @@ const AdminConfig = () => {
     );
 };
 
-const Field = ({ label, value, onChange, type = 'text', placeholder, children }) => (
+const Field = ({ label, value, onChange, type = 'text', placeholder, children }) => {
+    const id = useId();
+    return (
     <div className="space-y-1.5">
-        <label className="text-xs uppercase tracking-wider text-muted font-semibold">{label}</label>
+        <label htmlFor={id} className="text-xs uppercase tracking-wider text-muted font-semibold">{label}</label>
         <input
+            id={id}
             type={type}
             value={value}
             onChange={(e) => onChange(e.target.value)}
@@ -1974,6 +2014,7 @@ const Field = ({ label, value, onChange, type = 'text', placeholder, children })
         />
         {children}
     </div>
-);
+    );
+};
 
 export default AdminConfig;

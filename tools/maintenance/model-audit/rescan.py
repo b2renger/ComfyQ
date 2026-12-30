@@ -11,7 +11,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-from comfyq_paths import comfy_root, labelled_workflow_dirs, repo_root, walk_workflows
+from comfyq_paths import comfy_root, labelled_workflow_dirs, missing_workflow_dirs, walk_workflows, write_whole
 # Where ComfyUI is comes from ComfyQ's config (Manage ComfyUI -> ComfyUI
 # Settings), not from this file's position on the disk. See comfyq_paths.py.
 COMFY = comfy_root()
@@ -51,11 +51,13 @@ FLAT_DIRS = {
     "style_models", "gligen", "hypernetworks", "photomaker", "audio_encoders",
     "model_patches", "latent_upscale_models", "vae_approx", "configs",
     "frame_interpolation", "face_detection", "detection", "rembg",
-    "background_removal", "optical_flow", "ultralytics", "yolo", "LLM",
-    "diffusers", "llama_cpp",
+    "background_removal", "optical_flow", "ultralytics", "yolo", "llama_cpp",
 }
+# ★ Not "LLM" nor "diffusers": a model there is a folder, chosen by its name. Listed
+# here, each of its shards was a model of its own that nothing ever names: UNUSED.
 WEIGHT_EXT = {".safetensors", ".ckpt", ".pt", ".pth", ".bin", ".gguf", ".onnx",
               ".sft", ".npz", ".msgpack", ".engine", ".trt", ".h5", ".pkl"}
+HAS_WEIGHT = re.compile("(?:" + "|".join(re.escape(e) for e in sorted(WEIGHT_EXT)) + r")\b", re.I)
 
 
 def walk_size(path):
@@ -176,17 +178,23 @@ LOADER_KEYS = ("widgets_values", "widgets_values_named", "inputs")
 
 def _tokens_from(text, sink, label):
     """Record every model-ish token in one string into `sink`."""
-    if not isinstance(text, str) or not text or len(text) > 400:
+    if not isinstance(text, str) or not text or (len(text) > 400 and not HAS_WEIGHT.search(text)):
         return
+    # The whole value first: "Painter's touch.safetensors" is one name, and so is "a, b.safetensors".
+    whole = text.strip()
+    if "\n" not in whole and os.path.splitext(whole)[1].lower() in WEIGHT_EXT:
+        sink[os.path.basename(whole.replace("\\", "/")).lower()].add(label)
     for token in re.split(r"[\r\n,;\"']+", text):
         token = token.strip()
         if not token:
             continue
         if os.path.splitext(token)[1].lower() in WEIGHT_EXT:
             sink[os.path.basename(token.replace("\\", "/")).lower()].add(label)
-    t = text.strip().replace("\\", "/")
-    if t and "/" not in t and 2 < len(t) < 120 and not os.path.splitext(t)[1]:
-        sink["@" + t.lower()].add(label)
+    # A model folder, by its own name or the end of its path ("LLM/RMBG-2.0": the dot is
+    # not an extension).
+    t = whole.replace("\\", "/").rstrip("/")
+    if 2 < len(t) < 120 and os.path.splitext(t)[1].lower() not in WEIGHT_EXT:
+        sink["@" + t.split("/")[-1].lower()].add(label)
 
 
 def _scan_loader_node(node, sink, label):
@@ -242,7 +250,7 @@ def collect_workflow_refs():
     bad = []
     for base, origin, path in iter_workflow_files():
         try:
-            doc = json.load(io.open(path, encoding="utf-8"))
+            doc = json.load(io.open(path, encoding="utf-8-sig"))
         except Exception as exc:
             bad.append((path, str(exc)[:80]))
             continue
@@ -378,10 +386,11 @@ def main():
         "workflow_dirs": WORKFLOW_DIRS,
         "workflows_parsed": nwf,
         "workflows_unreadable": bad,
+        "workflow_dirs_missing": missing_workflow_dirs(),
         "missing_refs": missing,
         "units": units,
     }
-    io.open(OUT, "w", encoding="utf-8").write(json.dumps(out, indent=1))
+    write_whole(OUT, json.dumps(out, indent=1).encode("utf-8"))
     if missing:
         print()
         print(f"  {len(missing)} model name(s) loaded by a workflow are NOT on disk")
@@ -396,4 +405,8 @@ def main():
     print(f"\nwrote {OUT}")
 
 
-main()
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        # It writes as soon as it runs, so an option (it has none) stops it.
+        sys.exit(__doc__ + "\nIt takes no options. Nothing was changed.")
+    main()

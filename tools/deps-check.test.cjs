@@ -26,6 +26,13 @@ write('package.json', { ...base, version: '2.0.0', scripts: { a: 'c' } });
 assert.strictEqual(depsHash(root), first, 'a version or a script needs no install');
 write('server/package.json', { ...base, dependencies: { y: '^2.0.0' } });
 assert.notStrictEqual(depsHash(root), first, 'a dependency does');
+const lock = (own, y) => ({ name: 'x', version: own, packages: { '': { name: 'x', version: own }, 'node_modules/y': { version: y, integrity: `sha-${y}` } } });
+write('server/package-lock.json', lock('1.0.0', '2.0.0'));
+const locked = depsHash(root);
+write('server/package-lock.json', lock('1.1.0', '2.0.0'));
+assert.strictEqual(depsHash(root), locked, "ComfyQ's own version in a lockfile needs no install");
+write('server/package-lock.json', lock('1.1.0', '2.0.1'));
+assert.notStrictEqual(depsHash(root), locked, 'a locked version that moved does');
 fs.rmSync(root, { recursive: true, force: true });
 
 console.log('deps-check: ok');

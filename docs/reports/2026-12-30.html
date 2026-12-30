@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-30: the review of ComfyQ finished, and a README for its users</title>
+<meta name="date" content="2026-12-30">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, the night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 00:29 to 06:33</p>
+<h1>The review of ComfyQ is finished, and it has a README for its users</h1>
+<p>Reviewers who did not know the code read ComfyQ, its MCP server and Discovery against the documents. Three areas had been read on 23 and 24 December (jobs, lanes, web routes); tonight was the rest. They found 189 faults; 183 are fixed, with checks that fail without the fixes, and the others are listed under Details. The README now says what ComfyQ is, how to use it and what it needs. Nothing is in <code>E:\ComfyQ</code> yet: that waits for you.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-readme">
+<h3>The README is for the people who use ComfyQ</h3>
+<p>It says what ComfyQ is, who uses which part, what the server needs, what the other computers need, and how to start. The figures come from the cards themselves: how many of the 115 fit in 12, 16, 24, 32 and 48 GB of graphics memory, and how much disk the models take.</p>
+<p>The rest moved to five guides: for students, for the person who runs the machine, for Discovery, for when something goes wrong, and for developers. A reviewer who had never seen ComfyQ read the README as a newcomer, and what they did not understand was rewritten.</p>
+<figure><img src="../images/student-page.webp" alt="The student page: the card being served, the schedule and the results"><figcaption>One of the new pictures in the README. The page and the cards are the real ones; the queue is invented.</figcaption></figure>
+</article>
+
+<article id="done-lost-work">
+<h3>People no longer lose their work without a word</h3>
+<ul>
+<li><b>Cancel</b>, pressed while the button said "Booking…", booked the job all the same.</li>
+<li>One click beside the form dropped a painted mask and a long prompt. It now asks first.</li>
+<li><b>Close lane</b>, <b>Stop serving</b> and a change of card cancelled every job booked for that card. The panel now says how many wait, and asks.</li>
+<li>In the batch editor, renaming a row could move other rows to the wrong picture.</li>
+<li><b>Clean all outputs</b> during a batch deleted pictures that its next jobs needed.</li>
+<li>A job that failed can now be opened. It says why, and gives its text and settings back.</li>
+</ul>
+<figure><img src="assets/2026-12-30/failed-job.webp" alt="A failed job, opened: the reason, the prompt and a button to use the settings again" width="900" height="750"><figcaption>A failed job, opened. Before, a click on it did nothing.</figcaption></figure>
+</article>
+
+<article id="done-machine">
+<h3>The machine is not left half-changed</h3>
+<ul>
+<li>Serving a card could restart ComfyQ in the middle of a ComfyUI update, and a class then worked on what was left. Every action that restarts something now asks one shared list of what is running.</li>
+<li>A training that died left the machine "busy" until someone restarted ComfyQ.</li>
+<li>A <code>config.json</code> saved by Notepad could be taken for a broken one: ComfyQ started afresh, with no password.</li>
+<li><b>Preparing this drive for a clone would have deleted the showcase.</b> The report it goes by still names files on <code>J:</code>, and the drive is now <code>E:</code>: 121 of 121 were not found. <b>Do not run the clone wipe on this drive before this work is in place.</b></li>
+</ul>
+</article>
+
+<article id="done-discovery">
+<h3>Discovery cannot be sent to another site</h3>
+<p>Any device on the network could choose where a card's link leads, and the student link that is copied from it. Discovery now builds the link itself, from the address the machine was heard at. This reaches people only with a new release (question 2).</p>
+</article>
+
+<article id="done-panel">
+<h3>The panel works on a phone, and the pages have a test of their own</h3>
+<figure><img src="assets/2026-12-30/admin-phone-before-after.webp" alt="The admin panel at the width of a phone, before and after" width="770" height="572"><figcaption>The panel on a narrow screen. Left, before: the page is wider than the screen, and <b>Stop &amp; kill all</b> is reached only by scrolling sideways. Right, now.</figcaption></figure>
+<p>No test had ever opened a page of ComfyQ. <code>npm run test:ui</code> now does: it opens the student page, the form and the admin panel in a real browser, then clicks and types as a person would, in under four minutes. It needs no graphics card.</p>
+<p class="proof">Checked by: <code>npm run test:ui</code>, 94 checks, all pass. Run on the code the reviewers read, 78 of them fail; 14 are true of both versions on purpose, and 2 could not be reached there. <code>npm run test:storyboard</code>, every unit test and the document checker, passes.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+
+<article id="q1">
+<h3>1. Shall I put this work into <code>E:\ComfyQ</code>, commit it on <code>main</code> and push it?</h3>
+<p>ComfyQ is not running there and its files have not changed since the last commit. The work is 241 files. Each machine runs <code>npm install</code> once by itself at its next start.</p>
+<p>The <code>Readme.txt</code> at the root of the drive is out of date too. The new one says which Node.js to install, that <code>git pull</code> is enough, and where the guides are; the old one would be kept beside it.</p>
+<dl><dt>Recommended</dt><dd>Yes, in this order: copy and commit, start ComfyQ and serve one card, and push only after that. Nothing ran on a graphics card tonight, and the other machines take what is pushed.</dd><dt>If no answer</dt><dd>It stays apart. A copy that survives a restart: <code>C:\Users\ateliernum\Documents\ComfyQ-review-2026-12-30.patch</code>.</dd></dl>
+</article>
+
+<article id="q2">
+<h3>2. Shall I release a new Discovery, on a newer Electron?</h3>
+<p>Version 2.1.2, which people have, does not hold these fixes. Its Electron (42) has had no security updates since 20 October. Version 45 works here, but Macs would need macOS 13 instead of 12.</p>
+<dl><dt>Recommended</dt><dd>Yes, both in one release, after you have used it for five minutes on Windows.</dd><dt>If no answer</dt><dd>2.1.2 stays the current one.</dd></dl>
+</article>
+
+<article id="q3">
+<h3>3. Should a node pack's Python requirements be refused while students are served?</h3>
+<p>Today it is allowed. It replaces files of the Python that the running ComfyUI uses, and every card shares that Python.</p>
+<dl><dt>Recommended</dt><dd>Refuse it, as an update already is.</dd><dt>If no answer</dt><dd>It stays allowed.</dd></dl>
+</article>
+
+<article id="q4">
+<h3>4. When a test run needs more graphics memory than the card's calibration says, should the card keep the higher figure?</h3>
+<p>Today such a run leaves no trace. Seven cards needed over half a gigabyte more than their figure (SCAIL-2 character replacement: 22.27 GB, against 19.81). ComfyQ uses that figure to decide whether two cards fit side by side.</p>
+<dl><dt>Recommended</dt><dd>Yes: the memory figure goes up, the timing stays.</dd><dt>If no answer</dt><dd>It stays as it is.</dd></dl>
+</article>
+
+<article id="q5">
+<h3>5. How much memory (RAM) do the ComfyQ machines have?</h3>
+<p>The README says "We suggest 64 GB", and says that it was not measured.</p>
+<dl><dt>Recommended</dt><dd>Tell me the figure of each machine, and the README will name them.</dd><dt>If no answer</dt><dd>The sentence stays.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>The new code on a real machine, with its graphics card</h3>
+<p>Tonight's checks used stand-ins for ComfyUI. The parts that only a real one can show are still to be seen.</p>
+<dl><dt>Done when</dt><dd>One card is served and booked from another computer, one batch has run to its end, one card is calibrated, and closing a lane with booked jobs has asked its question.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>Run <b>Repair the ComfyUI install</b> on this drive: it corrects five menus of the TRELLIS2 cards. ComfyUI restarts after it.</li>
+<li>Calibrate again the five cards whose settings changed since they were measured (the H3 loop restyle, and the four SYSTMS face cards).</li>
+<li>Rebuild the model audit: its sheet is behind the library.</li>
+<li>Release Discovery, if you say yes.</li>
+<li>Shorten <code>CLAUDE.md</code>: it says "keep it small" and is about 85 KB, read at the start of every session.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>No job, batch, calibration, sweep or training ran: the graphics card serves people, and I did not ask for it.</li>
+<li>No real update, pip install or model download was run with the new code. Nor were the repairs, or the clone wipe.</li>
+<li>Not tried: booking between two real machines, a change of Wi-Fi or a sleep on a laptop, the Mac and Linux apps, Firefox, Safari, a pen, a screen reader, a file saved by Excel itself.</li>
+<li>Two older questions stay open, and neither blocks anything: a limit on how much one person can upload, and an attack through a web site that pretends to be the local machine (DNS rebinding).</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li>The unit tests stopped at the first failure: on a machine without a <code>J:</code> drive, 73 of them never ran. Now every one runs, and each failure is named.</li>
+<li>Three cards added on 29 December had no entry in the project history, and <code>CLAUDE.md</code> named older cards as the newest. Both corrected.</li>
+<li>Three things happened while reviewing. A reviewer's test asked the 1,270 addresses that Discovery searches at the school, once, for their status. It read and changed nothing else. It also left 40 hidden browser windows open for some minutes; they were closed. Another reviewer's run of a test listened on every network interface for a few seconds. Reviewers have since worked without the network, and that test stays on this computer.</li>
+<li><code>E:\_download_staging</code> (162 KB, left by a download) is yours to delete: a safety check refused it to me.</li>
+<li><code>docs/discovery.md</code> describes the next Discovery, not 2.1.2.</li>
+</ul>
+<h3>The last look</h3>
+<p id="last-look">When everything was in, one more reviewer read the code of the whole change, 13,621 lines, only for something serious that these fixes might have broken. The tests, the documents and the texts of the cards were not part of it. They found nothing. They read and ran the unit tests; they did not open the pages, which <code>npm run test:ui</code> does. Of the 189 faults, six are not simply fixed: three wait for you (questions 2 and 4), one is fixed in part (a rare case in batch tables that fails when it runs, not in the preview), one is a sentence in the Discovery guide, and one is left to a person: when the audit tool swaps a model, the card's text still names the old one, and the tool now says so.</p>
+<h3>The run</h3>
+<p id="run">On the development computer, in a separate working copy. No graphics card, no ComfyUI, and ComfyQ was not started. Nothing committed. Every finding and what was done about it: <a href="../code-review-2026-12.md">code-review-2026-12.md</a>.</p>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

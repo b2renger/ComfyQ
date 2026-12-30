@@ -17,6 +17,8 @@ const { isAuthorizedForJob } = require('../auth/authGate');
 const { inspectUpload } = require('../routes/uploads');
 const { findOutputFile } = require('../executor/outputCollector');
 const sizeOf = require('image-size');
+const { hasAlphaChannel } = require('../media/maskPng');
+const { failureText } = require('../queue/failureText');
 const { classify } = require('../media/mediaTypes');
 const { isSeedParam } = require('../benchmark/benchmarkService');
 
@@ -109,23 +111,41 @@ const seedish = (key, config) => isSeedParam({ key, field: config?.field });
 // Whether a field is switched off by another one's value (the form greys it out).
 const isOff = (p, values) => !!p?.disabledWhen && values[p.disabledWhen.param] === p.disabledWhen.equals;
 
+const isTextField = (p) => p?.type === 'text' || p?.type === 'textarea';
+
 // The textarea the person's words go into: the form's headline prompt
 // (BookingDialog pickHeadlinePrompt: `prompt` first, then a "positive" key, then a
 // "prompt" key, never a negative one), among the fields NOT switched off by the
 // values being booked. ★ A card whose prompt has an AI-enhanced and an as-is
 // field behind a toggle (LTX 2.3 3DReal) used to get the words in the switched-off
 // one, and ran its sample prompt (2026-12-23 review). Ties go to the form's order.
+// ★ A card with no such textarea but one short text field (the cut-out cards: “What
+// to segment”) takes the person's words there: they were thrown away, and the
+// field's sample ran in their place (review of 2026-12-30).
+const isNegative = (k, p) => /negative|neg/i.test(k) || /negative/i.test(p?.label || '');
 function headlinePromptKey(paramMap, values = null) {
     const vals = values || defaultValues(paramMap);
     const score = (k) => (k === 'prompt' ? -1 : /positive/i.test(k) ? 0 : /prompt/i.test(k) ? 1 : 2);
-    return Object.entries(paramMap)
-        .filter(([k, p]) => p?.type === 'textarea' && !/negative|neg/i.test(k) && !isOff(p, vals))
-        .sort(([ka, a], [kb, b]) => score(ka) - score(kb) || (a.order ?? 0) - (b.order ?? 0))
-        .map(([k]) => k)[0] || null;
+    const usable = Object.entries(paramMap).filter(([k, p]) => isTextField(p) && !isNegative(k, p) && !isOff(p, vals));
+    const long = usable.filter(([, p]) => p.type === 'textarea')
+        .sort(([ka, a], [kb, b]) => score(ka) - score(kb) || (a.order ?? 0) - (b.order ?? 0));
+    if (long.length) return long[0][0];
+    return usable.length === 1 ? usable[0][0] : null;
 }
 // A prompt field whose default is empty is optional (RMBG 3.0's "what it is made
 // of"): the card runs without it. One with a sample prompt needs the person's words.
 const promptOptional = (p) => !(typeof p?.default === 'string' && p.default.trim());
+
+// The other text fields that open on a sample (a song's lyrics, what the person in
+// a video does, whom to replace). The form shows the sample, so a student sees it
+// and changes it; a chat's model has to be told, or somebody else's lyrics are sung.
+function sampleTextKeys(paramMap, values = null) {
+    const vals = values || defaultValues(paramMap);
+    const promptKey = headlinePromptKey(paramMap, vals);
+    return orderedParams(paramMap)
+        .filter(([k, p]) => k !== promptKey && isTextField(p) && !isNegative(k, p) && !isOff(p, vals) && !promptOptional(p))
+        .map(([k]) => k);
+}
 
 // The values the form opens with, for choosing the prompt field before any setting.
 function defaultValues(paramMap) {
@@ -139,7 +159,8 @@ function orderedParams(paramMap) {
         .sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-// A choice given as its value or as the words the form shows for it.
+// A choice given as its value, as the words the form shows for it, or as both,
+// the way the guide lists it: “768 (small)”.
 function matchChoice(value, config) {
     const opts = config.options || [];
     if (opts.includes(value)) return value;
@@ -147,7 +168,8 @@ function matchChoice(value, config) {
     const s = String(value).trim().toLowerCase();
     for (const o of opts) {
         const label = Array.isArray(labels) ? labels[opts.indexOf(o)] : labels[o];
-        if (String(o).toLowerCase() === s || (label && String(label).toLowerCase() === s)) return o;
+        const own = String(o).toLowerCase(), words = label ? String(label).toLowerCase() : null;
+        if (own === s || (words && (words === s || `${own} (${words})` === s))) return o;
     }
     return undefined;
 }
@@ -188,6 +210,13 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         if (!entry || entry.unavailable) refuse(`The card “${workflowId}” is not available: ${entry?.reason || 'unknown card'}.`);
         return entry;
     }
+    // A machine in setup has no queue to look in: say so, never “no such job”.
+    function findJob(jobId) {
+        if (!runtime.queue) refuse(`${machine().name || 'This machine'} is being set up, so its queue cannot be read now. Jobs that wait are kept: ask again when it takes bookings.`);
+        const job = runtime.queue.get(jobId);
+        if (!job) refuse(`No job ${jobId} on this machine.`);
+        return job;
+    }
     const paramMapOf = (entry) => buildParameterMap(entry.effective.exposedParameters, comfyConfig()?.root_path);
 
     // How many jobs run or wait before a given time on a lane.
@@ -207,9 +236,11 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     function needsInWords(paramMap) {
         const words = [];
         const promptKey = headlinePromptKey(paramMap);
+        const samples = sampleTextKeys(paramMap);
         for (const [key, p] of orderedParams(paramMap)) {
             if (MEDIA_KIND_FOR[p.type] && p.required !== false) words.push(`a ${p.type === 'mask' ? 'picture with a painted area' : TYPE_WORDS[p.type]} (${p.label || key})`);
-            else if (key === promptKey) words.push(promptOptional(p) ? 'a prompt (optional)' : 'a prompt');
+            else if (key === promptKey) words.push(p.type === 'text' ? `a few words (${p.label || key})` : promptOptional(p) ? 'a prompt (optional)' : 'a prompt');
+            else if (samples.includes(key)) words.push(`text (${p.label || key})`);
         }
         return words.join(', then ') || 'nothing (only optional settings)';
     }
@@ -276,11 +307,13 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         const s = entry.summary || {};
         const map = paramMapOf(entry);
         const promptKey = headlinePromptKey(map);
+        const samples = sampleTextKeys(map);
         const inputs = orderedParams(map).map(([k, p]) => describeInput(k, p, promptKey));
         const ask = [];
         for (const i of inputs) {
             if (i.file && i.required) ask.push(`${ask.length + 1}. ${i.label}: a ${i.type}${i.fitInside ? `, fitting inside ${i.fitInside} pixels` : ''}`);
-            else if (i.isThePrompt) ask.push(`${ask.length + 1}. ${i.label}: what to make, in words${i.optional ? ' (optional: the card runs without it)' : ''}${i.format ? ` (written as ${i.format}: see the prompt guides)` : ''}`);
+            else if (i.isThePrompt) ask.push(`${ask.length + 1}. ${i.label}: ${map[i.key].type === 'text' ? 'a few words' : 'what to make, in words'}${i.optional ? ' (optional: the card runs without it)' : ''}${i.format ? ` (written as ${i.format}: see the prompt guides)` : ''}`);
+            else if (samples.includes(i.key)) ask.push(`${ask.length + 1}. ${i.label}: text, passed in “settings” as ${i.key}. Without it the card runs its own sample (the “default” below); "" leaves it empty.`);
         }
         return {
             workflowId,
@@ -293,7 +326,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             promptGuides: (s.promptGuides || []).map(g => ({ label: g.label, url: g.url, ...(g.tip ? { tip: g.tip } : {}) })),
             inputs,
             askFor: ask,
-            optional: inputs.filter(i => !(i.file && i.required) && !i.isThePrompt).map(i => i.key),
+            optional: inputs.filter(i => !(i.file && i.required) && !i.isThePrompt && !samples.includes(i.key)).map(i => i.key),
         };
     }
 
@@ -304,15 +337,28 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     const outputFile = (o) => findOutputFile(o, comfyConfig());
 
     // A picture that does not fit the box the form would have fitted it into.
-    function checkPictureBox(abs, p, label) {
+    // `isResult`: a finished job's picture, which nobody can resize from a chat.
+    function checkPictureBox(abs, p, label, isResult = false) {
         let dim = null;
         try { dim = sizeOf(fs.readFileSync(abs)); } catch { return; }   // the upload check read it already
         if (!dim?.width || !dim?.height) return;
         const box = pictureBox(p);
         const long = Math.max(dim.width, dim.height), short = Math.min(dim.width, dim.height);
         if (long > box.long || short > box.short) {
-            refuse(`${label}: the picture is ${dim.width}×${dim.height}; this card takes pictures that fit inside ${boxWords(box)}. Resize it (keeping its proportions) and send it again.`);
+            const what = `${label}: the picture is ${dim.width}×${dim.height}; this card takes pictures that fit inside ${boxWords(box)}.`;
+            refuse(isResult
+                ? `${what} A result cannot be resized here: make that picture again at a smaller size, or pick a card with a larger box (“fitInside” in its guide).`
+                : `${what} Resize it (keeping its proportions) and send it again.`);
         }
+    }
+
+    // A picture with no transparency has no painted area: ComfyUI reads it as an
+    // empty mask, and the job runs on nothing.
+    function checkMask(abs, p, label) {
+        if (p?.type !== 'mask') return;
+        let alpha = null;
+        try { alpha = hasAlphaChannel(fs.readFileSync(abs)); } catch { return; }
+        if (alpha === false) refuse(`${label}: this picture has no transparent area, so nothing is painted to change. Send a PNG whose area to repaint is transparent.`);
     }
 
     function writeUpload(filename, buffer) {
@@ -358,8 +404,11 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         return { file: `upload:${name}`, kind };
     }
 
-    // A file reference → the input file name a job reads, checked against the
-    // kind of file the input takes.
+    // A file reference, checked against the kind of file the input takes → the
+    // input file name a job reads, or, for an earlier job's result, a function that
+    // copies it into the inputs and returns that name. The copy waits until
+    // everything else about the booking is accepted: a refused booking used to
+    // leave a copy behind each time (review of 2026-12-30).
     const kindWords = (k) => ({ image: 'a picture', video: 'a video', audio: 'a sound', model3d: 'a 3D model', svg: 'an SVG drawing', json: 'a JSON file', text: 'text' }[k] || `a ${k} file`);
     function resolveFileRef(ref, wantKind, label, p = null) {
         const s = String(ref || '').trim();
@@ -371,7 +420,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             if (!fs.existsSync(abs)) refuse(`${label}: the file “${name}” is not on this machine (uploads stay on the machine they were sent to).`);
             const kind = classify(name.replace(/^comfyq_session__\d+_\d+__/, '')).kind;
             if (kind !== wantKind) refuse(`${label} needs ${kindWords(wantKind)}, and “${name}” is ${kindWords(kind)}.`);
-            if (wantKind === 'image') checkPictureBox(abs, p, label);
+            if (wantKind === 'image') { checkPictureBox(abs, p, label); checkMask(abs, p, label); }
             return name;
         }
         if ((m = /^job:([0-9a-f-]{36})#(\d+)$/i.exec(s))) {
@@ -386,8 +435,9 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             const abs = outputFile(o);
             if (!abs) refuse(`${label}: that result's file is gone from this machine.`);
             if (fs.statSync(abs).size > CHAIN_MAX_BYTES) refuse(`${label}: that result is larger than ${CHAIN_MAX_BYTES / 1024 / 1024} MB, more than an input may be.`);
-            if (wantKind === 'image') checkPictureBox(abs, p, label);
-            return copyIntoInputs(`job_${m[1].slice(0, 8)}_${m[2]}${path.extname(o.filename)}`, abs);
+            if (wantKind === 'image') { checkPictureBox(abs, p, label, true); checkMask(abs, p, label); }
+            const [, id, n] = m;
+            return () => copyIntoInputs(`job_${id.slice(0, 8)}_${n}${path.extname(o.filename)}`, abs);
         }
         refuse(`${label}: “${s}” is not a file reference. Give an upload (upload:…) or a result of an earlier job (job:<id>#<n>).`);
     }
@@ -407,6 +457,8 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         for (const [key, p] of Object.entries(map)) {
             if (MEDIA_KIND_FOR[p.type]) continue;
             const given = Object.prototype.hasOwnProperty.call(settings, key) ? settings[key] : undefined;
+            // An emptied text means empty, as on the form (a song without lyrics).
+            if (given === '' && isTextField(p)) { values[key] = ''; continue; }
             if (given === undefined || given === null || given === '') {
                 if (seedish(key, p)) values[key] = randomSeed(p);
                 else if (p.type === 'number' && p.default !== undefined && p.default !== '') values[key] = clampToBounds(p.default, p);
@@ -451,14 +503,21 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
 
         // Files, after the values: a file's need can depend on a toggle.
         const missing = [];
+        const copies = [];
         for (const [key, p] of orderedParams(map)) {
             if (!MEDIA_KIND_FOR[p.type]) continue;
             const label = p.label || key;
-            if (files[key]) values[key] = resolveFileRef(files[key], MEDIA_KIND_FOR[p.type], label, p);
-            else if (isMediaNeeded(p, values, map)) missing.push(`${label} (${key})`);
+            if (files[key]) {
+                const file = resolveFileRef(files[key], MEDIA_KIND_FOR[p.type], label, p);
+                if (typeof file === 'function') copies.push([key, file]);
+                else values[key] = file;
+            } else if (isMediaNeeded(p, values, map)) missing.push(`${label} (${key})`);
         }
         if (missing.length) refuse(`Still missing: ${missing.join(' · ')}. Upload ${missing.length > 1 ? 'them' : 'it'} and pass the reference in “files”.`);
-        return { values, headline: promptKey ? values[promptKey] : '', ignoredPrompt: !promptKey && !!text };
+        const sampled = sampleTextKeys(map, values)
+            .filter(k => !Object.prototype.hasOwnProperty.call(settings, k) || settings[k] === null)
+            .map(k => ({ key: k, label: map[k].label || k }));
+        return { values, copies, sampled, headline: promptKey ? values[promptKey] : '', ignoredPrompt: !promptKey && !!text };
     }
 
     function checkName(name) {
@@ -469,24 +528,33 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         return n;
     }
 
-    function generate({ workflowId, name, prompt, files, settings }) {
+    // `jobId`: the id a forwarding machine chose, so that it can name the job even
+    // when this answer never reaches it (./network.js).
+    function generate({ workflowId, name, prompt, files, settings, jobId = null }) {
         const entry = usableEntry(workflowId);
         const userId = checkName(name);
-        const { values, headline, ignoredPrompt } = bookingValues(entry, { prompt, files: files || {}, settings: settings || {} });
+        const { values, copies, sampled, headline, ignoredPrompt } = bookingValues(entry, { prompt, files: files || {}, settings: settings || {} });
         let job;
+        const copied = [];
         try {
+            for (const [key, copy] of copies) { values[key] = copy(); copied.push(values[key]); }
             job = bookJob({ registry, queue: runtime.queue, lanes: runtime.lanes, configManager }, {
-                userId, workflowId, prompt: headline, params: values, scheduledTime: null, createdBy: 'mcp',
+                userId, workflowId, prompt: headline, params: values, scheduledTime: null, createdBy: 'mcp', ...(jobId ? { id: jobId } : {}),
             });
-        } catch (e) { refuse(e.message); }
-        return { job: jobState(job.id), ignoredPrompt };
+        } catch (e) {
+            for (const f of copied) { try { fs.unlinkSync(path.join(inputDir(), f)); } catch { /* best effort */ } }
+            refuse(e.message);
+        }
+        const notes = [];
+        if (ignoredPrompt) notes.push('The words given were not used: this card takes no prompt, or its prompt is switched off by its settings.');
+        if (sampled.length) notes.push(`Booked with the card's own sample text for: ${sampled.map(s => `${s.label} (${s.key})`).join(' · ')}. Tell the person; to change it, cancel this job and book again with it in “settings”.`);
+        return { job: jobState(job.id), note: notes.join(' ') || null };
     }
 
     // --- jobs --------------------------------------------------------------
 
     function jobState(jobId) {
-        const job = runtime.queue?.get?.(jobId);
-        if (!job) refuse(`No job ${jobId} on this machine.`);
+        const job = findJob(jobId);
         const entry = registry.get(job.workflowId);
         const out = {
             id: job.id,
@@ -498,7 +566,11 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         if (job.status === sm.STATES.SCHEDULED) {
             const line = lineFor(job.workflowId, job);
             out.ahead = line.ahead;
-            out.estimatedStart = new Date(Math.max(job.scheduledAt, Date.now())).toISOString();
+            // The slot, or the jobs ahead at the card's typical time, whichever is
+            // later: a slot in the past said “now” with three jobs ahead. Seconds,
+            // not a clock time: a chat's model does not know what time it is.
+            const typical = entry?.summary?.estimatedDurationSec || 0;
+            out.startsInSec = Math.max(0, Math.round((job.scheduledAt - Date.now()) / 1000), line.ahead * typical);
         } else if (sm.isInFlight(job.status)) {
             out.startedAt = job.startedAt ? new Date(job.startedAt).toISOString() : null;
             const p = job.progress || {};
@@ -513,7 +585,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
                 ? { n: i + 1, kind: o.kind || classify(o.filename).kind, filename: o.filename, mime: o.mime || classify(o.filename).mime, sizeBytes: o.sizeBytes || null }
                 : { n: i + 1, kind: 'text', text: o.text || '' });
         } else {
-            out.reason = job.errorReason || null;
+            out.reason = failureText(job.errorReason) || null;
         }
         return out;
     }
@@ -545,8 +617,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     }
 
     async function cancel(jobId, name) {
-        const job = runtime.queue?.get?.(jobId);
-        if (!job) refuse(`No job ${jobId} on this machine.`);
+        const job = findJob(jobId);
         const n = String(name || '').trim();
         // ★ The reserved names (a batch's or a storyboard's jobs, the examples) are
         // refused here as at booking: on the socket they need the admin password, and
@@ -567,4 +638,4 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     return { machine, listCards, guide, upload, generate, jobState, waitFor, resultBytes, cancel };
 }
 
-module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, TEXT_MAX_CHARS, headlinePromptKey, isMediaNeeded, pictureBox };
+module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, TEXT_MAX_CHARS, headlinePromptKey, sampleTextKeys, isMediaNeeded, pictureBox };

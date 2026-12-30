@@ -48,6 +48,11 @@ check('with planned ids, a planned-but-unreached bundle stays missing so it is o
     assert.strictEqual(ids(r), 'a,b,c');
 });
 
+check('...and is named in the report, which then reads "stopped" until it has run', () => {
+    const r = buildReport({ lines: jsonl({ bundles: 5, ids: LIB }, ['a', 'b']), prev: null, libraryIds: LIB, jsonlName: 'x.jsonl', summarize });
+    assert.deepStrictEqual(r.report.unreached, ['c', 'd', 'e']);
+});
+
 check('a row for a workflow deleted since is not carried', () => {
     const prev = { results: [row('a'), row('gone')] };
     const r = buildReport({ lines: jsonl({ bundles: 1 }, ['b']), prev, libraryIds: LIB, jsonlName: 'x.jsonl', summarize });

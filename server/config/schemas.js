@@ -389,10 +389,10 @@ const AppConfig = z.object({
         // written. Still read; it just no longer protects. See scanFolders.js.
         scanDirsOff: z.array(z.string()).default([]),
         // Where a pruned model is MOVED to. Empty means <drive>\_model_quarantine
-        // beside the install, the same folder tools/maintenance/model-audit/
-        // prune-models.ps1 uses (it lays its batches out differently; read that
-        // script before running its -Purge or -Restore). Must be on the same
-        // volume as the models, or a 40 GB prune becomes a 40 GB copy.
+        // beside the install, the same folder and the same batches as tools/
+        // maintenance/model-audit/prune-models.ps1 (whose -Purge and -Restore act
+        // on the panel's batches too). Must be on the same volume as the models,
+        // or a 40 GB prune becomes a 40 GB copy.
         quarantineDir: z.string().default('')
     }).default({ workflowScanDirs: [], scanDirsOff: [] }),
     // Federation (Phase F) — persistent identity for this machine, captured at

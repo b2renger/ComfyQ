@@ -25,24 +25,27 @@ DESIGN
   * No git required -- fixes are applied as targeted text edits, not patches,
     so they still work if the surrounding code moved.  A fix whose anchor has
     disappeared reports FAIL and changes nothing rather than corrupting a file.
-  * Every edited .py is byte-compiled afterwards; a fix that would leave a
-    syntax error is rolled back.
+  * An edited .py or .toml is parsed BEFORE it is written; one that would not
+    parse is not written.
+  * A fix that fails half way puts every file it touches back as it was.
 
 See notice.md for the full background on each item.
 """
 
-import io
+import ast
 import os
 import re
 import sys
-import py_compile
 import subprocess
+import tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # ComfyUI's embedded Python pins sys.path (python312._pth), so this folder is
 # not importable unless it is put there by hand.
 sys.path.insert(0, HERE)
-from comfyq_paths import comfy_root, python_exe  # noqa: E402
+from comfyq_paths import comfy_root, python_exe, write_whole  # noqa: E402
+import fix_resolution_combos  # noqa: E402
+import portablize_paths  # noqa: E402
 
 # This script used to sit in <drive>\_maintenance\, beside the portable install,
 # and found ComfyUI as "..\ComfyUI_windows_portable". It now lives in the ComfyQ
@@ -69,19 +72,11 @@ def write(path, text, crlf):
     payload = text.replace("\r\n", "\n")
     if crlf:
         payload = payload.replace("\n", "\r\n")
-    open(path, "wb").write(payload.encode("utf-8"))
+    write_whole(path, payload.encode("utf-8"))
 
 
 def norm(text):
     return text.replace("\r\n", "\n")
-
-
-def compiles(path):
-    try:
-        py_compile.compile(path, doraise=True, quiet=2)
-        return True
-    except Exception:
-        return False
 
 
 class Edit:
@@ -141,15 +136,15 @@ class Edit:
         self.text = self.text[:at] + norm(block) + self.text[at:]
 
     def commit(self):
-        """Write, then byte-compile; restore the original if it broke."""
+        """Write, but only what still parses."""
         if self.text == self.original:
-            return True
-        backup = self.original
+            return
+        parse = ast.parse if self.path.endswith(".py") else tomllib.loads
+        try:
+            parse(self.text)
+        except (SyntaxError, ValueError) as exc:
+            raise RuntimeError(f"the edit would break {self.path} ({exc}) -- not written")
         write(self.path, self.text, self.crlf)
-        if self.path.endswith(".py") and not compiles(self.path):
-            write(self.path, backup, self.crlf)
-            raise RuntimeError(f"edit produced a syntax error in {self.path} -- rolled back")
-        return True
 
 
 # --------------------------------------------------------------------------
@@ -160,7 +155,13 @@ class Fix:
     why = ""
     target = ""          # shown so you know what an update would revert
 
-    def state(self):     # -> OK / FAIL(missing) ; raise for "not applicable"
+    def home(self):      # the pack's or model's folder: not there = not installed here
+        raise NotImplementedError
+
+    def files(self):     # every file apply() may write, move or make
+        raise NotImplementedError
+
+    def state(self):     # -> OK / FAIL(missing)
         raise NotImplementedError
 
     def apply(self):
@@ -174,15 +175,18 @@ class Trellis2Combos(Fix):
            "submits them as strings -> every run fails with \"value not in list\".")
     target = "custom_nodes/ComfyUI-Trellis2/nodes.py -- reverted by a pack update"
 
-    def nodes_py(self):
-        return os.path.join(NODES, "ComfyUI-Trellis2", "nodes.py")
+    def home(self):
+        return os.path.join(NODES, "ComfyUI-Trellis2")
+
+    def files(self):
+        return [os.path.join(self.home(), "nodes.py")]
 
     def state(self):
-        p = self.nodes_py()
-        if not os.path.isfile(p):
-            raise FileNotFoundError(p)
-        t, _ = read(p)
-        return OK if "resolution = int(resolution)" in t else FAIL
+        t = norm(read(self.files()[0])[0])
+        try:
+            return OK if fix_resolution_combos.patch(t)[0] == t else FAIL
+        except (ValueError, SyntaxError):
+            return FAIL         # apply() says why
 
     def apply(self):
         run_helper("fix_resolution_combos.py")
@@ -193,19 +197,15 @@ class Trellis2Paths(Fix):
     why = "The pack ships the author's own C:\\Git\\ComfyUI\\... mesh paths, which crash on this drive."
     target = "custom_nodes/ComfyUI-Trellis2/example_workflows/*.json -- reverted by a pack update"
 
-    def folder(self):
+    def home(self):
         return os.path.join(NODES, "ComfyUI-Trellis2", "example_workflows")
 
+    def files(self):
+        return [os.path.join(self.home(), f) for f in os.listdir(self.home()) if f.endswith(".json")]
+
     def state(self):
-        d = self.folder()
-        if not os.path.isdir(d):
-            raise FileNotFoundError(d)
-        for f in os.listdir(d):
-            if f.endswith(".json"):
-                t = open(os.path.join(d, f), "r", encoding="utf-8", errors="replace").read()
-                if "C:\\\\Git" in t or "C:/Git" in t or "C:\\Git" in t:
-                    return FAIL
-        return OK
+        texts = [read(p)[0] for p in self.files()]
+        return OK if all(portablize_paths.portable(t) == t for t in texts) else FAIL
 
     def apply(self):
         run_helper("portablize_paths.py")
@@ -218,18 +218,18 @@ class Pixal3DRmbg(Fix):
            "which it does not have -> crash on background removal.")
     target = "models/Pixal3D/briaai_RMBG-2.0/birefnet.py -- reverted if the model is re-downloaded"
 
-    def file(self):
-        return os.path.join(MODELS, "Pixal3D", "briaai_RMBG-2.0", "birefnet.py")
+    def home(self):
+        return os.path.join(MODELS, "Pixal3D", "briaai_RMBG-2.0")
+
+    def files(self):
+        return [os.path.join(self.home(), "birefnet.py")]
 
     def state(self):
-        p = self.file()
-        if not os.path.isfile(p):
-            raise FileNotFoundError(p)
-        t, _ = read(p)
+        t, _ = read(self.files()[0])
         return OK if ("tie_word_embeddings" in t and "def get_text_config" in t) else FAIL
 
     def apply(self):
-        e = Edit(self.file())
+        e = Edit(self.files()[0])
         if not e.has("tie_word_embeddings"):
             e.insert_after(
                 "class Config():",
@@ -250,33 +250,44 @@ class DepthAnythingV3(Fix):
            "All of its dependencies are already in the embedded Python.")
     target = "custom_nodes/ComfyUI-DepthAnythingV3/*.toml -- reverted by a pack update"
 
-    def root_toml(self):
-        return os.path.join(NODES, "ComfyUI-DepthAnythingV3", "comfy-env-root.toml")
+    def home(self):
+        return os.path.join(NODES, "ComfyUI-DepthAnythingV3")
 
-    def node_toml(self):
-        return os.path.join(NODES, "ComfyUI-DepthAnythingV3", "nodes", "comfy-env.toml")
+    def files(self):
+        node = os.path.join(self.home(), "nodes", "comfy-env.toml")
+        return [os.path.join(self.home(), "comfy-env-root.toml"), node, node + ".disabled"]
+
+    @staticmethod
+    def _off(text):
+        # Read as TOML: a commented-out `# isolate = false` switches nothing off.
+        s = tomllib.loads(text).get("settings") or {}
+        return s.get("isolate") is False and s.get("install_isolated") is False
 
     def state(self):
-        p = self.root_toml()
-        if not os.path.isfile(p):
-            raise FileNotFoundError(p)
-        t, _ = read(p)
-        isolated_off = re.search(r"isolate\s*=\s*false", t) and re.search(r"install_isolated\s*=\s*false", t)
-        return OK if (isolated_off and not os.path.isfile(self.node_toml())) else FAIL
+        root, node, _ = self.files()
+        return OK if (self._off(norm(read(root)[0])) and not os.path.isfile(node)) else FAIL
 
     def apply(self):
-        e = Edit(self.root_toml())
-        if not re.search(r"isolate\s*=\s*false", e.text):
-            e.text = e.text.rstrip("\n") + (
-                "\n\n# Run nodes in the main ComfyUI process instead of an isolated pixi env on C:.\n"
-                "# All of this pack's deps are present in the embedded Python, so isolation is\n"
-                "# unnecessary. This keeps the pack fully portable on the NVMe.\n"
-                "[settings]\nisolate = false\ninstall_isolated = false\n")
+        root, node, parked = self.files()
+        e = Edit(root)
+        if not self._off(e.text):
+            keys = "isolate = false\ninstall_isolated = false\n"
+            head = re.search(r"^\[settings\][^\n]*\n?", e.text, re.M)
+            if head:                    # upstream's own table: a second one is not valid TOML
+                nxt = re.search(r"^\[", e.text[head.end():], re.M)
+                end = head.end() + nxt.start() if nxt else len(e.text)
+                body = re.sub(r"^[ \t]*(?:isolate|install_isolated)[ \t]*=[^\n]*\n?", "", e.text[head.end():end], flags=re.M)
+                e.text = e.text[:head.start()] + "[settings]\n" + keys + body + e.text[end:]
+            else:
+                e.text = e.text.rstrip("\n") + (
+                    "\n\n# Run nodes in the main ComfyUI process instead of an isolated pixi env on C:.\n"
+                    "# All of this pack's deps are present in the embedded Python, so isolation is\n"
+                    "# unnecessary. This keeps the pack fully portable on the NVMe.\n"
+                    "[settings]\n" + keys)
             e.commit()
         # the per-node toml re-enables isolation; park it as .disabled
-        nt = self.node_toml()
-        if os.path.isfile(nt):
-            os.replace(nt, nt + ".disabled")
+        if os.path.isfile(node):
+            os.replace(node, parked)
 
 
 # ---- 5. HR Endless Sampler -- import + encoding fixes ---------------------
@@ -285,25 +296,30 @@ class HrEndlessSampler(Fix):
     why = ("Three real bugs: a sibling import that cannot resolve (the pack folder name is not a "
            "valid Python identifier), and worker subprocesses writing JSON in the console codepage, "
            "so one smart quote aborts a render with UnicodeDecodeError.")
-    target = "custom_nodes/ComfyUI-HR-Endless-Sampler/gemma4.py -- reverted by a pack update"
+    target = "custom_nodes/ComfyUI-HR-Endless-Sampler/gemma4.py -- in the pack itself since 96eaecc (2026-12-18)"
 
-    def file(self):
-        return os.path.join(NODES, "ComfyUI-HR-Endless-Sampler", "gemma4.py")
+    def home(self):
+        return os.path.join(NODES, "ComfyUI-HR-Endless-Sampler")
+
+    def files(self):
+        return [os.path.join(self.home(), "gemma4.py")]
 
     def state(self):
-        p = self.file()
-        if not os.path.isfile(p):
-            raise FileNotFoundError(p)
-        t, _ = read(p)
-        ok = ("_pkg_dir not in sys.path" in t
-              and "PYTHONIOENCODING" in t
-              and t.count('errors="replace"') >= 3)
-        return OK if ok else FAIL
+        t = norm(read(self.files()[0])[0])
+        # Every reader of a worker, however many this version has.
+        readers = len(re.findall(r"env=_worker_environment\(\)", t))
+        tolerant = len(re.findall(r'errors="replace",\s*env=_worker_environment\(\)', t))
+        return OK if self._imports(t) and "PYTHONIOENCODING" in t and 0 < readers == tolerant else FAIL
+
+    @staticmethod
+    def _imports(t):
+        # Ours, or the author's own line (since 96eaecc).
+        return "_pkg_dir not in sys.path" in t or re.search(r"^sys\.path\.insert\(0, str\(Path\(__file__\)", t, re.M)
 
     def apply(self):
-        e = Edit(self.file())
+        e = Edit(self.files()[0])
 
-        if "_pkg_dir not in sys.path" not in e.text:
+        if not self._imports(e.text):
             e.insert_before(
                 "        from gemma4_mtp import create_native_mtp_llama",
                 "        # This module is loaded without package context (the folder name\n"
@@ -358,12 +374,18 @@ def check_compiled_stack():
             "for m in ['triton','sageattention','flash_attn','nvdiffrast','torchvision','torchaudio']:\n"
             "    try: importlib.import_module(m)\n"
             "    except Exception: bad.append(m)\n"
-            "print(','.join(bad))\n")
+            "print('\\nIMPORTS-DONE '+','.join(bad))\n")
     try:
         out = subprocess.run([PYEXE, "-c", code], capture_output=True, text=True, timeout=300)
-        bad = (out.stdout or "").strip()
     except Exception as exc:
         return WARN, f"could not run the embedded Python ({exc})"
+    # The last line, not just "nothing bad was printed": a kernel built for another
+    # torch can take the whole interpreter down, and that prints nothing at all.
+    done = re.search(r"^IMPORTS-DONE (.*)$", out.stdout or "", re.M)
+    if not done:
+        return FAIL, (f"Python itself stopped while importing them (exit code {out.returncode}) -- usually "
+                      "means torch was upgraded")
+    bad = done.group(1).strip()
     if not bad:
         return OK, "triton, sageattention, flash_attn, nvdiffrast all import"
     return FAIL, f"these no longer import: {bad} -- usually means torch was upgraded"
@@ -383,10 +405,24 @@ def run_helper(script):
     p = os.path.join(HERE, script)
     if not os.path.isfile(p):
         raise FileNotFoundError(p)
-    out = subprocess.run([PYEXE, p], capture_output=True, text=True, timeout=600)
+    out = subprocess.run([PYEXE, p], capture_output=True, encoding="utf-8", errors="replace", timeout=600,
+                         env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "COMFY_ROOT": COMFY})
     if out.returncode != 0:
         raise RuntimeError((out.stderr or out.stdout or "").strip()[:400])
     return (out.stdout or "").strip()
+
+
+def snapshot(paths):
+    return {p: open(p, "rb").read() if os.path.isfile(p) else None for p in paths}
+
+
+def put_back(before):
+    for p, data in before.items():
+        if data is None:
+            if os.path.isfile(p):
+                os.remove(p)
+        elif not os.path.isfile(p) or open(p, "rb").read() != data:
+            write_whole(p, data)
 
 
 FIXES = [Trellis2Combos(), Trellis2Paths(), Pixal3DRmbg(),
@@ -427,11 +463,16 @@ def main():
 
     print("\n-- FIXES " + "-" * 65)
     for fix in FIXES:
+        if not os.path.isdir(fix.home()):
+            print(f"  [SKIP] {fix.name}")
+            print(f"         not installed here ({os.path.basename(fix.home())})")
+            continue
         try:
             st = fix.state()
         except FileNotFoundError as exc:
-            print(f"  [SKIP] {fix.name}")
-            print(f"         not installed here ({os.path.basename(str(exc))})")
+            print(f"  [FAIL] {fix.name}")
+            print(f"         {exc.filename} is gone: the pack is here but has changed. See notice.md.")
+            failed.append(fix.name)
             continue
         except Exception as exc:
             print(f"  [FAIL] {fix.name}: could not inspect -- {exc}")
@@ -449,6 +490,7 @@ def main():
             repaired.append(fix.name)
             continue
 
+        before = snapshot(fix.files())
         try:
             fix.apply()
             if fix.state() != OK:
@@ -457,9 +499,10 @@ def main():
             print(f"          {fix.why}")
             repaired.append(fix.name)
         except Exception as exc:
+            put_back(before)
             print(f"  [FAIL] {fix.name}")
             print(f"         {exc}")
-            print("         Nothing was changed. See notice.md for the manual steps.")
+            print("         Its files are as they were. See notice.md for the manual steps.")
             failed.append(fix.name)
 
     print("\n-- HEALTH CHECKS " + "-" * 57)
@@ -468,7 +511,7 @@ def main():
         print(f"  [{st:^5}] {label}")
         if detail:
             print(f"          {detail}")
-        if st == FAIL:
+        if st != OK:
             failed.append(label)
 
     print("\n" + "=" * 74)

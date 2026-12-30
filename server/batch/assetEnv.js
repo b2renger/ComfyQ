@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { decodeText } = require('./csv');
 
 const MAX_TEXT_BYTES = 256 * 1024;
 
@@ -73,7 +74,7 @@ function assetEnv(assetsDir) {
         readText: (name) => {
             const p = inside(name);
             if (!p || !isFile(p) || fs.statSync(p).size > MAX_TEXT_BYTES) return null;
-            return fs.readFileSync(p, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n').trimEnd();
+            return decodeText(fs.readFileSync(p)).replace(/\r\n/g, '\n').trimEnd();
         },
     };
 }

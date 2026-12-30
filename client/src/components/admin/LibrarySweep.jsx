@@ -77,12 +77,29 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
     // context and the cross-reference against the prune list, neither of which the
     // browser has. copyToClipboard because navigator.clipboard is undefined on
     // plain HTTP off localhost, which is how every rig but this one is reached.
+    const fetchReport = async () => {
+        const res = await fetch(`${SERVER_URL}/admin/library-sweep/report.txt`, { headers });
+        const text = await res.text();
+        if (res.status === 401) throw new Error('type the admin password at the top of the page first');
+        if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
+        return text;
+    };
+    const saveReport = async () => {
+        try {
+            const url = URL.createObjectURL(new Blob([await fetchReport()], { type: 'text/plain' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'comfyq-library-sweep.txt';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        } catch (e) { onToast?.(`Could not save the report: ${e.message}`, 'err'); }
+    };
     const copyReport = async () => {
         setCopying(true);
         try {
-            const res = await fetch(`${SERVER_URL}/admin/library-sweep/report.txt`);
-            const text = await res.text();
-            if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
+            const text = await fetchReport();
             const copied = await copyToClipboard(text);
             onToast?.(
                 copied
@@ -97,7 +114,7 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
     if (!data || data.available === false) return null;
 
     // A finished run in memory, else the last one off disk — so the results
-    // survive a server restart, which a 2½–3 hour run makes likely.
+    // survive a server restart, which a run of several hours makes likely.
     // ★ The in-memory run only while it is RUNNING. Once finished it holds just the
     // bundles THAT run covered — "Run the remaining 3" left a 3-row card — whereas
     // the file on disk is the merge over every earlier run, i.e. the record.
@@ -131,12 +148,12 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
                         produced. It answers two things nothing else does: <strong>does each bundle
                         still work</strong>, and <strong>which model files the library actually
                         opens</strong> — which is what lets pruning rest on observation instead of
-                        inference. About <strong>2½–3 hours</strong> for the whole library on this card.
+                        inference. About <strong>3 to 4 hours</strong> for the whole library on an RTX 5090.
                     </p>
                 </div>
                 <div className="shrink-0 flex gap-2">
                     {/* ★ The report is the deliverable, so offer it wherever a run exists —
-                        including the last one off disk, since a 2½–3 hour run is usually read
+                        including the last one off disk, since a run of hours is usually read
                         after a restart. Copy rather than download is the common case: it is
                         meant to be pasted into a chat. */}
                     {(results.length > 0) && (
@@ -144,12 +161,9 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
                             <Button variant="ghost" onClick={copyReport} disabled={copying}>
                                 <ClipboardCopy size={14} /> {copying ? 'Copying…' : 'Copy report'}
                             </Button>
-                            <a href={`${SERVER_URL}/admin/library-sweep/report.txt?download=1`}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg
-                                    bg-transparent hover:bg-white/5 text-muted hover:text-foreground"
-                                title="Save the report as a .txt file">
+                            <Button variant="ghost" onClick={saveReport} title="Save the report as a .txt file">
                                 <Download size={14} /> .txt
-                            </a>
+                            </Button>
                             {/* ★ A partial or recovered report reads like a verdict on the
                                 library while covering half of it, so being able to throw it
                                 away is part of trusting the next one. It never removes the
@@ -183,7 +197,7 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
                         </>
                     ) : (
                         <>
-                            {/* ★ A sweep takes 2½–3 hours and ComfyQ restarts on any server
+                            {/* ★ A sweep takes 3 to 4 hours and ComfyQ restarts on any server
                                 edit under nodemon, so an interrupted run is the normal case,
                                 not the exception — the first real sweep here stopped at 32 of
                                 61 that way. Offer the remainder rather than making someone
@@ -202,15 +216,14 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
                                 </Button>
                             )}
                             <Button variant="secondary" onClick={() => setConfirming('all')} disabled={busy || serving}
-                                title={serving ? 'Stop serving first — a sweep holds the GPU for about 2½–3 hours.' : undefined}>
+                                title={serving ? 'Stop serving first — a sweep holds the GPU for hours.' : undefined}>
                                 <Play size={14} /> Run every workflow
                             </Button>
                             {/* The committed test suite (tools/test-suite/library.suite.csv, a batch table):
-                                every workflow in dependency order, each fed the suite's
-                                prompts and an earlier workflow's result, so the examples
-                                read as one pipeline and same-job cards can be compared. */}
+                                every workflow with the prompt and the input that show what it
+                                is good at, then the runs that compare cards or try an option. */}
                             <Button variant="secondary" onClick={() => setConfirming('suite')} disabled={busy || serving}
-                                title={serving ? 'Stop serving first.' : 'Every workflow, in order, fed the test suite’s prompts and each other’s results.'}>
+                                title={serving ? 'Stop serving first.' : 'Every workflow, with the test suite’s prompts and inputs, then its comparison runs.'}>
                                 <Play size={14} /> Run the test suite
                             </Button>
                         </>
@@ -221,22 +234,24 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
             {serving && !running && (
                 <p className="text-xs text-warning flex items-start gap-2 mb-3">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-                    This machine is serving students. The sweep holds the GPU for about 2½–3 hours and
-                    restarts ComfyUI between workflows that need different performance flags, so it runs
-                    from admin mode only — use <strong>Stop serving</strong> first.
+                    <span>
+                        This machine is serving students. The sweep holds the GPU for hours and
+                        restarts ComfyUI between workflows that need different performance flags, so it runs
+                        from admin mode only — use <strong>Stop serving</strong> first.
+                    </span>
                 </p>
             )}
 
             {confirming && (
                 <p className="text-xs text-warning mb-3">
-                    This occupies the GPU for roughly 2½–3 hours,
+                    This occupies the GPU for roughly {confirming === 'suite' ? '6 hours' : '3 to 4 hours'} (RTX 5090),
                     recalibrates every bundle's timing and VRAM figures{confirming === 'suite' && <> —
-                    except the runs marked <code>keepRuntime</code> (15 in <code>library.suite.csv</code>),
+                    except in the comparison runs and those marked <code>keepRuntime</code>,
                     whose figures are kept</>}, and writes sample outputs into
                     ComfyUI's output folder. It can be stopped between workflows. Hand-measured timings
                     (<code>source: manual</code>) are put back afterwards.
-                    {confirming === 'suite' && <> The test suite feeds each workflow the prompts in{' '}
-                    <code>tools/test-suite/library.suite.csv</code> and earlier workflows' results; a run
+                    {confirming === 'suite' && <> The test suite feeds each workflow the prompts and inputs in{' '}
+                    <code>tools/test-suite/library.suite.csv</code>; a run
                     whose input is missing is skipped with the reason. Afterwards,{' '}
                     <code>node tools/maintenance/seed_examples.cjs --replace</code> turns the results into
                     the examples.</>}
@@ -244,8 +259,7 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
             )}
             {suiteName && (
                 <p className="text-xs text-muted mb-2">
-                    Test suite <code>{suiteName}</code> — each workflow was fed the suite's prompts and
-                    earlier workflows' results.
+                    Test suite <code>{suiteName}</code> — each workflow was fed the suite's prompts and inputs.
                 </p>
             )}
 
@@ -290,20 +304,24 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
             {s && s.recorderAvailable === false && (
                 <p className="text-xs text-warning flex items-start gap-2 mb-3">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-                    ComfyUI was not recording which models it opened when this ran, so the
-                    “model files opened” column is empty and <strong>pruning cannot lean on
-                    observation</strong>. The recorder installs itself the next time ComfyQ starts
-                    ComfyUI — restart the backend, then sweep again.
+                    <span>
+                        ComfyUI was not recording which models it opened when this ran, so the
+                        “model files opened” column is empty and <strong>pruning cannot lean on
+                        observation</strong>. The recorder installs itself the next time ComfyQ starts
+                        ComfyUI — restart the backend, then sweep again.
+                    </span>
                 </p>
             )}
 
             {s && s.distinctModelsOpened > 0 && (
                 <p className="text-xs text-muted flex items-start gap-2 mb-3">
                     <Database size={14} className="mt-0.5 shrink-0" />
-                    {s.distinctModelsOpened} distinct model file(s) were opened by at least one
-                    workflow. ⚠ The reverse does not hold: a file nobody opened is <em>not</em> proven
-                    unused — a setting nobody exercised (Fast mode off, the second entry in a dropdown)
-                    leaves no trace either. Treat this as a reason to KEEP, never as permission to delete.
+                    <span>
+                        {s.distinctModelsOpened} distinct model file(s) were opened by at least one
+                        workflow. ⚠ The reverse does not hold: a file nobody opened is <em>not</em> proven
+                        unused — a setting nobody exercised (Fast mode off, the second entry in a dropdown)
+                        leaves no trace either. Treat this as a reason to KEEP, never as permission to delete.
+                    </span>
                 </p>
             )}
 

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const { refsInGraph } = require('./modelUsage');
+const { refsInGraph, buildModelUsage } = require('./modelUsage');
+const { scanSetup } = require('./scanFolders');
 
 // How sure are we that a model is really safe to delete?
 //
@@ -212,6 +213,10 @@ function scoreDeletable(report, { comfyRoot, repoRoot, now = Date.now() } = {}) 
     if (report.scanned?.missingDirs?.length) {
         blind.push(`${report.scanned.missingDirs.length} configured folder(s) could not be read`);
     }
+    const unread = report.scanned?.unreadable || [];
+    if (unread.length) {
+        blind.push(`${unread.length} workflow file(s) could not be read (${unread.slice(0, 3).map(f => path.basename(f)).join(', ')}), so what they use is not known`);
+    }
     // ★ Count what the ADMIN configured, not the array the route scans. The route
     // appends <comfyRoot>/user/default/workflows to `extraDirs` before handing it
     // over, and `scanned.configured` is built from that — so this clause could
@@ -392,6 +397,33 @@ function scoreDeletable(report, { comfyRoot, repoRoot, now = Date.now() } = {}) 
     return report;
 }
 
+/**
+ * The whole answer: the scan of the folders this machine's config names, and how
+ * sure each "unused" is. The admin panel and tools/model-provenance/exclusive.cjs
+ * both call this. ★ They used to share the scan only, and the command line said
+ * "safe to delete" about a model the panel marked suspicious.
+ */
+function usageWithConfidence(config, { repoRoot, workflowsDir, ignoreBundles } = {}) {
+    const comfyRoot = config?.comfy_ui?.root_path || '';
+    const setup = scanSetup(config, { repoRoot, workflowsDir });
+    const report = buildModelUsage({
+        comfyRoot, workflowsDir, ...setup.usageOpts, ...(ignoreBundles ? { ignoreBundles } : {}),
+    });
+    report.folders = setup.folders;
+    // Say what the verdict rests on: a folder of workflows nobody told us about
+    // makes its models look unused. ★ buildModelUsage resolves the entries (a
+    // relative one is under the ComfyUI root), so the existence is read from there:
+    // checked on the raw entry, a relative folder scanned nothing and said it was there.
+    report.scanned.missingDirs = report.scanned.configured
+        .filter(c => setup.configured.includes(c.entry) && !c.found)
+        .map(c => (c.entry === c.resolved ? c.entry : `${c.entry} (looked in ${c.resolved})`));
+    report.comfyRoot = comfyRoot;
+    report.scanDirs = setup.configured;
+    // Scored after the scan because it needs the whole picture: what else is on disk,
+    // what a loader wants and cannot find, and which folders could not be read.
+    return scoreDeletable(report, { comfyRoot, repoRoot });
+}
+
 function invalidateReferenceNames() { _refCache = { root: null, at: 0, names: null }; }
 
 // name -> the audit's hand-written note on where the file came from. This is
@@ -410,6 +442,6 @@ function auditRedownload(repoRoot) {
 }
 
 module.exports = {
-    scoreDeletable, familyKey, referenceNames, auditVerdicts, auditRedownload,
+    scoreDeletable, usageWithConfidence, familyKey, referenceNames, auditVerdicts, auditRedownload,
     invalidateReferenceNames, GENERIC_NAMES, AUDIT_DATE,
 };

@@ -11,7 +11,7 @@ This was the only integration on the drive that required **patching ComfyUI core
 it the most fragile thing here after the PyTorch pin, and `REPAIR.bat` re-applied the patch after
 every update. It needed that patch until [PR #15139](https://github.com/comfyanonymous/ComfyUI/pull/15139)
 merged upstream (`5c4d2568f`, first in ComfyUI v0.38.0). A stock ComfyUI v0.38.0 or later runs
-it with nothing applied; this drive runs v0.43.2. This document explains what it is and why.
+it with nothing applied, and this drive is past that version. This document explains what it is and why.
 
 ---
 
@@ -34,13 +34,12 @@ it with nothing applied; this drive runs v0.43.2. This document explains what it
 
 ## ⚠ The core patch
 
-ID-V2V is a **VACE control stack on a Wan 2.1 I2V base** — a combination stock ComfyUI cannot
-load, because its VACE path assumes a T2V base. Support comes from
+ID-V2V is a **VACE control stack on a Wan 2.1 I2V base** — a combination ComfyUI before v0.38.0
+cannot load, because its VACE path assumes a T2V base. Support comes from
 [ComfyUI PR #15139](https://github.com/comfyanonymous/ComfyUI/pull/15139) (Kijai). ⚠ That PR
 was **merged upstream as `5c4d2568f` on 2026-09-27** (first in ComfyUI v0.38.0), so a current
-install needs nothing applied: `REPAIR.bat` reports the item `[ OK ]` on the upstream code and
-prints a `[NOTE ]` line saying the fix can be deleted. What follows is history, and describes an
-install older than v0.38.0.
+install needs nothing applied, and `REPAIR.bat` no longer carries the fix (removed 2026-11-06).
+What follows is history, and describes an install older than v0.38.0.
 
 What it changes:
 
@@ -67,9 +66,8 @@ Nothing is lost — the change survives in `git stash list` and the updater leav
 nearby lines it writes `<<<<<<<` conflict markers *into the .py files*, which is a Python
 syntax error and ComfyUI then won't start at all. Tested.
 
-**On an older install, run `REPAIR.bat`.** It re-applies the fix as anchored text edits scoped
-to the exact class — verified byte-identical to `git apply` of the patch — and if upstream has
-moved an anchor it reports `[FAIL]` and writes nothing, leaving a working install.
+**On an older install, update ComfyUI** to v0.38.0 or later. (Until 2026-11-06 `REPAIR.bat`
+re-applied the patch.)
 
 Check by hand whether this ComfyUI can run ID-V2V:
 
@@ -80,7 +78,7 @@ findstr /C:"ref_pad_image" "<comfy root>\comfy_extras\nodes_wan.py"
 ```
 
 **PR #15139 has merged upstream.** The fix in `repair_all.py` and its reference patch were
-removed on 2026-11-06: the rig runs ComfyUI 0.43.2, a stock file already holds the support.
+removed on 2026-11-06: ComfyUI's own files hold the support.
 
 ---
 
@@ -157,10 +155,9 @@ of 16.
 
 ## As ComfyQ bundles
 
-It is one now, twice: `workflows/video_edit_wan_idv2v_restyle_compare` and
-video_edit_wan_idv2v_restyle_hires, both run on a stock ComfyUI v0.38.0 or later.
-(2026-12-11: the hires bundle was deleted after it lost the GPU in three full test runs; the
-comparison card is the only one left. See PROJECT-HISTORY.)
+One card: `workflows/video_edit_wan_idv2v_restyle_compare`, on a stock ComfyUI v0.38.0 or later.
+(A second, video_edit_wan_idv2v_restyle_hires, was deleted on 2026-12-11 after it lost the GPU
+in three full test runs. See PROJECT-HISTORY.)
 
 - The graph exports cleanly to API format — the width/height sources were deliberately built as
   real `PrimitiveInt` nodes rather than the frontend-only `PrimitiveNode`.

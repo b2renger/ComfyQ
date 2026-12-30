@@ -13,7 +13,7 @@ backup, and what it would take to get it back.
 
 Deletes nothing.
 """
-import json, io, os, re, csv, struct, sys
+import json, io, os, re, struct, sys
 from collections import defaultdict
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -24,7 +24,13 @@ _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)
 # ComfyUI's embedded Python leaves this script's own folder off sys.path, so
 # `import variants` below needs it put there by hand.
 _sys.path.insert(0, HERE)
-from comfyq_paths import comfy_root, labelled_workflow_dirs, repo_root
+from comfyq_paths import repo_root
+from sheet import read_sheet, write_sheet
+
+if len(sys.argv) > 1:
+    # It writes as soon as it runs, so an option (it has none) stops it.
+    sys.exit(__doc__ + '\nIt takes no options. Nothing was changed.')
+
 # ComfyQ's bundle folder, found by walking up to the repo root rather than
 # by assuming it sits at <drive>\ComfyQ.
 COMFYQ_WF = os.path.join(repo_root() or os.path.join(HERE, '..', '..', '..'), 'workflows')
@@ -39,15 +45,18 @@ def previous_actions():
     if not os.path.exists(OUT):
         return {}
     try:
-        with io.open(OUT, encoding='utf-8-sig', newline='') as fh:
-            prev = {}
-            for r in csv.DictReader(fh, delimiter=';'):
-                act = (r.get('ACTION') or '').strip().upper()
-                if act in ('DELETE', 'KEEP'):
-                    prev[r['relpath']] = (act, r.get('status', ''))
-            return prev
-    except Exception:
-        return {}
+        rows, _fields = read_sheet(OUT)
+    except (OSError, ValueError) as exc:
+        # Not {}: that rebuilt the sheet with every mark gone, and said nothing.
+        sys.exit('Cannot read the marks in ' + OUT + ': ' + str(exc) + '.\nNothing was changed. '
+                 'Put a readable copy back (model-audit.csv.bak is the one before), or move it '
+                 'away to start a new sheet without marks.')
+    prev = {}
+    for r in rows:
+        act = (r.get('ACTION') or '').strip().upper()
+        if act in ('DELETE', 'KEEP'):
+            prev[r['relpath']] = (act, r.get('status', ''))
+    return prev
 
 
 PREV = previous_actions()
@@ -67,7 +76,12 @@ STALE_LABEL = 'a_tester'
 # Models a student can pick at run time from a ComfyQ dropdown. These appear in
 # NO workflow -- ComfyQ lists the options from disk when the booking form opens
 # -- so every file matching the filter is live. Deleting one breaks the menu.
+# The same for a model a card's own sheet names: one it requires, one of the
+# choices it offers, or its default.
 # ---------------------------------------------------------------------------
+NAMED = defaultdict(set)        # file or folder name -> bundles whose card names it
+
+
 def picker_rules():
     rules = []
     if not os.path.isdir(COMFYQ_WF):
@@ -77,9 +91,15 @@ def picker_rules():
             if not f.endswith('.meta.json'):
                 continue
             try:
-                m = json.load(io.open(os.path.join(root, f), encoding='utf-8'))
+                m = json.load(io.open(os.path.join(root, f), encoding='utf-8-sig'))
             except Exception:
                 continue
+            named = [r.get('file') for r in (m.get('requirements') or {}).get('models') or [] if isinstance(r, dict)]
+            for p in m.get('exposedParameters', []):
+                named += [p.get('default')] + [o.get('value') if isinstance(o, dict) else o for o in p.get('options') or []]
+            for n in named:
+                if isinstance(n, str) and n.strip():
+                    NAMED[os.path.basename(n.strip().replace('\\', '/')).lower()].add(os.path.basename(root))
             for p in m.get('exposedParameters', []):
                 if p.get('type') == 'lora' and p.get('optionsFilter'):
                     rules.append({'bundle': os.path.basename(root),
@@ -144,13 +164,14 @@ if MISSING:
 def picked_by(u):
     rel, name = u['relpath'].lower(), u['name'].lower()
     return sorted({r['bundle'] for r in RULES
-                   if rel.split('/')[0] == r['dir'] and name.startswith(r['prefix'])})
+                   if rel.split('/')[0] == r['dir'] and name.startswith(r['prefix'])}
+                  | NAMED.get(name, set()))
 
 
 # ---------------------------------------------------------------------------
 # Variant detection lives in variants.py, shared with audit_ui.py so the sheet
 # and the swap suggestions can never disagree about what is interchangeable.
-#   COPY     byte-identical file in two folders
+#   COPY     same name and size in two folders
 #   BUILD    same weights, different precision -- a safe swap
 #   LINEAGE  same role and size, different weights -- NOT a drop-in
 # Role tokens, parameter counts and model generations are all disqualifying:
@@ -200,7 +221,7 @@ def used_by_text(u):
         if got:
             parts.append(org + ': ' + ', '.join(sorted(got)))
     for b in picked_by(u):
-        parts.append('student dropdown in ' + b)
+        parts.append('chosen in or required by the card ' + b)
     if u['code_refs']:
         parts.append('auto-downloaded by ' + ', '.join(u['code_refs'][:4])
                      + ('' if len(u['code_refs']) <= 4 else ' +more'))
@@ -233,7 +254,7 @@ def status_of(u):
 
 
 CLUSTER_NOTE = {
-    'COPY': 'identical copy of',
+    'COPY': 'same name and size as',
     'BUILD': 'same model, other build on disk:',
     'LINEAGE': 'different weights, same job:',
 }
@@ -272,7 +293,7 @@ for u in sorted(UNITS, key=lambda x: -x['bytes']):
         note = ('named only in note text / download metadata -- nothing '
                 'actually loads it')
     elif st == 'PICKABLE':
-        note = 'never named in a workflow, but a student can select it'
+        note = 'never named in a workflow, but a card offers or requires it'
     if u['relpath'] in RENAMED and not u['wf_loads']:
         asked = RENAMED[u['relpath']][0]
         verdict = 'KEEP'
@@ -305,10 +326,9 @@ for u in sorted(UNITS, key=lambda x: -x['bytes']):
         'relpath': 'models/' + u['relpath'],
     })
 
-with io.open(OUT, 'w', encoding='utf-8-sig', newline='') as fh:
-    w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), delimiter=';')
-    w.writeheader()
-    w.writerows(rows)
+if not rows:
+    sys.exit('The scan (inventory.json) found no model at all. The sheet was left as it is.')
+write_sheet(OUT, rows, list(rows[0].keys()))
 
 kept = len([r for r in rows if r['ACTION']])
 if PREV:

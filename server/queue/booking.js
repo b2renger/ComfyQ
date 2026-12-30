@@ -19,7 +19,8 @@ const isReservedUserId = (name) => RESERVED_USER_IDS.has(String(name ?? '').trim
 const RESERVED_NAME_MESSAGE = '“examples” and “storyboard” are reserved for ComfyQ’s own jobs — please choose another name.';
 
 // deps: { registry, queue, lanes, configManager } (lanes may be null).
-// request: { userId, workflowId, prompt, params, scheduledTime, createdBy }.
+// request: { userId, workflowId, prompt, params, scheduledTime, createdBy, id }
+// (`id`: only the MCP server's, for a booking another machine forwarded).
 // Returns the inserted job; throws an Error whose message is for the person.
 const MAX_AHEAD_MS = 24 * 60 * 60 * 1000;
 
@@ -31,7 +32,7 @@ const bookingsClosedReason = (queue) => (queue?.hasOpenBatch?.() ? BATCH_MESSAGE
 
 function bookJob(deps, request) {
     const { registry, queue, lanes, configManager } = deps;
-    const { scheduledTime, prompt, params = {}, workflowId, createdBy } = request || {};
+    const { scheduledTime, prompt, params = {}, workflowId, createdBy, id } = request || {};
     const userId = request?.userId || 'anon';
     if (isReservedUserId(userId)) throw new Error(RESERVED_NAME_MESSAGE);
     // Mid-switch no lane is there to take a booking, and the check
@@ -97,6 +98,7 @@ function bookJob(deps, request) {
         prompt: prompt || '',
         paramValues,
         createdBy,
+        id,
     });
 }
 

@@ -31,6 +31,9 @@ Copy-Item -Recurse batch-skill "$env:USERPROFILE\.claude\skills\comfyq-batch"
 
 (It was `comfyq-storyboard` before 2026-11-10, when it covered storyboards only.
 A copy installed under the old name does not follow the repo: copy it again.)
+`SKILL.md` sends the reader to `docs/batch-format.md` for the steps that prepare a file
+(`file:clip.mp4 | frame(0)`). That file is not in this folder: work from the ComfyQ
+folder, or give it as well.
 
 **As a prompt** — paste `SKILL.md` and `reference/cards.md` for a table, or
 `SKILL.md`, `reference/workflows.md` and `reference/checklist.md` for a
@@ -105,7 +108,7 @@ the command above.
 
 Printed by the command above (`states` counts every `#` section, `NOTES`
 included). The warm estimate is the planner's `totalEstimatedSec`, from the
-bundles' calibration of 2026-11-04; it moves whenever a bundle is recalibrated,
+bundles' calibration of 2026-12-11; it moves whenever a bundle is recalibrated,
 so re-run the command for a current figure.
 
 **The Lamplighter** is linear — `LIBRARY → IDLE → S0 → S1 → S2 → S3 → E01` — and

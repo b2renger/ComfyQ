@@ -15,6 +15,9 @@
  * ComfyQ adopts a recorded process only when that PID is listening on that
  * port with that user folder.
  *
+ * ★ A registry that is there and cannot be read says nothing about what is running,
+ * so nothing here is residue then: everything is kept, and `unreadable` is set.
+ *
  * Pure planning: reads the folder, deletes nothing.
  *
  * The registry, the liveness test and the log names come from comfyLauncher
@@ -32,14 +35,22 @@ const logPrefix = (port) => path.basename(launcher.logBaseFor(port)) + '.';
 /**
  * @param {string} dir      the `.comfyq-lanes` folder
  * @param {(pid:number)=>boolean} [isAlive]
- * @returns {{ remove: string[], keep: {path:string, why:string}[], livePorts: string[] }}
+ * @returns {{ remove: string[], keep: {path:string, why:string}[], livePorts: string[], unreadable?: true }}
  */
 function planLaneWipe(dir, isAlive = launcher.pidAlive) {
     const out = { remove: [], keep: [], livePorts: [] };
     if (!fs.existsSync(dir)) return out;
 
-    // {} when there is none, or it cannot be read.
-    const procs = launcher.readRegistry(path.join(dir, 'processes.json')).procs;
+    const registry = path.join(dir, 'processes.json');
+    if (fs.existsSync(registry)) {
+        try { JSON.parse(fs.readFileSync(registry, 'utf8')); }
+        catch {
+            out.unreadable = true;
+            out.keep = fs.readdirSync(dir).map(n => ({ path: path.join(dir, n), why: 'processes.json cannot be read, so what is running is unknown' }));
+            return out;
+        }
+    }
+    const procs = launcher.readRegistry(registry).procs;       // {} when there is none
     const live = Object.entries(procs).filter(([, rec]) => rec && isAlive(rec.pid));
     out.livePorts = live.map(([port]) => String(port));
     const livePorts = new Set(out.livePorts);

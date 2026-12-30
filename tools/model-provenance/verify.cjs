@@ -8,24 +8,38 @@
 //
 // Classification matters as much as the check:
 //   ok      2xx/3xx -- the file is there
-//   gated   401/403 -- the REPO exists and is gated: an accepted licence plus
-//                      a token are needed. ★ It does NOT prove this particular
-//                      path is right, because HuggingFace answers 401 for any
-//                      path inside a gated repo -- a wrong filename in a gated
-//                      repo looks identical to a correct one. Never demoted,
-//                      but never taken as confirmation either.
+//   gated   HuggingFace refuses and says "GatedRepo": the REPO exists, and an
+//                      accepted licence plus a token are needed. ★ It does NOT
+//                      prove this particular path is right: every path inside a
+//                      gated repo gets the same answer, so a wrong filename there
+//                      looks identical to a correct one. Never demoted, but never
+//                      taken as confirmation either.
+//   norepo  401 without that word -- HuggingFace has no such repo, or it is
+//                      private: renamed or removed. Listed, never dropped by
+//                      --fix: find where it went.
 //   missing 404     -- wrong. With --fix, a url is dropped (its source is kept)
 //                      and a bad source is dropped and reported loudly.
 //   error   network/timeout -- concludes nothing, so nothing is changed.
 //
 // Usage: node verify.cjs [--fix] [--only <substring>]
+// Exit code: 0 no dead link (or --fix dropped them), 1 a link is missing or its repo is
+// gone, 2 nothing could be checked (no network) or an unknown argument.
 const fs = require('fs');
 const path = require('path');
+const { parseArgs } = require('util');
+const { refusal } = require('./hfRefusal.cjs');
 
 const WF = path.resolve(__dirname, '..', '..', 'workflows');
-const FIX = process.argv.includes('--fix');
-const onlyAt = process.argv.indexOf('--only');
-const ONLY = onlyAt > -1 ? process.argv[onlyAt + 1] : null;
+let args;
+try {
+    args = parseArgs({ options: { fix: { type: 'boolean' }, only: { type: 'string' } } }).values;
+    if (args.only === '') throw new Error('--only needs some text to look for in the links');
+} catch (e) {
+    console.error(`${e.message}\nusage: node verify.cjs [--fix] [--only <substring>]`);
+    process.exit(2);
+}
+const FIX = !!args.fix;
+const ONLY = args.only || null;
 const CONCURRENCY = 8;
 const TIMEOUT_MS = 20000;
 // HuggingFace starts answering 429 well before a full run (~180 HEADs) is done.
@@ -63,7 +77,7 @@ async function check(url) {
         // with a redirect to its CDN, which fetch follows.
         const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT_MS) });
         const size = res.headers.get('content-length');
-        if (res.status === 401 || res.status === 403) return { kind: 'gated', status: res.status };
+        if (res.status === 401 || res.status === 403) return { kind: refusal(url, res) || 'error', status: res.status };
         if (res.status === 404) return { kind: 'missing', status: 404 };
         if (res.status === 429) return { kind: 'limited', status: 429 };
         if (res.ok) return { kind: 'ok', status: res.status, gb: size ? +(size / 1024 ** 3).toFixed(2) : null };
@@ -97,16 +111,17 @@ async function sweep(urls, results) {
         await sweep(limited, results);
     }
 
-    const by = { ok: [], gated: [], missing: [], limited: [], error: [] };
+    const by = { ok: [], gated: [], norepo: [], missing: [], limited: [], error: [] };
     for (const [url, r] of results) by[r.kind].push([url, r]);
 
     console.log(`ok        ${by.ok.length}`);
     console.log(`gated     ${by.gated.length}   (gated repo: needs a licence + token; the path is NOT confirmed)`);
+    console.log(`norepo    ${by.norepo.length}   (HuggingFace has no such repo, or it is private: find where it went)`);
     console.log(`missing   ${by.missing.length}`);
     console.log(`limited   ${by.limited.length}   (429 even after a retry — re-run later)`);
     console.log(`error     ${by.error.length}   (inconclusive, nothing changed)`);
 
-    for (const label of ['gated', 'missing', 'limited', 'error']) {
+    for (const label of ['gated', 'norepo', 'missing', 'limited', 'error']) {
         if (!by[label].length) continue;
         console.log(`\n${label.toUpperCase()}:`);
         for (const [url, r] of by[label]) {
@@ -116,10 +131,14 @@ async function sweep(urls, results) {
         }
     }
 
+    if (targets.length && by.error.length + by.limited.length === targets.length) {
+        console.error('\nNo link could be checked: is this machine on the network?');
+        process.exit(2);
+    }
     if (!FIX) {
         const bad = by.missing.length;
-        console.log(`\n${bad ? `pass --fix to drop the ${bad} dead link(s)` : 'nothing to fix'} — read-only run`);
-        process.exit(0);
+        console.log(`\n${bad ? `pass --fix to drop the ${bad} dead link(s)` : 'nothing for --fix to drop'} — read-only run`);
+        process.exit(bad || by.norepo.length ? 1 : 0);
     }
 
     let dropped = 0, files = 0;
@@ -150,4 +169,5 @@ async function sweep(urls, results) {
         console.log(`recorded ${deadSet.size} dead link(s) in dead-links.json (${merged.length} total)`);
     }
     console.log(`\ndropped ${dropped} dead link(s) from ${files} meta file(s)`);
+    process.exit(by.norepo.length ? 1 : 0);
 })();

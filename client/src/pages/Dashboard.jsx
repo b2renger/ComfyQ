@@ -22,9 +22,10 @@ import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import MediaPreview from '../components/ui/MediaPreview';
 import WorkflowChip from '../components/ui/WorkflowChip';
+import JobActionDialog from '../components/JobActionDialog';
 import { getImageUrl, SERVER_URL } from '../utils/api';
 import { accessHeaders } from '../utils/access';
-import { getDisplayPrompt, statusBadgeVariant } from '../utils/jobDisplay';
+import { getDisplayPrompt, statusBadgeVariant, getGenerationMs, formatDuration, jobAction } from '../utils/jobDisplay';
 
 // Range presets for the Dashboard date filter. `bounds(now)` returns the
 // {since, until} milliseconds-epoch window for that preset, or null for
@@ -56,13 +57,11 @@ const csvCell = (v) => {
  * - Real-time stats (Total jobs, Avg generation time, Active users)
  * - User list with connection status (online/offline indication via Ping)
  * - Sortable job history table (using @tanstack/react-table)
- * - Admin Actions:
- *   - Kill active jobs
- *   - Filter jobs by user
- *   - Reset server to configuration mode
+ * - Cancel or delete a job (one's own, or anyone's with the admin password)
+ * - Filter jobs by user and by date, export them as CSV
  */
 const DashboardPage = () => {
-    const { state, deleteJob, workflowsById } = useSocket();
+    const { state, username, workflowsById } = useSocket();
     const [selectedUser, setSelectedUser] = useState(null);
     const [dateRange, setDateRange] = useState('all');
     // Custom range: YYYY-MM-DD strings from <input type="date">; bounds derived below.
@@ -70,12 +69,7 @@ const DashboardPage = () => {
     const [customUntil, setCustomUntil] = useState('');
     const [exporting, setExporting] = useState(false);
 
-    const handleDeleteJob = (jobId) => {
-        if (window.confirm('Are you sure you want to kill this job?')) {
-            deleteJob(jobId);
-        }
-    };
-
+    const [pendingAction, setPendingAction] = useState(null);   // see jobAction()
 
     // A preset is a window that ends now, so it has to move: a memo keyed only on
     // the choice froze "Last 24h" at the moment it was clicked.
@@ -164,10 +158,13 @@ const DashboardPage = () => {
         }
     }, [dateBounds, selectedUser]);
 
+    // What the finished jobs in view really took, and people rather than tabs.
+    const times = filteredJobs.filter(j => j.status === 'completed').map(getGenerationMs).filter(ms => ms != null);
+    const people = new Set(state.connected_users.map(u => u.userId)).size;
     const stats = [
         { label: dateRange === 'all' ? 'Jobs in view' : `Jobs in ${DATE_PRESETS[dateRange].label.toLowerCase()}`, value: filteredJobs.length, icon: History, color: 'text-primary' },
-        { label: 'Avg Generation Time', value: `${(state.benchmark_ms / 1000).toFixed(1)}s`, icon: Zap, color: 'text-warning' },
-        { label: 'Active Users', value: state.connected_users.length, icon: Users, color: 'text-success' },
+        { label: 'Avg Generation Time', value: times.length ? formatDuration(times.reduce((a, b) => a + b, 0) / times.length) : '–', icon: Zap, color: 'text-warning' },
+        { label: 'Active Users', value: people, icon: Users, color: 'text-success' },
     ];
 
     const columns = useMemo(() => [
@@ -180,13 +177,14 @@ const DashboardPage = () => {
             header: 'User',
             accessorKey: 'user_id',
             cell: info => (
-                <span
-                    className="font-medium text-slate-300 cursor-pointer hover:text-primary transition-colors underline decoration-dotted"
+                <button
+                    type="button"
+                    className="block max-w-[9rem] truncate font-medium text-slate-300 hover:text-primary transition-colors underline decoration-dotted"
                     onClick={() => setSelectedUser(info.getValue())}
-                    title="Click to filter jobs by this user"
+                    title={`Show only the jobs of ${info.getValue()}`}
                 >
-                    {info.getValue().substring(0, 8)}...
-                </span>
+                    {info.getValue()}
+                </button>
             )
         },
         {
@@ -227,13 +225,13 @@ const DashboardPage = () => {
             header: 'Actions',
             id: 'actions',
             cell: info => {
-                const job = info.row.original;
+                const action = jobAction(info.row.original, info.row.original.user_id === username);
                 return (
                     <div className="flex items-center gap-2">
                         <button
-                            onClick={() => handleDeleteJob(job.id)}
+                            onClick={() => setPendingAction(action)}
                             className="p-1.5 hover:bg-danger/20 rounded text-muted hover:text-danger transition-colors"
-                            title="Kill Job"
+                            title={action.title}
                         >
                             <Trash2 size={14} />
                         </button>
@@ -241,7 +239,7 @@ const DashboardPage = () => {
                 );
             }
         }
-    ], [workflowsById]);
+    ], [workflowsById, username]);
 
     const table = useReactTable({
         data: filteredJobs,
@@ -254,6 +252,7 @@ const DashboardPage = () => {
     });
 
     return (
+        <div className="h-full overflow-y-auto custom-scrollbar">
         <div className="p-6 space-y-8 max-w-7xl mx-auto">
             <div className="flex items-center justify-between">
                 <div>
@@ -298,8 +297,8 @@ const DashboardPage = () => {
                                     <div className="p-2 bg-background rounded-full">
                                         <Users size={14} className="text-muted" />
                                     </div>
-                                    <div>
-                                        <p className="font-medium text-sm text-slate-200">{user.userId.substring(0, 12)}...</p>
+                                    <div className="min-w-0">
+                                        <p className="font-medium text-sm text-slate-200 truncate max-w-[14rem]">{user.userId}</p>
                                         <p className="text-[10px] text-muted font-mono">{user.ip}</p>
                                     </div>
                                 </div>
@@ -329,7 +328,7 @@ const DashboardPage = () => {
                                         onClick={() => setSelectedUser(null)}
                                         className="text-xs px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-lg transition-colors flex items-center gap-2"
                                     >
-                                        <span>Viewing: {selectedUser.substring(0, 8)}...</span>
+                                        <span className="truncate max-w-[12rem]">Viewing: {selectedUser}</span>
                                         <span className="text-primary/70">✕</span>
                                     </button>
                                 )}
@@ -420,6 +419,8 @@ const DashboardPage = () => {
                     </div>
                 </Card>
             </div>
+        </div>
+        <JobActionDialog action={pendingAction} onClose={() => setPendingAction(null)} />
         </div>
     );
 };

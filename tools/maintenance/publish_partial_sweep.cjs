@@ -35,6 +35,8 @@
  * folder for a `--data-dir` run. Rescuing an experiment must not replace the
  * published report that the examples and the clone wipe read.
  *
+ * The report it replaces is kept beside it, as library-sweep-latest.json.bak.
+ *
  * Usage: node publish_partial_sweep.cjs <run.jsonl> [--dry]
  *   --dry  print what would be published and what is still to run; write nothing.
  */
@@ -89,6 +91,8 @@ function buildReport({ lines, prev, libraryIds, jsonlName, summarize }) {
         // without it a rescued suite run's remainder would run as a plain sweep.
         suite: head.suite || null,
         summary: summarize(results, recorder),
+        // Planned and not reached: the report reads "stopped" until a run has covered them.
+        unreached: (head.ids || []).filter(id => !results.some(r => r.id === id)),
         results,
         recoveredFrom: carriedRows.length && prev && prev.recoveredFrom
             ? `${prev.recoveredFrom} + ${jsonlName}` : jsonlName,
@@ -127,16 +131,40 @@ function reportPathFor(jsonl) {
     return path.join(path.dirname(path.resolve(jsonl)), 'library-sweep-latest.json');
 }
 
+/** The lines of a run's .jsonl. The run was killed, so its last line may be half of one. */
+function readLines(text) {
+    const lines = [];
+    let torn = 0;
+    for (const l of text.split('\n')) {
+        if (!l.trim()) continue;
+        try { lines.push(JSON.parse(l)); } catch { torn++; }
+    }
+    return { lines, torn };
+}
+
+/** Replace a published report, whole or not at all, and keep the one it replaces. */
+function publish(file, report) {
+    const tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(report, null, 1));
+    if (fs.existsSync(file)) fs.copyFileSync(file, `${file}.bak`);
+    fs.renameSync(tmp, file);
+}
+
 function main(argv) {
     const DRY = argv.includes('--dry');
-    const jsonl = argv.find(a => !a.startsWith('--'));
-    if (!jsonl || !fs.existsSync(jsonl)) {
+    const jsonl = argv.find(a => !a.startsWith('-'));
+    // It publishes by default, so an option it does not know stops it: `--dry-run` published.
+    const unknown = argv.filter(a => a.startsWith('-') && a !== '--dry');
+    if (unknown.length || !jsonl || !fs.existsSync(jsonl)) {
+        if (unknown.length) console.error(`Unknown option ${unknown.join(', ')}. Nothing was written.`);
+        else if (jsonl) console.error(`There is no ${jsonl}. Nothing was written.`);
         console.error('usage: node publish_partial_sweep.cjs <run.jsonl> [--dry]');
         process.exit(1);
     }
     const { LibrarySweep } = require(path.join(REPO, 'server', 'benchmark', 'librarySweep'));
 
-    const lines = fs.readFileSync(jsonl, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+    const { lines, torn } = readLines(fs.readFileSync(jsonl, 'utf8'));
+    if (torn) console.log('skipped   %d line(s) that were cut when the run was killed', torn);
     const out = reportPathFor(jsonl);
     let prev = null;
     try { prev = JSON.parse(fs.readFileSync(out, 'utf8')); } catch { /* nothing published yet */ }
@@ -152,7 +180,7 @@ function main(argv) {
     } catch (e) { console.error(e.message); process.exit(1); }
     const { report, carried, rule } = built;
 
-    if (!DRY) fs.writeFileSync(out, JSON.stringify(report, null, 2));
+    if (!DRY) publish(out, report);
     console.log('%s %d rows to %s', DRY ? 'would publish' : 'published', report.results.length, out);
     console.log('rule      %s', rule);
     if (carried) console.log('kept      %d row(s) from the report that was already published', carried);
@@ -175,6 +203,6 @@ function main(argv) {
     if (DRY) console.log('\n(dry run - nothing was written)');
 }
 
-module.exports = { buildReport, reportPathFor, resumePoint };
+module.exports = { buildReport, reportPathFor, resumePoint, readLines, publish };
 
 if (require.main === module) main(process.argv.slice(2));

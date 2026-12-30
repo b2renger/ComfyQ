@@ -37,11 +37,13 @@ does. Each entry gives:
   A part of an id that names one card only also works (`moss_image_t2i`), but
   write the full id;
 - the **title** students see, the **model** it runs, and what it makes
-  (image, video, audio, model3d, text);
+  (image, video, audio, model3d, svg, text; some make two kinds, and another row
+  can use either);
 - **what it does**, in plain words, then the **technical description**. Read
   the description before you use a card: it says what the card is good and bad
-  at, the sizes it works at, and options to leave alone (several cards have an
-  "improve the prompt with AI" switch that fails on this ComfyUI build);
+  at, the sizes it works at, and options to leave alone. Leave any "improve the
+  prompt with AI" switch off: it adds 15 s to 3 min to every job, and you have
+  already written the prompt;
 - its **prompting guides** and a one-line tip: write the prompt the way the
   model's own guide says;
 - its **columns**: the prompt, the negative, the seed and the media inputs, and
@@ -97,8 +99,8 @@ and `empty` sets a text field to nothing.
 
 | cell | means |
 |---|---|
-| `hero` | the first output of the row `hero` |
-| `hero#2` | its second output |
+| `hero` | the first output of the row `hero` that is of the kind this input takes |
+| `hero#2` | its second output of that kind |
 | `hero.3` | the third job of a row that made several |
 | `file:Woman.png` | a file in the assets folder (`file:portraits/a.png`) |
 | `folder:portraits/` | one job per file of the right kind in that folder, in name order |
@@ -118,8 +120,8 @@ restorer). The list is in [docs/batch-format.md](../docs/batch-format.md).
   films `look.1`, `look.2`, `look.3`). Name one (`look.2`) to use only that.
   Two inputs that would make different numbers of jobs are an error. `repeat`
   multiplies what is left.
-- **Seeds** step by one per repeat. The jobs of one folder share a seed, and
-  so share a look.
+- **Seeds** step by one per repeat. With a `seed`, the jobs of one folder share
+  it, and so share a look; with none, each draws its own.
 
 ## T4 · The run order
 
@@ -155,8 +157,10 @@ the card's own switch turns off, a mask from a generated picture) do not stop it
 
 ## T6 · Check it offline, then hand it over
 
-On the machine, run this from the ComfyQ folder. It is the same planner the
-Batches tab uses, with the same assets folder, and needs no ComfyUI:
+On the machine, run this from the ComfyQ folder. It is the same reader and planner
+the Batches tab uses, with the same assets folder, and needs no ComfyUI. It cannot
+look up a `job:<id>`, does not check the LoRA files or the size of a picture, and
+does not count to 500: the preview in the Batches tab does.
 
 ```bash
 node -e "
@@ -164,10 +168,11 @@ const fs=require('fs'),path=require('path');
 const {WorkflowRegistry}=require('./server/workflows/workflowRegistry');
 const {planBatch}=require('./server/batch/batchPlan');
 const {assetEnv}=require('./server/batch/assetEnv');
+const {decodeText}=require('./server/batch/csv');
 const configManager=require('./server/config/configManager');
 const cfg=configManager.resolvePaths(configManager.load().config);
 const r=new WorkflowRegistry(path.resolve('workflows')); r.discover();
-const p=planBatch(fs.readFileSync(process.argv[1],'utf8'), r, {...assetEnv(cfg.assets?.dir||null), order:'fewest-loads', comfyFlags:cfg.comfy_ui});
+const p=planBatch(decodeText(fs.readFileSync(process.argv[1])), r, {...assetEnv(cfg.assets?.dir||null), order:'fewest-loads', comfyFlags:cfg.comfy_ui});
 console.log(p.summary);
 for (const e of p.errors) console.log('ERROR   row', e.row, e.column||'', e.message);
 for (const w of p.warnings) console.log('WARNING row', w.row, w.column||'', w.message);
@@ -183,9 +188,9 @@ is unchecked.
 The admin then opens it in the **Batch editor** of the admin panel's
 **Batches** tab (or drops it on the upload card there), reads the preview, and
 queues it. The editor shows each card's model and description, as cards.md
-does. A batch waits behind jobs students have already booked, then runs one
-job at a time on the main lane, whatever card each names; extra lanes must be
-closed first.
+does. A batch waits behind every job already booked, even one booked for this
+evening, and nobody can book until it ends. It runs one job at a time on the main
+lane, whatever card each names; extra lanes must be closed first.
 
 **Emit the CSV and nothing else** unless asked: no preamble, no code fence
 around it. Before a large batch, tell the user the job count and the cards
@@ -487,7 +492,7 @@ audio   = ambience beds + one cue per state
 
 ComfyQ groups shots so each model loads once, but a batch still pays one cold
 load per workflow on top of the per-shot time — measured on this rig (the
-bundles' calibration of 2026-11-04): 6 s (edit_ref) to 52 s (the LTX video
+bundles' calibration of 2026-12-11): 6 s (edit_ref) to 49 s (the LTX video
 bundles), longer when the files are read from disk for the first time. The
 offline check in [reference/checklist.md](reference/checklist.md) prints the
 document's total warm estimate. **Tell the user the shot count and the

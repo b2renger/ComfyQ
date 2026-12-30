@@ -2,7 +2,7 @@ r"""Which models are variants of which, and which swaps are actually safe.
 
 Three relationships, in descending order of how safe a swap is:
 
-  COPY     byte-identical file in two folders          -- free
+  COPY     same name and size in two folders           -- free (not compared byte by byte)
   BUILD    same weights, different precision/packaging -- safe, quality call
   LINEAGE  same role and size, different weights       -- NOT a drop-in
 
@@ -14,6 +14,7 @@ would have to move.
 
 Shared by build_csv.py (the sheet) and audit_ui.py (the swap suggestions).
 """
+import os
 import re
 from collections import defaultdict
 
@@ -25,7 +26,9 @@ from collections import defaultdict
 QUANT = (r'(fp8|fp16|fp32|bf16|int8|int4|nf4|fp4|nvfp4|awq|gguf|q\d(_k)?(_[smlx])?'
          r'|e4m3fn|e5m2|scaled|mixed|convrot|quant)')
 NOISE = (r'(comfyui|comfy_?org|comfy|safetensors|model|weights|diffusion'
-         r'|transformer_only|split_files|v\d+(\.\d+)*|version)')
+         r'|transformer_only|split_files|version)')
+# ★ A version number (v1, v2.0) is NOT noise: sam_v1 and sam_v2, or two trainings of a
+# style LoRA, are different weights, and were offered as "same weights, safe".
 
 # Tokens naming a JOB. Two files differing on any of these are complementary,
 # not alternatives -- Wan 2.2 loads high_noise AND low_noise in one sampler.
@@ -111,8 +114,8 @@ def build_clusters(files):
     for u in files:
         if u['relpath'] not in seen:
             c = core(u['name'])
-            if c:
-                by_core[c].append(u)
+            if c:           # one folder and one format: what one loader can open
+                by_core[(u['category'], os.path.splitext(u['name'])[1].lower(), c)].append(u)
     for v in by_core.values():
         if len(v) > 1:
             clusters.append(('BUILD', v))
@@ -154,7 +157,7 @@ def build_clusters(files):
 
 
 SAFETY = {
-    'COPY': ('safe', 'byte-identical file -- the swap changes nothing but the path'),
+    'COPY': ('safe', 'same name and size -- the swap changes nothing but the path'),
     'BUILD': ('safe', 'same weights at a different precision -- output shifts '
                       'slightly in quality, the graph keeps working'),
     'LINEAGE': ('risky', 'DIFFERENT weights with the same job -- the workflow will '
@@ -164,10 +167,11 @@ SAFETY = {
 
 def value_for(unit):
     """What a ComfyUI loader widget should contain for this file: the path
-    relative to its type folder, not the models/ root."""
+    relative to its type folder, not the models/ root, with this system's
+    separator -- ComfyUI refuses `sub/x` where its own list says `sub\\x`."""
     rel = unit['relpath'].replace('\\', '/')
     parts = rel.split('/', 1)
-    return parts[1] if len(parts) > 1 else rel
+    return (parts[1] if len(parts) > 1 else rel).replace('/', os.sep)
 
 
 def suggest(unit, clusters_by_rel, units_by_rel):
@@ -179,7 +183,9 @@ def suggest(unit, clusters_by_rel, units_by_rel):
     level, why = SAFETY[kind]
     out = []
     for m in members:
-        if m['relpath'] == unit['relpath']:
+        # A copy in another type folder is a duplicate, not a swap: the loader
+        # does not list it.
+        if m['relpath'] == unit['relpath'] or m['category'] != unit['category']:
             continue
         saves = unit['bytes'] - m['bytes']
         out.append({
@@ -191,7 +197,6 @@ def suggest(unit, clusters_by_rel, units_by_rel):
             'kind': kind,
             'safety': level,
             'why': why,
-            'same_folder': m['category'] == unit['category'],
         })
     out.sort(key=lambda c: -c['saves_gb'])
     return out

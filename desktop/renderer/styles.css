@@ -359,7 +359,9 @@ body {
     color: var(--amber);
     border-color: color-mix(in srgb, var(--amber) 35%, var(--border));
 }
-.hw .chip-lock .lock-ico { width: 12px; height: 12px; }
+/* Wherever it is drawn: sized in the chip only, it filled the width of the card in the
+   last line of a machine with a password. */
+.lock-ico { width: 12px; height: 12px; flex: none; }
 
 .state-line { font-size: 14px; font-weight: 600; }
 .state-line.serving { color: var(--green); }

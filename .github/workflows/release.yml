@@ -2,8 +2,11 @@ name: Release desktop
 
 # Cut a release by pushing a version tag from the desktop app:
 #   cd desktop && npm run release:patch   (bumps version, tags vX.Y.Z, pushes)
-# This workflow then builds the installers for every OS and publishes them to a
-# GitHub Release. Installed apps auto-update from there (electron-updater).
+# This workflow tests the app, builds the installers for every OS into a DRAFT
+# release, and publishes it when all of them are there. Installed apps auto-update
+# from the newest published release (electron-updater), so nothing half-built may be
+# the newest: it used to be public from the first upload, and one failed OS left its
+# users with "Update check failed" until the next release.
 on:
   push:
     tags:
@@ -12,8 +15,35 @@ on:
 permissions:
   contents: write          # needed to create/upload the GitHub Release
 
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ github.ref_name }}
+
 jobs:
-  release:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test the app
+        run: node desktop/discovery.test.js
+
+      # electron-builder uploads into a draft that carries its tag, whatever
+      # `releaseType` says (gitHubPublisher.ts, getOrCreateRelease), and gives the
+      # files the names its latest*.yml files list. A re-run finds the draft again.
+      - name: Create the draft release
+        shell: bash
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag --title "${TAG#v}" \
+            --notes "Which file to take, and what to do the first time you open it: [ComfyQ Discovery](https://github.com/$GH_REPO/blob/main/docs/discovery.md#install)."
+
+  build:
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
@@ -30,13 +60,32 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Build and publish installers
+      # macOS is ad-hoc signed by desktop/scripts/afterPack.cjs (codesign --sign -) so
+      # arm64 builds aren't reported "damaged". electron-builder's own signing is off
+      # (mac.identity: null in electron-builder.yml), so CSC_* settings such as
+      # CSC_IDENTITY_AUTO_DISCOVERY do not affect it.
+      - name: Build and upload the installers
         working-directory: desktop
         run: npx --no-install electron-builder --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # macOS is ad-hoc signed by desktop/scripts/afterPack.cjs
-          # (codesign --sign -) so arm64 builds aren't reported "damaged".
-          # electron-builder's own signing is off (mac.identity: null in
-          # electron-builder.yml), so CSC_* settings such as
-          # CSC_IDENTITY_AUTO_DISCOVERY do not affect it.
+
+  # Runs only when the three builds succeeded.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every file the updater will ask for is there
+        shell: bash
+        run: |
+          gh release view "$TAG" --json assets --jq '.assets[].name' > names
+          cat names
+          gh release download "$TAG" --pattern 'latest*.yml' --dir manifests
+          for m in latest.yml latest-mac.yml latest-linux.yml; do
+            [ -f "manifests/$m" ] || { echo "::error::$m is missing"; exit 1; }
+            for f in $(sed -n 's/^ *- url: //p' "manifests/$m"); do
+              grep -Fxq "$f" names || { echo "::error::$m lists $f, which is not in the release"; exit 1; }
+            done
+          done
+
+      - name: Publish it
+        shell: bash
+        run: gh release edit "$TAG" --draft=false --latest

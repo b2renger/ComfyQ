@@ -28,15 +28,27 @@
 // overwrote the right link on a dozen cards). Read the change list first.
 const fs = require('fs');
 const path = require('path');
+const { parseArgs } = require('util');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WF = path.join(ROOT, 'workflows');
 const WEIGHT_RX = /\.(safetensors|sft|ckpt|pt|pth|gguf|onnx|bin)$/i;
 const URL_RX = /https?:\/\/[^\s"'<>)\]]+/g;
-const CHECK = process.argv.includes('--check');
-const WRITE = process.argv.includes('--write') && !CHECK;
+const fail = (why) => { console.error(why); process.exit(2); };
+let args;
+try { args = parseArgs({ options: { check: { type: 'boolean' }, write: { type: 'boolean' } } }).values; }
+catch (e) { fail(`${e.message}\nusage: node harvest.cjs [--check | --write]`); }
+const CHECK = !!args.check;
+const WRITE = !!args.write && !CHECK;
 
-const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+// ★ A file that is not there is null; one that cannot be parsed stops the run. A comma
+// too many in known-sources.json read as "no corrections", and --write then put the wrong
+// link back on 22 cards.
+const read = (f) => {
+    if (!fs.existsSync(f)) return null;
+    try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); }
+    catch (e) { return fail(`${path.relative(ROOT, f)} is not valid JSON (${e.message}). Nothing was changed: fix it and run this again.`); }
+};
 const basename = (v) => v.split('\\').join('/').split('/').pop();
 
 // ---------------------------------------------------------------- note mining
@@ -71,7 +83,7 @@ const repoPage = (u) => {
     return m ? `https://huggingface.co/${m[1]}` : null;
 };
 
-function buildIndex() {
+function buildIndex(dead) {
     const files = [];
     for (const d of fs.readdirSync(WF)) {
         const p = path.join(WF, d);
@@ -92,11 +104,12 @@ function buildIndex() {
         if (!g) continue;
         for (const raw of (noteText(g).match(URL_RX) || [])) {
             const u = normalise(raw);
-            if (!isDirect(u)) continue;
+            // A dead link must not hide the good one that another card's note gives.
+            if (!isDirect(u) || dead.has(u)) continue;
             const b = basename(u);
             if (!direct.has(b)) direct.set(b, u);
             const page = repoPage(u);
-            if (page && !source.has(b)) source.set(b, page);
+            if (page && !dead.has(page) && !source.has(b)) source.set(b, page);
         }
     }
     return { direct, source, scanned: files.length };
@@ -109,9 +122,10 @@ function buildIndex() {
 // only the first three are usable. ★ A repo-only cell fills `source` whenever
 // the notes give none, so it replaces a source corrected by hand in a meta
 // unless known-sources.json carries that fix as an `override`.
-function auditIndex(csvPath) {
+function auditIndex(csvPath, dead) {
     const direct = new Map(), source = new Map();
-    if (!csvPath || !fs.existsSync(csvPath)) return { direct, source, rows: 0 };
+    if (!csvPath) return { direct, source, rows: 0 };
+    if (!fs.existsSync(csvPath)) fail(`MODEL_AUDIT_CSV: there is no file ${csvPath}`);
     const text = fs.readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
     const lines = text.split(/\r?\n/);
     const hdr = lines[0].split(';');
@@ -148,17 +162,18 @@ function auditIndex(csvPath) {
         const repoOnly = re.match(/^([\w.-]+\/[\w.-]+)\s*$/);
         if (repoOnly) source.set(name, `https://huggingface.co/${repoOnly[1]}`);
     }
+    for (const m of [direct, source]) for (const [k, u] of m) if (dead.has(u)) m.delete(k);
     return { direct, source, rows };
 }
 
 // ------------------------------------------------------------------------ main
-const notes = buildIndex();
-const audit = auditIndex(process.env.MODEL_AUDIT_CSV);
 const HAND = read(path.join(__dirname, 'known-sources.json')) || {};
 // ★ Links verify.cjs has proved dead. Without this the two tools fight: verify
 // drops a 404 from the metas and the next harvest puts it straight back from
 // the same note it came from.
 const DEAD = new Set((read(path.join(__dirname, 'dead-links.json')) || {}).dead || []);
+const notes = buildIndex(DEAD);
+const audit = auditIndex(process.env.MODEL_AUDIT_CSV, DEAD);
 // _-prefixed keys are documentation for whoever edits that file, not models.
 for (const k of Object.keys(HAND)) if (k.startsWith('_')) delete HAND[k];
 
@@ -168,6 +183,8 @@ console.log(`hand:  ${Object.keys(HAND).length} curated entries\n`);
 
 const bundles = fs.readdirSync(WF)
     .filter(d => !d.startsWith('_') && fs.statSync(path.join(WF, d)).isDirectory());
+// All read before the first is written, so a broken one stops the run with nothing changed.
+const metas = new Map(bundles.map(id => [id, read(path.join(WF, id, `${id}.meta.json`))]));
 const stat = { total: 0, note: 0, auditD: 0, repo: 0, hand: 0, auto: 0, kept: 0, none: 0 };
 const unsourced = [];
 const changes = [];
@@ -180,7 +197,7 @@ const shown = (v) => {
 
 for (const id of bundles) {
     const mp = path.join(WF, id, `${id}.meta.json`);
-    const meta = read(mp);
+    const meta = metas.get(id);
     if (!meta) continue;
     let touched = false;
 
@@ -202,8 +219,9 @@ for (const id of bundles) {
             if (hand.source) next.source = hand.source;
             stat.auto++;
         } else if (!WEIGHT_RX.test(b)) {
-            stat.none++;
-            unsourced.push(`${id}: ${m.file} (not a weight filename)`);
+            // A folder or a repo id: no note names it, so only what its meta says counts.
+            if (m.url || m.source || m.auto) stat.kept++;
+            else { stat.none++; unsourced.push(`${id}: ${m.file} (not a weight filename)`); }
             continue;
         } else {
             let url = notes.direct.get(b);
@@ -228,16 +246,16 @@ for (const id of bundles) {
                 if (!url) delete next.url;
                 if (!src) delete next.source;
             }
-            if (url && DEAD.has(url)) { delete next.url; url = undefined; }
-            if (src && DEAD.has(src)) { delete next.source; src = undefined; }
-
             if (url) next.url = url;
             if (src) next.source = src;
+            if (DEAD.has(next.url)) { delete next.url; url = undefined; }
+            if (DEAD.has(next.source)) { delete next.source; src = undefined; }
             if (hand && hand.note) next.note = hand.note;
 
-            if (from === 'note') stat.note++;
-            else if (from === 'audit') stat.auditD++;
-            else if (from === 'hand') stat.hand++;
+            // Counted on what is left, so a link that was dropped is not a source.
+            if (url && from === 'note') stat.note++;
+            else if (url && from === 'audit') stat.auditD++;
+            else if (url) stat.hand++;
             else if (src) stat.repo++;
             // ★ "Found nothing" is not the same as "has nothing". The audit CSV
             // is an optional input (MODEL_AUDIT_CSV), so a run without it finds
@@ -245,7 +263,7 @@ for (const id of bundles) {
             // reporting those as unsourced sends you hunting for a link that is
             // sitting in the file.
             else if (next.url || next.source) stat.kept++;
-            else { stat.none++; unsourced.push(`${id}: ${b}`); continue; }
+            else { stat.none++; unsourced.push(`${id}: ${b}`); }
         }
 
         // ★ Object.assign MERGES — it cannot remove a key, so a url this run

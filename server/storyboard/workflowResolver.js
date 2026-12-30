@@ -36,7 +36,9 @@ function buildIndex(registry) {
 //   1. exact bundle id
 //   2. exact normalized id            ("ltx2_5_i2v" vs "ltx2-5-i2v")
 //   3. bundle id CONTAINS the alias   ("ltx25i2v" ⊂ "videoltx25i2v")
-//   4. alias CONTAINS the bundle id   (a storyboard that over-qualifies)
+// ★ Never the other way round: a name that holds more than the id names another card.
+// "image_flux3_klein_t2i_distilled" ran the card that is not distilled, and said
+// nothing (review of 2026-12-30). The error names the card it nearly matched.
 function resolveWorkflowAlias(alias, registry, index = null) {
     const idx = index || buildIndex(registry);
     const raw = String(alias || '').trim();
@@ -46,8 +48,7 @@ function resolveWorkflowAlias(alias, registry, index = null) {
     const tiers = [
         idx.filter(e => e.id === raw),
         idx.filter(e => e.norm === norm),
-        idx.filter(e => e.norm.includes(norm)),
-        idx.filter(e => norm.includes(e.norm))
+        idx.filter(e => norm && e.norm.includes(norm))
     ];
     for (const hits of tiers) {
         if (hits.length === 1) return { id: hits[0].id };
@@ -66,7 +67,8 @@ function resolveWorkflowAlias(alias, registry, index = null) {
         throw new Error(`workflow "${raw}" matches ${broken.map(b => b.id).join(', ')}, which ` +
             `${broken.length === 1 ? 'is' : 'are'} installed but unavailable — fix the bundle first.`);
     }
-    throw new Error(`no workflow named "${raw}" is installed on this machine.`);
+    const near = idx.filter(e => norm.includes(e.norm)).map(e => `"${e.id}"`);
+    throw new Error(`no workflow named "${raw}" is installed on this machine.${near.length ? ` Did you mean ${near.join(' or ')}?` : ''}`);
 }
 
 module.exports = { resolveWorkflowAlias, normalize, buildIndex };

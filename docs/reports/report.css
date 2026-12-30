@@ -1,0 +1,54 @@
+/* The look of every report (template.html): kept out of the pages, so that a session reads only their text. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f7f8f6, #15181a);
+  --card: light-dark(#ffffff, #1d2124);
+  --ink: light-dark(#1b2124, #e7eae8);
+  --soft: light-dark(#59646a, #9fabad);
+  --line: light-dark(#dde2df, #30373a);
+  --link: light-dark(#0b6a63, #6cc9bd);
+  --ask: light-dark(#9a4a00, #f2ac5c);
+  --ask-back: light-dark(#fff5e8, #2a221a);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+body > header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+body > header { padding-top: 3rem; }
+.when { margin: 0; color: var(--soft); font-size: .9rem; }
+h1 { margin: .4rem 0 .8rem; font-size: clamp(1.7rem, 5vw, 2.35rem); line-height: 1.18; font-weight: 650; text-wrap: balance; }
+h2 { margin: 3rem 0 1rem; font-size: 1.45rem; font-weight: 650; }
+h3 { margin: 0 0 .35rem; font-size: 1.08rem; font-weight: 650; }
+p, ul, ol, dl { margin: 0 0 .8rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+code { font: .88em Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+
+nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; padding: .7rem 0; margin-top: 1.4rem; background: var(--page); border-bottom: 1px solid var(--line); }
+nav a { font-weight: 600; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav a[href="#questions"] { color: var(--ask); }
+section { scroll-margin-top: 3.5rem; }
+
+article { margin: 0 0 1.1rem; padding: 1.05rem 1.2rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+article > :last-child { margin-bottom: 0; }
+.proof, figcaption { color: var(--soft); font-size: .9rem; }
+#release article, #questions article { background: var(--ask-back); border-color: var(--ask); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+dt { font-weight: 650; }
+dd { margin: 0; }
+@media (max-width: 34rem) { dl { display: block; } dd { margin-bottom: .5rem; } }
+
+figure { margin: .9rem 0; }
+img, video { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
+video, audio { display: block; width: 100%; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.pair figure { margin: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: .4rem .7rem; text-align: left; border-bottom: 1px solid var(--line); }
+#details { color: var(--soft); }
+.owner { padding: .6rem .9rem; border: 2px solid var(--link); border-radius: 8px; }
+footer { margin-top: 3rem; padding-bottom: 3rem; color: var(--soft); font-size: .9rem; }
+@media print { nav { display: none; } article { break-inside: avoid; } }

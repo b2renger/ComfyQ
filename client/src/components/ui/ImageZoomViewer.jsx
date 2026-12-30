@@ -102,7 +102,8 @@ const ImageZoomViewer = ({ images = [], index = 0, onIndexChange, onClose }) => 
     }, [zoomAt]);
 
     const onPointerDown = (e) => {
-        if (e.button !== 0) return;
+        // A captured pointer takes the click away from the arrows drawn on the picture.
+        if (e.button !== 0 || e.target.closest('button')) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         dragRef.current = { px: e.clientX, py: e.clientY, x: t.x, y: t.y };
         setDragging(true);
@@ -121,6 +122,7 @@ const ImageZoomViewer = ({ images = [], index = 0, onIndexChange, onClose }) => 
 
     // Double-click toggles fit <-> 1:1, anchored on the point clicked.
     const onDoubleClick = (e) => {
+        if (e.target.closest('button')) return;    // two quick clicks on an arrow
         const r = boxRef.current.getBoundingClientRect();
         const px = e.clientX - r.left, py = e.clientY - r.top;
         if (Math.abs(t.s - 1) < 0.01) zoomAt(fitScale / t.s, px, py);

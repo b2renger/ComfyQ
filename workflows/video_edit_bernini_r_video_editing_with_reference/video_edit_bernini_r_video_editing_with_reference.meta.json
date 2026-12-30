@@ -163,20 +163,26 @@
       "nodeId": "76:50",
       "field": "width",
       "type": "number",
-      "label": "Width (Bernini Conditioning)",
+      "label": "Width (pixels)",
       "default": 832,
       "required": false,
-      "order": 7
+      "order": 7,
+      "min": 320,
+      "max": 1280,
+      "step": 16
     },
     {
       "key": "berniniconditioning_height_76_50",
       "nodeId": "76:50",
       "field": "height",
       "type": "number",
-      "label": "Height (Bernini Conditioning)",
+      "label": "Height (pixels)",
       "default": 832,
       "required": false,
-      "order": 8
+      "order": 8,
+      "min": 320,
+      "max": 1280,
+      "step": 16
     }
   ],
   "warmupParams": {},

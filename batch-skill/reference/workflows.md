@@ -17,9 +17,9 @@ node -e "const m=require('./workflows/<id>/<id>.meta.json');
 
 | write on the `###` line | resolves to | makes | est/shot |
 |---|---|---|---|
-| `image_flux2_klein_9b_t2i` | `image_flux2_klein_9b_t2i` | image from text | ~16 s |
-| `image_edit_flux2_klein_9b_image_edit_ref` | same | image from **2 images** + text | ~44 s |
-| `image_moss_image_t2i` | same | flat text card, from plain prose | ~23 s |
+| `image_flux2_klein_9b_t2i` | `image_flux2_klein_9b_t2i` | image from text | ~15 s |
+| `image_edit_flux2_klein_9b_image_edit_ref` | same | image from **2 images** + text | ~43 s |
+| `image_moss_image_t2i` | same | flat text card, from plain prose | ~24 s |
 | `ltx_2_5_i2v` | `video_ltx2_5_i2v` | video from **1 image** | ~50 s |
 | `ltx_2_5_flf2v` | `video_ltx2_5_flf2v` | video from **first + last frame** | ~67 s |
 | `stable_audio_3` | `audio_stable_audio_3_medium` | music or SFX | ~6 s |
@@ -28,7 +28,7 @@ Short names resolve to the real bundle id. A name matching **more than one**
 installed workflow is refused with the candidates listed — never guessed.
 
 Estimates are **warm sampling time at the bundle's calibrated resolution**, as
-calibrated on 2026-11-04. They change whenever a bundle is recalibrated: the
+calibrated on 2026-12-11. They change whenever a bundle is recalibrated: the
 source of truth is `workflows/<id>/<id>.runtime.json` → `estimatedDurationSec`,
 and the planner adds them up for the whole document as `totalEstimatedSec`
 (printed by the check in [checklist.md](checklist.md)). 1920×1080 is well
@@ -191,8 +191,8 @@ Sound effects. <…> Continuous, no musical content, no speech, no sudden events
 A `TrackType:` label does nothing here. It is only read by Stable Audio's AI
 improver, which is off for a storyboard.
 
-**`stable_audio_3` ships "Enhance prompt with AI" OFF** (its Qwen 3.5 rewrite
-fails on this ComfyUI build), and a storyboard cannot turn it on, so the
+**`stable_audio_3` ships "Enhance prompt with AI" OFF**, and a storyboard cannot
+turn it on (a table can), so the
 description reaches the model **verbatim**. Write it in full: genre,
 instruments, mood, production, tempo (BPM) — or a plain description of one
 sound effect. The track-type dropdown only steers that AI rewrite, so while it

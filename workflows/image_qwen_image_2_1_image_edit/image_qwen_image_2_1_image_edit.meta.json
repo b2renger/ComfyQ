@@ -186,7 +186,8 @@
       "required": false,
       "whenEmpty": "unlink",
       "label": "Image 11 — optional reference (<image11>)",
-      "order": 11
+      "order": 11,
+      "maxInputEdge": 2048
     },
     {
       "key": "loadimage_image_485",
@@ -196,7 +197,8 @@
       "required": false,
       "whenEmpty": "unlink",
       "label": "Image 12 — optional reference (<image12>)",
-      "order": 12
+      "order": 12,
+      "maxInputEdge": 2048
     },
     {
       "key": "loadimage_image_486",
@@ -206,7 +208,8 @@
       "required": false,
       "whenEmpty": "unlink",
       "label": "Image 13 — optional reference (<image13>)",
-      "order": 13
+      "order": 13,
+      "maxInputEdge": 2048
     },
     {
       "key": "loadimage_image_487",
@@ -216,7 +219,8 @@
       "required": false,
       "whenEmpty": "unlink",
       "label": "Image 14 — optional reference (<image14>)",
-      "order": 14
+      "order": 14,
+      "maxInputEdge": 2048
     },
     {
       "key": "loadimage_image_488",
@@ -226,7 +230,8 @@
       "required": false,
       "whenEmpty": "unlink",
       "label": "Image 15 — optional reference (<image15>)",
-      "order": 15
+      "order": 15,
+      "maxInputEdge": 2048
     },
     {
       "key": "loadimage_image_489",
@@ -236,7 +241,8 @@
       "required": false,
       "whenEmpty": "unlink",
       "label": "Image 16 — optional reference (<image16>)",
-      "order": 16
+      "order": 16,
+      "maxInputEdge": 2048
     },
     {
       "key": "resolutionselector_aspect_ratio_13",

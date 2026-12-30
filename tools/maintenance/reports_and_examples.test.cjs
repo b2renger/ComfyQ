@@ -1,0 +1,93 @@
+// node tools/maintenance/reports_and_examples.test.cjs
+//
+// seed_examples, publish_partial_sweep and recover_sweep, run for real on an invented
+// machine (testMachine.cjs). All three write by default or replace something that
+// took hours to make: what they must not lose is checked here.
+const fs = require('fs');
+const path = require('path');
+const { testMachine, SOURCE } = require('./testMachine.cjs');
+const Database = require(path.join(SOURCE, 'server', 'node_modules', 'better-sqlite3'));
+
+let passed = 0;
+const check = (name, cond, extra = '') => {
+    if (cond) { passed++; console.log('  ok  ' + name); }
+    else { process.exitCode = 1; console.error('  FAIL ' + name + (extra ? '\n       ' + String(extra).slice(0, 900) : '')); }
+};
+
+const m = testMachine();
+const report = path.join(m.data, 'library-sweep-latest.json');
+const J = (file) => 'J:\\ComfyUI\\output\\' + file;
+const row = (id, over = {}) => ({ id, ok: true, startedAt: '2026-11-13T08:00:00Z', finishedAt: '2026-11-13T08:01:00Z', ingredients: [],
+    outputs: [{ kind: 'image', file: `bench_${id}_1_.png`, path: J(`bench_${id}_1_.png`) }], ...over });
+const examples = () => {
+    const db = new Database(m.db, { readonly: true });
+    try { return db.prepare("SELECT id, workflow_id, created_by FROM jobs WHERE user_id = 'examples' ORDER BY workflow_id, id").all(); } finally { db.close(); }
+};
+const kept = (id) => examples().some(e => e.id === id);
+
+(async () => {
+    console.log('\nseeding the examples');
+    m.clear();
+    m.config();
+    for (const id of ['a', 'b']) m.put(path.join(m.comfy, 'output', `bench_${id}_1_.png`));
+    // c's result is not on the disk; d's run failed.
+    m.put(report, JSON.stringify({ results: [row('a'), row('b'), row('c'), row('d', { ok: false, outputs: [] })] }));
+    const h = m.history();
+    for (const id of ['a', 'b', 'c', 'd']) h.add('old-' + id, 'examples', id, 'library-sweep');
+    h.add('spec-a', 'examples', 'a', 'speciality:interior');
+    h.add('student', 'Zoe', 'a');
+    h.close();
+
+    let r = await m.run('seed_examples.cjs', '--dry', '--replace');
+    check('a dry run writes nothing', r.code === 0 && examples().length === 5, r.out);
+    check('and says what the real one would replace', /replaced\s+2 earlier example job\(s\) would go/.test(r.out), r.out);
+    r = await m.run('seed_examples.cjs', '--replace');
+    check('★ the results are found under the drive letter there is now', /examples\s+2 jobs written/.test(r.out), r.out);
+    check('the cards that got a new example lost the old one', !kept('old-a') && !kept('old-b') && examples().filter(e => ['a', 'b'].includes(e.workflow_id) && e.created_by === 'library-sweep').length === 2);
+    check('★ a card whose result is not on the disk keeps the example it had', kept('old-c'), r.out);
+    check('so does one whose run failed', kept('old-d') && /kept\s+2 earlier/.test(r.out), r.out);
+    check('a speciality\'s example is not the showcase\'s to touch', kept('spec-a'));
+
+    console.log('\na speciality');
+    m.put(path.join(m.repo, 'tools', 'test-suite', 'speciality-interior.suite.csv'), 'workflow\n');
+    m.put(path.join(m.data, 'specialities', 'interior', 'library-sweep-latest.json'), JSON.stringify({ results: [row('b'), row('c')] }));
+    const h2 = m.history();
+    h2.add('spec-b', 'examples', 'b', 'speciality:interior');
+    h2.add('spec-c', 'examples', 'c', 'speciality:interior');
+    h2.close();
+    r = await m.run('seed_examples.cjs', '--speciality', 'interior', '--replace');
+    check('★ the card that got no new example keeps its old one', kept('spec-c') && !kept('spec-b'), r.out);
+    check('one of a card its suite no longer has goes', !kept('spec-a'));
+
+    console.log('\npublishing a run that was killed');
+    const jsonl = path.join(m.data, 'library-sweep-x.jsonl');
+    m.put(path.join(m.repo, 'workflows', 'a', 'a.meta.json'), '{}');
+    m.put(path.join(m.repo, 'workflows', 'b', 'b.meta.json'), '{}');
+    m.put(jsonl, [{ type: 'start', at: '2026-11-14T08:00:00Z', bundles: 2, ids: ['a', 'b'] }, { type: 'bundle', ...row('a', { wallSec: 7 }) }].map(l => JSON.stringify(l)).join('\n') + '\n{"type":"bundle","id":"b","ok":tr');
+    const was = fs.readFileSync(report, 'utf8');
+    for (const flag of ['--dry-run', '--help', '-n']) {
+        r = await m.run('publish_partial_sweep.cjs', jsonl, flag);
+        check(`★ ${flag} publishes nothing`, r.code === 1 && fs.readFileSync(report, 'utf8') === was, r.out);
+    }
+    r = await m.run('publish_partial_sweep.cjs', jsonl);
+    check('★ a last line cut in half is left out, and the rest published', r.code === 0 && /skipped\s+1 line/.test(r.out) && JSON.parse(fs.readFileSync(report, 'utf8')).results[0].wallSec === 7, r.out);
+    check('★ the report it replaced is kept beside it', fs.readFileSync(report + '.bak', 'utf8') === was);
+
+    console.log('\nrebuilding a report from the traces');
+    fs.writeFileSync(report, was);
+    fs.rmSync(report + '.bak');
+    r = await m.run('recover_sweep.cjs', '--write');
+    check('★ --write alone is refused: it would look back 6 h and publish what it sees', r.code === 1 && fs.readFileSync(report, 'utf8') === was, r.out);
+    r = await m.run('recover_sweep.cjs', '--since', '2026-12-01T00:00', '--write');
+    check('★ nothing found is not published as an empty report', r.code === 1 && fs.readFileSync(report, 'utf8') === was, r.out);
+    m.put(path.join(m.repo, 'workflows', 'a', 'a.runtime.json'), JSON.stringify({ calibratedAt: '2026-12-02T10:00:00Z', durationMs: 60000 }));
+    r = await m.run('recover_sweep.cjs', '--since', '2026-12-01T00:00', '--write');
+    const now = fs.existsSync(report) && JSON.parse(fs.readFileSync(report, 'utf8')).results;
+    check('★ what it found replaces its row, and the published rows it did not find stay', r.code === 0 && now.length === 2
+        && now.find(x => x.id === 'a').recovered === true && now.find(x => x.id === 'b').recovered === undefined, r.out);
+    check('its rows say when they started, which the wipe reads', now && now.find(x => x.id === 'a').startedAt === '2026-12-02T09:59:00.000Z');
+    check('and the report before it is kept', fs.existsSync(report + '.bak'));
+})().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => {
+    m.remove();
+    console.log(`reports_and_examples: ${passed} checks passed`);
+});

@@ -6,7 +6,9 @@ LLMonLan (https://github.com/b2renger/LlmOnLan) to be able to book jobs on comfy
 Status (2026-12-22): **steps 1 to 3 and 5 built, step 4 half done.** (2026-12-23: a blind review found 15 things, among them a batch's jobs cancellable by their reserved name and the prompt going into a switched-off field; fixed and tested, [mcp.md](mcp.md) → Checked.) Live on AN-5090-2: one job booked through
 the MCP and looked at, and the same tools through the Python library Open WebUI uses. Not yet: a real Open WebUI
 chat (the owner's tool for the chat's files comes with it), and a booking forwarded between two real machines
-(each needs this version). The contract as built: [mcp.md](mcp.md). Changed from this plan while building: a call
+(each needs this version). (2026-12-29: LlmOnLan answers Open WebUI's ComfyQ tool with this server, through its own app
+on the person's computer; one picture made that way. Not released there yet, and files from the chat wait. 2026-12-30: a
+second blind review, 14 findings fixed.) The contract as built: [mcp.md](mcp.md). Changed from this plan while building: a call
 waits at most 55 s, not 120 (the SDK clients give up after 60 s: measured); `comfyq_list_cards` gives each
 machine's `address`, for a direct `POST /upload` of a large file.
 
@@ -30,7 +32,8 @@ LlmOnLan pins Open WebUI 0.14.x and already connects it to MCP servers (`TOOL_SE
 `type: "mcp"`, its own Computer at `127.0.0.1:41995/mcp`). In `backend/open_webui/utils/`:
 
 - **Results.** An MCP result's `image` and `audio` items become files stored in Open WebUI and shown in the
-  chat (`middleware.py` `process_tool_result`). A `resource` with an image blob too. **Any other binary** (a video,
+  chat (`middleware.py` `process_tool_result`). (Corrected 2026-12-30: seen for real on 0.14.0, a picture shows only
+  inside the folded tool call, so the model is asked to put its link in the answer.) A `resource` with an image blob too. **Any other binary** (a video,
   a GLB) becomes a line of text: those come back as links. The text part is capped at 100,000 characters
   (`TOOL_OUTPUT_MAX_CHARS`).
 - **No chat files reach an MCP tool.** A call carries the connection's own headers (the bearer key) and the

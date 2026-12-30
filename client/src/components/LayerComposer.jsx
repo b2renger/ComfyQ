@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { X, Eye, EyeOff, ChevronUp, ChevronDown, RotateCcw, Download, Layers } from 'lucide-react';
 import { getImageUrl } from '../utils/api';
+import { acquireIdleHold } from '../utils/idleHold';
+import ConfirmDialog from './ui/ConfirmDialog';
+import NumberBox from './ui/NumberBox';
 import {
     IDENTITY, matrix, opaqueBox, centre, corners, rotateHandle, hitTest, toLocal, scaleFromDrag, rotateFromDrag,
 } from '../utils/layerCompose';
@@ -84,13 +87,12 @@ function LayerRow({ L, i, n, selected, onSelect, onToggle, onMove }) {
     );
 }
 
-function NumberField({ label, value, step, onChange, suffix }) {
+function NumberField({ label, value, step, min, onChange, suffix }) {
     return (
         <label className="flex flex-col gap-0.5 text-[10px] text-muted">
             {label}
             <div className="flex items-center gap-1">
-                <input type="number" step={step} value={Math.round(value * 100) / 100}
-                    onChange={e => { const v = Number(e.target.value); if (Number.isFinite(v)) onChange(v); }}
+                <NumberBox step={step} min={min} value={value} onChange={onChange}
                     className="w-full bg-background border border-border rounded px-1.5 py-1 text-xs text-foreground" />
                 {suffix && <span className="text-[10px]">{suffix}</span>}
             </div>
@@ -222,11 +224,24 @@ export default function LayerComposer({ files, jobId, onClose }) {
     };
     const onUp = (e) => { if (drag.current) { drag.current = null; try { canvasRef.current.releasePointerCapture(e.pointerId); } catch { /* released */ } } };
 
-    // Arrow keys nudge the selected layer (Shift: 10 px); Escape closes.
+    // An arrangement nobody has saved lives only here: the tab must not park or
+    // reload, and closing asks first.
+    useEffect(() => acquireIdleHold(), []);
+    const changed = useMemo(() => (layers || []).some((x, i) => !x.visible || x.index !== i || x.t.x || x.t.y || x.t.s !== 1 || x.t.r), [layers]);
+    const savedLayers = useRef(null);
+    const [askClose, setAskClose] = useState(false);
+    const requestClose = useCallback(() => {
+        if (changed && savedLayers.current !== layers) setAskClose(true);
+        else onClose();
+    }, [changed, layers, onClose]);
+
+    // Arrow keys nudge the selected layer (Shift: 10 px); Escape closes. Escape is
+    // taken in the capture phase and stopped, or the window underneath closes too.
     useEffect(() => {
         const onKey = (e) => {
+            if (askClose) return;
+            if (e.key === 'Escape') { e.stopPropagation(); requestClose(); return; }
             if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-            if (e.key === 'Escape') { onClose(); return; }
             if (sel < 0 || !layers) return;
             const step = e.shiftKey ? 10 : 1;
             const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
@@ -234,9 +249,9 @@ export default function LayerComposer({ files, jobId, onClose }) {
             e.preventDefault();
             setT(sel, { ...layers[sel].t, x: layers[sel].t.x + d[0], y: layers[sel].t.y + d[1] });
         };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [sel, layers, onClose]);
+        window.addEventListener('keydown', onKey, true);
+        return () => window.removeEventListener('keydown', onKey, true);
+    }, [sel, layers, requestClose, askClose]);
 
     // Swap with the neighbour. The selection follows outside the updater: React
     // runs updaters twice in development, and a swap inside would undo itself.
@@ -264,12 +279,12 @@ export default function LayerComposer({ files, jobId, onClose }) {
             a.href = URL.createObjectURL(blob);
             a.download = `arranged_${String(jobId || 'layers').slice(0, 8)}.png`;
             document.body.appendChild(a); a.click(); a.remove();
+            savedLayers.current = layers;
             setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         } finally { setSaving(false); }
     };
 
     const L = layers?.[sel];
-    const changed = useMemo(() => (layers || []).some((x, i) => !x.visible || x.index !== i || x.t.x || x.t.y || x.t.s !== 1 || x.t.r), [layers]);
 
     return createPortal(
         <div className="fixed inset-0 z-[200] bg-background/95 backdrop-blur-sm flex flex-col" data-layer-composer>
@@ -282,7 +297,7 @@ export default function LayerComposer({ files, jobId, onClose }) {
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-border text-xs hover:bg-surface disabled:opacity-40"><RotateCcw size={13} /> Reset all</button>
                 <button type="button" disabled={!layers || saving} onClick={save}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover disabled:opacity-40"><Download size={13} /> {saving ? 'Saving…' : 'Save picture'}</button>
-                <button type="button" onClick={onClose} title="Close (Esc)" className="p-1.5 rounded hover:bg-surface"><X size={16} /></button>
+                <button type="button" onClick={requestClose} title="Close (Esc)" className="p-1.5 rounded hover:bg-surface"><X size={16} /></button>
             </div>
             <div className="flex-1 flex min-h-0">
                 <div ref={stageRef} className="flex-1 relative min-w-0">
@@ -303,10 +318,10 @@ export default function LayerComposer({ files, jobId, onClose }) {
                         {L ? (
                             <>
                                 <div className="text-xs font-semibold truncate">{L.label}</div>
-                                <div className="grid grid-cols-2 gap-2">
+                                <div key={L.index} className="grid grid-cols-2 gap-2">
                                     <NumberField label="Move right" value={L.t.x} step={1} suffix="px" onChange={v => setT(sel, { ...L.t, x: v })} />
                                     <NumberField label="Move down" value={L.t.y} step={1} suffix="px" onChange={v => setT(sel, { ...L.t, y: v })} />
-                                    <NumberField label="Scale" value={L.t.s * 100} step={1} suffix="%" onChange={v => setT(sel, { ...L.t, s: Math.max(5, v) / 100 })} />
+                                    <NumberField label="Scale" value={L.t.s * 100} step={1} min={5} suffix="%" onChange={v => setT(sel, { ...L.t, s: v / 100 })} />
                                     <NumberField label="Rotate" value={L.t.r} step={1} suffix="°" onChange={v => setT(sel, { ...L.t, r: v })} />
                                 </div>
                                 <button type="button" onClick={() => setT(sel, { ...IDENTITY })}
@@ -319,6 +334,15 @@ export default function LayerComposer({ files, jobId, onClose }) {
                     </div>
                 </div>
             </div>
+            <ConfirmDialog
+                isOpen={askClose}
+                title="Close without saving?"
+                message="The arrangement of the layers is not kept. “Save picture” downloads it."
+                confirmLabel="Close without saving"
+                cancelLabel="Go back"
+                onConfirm={onClose}
+                onClose={() => setAskClose(false)}
+            />
         </div>,
         document.body
     );

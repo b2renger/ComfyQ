@@ -29,7 +29,7 @@ const KNOWN_DIRS = new Set([
     'latent_upscale_models', 'background_removal', 'geometry_estimation',
     'frame_interpolation', 'detection', 'face_detection', 'optical_flow',
     'depthanything', 'depthanything3', 'videodepthanything', 'liveportrait',
-    'rembg', 'sam2', 'sam3d', 'ultralytics', 'yolo', 'llm', 'llama_cpp',
+    'rembg', 'sam2', 'sam3d', 'sapiens2', 'ultralytics', 'yolo', 'llm', 'llama_cpp',
 ]);
 
 // A bundle's declared `type` -> the folder this install keeps that kind in.
@@ -52,11 +52,12 @@ const DIR_BY_TYPE = {
  * @param {string} opts.url    the download link (may carry the folder)
  * @param {string} [opts.type] the meta's declared type, as a fallback
  * @param {string} [opts.file] the declared filename, when the URL has none
+ * @param {string} [opts.note] the card's own words ("Goes in models/sapiens2"), last
  * @returns {{dir: string|null, name: string|null, from: string, why: string}}
  *          `dir` is relative to <comfyRoot>/models; null means "cannot tell",
  *          which the caller must treat as a refusal, not a guess.
  */
-function destinationFor({ url, type, file } = {}) {
+function destinationFor({ url, type, file, note } = {}) {
     const clean = String(url || '').split('?')[0].split('#')[0];
     let decoded = clean;
     try { decoded = decodeURIComponent(clean); } catch { /* leave as-is */ }
@@ -94,6 +95,9 @@ function destinationFor({ url, type, file } = {}) {
         };
     }
 
+    const said = /\bmodels\/([\w-]+)/.exec(String(note || ''))?.[1]?.toLowerCase();
+    if (KNOWN_DIRS.has(said)) return { dir: said, name, from: 'note', why: `the card says that it goes in models/${said}` };
+
     return {
         dir: null,
         name,
@@ -110,7 +114,7 @@ function destinationFor({ url, type, file } = {}) {
  * guessing one. A file in the wrong folder is invisible to ComfyUI and reads as
  * unused on the next prune, so a guess here is worse than a question.
  */
-function resolveDestination({ comfyRoot, url, type, file, dir: explicitDir }) {
+function resolveDestination({ comfyRoot, url, type, file, note, dir: explicitDir }) {
     const d = explicitDir
         ? {
             dir: String(explicitDir).toLowerCase(),
@@ -119,7 +123,7 @@ function resolveDestination({ comfyRoot, url, type, file, dir: explicitDir }) {
             from: 'explicit',
             why: 'the folder was chosen explicitly',
         }
-        : destinationFor({ url, type, file });
+        : destinationFor({ url, type, file, note });
     // An explicit folder still has to be one this layout uses, or the file
     // lands somewhere ComfyUI never looks.
     if (explicitDir && !KNOWN_DIRS.has(d.dir)) {

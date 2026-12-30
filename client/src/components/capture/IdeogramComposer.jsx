@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import {
     X, Check, Plus, Type, Box, Trash2, ChevronUp, ChevronDown, LayoutTemplate,
     AlertTriangle, CheckCircle2, Camera, Palette, Maximize, Minimize, User,
@@ -93,13 +94,18 @@ export const describePrompt = (text, variant = 'ideogram') => {
 
 const inputCls = 'w-full bg-background border border-border rounded-lg px-2.5 py-2 text-sm text-foreground placeholder:text-muted/60 focus:ring-2 focus:ring-primary focus:border-transparent outline-none';
 
-const Field = ({ label, hint, children }) => (
-    <label className="block space-y-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</span>
-        {children}
-        {hint && <span className="block text-[10px] text-muted/80">{hint}</span>}
-    </label>
-);
+// `group`: several controls under one name. A <label> hands every click on its
+// text to the first of them, and in a palette that one removes a colour.
+const Field = ({ label, hint, group = false, children }) => {
+    const Tag = group ? 'div' : 'label';
+    return (
+        <Tag className="block space-y-1" {...(group ? { role: 'group', 'aria-label': label } : {})}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</span>
+            {children}
+            {hint && <span className="block text-[10px] text-muted/80">{hint}</span>}
+        </Tag>
+    );
+};
 
 const TextArea = ({ value, onChange, rows = 2, placeholder }) => (
     <textarea
@@ -278,22 +284,31 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
         return () => ro.disconnect();
     }, [aspect, wideCanvas]);
 
+    // Leaving without Apply drops the layout: ask when there is one to drop.
+    const [askClose, setAskClose] = useState(false);
+    const requestClose = useCallback(() => {
+        if (model !== initial.model) setAskClose(true);
+        else onClose();
+    }, [model, initial.model, onClose]);
+
     // Keys: Escape closes without applying; Delete removes the selected element
-    // unless the student is typing in a field.
+    // unless the student is typing in a field. Taken in the capture phase, so that
+    // Escape does not reach the booking form underneath.
     useEffect(() => {
         const onKey = (e) => {
-            if (e.key === 'Escape') { onClose(); return; }
+            if (askClose) return;
+            if (e.key === 'Escape') { e.stopPropagation(); requestClose(); return; }
             const tag = (e.target?.tagName || '').toLowerCase();
             if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId && !['input', 'textarea', 'select'].includes(tag)) {
                 e.preventDefault();
                 removeElement(selectedId);
             }
         };
-        window.addEventListener('keydown', onKey);
+        window.addEventListener('keydown', onKey, true);
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; };
-    }, [onClose, selectedId, removeElement]);
+        return () => { window.removeEventListener('keydown', onKey, true); document.body.style.overflow = prevOverflow; };
+    }, [requestClose, askClose, selectedId, removeElement]);
 
     // ---- canvas pointer handling ------------------------------------------
     const pointAt = (e) => {
@@ -447,7 +462,7 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                     </div>
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={requestClose}
                         className="px-3 py-1.5 rounded-lg border border-border text-sm text-muted hover:text-foreground hover:bg-surface"
                     >
                         Cancel
@@ -620,7 +635,7 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                                         </Field>
                                     </div>
                                 )}
-                                <Field label="Color palette" hint="Dominant colors of the whole image — include the background's.">
+                                <Field group label="Color palette" hint="Dominant colors of the whole image — include the background's.">
                                     <PaletteEditor colors={model.palette} max={MAX_STYLE_COLORS} onChange={v => update({ palette: v })} />
                                 </Field>
                             </>
@@ -700,7 +715,7 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                                     <TextArea value={selected.desc} onChange={v => updateElement(selected.id, { desc: v })} rows={3} />
                                 </Field>
                                 {!flux3 && (
-                                    <Field label="Colors" hint="Optional, up to 5.">
+                                    <Field group label="Colors" hint="Optional, up to 5.">
                                         <PaletteEditor colors={selected.palette} max={MAX_ELEMENT_COLORS} onChange={v => updateElement(selected.id, { palette: v })} />
                                     </Field>
                                 )}
@@ -757,6 +772,15 @@ const IdeogramComposer = ({ value, aspectOption, label, onApply, onClose, varian
                     </Section>
                 </div>
             </div>
+            <ConfirmDialog
+                isOpen={askClose}
+                title="Close without applying?"
+                message="What you changed on the canvas will be lost. “Apply” writes it into the form; “Save” keeps it as a file."
+                confirmLabel="Close without applying"
+                cancelLabel="Go back"
+                onConfirm={onClose}
+                onClose={() => setAskClose(false)}
+            />
         </div>,
         document.body
     );

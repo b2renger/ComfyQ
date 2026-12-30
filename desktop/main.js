@@ -9,7 +9,7 @@
 //   3. Manually added machines (a machine on another network).
 // Peer map + expiry live here; the list is pushed to the renderer over IPC.
 
-const { app, BrowserWindow, ipcMain, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, clipboard, session, powerMonitor } = require('electron');
 const dgram = require('dgram');
 const http = require('http');
 const os = require('os');
@@ -19,16 +19,19 @@ const path = require('path');
 const GROUP = process.env.COMFYQ_FED_GROUP || '239.255.42.99';
 const PORT = Number(process.env.COMFYQ_FED_PORT || 41999);
 const DEFAULT_API_PORT = 3000;
+const DEFAULT_UI_PORT = 5173;
 
 const POLL_MS = 5_000;          // refresh known machines (added + discovered)
 const SCAN_MS = 60_000;         // full range sweep cadence
 const SCAN_CONCURRENCY = 48;
-const SCAN_TIMEOUT_MS = 1500;
+const SCAN_TIMEOUT_MS = 1500;   // silence on a probe
+const ANSWER_MS = 5000;         // a whole answer, however slowly it trickles in
 const MAX_SCAN_HOSTS = 4096;    // safety cap on a single sweep
 const DISCOVERED_TTL = 90_000;  // stop polling an auto-found host unseen this long
 
 const STALE_MS = 30_000;
 const DROP_MS = 120_000;
+const MAX_PEERS = 256;          // cards kept; a flood of made-up machines stops there
 const ADDED_DROP_MS = 600_000; // a manually added machine stays listed (as "not responding") longer, but not forever
 
 let win = null;
@@ -36,9 +39,12 @@ let autoUpdater = null;          // electron-updater, lazily loaded (see initAut
 const RELEASES_URL = 'https://github.com/b2renger/ComfyQ/releases/latest';
 let socket = null;
 let socketError = null;
-const peers = new Map();         // id -> { snap, lastSeen, source }
+const joined = new Set();        // local addresses the beacon group is joined on
+const peers = new Map();         // id -> { snap, host, hostSeen, lastSeen, source, entry }
+const answered = new Map();      // an added machine as typed -> when it last answered
 const discovered = new Map();    // host -> lastResponseTs
 let scanning = false;
+let scanAgain = false;           // the ranges changed during a sweep: start over
 let scanChecked = 0, scanTotal = 0;
 
 // ---- persisted settings ----
@@ -98,12 +104,22 @@ function localRanges() { return localIPv4s().map(rangeFromInterface); }
 // A single representative local range (first real interface) for the UI editor.
 function defaultRange() {
     const me = localIPv4s()[0];
-    return me ? rangeFromInterface(me) : { base: '192.168.1', third: [1, 1], fourth: [1, 254] };
+    return me ? rangeFromInterface(me) : { base: '192.168', third: [1, 1], fourth: [1, 254] };
+}
+
+// { base: "10.10", third: [16, 17], fourth: [1, 254] }, whole and in bounds, or null.
+// A saved range with a part missing made every update of the list throw.
+function rangeObject(r) {
+    const base = String((r && r.base) || '').replace(/\s+/g, '').replace(/\.+$/, '');
+    const octet = (n) => Number.isInteger(n) && n >= 0 && n <= 255;
+    const pair = (a) => Array.isArray(a) && a.length === 2 && a.map(Number).every(octet);
+    if (!/^\d{1,3}\.\d{1,3}$/.test(base) || !base.split('.').map(Number).every(octet) || !pair(r.third) || !pair(r.fourth)) return null;
+    return { base, third: r.third.map(Number), fourth: r.fourth.map(Number) };
 }
 
 // Parse "10.10.16.0/23", "10.10.16-17.1-254", or "10.10.16.x" → {base, third, fourth}.
 function parseRangeSpec(spec) {
-    if (spec && typeof spec === 'object' && spec.base) return spec;
+    if (spec && typeof spec === 'object') return rangeObject(spec);
     const s = String(spec || '').trim();
     let m = s.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);
     if (m) {
@@ -137,19 +153,42 @@ function loadConfig() {
     try {
         cfgFile = path.join(app.getPath('userData'), 'fleet-config.json');
         if (fs.existsSync(cfgFile)) {
-            const c = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
-            if (Array.isArray(c.staticPeers)) staticPeers = c.staticPeers.filter(s => typeof s === 'string');
+            // (without the mark Notepad may put at the start of the file)
+            const c = JSON.parse(fs.readFileSync(cfgFile, 'utf8').replace(/^\uFEFF/, ''));
+            if (Array.isArray(c.staticPeers)) staticPeers = [...new Set(c.staticPeers.map(s => normaliseHost(s)).filter(Boolean))];
             if (typeof c.autoScan === 'boolean') autoScan = c.autoScan;
-            if (c.scanRange && c.scanRange.base) scanRange = c.scanRange;
+            if (c.scanRange) scanRange = rangeObject(c.scanRange);
             if (Array.isArray(c.scanRanges)) scanRanges = c.scanRanges.map(parseRangeSpec).filter(Boolean);
         }
-    } catch { /* defaults */ }
-    const env = (process.env.COMFYQ_FED_PEERS || '').split(',').map(s => s.trim()).filter(Boolean);
+    } catch (e) {
+        // Unreadable: start with the defaults, but keep the file, which holds the
+        // machines somebody added; the next change would have written over it.
+        console.warn('[FleetMonitor] fleet-config.json cannot be read, kept as .bak:', e.message);
+        try { fs.copyFileSync(cfgFile, `${cfgFile}.bak`); } catch { /* best effort */ }
+    }
+    const env = (process.env.COMFYQ_FED_PEERS || '').split(',').map(s => normaliseHost(s)).filter(Boolean);
     for (const h of env) if (!staticPeers.includes(h)) staticPeers.push(h);
 }
 function saveConfig() {
-    try { if (cfgFile) fs.writeFileSync(cfgFile, JSON.stringify({ staticPeers, autoScan, scanRange, scanRanges }, null, 2)); }
+    // Written beside, then moved over: a computer switched off halfway keeps the old one.
+    try {
+        if (!cfgFile) return;
+        fs.writeFileSync(`${cfgFile}.tmp`, JSON.stringify({ staticPeers, autoScan, scanRange, scanRanges }, null, 2));
+        fs.renameSync(`${cfgFile}.tmp`, cfgFile);
+    }
     catch (e) { console.warn('[FleetMonitor] could not save config:', e.message); }
+}
+
+// What somebody types to add a machine → "host" or "host:port", or null. They paste
+// the page's address as often as not (http://10.10.16.174:5173/user): the page's
+// port stands for the machine's, which is the one that answers.
+function normaliseHost(text) {
+    const m = /^\s*(?:https?:\/\/)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::(\d{1,5}))?(?:[/?#]\S*)?\s*$/i.exec(String(text || ''));
+    if (!m) return null;
+    const port = m[2] ? Number(m[2]) : DEFAULT_API_PORT;
+    if (port < 1 || port > 65535) return null;
+    if (/^[\d.]+$/.test(m[1]) && !isIPv4(m[1])) return null;       // "10.10.16" is no address
+    return port === DEFAULT_API_PORT || port === DEFAULT_UI_PORT ? m[1] : `${m[1]}:${port}`;
 }
 
 function parseHost(entry) {
@@ -199,13 +238,21 @@ function scanCandidates() {
 }
 
 function fetchSelf(host, port, timeoutMs) {
-    return new Promise((resolve) => {
+    return new Promise((settle) => {
+        let deadline = null;
+        const resolve = (v) => { clearTimeout(deadline); settle(v); };
         const req = http.get({ host, port, path: '/federation/self', timeout: timeoutMs }, (res) => {
             if (res.statusCode !== 200) { res.resume(); return resolve(null); }
+            // The address that answered: a machine added by its name is known by it.
+            const from = String(res.socket.remoteAddress || '').replace(/^::ffff:/, '');
             let b = '';
+            res.setEncoding('utf8');     // an accent cut between two packets stays whole
             res.on('data', (c) => { b += c; if (b.length > 1_000_000) req.destroy(); });
-            res.on('end', () => { try { const s = JSON.parse(b); resolve(s && s.v != null ? s : null); } catch { resolve(null); } });
+            res.on('end', () => { try { const s = JSON.parse(b); resolve(s && s.v != null ? { ...s, _from: isIPv4(from) ? from : host } : null); } catch { resolve(null); } });
         });
+        // `timeout` counts silence only: an answer sent one letter at a time never
+        // ended, and the search stayed "searching".
+        deadline = setTimeout(() => req.destroy(), ANSWER_MS);
         req.on('timeout', () => req.destroy());
         req.on('error', () => resolve(null));
         // A response cut off after its headers (body over 1 MB, an idle stall
@@ -217,10 +264,40 @@ function fetchSelf(host, port, timeoutMs) {
     });
 }
 
-function sameMachine(a, b) {
-    // Two snapshots are the same box if they share any IP address.
-    const set = new Set(a || []);
-    return (b || []).some(ip => set.has(ip));
+const isIPv4 = (s) => typeof s === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split('.').every(n => Number(n) <= 255);
+
+// ★ What another device says is data, not instructions. Any laptop can send a
+// status, and the card's link is built from it: a `uiPort` of "5173@evil.example"
+// sent the click, and the copied student link, to another site, and one empty entry
+// in a list stopped the whole page (review of 2026-12-30). Read here, once, into the
+// shape the page draws; null for something that is no status.
+function cleanSnap(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v == null) return null;
+    const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
+    const list = (x, max) => (Array.isArray(x) ? x.filter(obj).slice(0, max) : undefined);
+    const port = Number(raw.uiPort);
+    const jobs = obj(raw.jobs) || {};
+    const { _from, ...snap } = raw;
+    return {
+        ...snap,
+        id: typeof raw.id === 'string' && /^[\w.-]{1,64}$/.test(raw.id) ? raw.id : '',
+        name: typeof raw.name === 'string' ? raw.name.slice(0, 120) : '',
+        hostname: typeof raw.hostname === 'string' ? raw.hostname.slice(0, 120) : '',
+        ips: (Array.isArray(raw.ips) ? raw.ips : []).filter(isIPv4).slice(0, 16),
+        uiPort: Number.isInteger(port) && port >= 1 && port <= 65535 ? port : DEFAULT_UI_PORT,
+        comfy: obj(raw.comfy), usage: obj(raw.usage), activeWorkflow: obj(raw.activeWorkflow),
+        servedWorkflows: list(raw.servedWorkflows, 32),
+        jobs: { ...jobs, running: obj(jobs.running), scheduled: list(jobs.scheduled, 200) || [], runningAll: list(jobs.runningAll, 32) },
+    };
+}
+
+// Whether what came from `host` is the machine of this card. The same address, or
+// two addresses of one machine (two network cards): then EACH lists the other. One
+// side alone is not enough: a device can claim any address, but a real machine never
+// lists the claimant's. (Cloned machines that share a virtual address used to be
+// folded into one card that way too.)
+function sameMachine(rec, host, ips) {
+    return rec.host === host || ((rec.snap.ips || []).includes(host) && (ips || []).includes(rec.host));
 }
 
 // Key a snapshot in the peer map.
@@ -230,16 +307,15 @@ function sameMachine(a, b) {
 // copied config.json carries it). Keyed naively, they overwrite each other in a
 // single card that flips between machines every few seconds — the "the name
 // shown is wrong / cached" symptom. So: an incoming snapshot only reuses an
-// existing uuid entry when it shares an IP with it (or that entry went silent,
-// e.g. the machine just changed IP); otherwise it gets its own `uuid#ip` slot.
-function keyFor(snap, fallbackHost) {
-    const ips = (Array.isArray(snap.ips) && snap.ips.length ? snap.ips : [fallbackHost]).filter(Boolean);
-    const primary = ips[0] || fallbackHost;
+// existing uuid entry when it is the same machine (sameMachine), or when that
+// entry went silent (the machine just changed IP); otherwise it gets its own
+// `uuid#ip` slot.
+function keyFor(snap, host) {
     const id = snap.id || '';
-    if (!id) return `ip:${primary}`;
+    if (!id) return `ip:${host}`;
 
     const base = peers.get(id);
-    if (base && sameMachine(base.snap.ips, ips)) return id;
+    if (base && sameMachine(base, host, snap.ips)) return id;
 
     // Already-disambiguated sibling for this machine? Looked up BEFORE the
     // takeover below: a clone that already has its own `uuid#ip` card keeps it,
@@ -248,17 +324,31 @@ function keyFor(snap, fallbackHost) {
     // machine is not listed twice (its sibling card plus the taken-over slot).
     const prefix = id + '#';
     for (const [k, rec] of peers) {
-        if (k.startsWith(prefix) && sameMachine(rec.snap.ips, ips)) return k;
+        if (k.startsWith(prefix) && sameMachine(rec, host, snap.ips)) return k;
     }
     // The uuid's slot is free, or its holder is a different box that has gone
     // quiet (a plain DHCP address change): take it rather than duplicating it.
     if (!base || Date.now() - base.lastSeen > STALE_MS) return id;
-    return prefix + primary;
+    return prefix + host;
 }
 
-function mergeSnap(snap, fallbackHost, source) {
-    if (!Array.isArray(snap.ips) || snap.ips.length === 0) snap.ips = [fallbackHost];
-    peers.set(keyFor(snap, fallbackHost), { snap, lastSeen: Date.now(), source });
+// `host`: the address it was heard from, or that answered. It is where the card's
+// link goes, never an address written inside the message. A machine heard at two of
+// its addresses keeps the one it was first heard at, while it is heard there.
+// `entry`: the added machine this answer is for, as typed.
+function mergeSnap(raw, host, source, entry = null) {
+    const snap = cleanSnap(raw);
+    if (!snap || !host) return;
+    if (!snap.ips.length) snap.ips = [host];
+    const key = keyFor(snap, host);
+    const now = Date.now();
+    const old = peers.get(key);
+    if (!old && peers.size >= MAX_PEERS) return;
+    const keep = old && old.host !== host && now - old.hostSeen <= STALE_MS;
+    peers.set(key, {
+        snap, source, lastSeen: now, entry: entry || (old && old.entry) || null,
+        host: keep ? old.host : host, hostSeen: keep ? old.hostSeen : now,
+    });
 }
 
 function staticHostSet() { return new Set(staticPeers.map(e => parseHost(e).host)); }
@@ -272,7 +362,9 @@ async function pollKnown() {
         const snap = await fetchSelf(host, port, SCAN_TIMEOUT_MS);
         if (snap) {
             if (discovered.has(host)) discovered.set(host, Date.now());
-            mergeSnap(snap, host, statics.has(host) ? 'added' : 'scan');
+            const added = staticPeers.includes(entry) ? entry : null;
+            if (added) answered.set(added, Date.now());
+            mergeSnap(snap, snap._from || host, added || statics.has(host) ? 'added' : 'scan', added);
             pushToRenderer();
         }
     }));
@@ -286,19 +378,25 @@ async function scanRange_sweep() {
     const statics = staticHostSet();
     let idx = 0;
     const worker = async () => {
-        while (idx < all.length) {
+        while (idx < all.length && !scanAgain) {
             const host = all[idx++];
             const snap = await fetchSelf(host, DEFAULT_API_PORT, SCAN_TIMEOUT_MS);
             scanChecked++;
             if (snap) {
                 discovered.set(host, Date.now());
-                mergeSnap(snap, host, statics.has(host) ? 'added' : 'scan');
+                mergeSnap(snap, snap._from || host, statics.has(host) ? 'added' : 'scan');
             }
             if (scanChecked % 16 === 0 || snap) pushToRenderer();
         }
     };
     await Promise.all(Array.from({ length: Math.min(SCAN_CONCURRENCY, all.length) }, worker));
     scanning = false; pushToRenderer();
+    if (scanAgain) { scanAgain = false; await scanRange_sweep(); }
+}
+
+// The ranges changed: the sweep under way is of the old ones, so it starts over.
+function scanNow() {
+    if (scanning) scanAgain = autoScan; else scanRange_sweep();
 }
 
 function pushToRenderer() {
@@ -309,16 +407,18 @@ function pushToRenderer() {
         const age = now - rec.lastSeen;
         // _key, not id: two cloned machines can share an id, so the renderer
         // must address cards by the disambiguated map key.
-        list.push({ ...rec.snap, _key: key, _lastSeen: rec.lastSeen, _ageMs: age, _stale: age > STALE_MS, _source: rec.source });
+        list.push({ ...rec.snap, _key: key, _host: rec.host, _lastSeen: rec.lastSeen, _ageMs: age, _stale: age > STALE_MS, _source: rec.source });
     }
     // Flag machines that broadcast an id another machine is also using, so the
     // card can warn instead of quietly showing one of two identical names.
     const byId = new Map();
-    for (const p of list) if (p.id) byId.set(p.id, (byId.get(p.id) || 0) + 1);
-    for (const p of list) p._idClash = !!(p.id && byId.get(p.id) > 1);
+    // Among the machines heard now: one that has just changed address is not two.
+    for (const p of list) if (p.id && !p._stale) byId.set(p.id, (byId.get(p.id) || 0) + 1);
+    for (const p of list) p._idClash = !!(p.id && !p._stale && byId.get(p.id) > 1);
     win.webContents.send('peers', {
         peers: list,
         staticPeers: staticPeers.slice(),
+        staticLive: staticPeers.filter(e => now - (answered.get(e) ?? -Infinity) <= STALE_MS),
         selfIps: localIPv4s().map(i => i.address),   // to mark "this machine"
         socketError, group: GROUP, port: PORT,
         scan: {
@@ -344,20 +444,29 @@ function startSocket() {
     socket.on('message', (msg, rinfo) => {
         let snap;
         try { snap = JSON.parse(msg.toString()); } catch { return; }
-        if (!snap || snap.v == null) return;
         mergeSnap(snap, rinfo.address, 'beacon');
         pushToRenderer();
     });
     socket.bind(PORT, () => {
-        let joined = 0;
-        try { socket.addMembership(GROUP); joined++; } catch { /* default join may fail */ }
-        for (const i of localIPv4s()) {
-            try { socket.addMembership(GROUP, i.address); joined++; } catch { /* already joined */ }
-        }
+        try { socket.addMembership(GROUP); } catch { /* default join may fail */ }
+        joined.clear();
+        joinGroup();
         socketError = null;
-        console.log(`[FleetMonitor] listening on ${GROUP}:${PORT} (multicast joins: ${joined}; broadcast: on)`);
+        console.log(`[FleetMonitor] listening on ${GROUP}:${PORT} (multicast joins: ${joined.size}; broadcast: on)`);
         pushToRenderer();
     });
+}
+
+// Join on every local address, also those that came after the start: a laptop that
+// changes Wi-Fi or wakes up heard nothing on its new network until a restart.
+function joinGroup() {
+    const now = new Set(localIPv4s().map(i => i.address));
+    for (const a of joined) if (!now.has(a)) joined.delete(a);
+    for (const a of now) {
+        if (joined.has(a)) continue;
+        try { socket.addMembership(GROUP, a); } catch { /* already joined */ }
+        joined.add(a);
+    }
 }
 
 // Prune dead auto-discovered hosts + drop stale peers (added machines stay).
@@ -371,6 +480,7 @@ setInterval(() => {
         const ttl = rec.source === 'added' ? ADDED_DROP_MS : DROP_MS;
         if (now - rec.lastSeen > ttl) peers.delete(id);
     }
+    if (socket && !socketError) joinGroup();
     pushToRenderer();
 }, 5000);
 
@@ -418,12 +528,13 @@ function initAutoUpdater() {
     const canInstall = process.platform !== 'darwin';
     autoUpdater.autoDownload = canInstall;    // download in the background as soon as found
     autoUpdater.autoInstallOnAppQuit = true;  // apply on next quit if the user doesn't restart now
-    autoUpdater.on('checking-for-update', () => sendUpdate('checking'));
-    autoUpdater.on('update-available',     (info) => sendUpdate(canInstall ? 'available' : 'manual', { version: info && info.version }));
+    let found = null;      // the version being downloaded: an error then is not a failed check
+    autoUpdater.on('checking-for-update', () => { found = null; sendUpdate('checking'); });
+    autoUpdater.on('update-available',     (info) => { found = info && info.version; sendUpdate(canInstall ? 'available' : 'manual', { version: found }); });
     autoUpdater.on('update-not-available', (info) => sendUpdate('not-available', { version: info && info.version }));
     autoUpdater.on('download-progress',    (p)    => sendUpdate('downloading',   { percent: Math.round((p && p.percent) || 0) }));
     autoUpdater.on('update-downloaded',    (info) => sendUpdate('downloaded',    { version: info && info.version }));
-    autoUpdater.on('error',                (err)  => sendUpdate('error',         { message: String((err && err.message) || err) }));
+    autoUpdater.on('error',                (err)  => sendUpdate('error',         { version: found, message: String((err && err.message) || err) }));
     return autoUpdater;
 }
 
@@ -448,13 +559,19 @@ ipcMain.handle('copy-text', (_e, text) => {
 });
 ipcMain.handle('get-static-peers', () => staticPeers.slice());
 ipcMain.handle('add-static-peer', (_e, host) => {
-    const h = String(host || '').trim();
-    if (h && !staticPeers.includes(h)) { staticPeers.push(h); saveConfig(); pollKnown(); }
+    const h = normaliseHost(host);
+    if (!h) return { ok: false, error: 'That is not an address. Type it like 10.10.16.174.' };
+    if (!staticPeers.includes(h)) { staticPeers.push(h); saveConfig(); }
+    pollKnown();
     pushToRenderer();
-    return staticPeers.slice();
+    return { ok: true, added: h };
 });
 ipcMain.handle('remove-static-peer', (_e, host) => {
-    staticPeers = staticPeers.filter(h => h !== host); saveConfig(); pushToRenderer();
+    staticPeers = staticPeers.filter(h => h !== host); saveConfig();
+    answered.delete(host);
+    // Its card goes too. A machine that is on this network is found again by itself.
+    for (const [k, rec] of peers) if (rec.entry === host) peers.delete(k);
+    pushToRenderer();
     return staticPeers.slice();
 });
 ipcMain.handle('rescan', () => { scanRange_sweep(); return true; });
@@ -464,38 +581,64 @@ ipcMain.handle('set-auto-scan', (_e, on) => {
     return autoScan;
 });
 ipcMain.handle('set-scan-range', (_e, r) => {
-    if (r && typeof r.base === 'string' && Array.isArray(r.third) && Array.isArray(r.fourth)) {
-        const clamp = (n) => Math.max(0, Math.min(255, Math.round(Number(n) || 0)));
-        scanRange = {
-            base: r.base.trim().replace(/\.+$/, ''),
-            third: [clamp(r.third[0]), clamp(r.third[1])],
-            fourth: [clamp(r.fourth[0]), clamp(r.fourth[1])]
-        };
-        saveConfig();
-        if (autoScan) scanRange_sweep();
-    }
+    const range = rangeObject(r);
+    if (!range) return { ok: false, error: 'That range cannot be searched: two numbers first (10.10), then 0 to 255 in each box.' };
+    scanRange = range;
+    saveConfig();
+    scanNow();
     pushToRenderer();
-    return scanRange;
+    return { ok: true, range };
 });
 
 // A popup or external link opened from inside an embedded machine UI goes to the
-// system browser instead of spawning an uncontrolled in-app window.
+// system browser instead of spawning an uncontrolled in-app window. So does a link
+// that would take the tab itself to another site: a tab shows one machine (its page
+// and its API are two ports of one host, and a download link goes to the second).
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return null; } };
 app.on('web-contents-created', (_e, contents) => {
     if (contents.getType && contents.getType() === 'webview') {
         contents.setWindowOpenHandler(({ url }) => {
             if (/^https?:\/\//i.test(url)) shell.openExternal(url);
             return { action: 'deny' };
         });
+        contents.on('will-navigate', (e, url) => {
+            if (/^https?:/i.test(url) && hostOf(url) === hostOf(contents.getURL())) return;
+            e.preventDefault();
+            if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+        });
     }
 });
 
+// ★ Electron grants a page everything it asks for when nobody answers: camera,
+// microphone, place, and starting another program by its own kind of link. The tabs
+// show pages from the network, and a ComfyQ page needs three things only.
+const TAB_MAY = new Set(['fullscreen', 'pointerLock', 'clipboard-sanitized-write']);
+function limitTabs() {
+    const ses = session.fromPartition('persist:comfyq');
+    ses.setPermissionRequestHandler((_wc, permission, answer) => answer(TAB_MAY.has(permission)));
+    ses.setPermissionCheckHandler((_wc, permission) => TAB_MAY.has(permission));
+}
+
+// One copy at a time: two would each write their own list of machines over the other's.
+const firstCopy = app.requestSingleInstanceLock();
+if (!firstCopy) app.quit();
+app.on('second-instance', () => {
+    if (!win || win.isDestroyed()) return;
+    if (win.isMinimized()) win.restore();
+    win.show(); win.focus();
+});
+
 app.whenReady().then(() => {
+    if (!firstCopy) return;
     loadConfig();
+    limitTabs();
     startSocket();
     pollKnown();
     setInterval(pollKnown, POLL_MS);
     setTimeout(scanRange_sweep, 800);
     setInterval(scanRange_sweep, SCAN_MS);
+    // After a sleep every card is old: ask and search at once, not in a minute.
+    powerMonitor.on('resume', () => { pollKnown(); scanNow(); });
     createWindow();
 
     // Look for a new release on GitHub at startup. Guarded to packaged builds:

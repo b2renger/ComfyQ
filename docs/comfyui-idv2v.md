@@ -10,10 +10,10 @@ expression and motion.
 [PR #15139](https://github.com/comfyanonymous/ComfyUI/pull/15139) as commit **`5c4d2568`,
 2026-09-27, "Support ID-V2V (#15139)"**, so the support is **upstream** from ComfyUI **v0.38.0**
 onward — the first tagged release that contains the commit (v0.37.4 does not). On 2026-10-07 the
-install here was a clean checkout at tag `v0.39.1`; it is now `v0.43.2` (re-checked 2026-11-05),
-and `git status --porcelain` on all four formerly-patched files (`comfy/ldm/wan/model.py`,
-`comfy/model_detection.py`, `comfy/supported_models.py`, `comfy_extras/nodes_wan.py`) is still
-empty. `vace_image_input`, `context_vace` and `ref_pad_image` are all present in the committed
+install here was a clean checkout at tag `v0.39.1`, on 2026-11-05 at `v0.43.2` (it has moved on
+since), and `git status --porcelain` on all four formerly-patched files (`comfy/ldm/wan/model.py`,
+`comfy/model_detection.py`, `comfy/supported_models.py`, `comfy_extras/nodes_wan.py`) was
+empty both times. `vace_image_input`, `context_vace` and `ref_pad_image` are all present in the committed
 tree.
 
 So **ID-V2V now runs on a stock ComfyUI**, and everything below that treats the patch as a
@@ -25,13 +25,8 @@ standing requirement is history. What changed in consequence:
   960×640 in 88 s and 960×960 in 188 s, which matches the estimates below almost exactly.
 - The **`requires-idv2v-patch` tag has been removed from both metas.** Any rig on ComfyUI
   ≥ 0.38.0 can serve them with nothing applied to its install.
-- **The ID-V2V step in `tools/maintenance/repair_all.py` is harmless on a ComfyUI that already
-  contains the merge.** It checks before it edits: when `ref_pad_image` is in `WanImageToVideo`
-  and `vace_image_input` is in the three model files, it reports `[ OK ]` and changes nothing,
-  and every edit it could make is guarded by "only if not already there". Its upstream check
-  then prints *"ID-V2V is in ComfyUI itself now -- PR #15139 merged upstream. You can delete
-  the ID-V2V fix from this script."* (Since 2026-11-05 it finds ComfyUI through ComfyQ's
-  config; `REPAIR.bat --check` on this rig reports the ID-V2V item [ OK ] and prints that note.)
+- **The ID-V2V step is gone from `tools/maintenance/repair_all.py`** (removed 2026-11-06). On a
+  ComfyUI older than v0.38.0, update ComfyUI.
 
 ★ **How this was found, and why it had gone unnoticed:** nobody re-read this doc after the
 September ComfyUI upgrade. The library sweep ran both bundles, both passed, and asking *why*
@@ -88,14 +83,5 @@ gh api repos/comfyanonymous/ComfyUI/pulls/15139 --jq '{state,merged}'
 
 [comfyui-patches/comfyui-idv2v-pr15139.patch](comfyui-patches/comfyui-idv2v-pr15139.patch) is
 kept as a record of what was carried locally between 2026-09-14 and the upstream merge. **It
-must not be applied to ComfyUI >= 0.38.0, which already contains it.** It is **reference only** —
-`tools/maintenance/repair_all.py` re-applies the fix as anchored text edits (verified byte-identical
-to `git apply` of this patch) rather than by applying the file, so that a moved anchor fails
-loudly instead of half-patching.
-
-Re-cut it from the PR if ComfyUI ever drifts too far for the anchors:
-
-```bash
-gh api repos/comfyanonymous/ComfyUI/pulls/15139 -H "Accept: application/vnd.github.v3.diff" \
-  > docs/comfyui-patches/comfyui-idv2v-pr15139.patch
-```
+must not be applied to ComfyUI >= 0.38.0, which already contains it.** Nothing reads it: until
+2026-11-06 `tools/maintenance/repair_all.py` made the same change as anchored text edits.

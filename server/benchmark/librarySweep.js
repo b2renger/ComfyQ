@@ -7,6 +7,7 @@ const { flagsFromArgv } = require('../workers/perfFlags');
 const { classify } = require('../media/mediaTypes');
 const { parseMediaSpec, kindForParam, assetFile, MEDIA_TYPES } = require('./suitePlan');
 const { isSeedParam } = require('./benchmarkService');
+const { followRows } = require('./reportPaths');
 
 // Run every workflow in the library once, and write down what happened.
 //
@@ -36,12 +37,18 @@ const { isSeedParam } = require('./benchmarkService');
 // black output this sweep exists to detect, and would blame the bundle for it.
 // It therefore requires admin mode, and refuses while the rig is serving.
 //
-// Measured cost on this rig: about 2 hours for 61 bundles; 2½–3 hours for 80.
+// Measured cost on this rig (RTX 5090, 2026-12-11): 103 cards in 3 h 15 min, and the
+// 140 runs of the test suite in 5 h 2 min.
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const STATS_SCRIPT = path.resolve(__dirname, '..', '..', 'tools', 'maintenance', 'output_stats.py');
 const { deriveInput, derivedExt, comfyPython } = require('./deriveInput');
 const STATS_TIMEOUT_MS = 120000;
+// Held by the sweep that runs on this machine, whichever process runs it: the panel's
+// server, or run-suite.cjs in a terminal. Neither saw the other (review of 2026-12-30).
+const LOCK_FILE = path.join(DATA_DIR, '.sweep-running');
+const LOCK_TOUCH_MS = 30000;
+const LOCK_STALE_MS = 2 * 60000;    // a process that died stops touching it
 // The longest value an ingredient row records whole (see _ingredients).
 const MAX_RECORDED_CHARS = 64 * 1024;
 
@@ -58,8 +65,9 @@ class LibrarySweep {
      *   test can point it at a temp directory — it writes a `…-latest.json` that the
      *   report route serves, and a test that wrote into server/data would publish a
      *   fixture as if it were a real sweep of this machine. It did, once.
+     * @param {string} [opts.lockFile]  LOCK_FILE, from the two programs that run sweeps
      */
-    constructor({ registry, calibrator, config, mode, dataDir }) {
+    constructor({ registry, calibrator, config, mode, dataDir, lockFile = null }) {
         this.registry = registry;
         this._calibrator = calibrator;
         this._config = config;
@@ -67,6 +75,38 @@ class LibrarySweep {
         this._dataDir = dataDir || DATA_DIR;
         this._run = null;
         this._cancelled = false;
+        this._hold = null;          // the calibrator, for the length of a sweep
+        this._lockFile = lockFile;
+        this._lockId = `${process.pid} ${Math.random().toString(36).slice(2)}`;
+        this._lockTimer = null;
+    }
+
+    /** Another process of this machine is running a sweep now. */
+    elsewhere() {
+        if (!this._lockFile) return false;
+        try {
+            return Date.now() - fs.statSync(this._lockFile).mtimeMs < LOCK_STALE_MS
+                && fs.readFileSync(this._lockFile, 'utf8') !== this._lockId;
+        } catch { return false; }
+    }
+
+    _lock() {
+        if (!this._lockFile) return;
+        fs.mkdirSync(path.dirname(this._lockFile), { recursive: true });
+        fs.writeFileSync(this._lockFile, this._lockId);
+        this._lockTimer = setInterval(() => {
+            try { fs.utimesSync(this._lockFile, new Date(), new Date()); } catch { /* removed by hand */ }
+        }, LOCK_TOUCH_MS);
+        this._lockTimer.unref?.();
+    }
+
+    /** The sweep is over, or never began: give back the calibrator and the lock. */
+    _letGo() {
+        this._hold?.release();
+        this._hold = null;
+        clearInterval(this._lockTimer);
+        if (!this._lockFile || this.elsewhere()) return;
+        try { fs.unlinkSync(this._lockFile); } catch { /* none was taken */ }
     }
 
     status() {
@@ -226,11 +266,16 @@ class LibrarySweep {
         return { dropped };
     }
 
-    /** The report of the last sweep, read off disk — survives a restart. */
+    /**
+     * The report of the last sweep, read off disk — survives a restart, and a
+     * change of drive letter: its paths are where the files are now.
+     */
     lastReport() {
         try {
             const p = path.join(this._dataDir, 'library-sweep-latest.json');
-            return JSON.parse(fs.readFileSync(p, 'utf8'));
+            const report = JSON.parse(fs.readFileSync(p, 'utf8'));
+            if (Array.isArray(report?.results)) report.results = followRows(report.results, this._config()?.comfy_ui);
+            return report;
         } catch { return null; }
     }
 
@@ -251,13 +296,16 @@ class LibrarySweep {
         if (this._busy()) {
             return { ok: false, error: this._busyReason() };
         }
+        if (this.elsewhere()) {
+            return { ok: false, error: 'Another program on this machine is running a sweep (run-suite.cjs in a terminal, or a second ComfyQ). Wait for it, or stop it there.' };
+        }
         // ★ Admin mode only, and this is not timidity. The sweep holds the GPU for
-        // about 2½–3 hours and restarts ComfyUI whenever the next bundle needs a
+        // hours and restarts ComfyUI whenever the next bundle needs a
         // different perf flag — both of which would break a class mid-booking.
         if (this._mode() !== 'admin') {
             return {
                 ok: false,
-                error: 'This machine is serving students. A sweep takes about 2½–3 hours of the GPU '
+                error: 'This machine is serving students. A sweep takes several hours of the GPU '
                     + 'and restarts ComfyUI between workflows that need different performance flags, '
                     + 'so run it from admin mode — Stop serving first.',
             };
@@ -297,6 +345,14 @@ class LibrarySweep {
                 .map(entry => ({ entry, run: null }));
         }
         if (!wanted.length) return { ok: false, error: 'no workflows to run' };
+        // ★ Hold the calibrator from here to the last bundle. Between two bundles
+        // nothing is running, so a gauge click there was accepted, and the next
+        // bundle was then refused as busy and recorded as FAILED, in the report that
+        // decides whether a drive is worth imaging. Taken before anything is written:
+        // a sweep started DURING a gauge run failed every card the same way, over
+        // the rows of the last good one (review of 2026-12-30).
+        try { this._hold = typeof cal.reserve === 'function' ? cal.reserve('the library sweep') : null; }
+        catch (e) { return { ok: false, error: e.message }; }
 
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
         fs.mkdirSync(this._dataDir, { recursive: true });
@@ -309,7 +365,7 @@ class LibrarySweep {
             suite: opts.suite ? { name: opts.suite.name, file: opts.suite.file, description: opts.suite.description } : null,
             results: [],
             current: null,
-            // Written per bundle, not once at the end: a 2½–3 hour run that is
+            // Written per bundle, not once at the end: a run of several hours that is
             // interrupted must still leave behind what it learned. Same lesson as
             // the prune log.
             reportPath: path.join(this._dataDir, `library-sweep-${stamp}.jsonl`),
@@ -323,16 +379,23 @@ class LibrarySweep {
         };
         // Captured once, up front: a report is read later, often on another
         // machine, and "it failed" means nothing without knowing what it ran on.
-        this._run.machine = await this._machine();
-        fs.writeFileSync(this._run.reportPath,
-            JSON.stringify({
-                type: 'start', at: this._run.startedAt,
-                // `ids` as well as the count: a rescue of an interrupted run
-                // (publish_partial_sweep.cjs) can then tell a bundle this run planned
-                // but never reached from one it never meant to run.
-                bundles: this._run.ids.length, ids: this._run.ids, machine: this._run.machine,
-                suite: this._run.suite,
-            }) + '\n');
+        try {
+            this._lock();
+            this._run.machine = await this._machine();
+            fs.writeFileSync(this._run.reportPath,
+                JSON.stringify({
+                    type: 'start', at: this._run.startedAt,
+                    // `ids` as well as the count: a rescue of an interrupted run
+                    // (publish_partial_sweep.cjs) can then tell a bundle this run planned
+                    // but never reached from one it never meant to run.
+                    bundles: this._run.ids.length, ids: this._run.ids, machine: this._run.machine,
+                    suite: this._run.suite,
+                }) + '\n');
+        } catch (e) {
+            this._run = null;
+            this._letGo();
+            return { ok: false, error: `the sweep could not start: ${e.message}` };
+        }
 
         this._execute(wanted, cal).catch(e => {
             if (this._run) { this._run.state = 'failed'; this._run.error = e.message; }
@@ -386,17 +449,8 @@ class LibrarySweep {
     }
 
     async _execute(entries, cal) {
-        // ★ Hold the calibrator from the first bundle to the last. Between two
-        // bundles nothing is running, so a gauge click on a card there was
-        // accepted — and this sweep's next bundle was then refused as busy and
-        // recorded as FAILED, in the report that decides whether a drive is worth
-        // imaging.
-        const hold = typeof cal.reserve === 'function' ? cal.reserve('the library sweep') : null;
-        try {
-            return await this._executeHeld(entries, cal, hold);
-        } finally {
-            hold?.release();
-        }
+        try { return await this._executeHeld(entries, cal, this._hold); }
+        finally { this._letGo(); }
     }
 
     async _executeHeld(entries, cal, hold) {
@@ -489,12 +543,13 @@ class LibrarySweep {
                 rec.warmSec = runtime?.estimatedDurationSec ?? null;
                 rec.coldSec = runtime?.coldDurationSec ?? null;
                 rec.modelLoadSec = runtime?.modelLoadSec ?? null;
-                rec.vramPeakGb = runtime?.vramPeakGb ?? null;
+                // This run's own peak: runtime.vramPeakGb is the highest the card ever had.
+                rec.vramPeakGb = runtime?.vramLastPeakGb ?? runtime?.vramPeakGb ?? null;
                 rec.steps = runtime?.steps ?? null;
                 rec.gpu = runtime?.gpu ?? null;
                 if (prevRuntime) {
                     this.registry.writeRuntime(entry.id, prevRuntime);
-                    rec.runtimeKept = 'manual timings restored';
+                    rec.runtimeKept = prevRuntime.source === 'manual' ? 'manual timings restored' : "the card's timings kept: this run is not its default job";
                 } else if (dropRuntime && typeof this.registry.removeRuntime === 'function') {
                     this.registry.removeRuntime(entry.id);
                     rec.runtimeKept = "the card had no calibration before this run, so this run's timing was not kept";
@@ -586,6 +641,8 @@ class LibrarySweep {
             rec.wallSec = Math.round((Date.now() - startedMs) / 1000);
             this._run.results.push(rec);
             this._run.current = null;
+            // The first bundle may be what started ComfyUI: before it there was none to describe.
+            if (!this._run.machine?.comfyui) this._run.machine = await this._machine();
             try { fs.appendFileSync(this._run.reportPath, JSON.stringify({ type: 'bundle', ...rec }) + '\n'); } catch { /* keep going */ }
             console.log(`[Sweep] ${rec.ok ? 'ok ' : 'FAIL'} ${entry.id} — ${rec.wallSec}s`
                 + `${rec.outputs.length ? `, ${rec.outputs.length} output(s)` : ', NO OUTPUT'}`
@@ -609,8 +666,15 @@ class LibrarySweep {
         // The per-run .jsonl stays exactly this run; the published report is the
         // merge, so re-running one bundle corrects one line instead of erasing 60.
         const merged = this._merged();
-        const published = merged === this._run.results ? final : {
+        // ★ What was planned and never reached, by this run or by the ones before it.
+        // Re-running one card after a stopped sweep published the whole as "done".
+        const ran = new Set(merged.map(r => r.id));
+        const unreached = [...new Set([...(this.lastReport()?.unreached || []), ...this._run.ids])].filter(id => !ran.has(id));
+        const state = this._run.state === 'done' && unreached.length ? 'stopped' : this._run.state;
+        const published = merged === this._run.results ? { ...final, state, unreached } : {
             ...final,
+            state,
+            unreached,
             summary: LibrarySweep.summarize(merged, this._run.recorderAvailable),
             results: merged,
             mergedFrom: this._run.ids.length,
@@ -742,7 +806,8 @@ class LibrarySweep {
             let file = src;
             if (media.derive.length) {
                 try {
-                    file = await this._derive(src, media.derive, `${entry.id}__${key}`);
+                    // By run, not by card: a card's variant wrote its input over the card's own.
+                    file = await this._derive(src, media.derive, `${String(run.id || entry.id).replace('@', '--')}__${key}`);
                 } catch (e) {
                     missing.push(`"${key}": could not derive it from ${from}'s output — ${e.message}`);
                     continue;
@@ -935,7 +1000,8 @@ class LibrarySweep {
         const stats = await this._runStats(found);
         const byPath = new Map(stats.map(s => [s.path, s]));
         return found.map(p => {
-            const s = byPath.get(p) || {};
+            // Not measured (no Python, a time-out) is not the same as measured and good.
+            const s = byPath.get(p) || { flags: ['unmeasured'] };
             return {
                 ...s,
                 // `file` is output-root-relative, which is exactly what ComfyQ's own
@@ -1039,4 +1105,4 @@ class LibrarySweep {
     }
 }
 
-module.exports = { LibrarySweep, DATA_DIR };
+module.exports = { LibrarySweep, DATA_DIR, LOCK_FILE };

@@ -10,10 +10,10 @@ A fork is temporary. **We track ComfyUI's development (stable releases AND maste
 
 ## What is watched, and how
 
-`fork_watch.cjs` reads only (apart from `git fetch`):
+`fork_watch.cjs` reads only, apart from `git fetch`, which takes each address from `fork-watch.json` (the clone needs no `upstream` remote):
 - **ComfyUI**: the installed release (HEAD) and master (`origin/master`), searched for each signal (a class, a requirement, a scheduler...). A signal in the release is **SIGNAL** (test the official way now); on master only it is **COMING** (it will be in a release soon: prepare the test).
 - **Each upstream pack**: its default branch, searched for signs that it fixed the problem itself, and the list of its commits not merged into our fork.
-- ★ Every search runs a **control** first (a class every ComfyUI release has, a function each upstream has). A failed control, fetch or search is **UNKNOWN**, never "quiet". Each signal's pattern is tested against an example line in `fork_watch.test.cjs` (in `test:storyboard`), so a pattern that can never match fails the tests.
+- ★ Every search runs a **control** first (a class every ComfyUI release has, a function each upstream has). A failed control, fetch or search, or a watched file or folder that no longer exists, is **UNKNOWN**, never "quiet". Each signal's pattern is tested against an example line in `fork_watch.test.cjs` (in `test:storyboard`), so a pattern that can never match fails the tests.
 - Exit 0: every fork still needed. 2: a signal fired. 1: some check could not run.
 
 **On a signal:** test the official way on the card(s) the pack serves (same inputs, look at the outputs), in the daytime. If it works and is in a stable release, switch the cards, retire the fork's change, update this file and `fork-watch.json`. A signal on master is written in the nightly report and waits for the release.

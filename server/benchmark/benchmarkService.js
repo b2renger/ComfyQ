@@ -2,12 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
+const { graphHash } = require('../workflows/vramEstimate');
 const { effectiveComfyConfig, runningPerfFlags, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
 
 // BenchmarkService — runs each workflow's `warmupParams` once and writes a
 // sidecar `<id>.runtime.json` with measured wall-time + samples-per-sec.
-// Triggered explicitly (admin "Calibrate" button) or implicitly before first
-// real job for a workflow that has no runtime.json yet.
+// Triggered by the admin's "Calibrate" button and by the library sweep.
 //
 // v2 design: a benchmark is just a normal job submitted via the worker, so
 // progress events feed back through the same path. We capture the prompt_id
@@ -361,10 +361,11 @@ class BenchmarkService {
         console.warn('[Benchmark] card never settled — the VRAM baseline may include another process');
     }
 
-    _watchVram({ worker = this.worker, intervalMs = 2000, settleMs = 4000 } = {}) {
+    _watchVram({ worker = this.worker, intervalMs = 2000, settleMs = 4000, shared = () => false } = {}) {
         const GB = 1024 ** 3;
-        let peak = 0, cardPeak = 0, seen = false, baseCard = null;
+        let peak = 0, cardPeak = 0, seen = false, baseCard = null, disturbed = false;
         const read = async () => {
+            if (shared()) disturbed = true;
             try {
                 const stats = await worker.rest.ping();
                 const dev = (stats?.devices || []).find(d => d?.type === 'cuda') || stats?.devices?.[0];
@@ -408,7 +409,9 @@ class BenchmarkService {
                 // whether a second workflow fits, is the dangerous direction to
                 // be wrong in. So take the larger of "what torch held" and "how
                 // much the whole card grew during the run".
-                const grew = baseCard !== null ? Math.max(0, cardPeak - baseCard) : 0;
+                // Another lane worked meanwhile: the card's growth is not this run's, and
+                // the figure kept is the highest ever, so it would stay wrong.
+                const grew = baseCard !== null && !disturbed ? Math.max(0, cardPeak - baseCard) : 0;
                 return {
                     peakGb: seen ? round(Math.max(peak, grew)) : null,
                     torchPeakGb: seen ? round(peak) : null,
@@ -419,10 +422,35 @@ class BenchmarkService {
         };
     }
 
+    // The end of a run is told by ComfyUI's WebSocket alone. One message lost to a
+    // reconnection, or the queue cleared from ComfyUI's own page, and a calibration
+    // waited out its two hours. So ask ComfyUI now and then, as the executor does.
+    _watchPrompt(worker, runId, lost, { everyMs = 30000, silentMs = 10 * 60000 } = {}) {
+        let asking = false, gone = 0, silentSince = null;
+        const timer = setInterval(async () => {
+            const id = worker.currentPromptId;
+            if (asking || !id || worker.currentJobId !== runId || typeof worker.rest?.getQueue !== 'function') return;
+            asking = true;
+            try {
+                const q = await worker.rest.getQueue();
+                silentSince = null;
+                const here = [...(q?.queue_running || []), ...(q?.queue_pending || [])].some(e => Array.isArray(e) && e[1] === id);
+                gone = here ? 0 : gone + 1;             // twice: its end may be on the way
+                if (gone >= 2) lost(new Error('ComfyUI no longer has this run, and never said how it ended: calibrate again'));
+            } catch {                                   // busy or restarting, but not for ever
+                silentSince = silentSince || Date.now();
+                if (Date.now() - silentSince >= silentMs) lost(new Error('ComfyUI stopped answering during the run'));
+            } finally { asking = false; }
+        }, everyMs);
+        timer.unref?.();
+        return () => clearInterval(timer);
+    }
+
     async _runOnce(entry, apiWorkflow, paramValues, runId, worker = this.worker) {
         let stepsDone = 0, stepsTotal = 0, firstStepAt = null, lastStepAt = null;
         let resolveDone, rejectDone;
         const donePromise = new Promise((res, rej) => { resolveDone = res; rejectDone = rej; });
+        donePromise.catch(() => {});    // it may fail while submit() is still being awaited
         const onProgress = ({ stepsDone: d, stepsTotal: t }) => {
             if (firstStepAt == null) firstStepAt = Date.now();
             lastStepAt = Date.now();
@@ -447,6 +475,8 @@ class BenchmarkService {
         worker.on('failed', onFailed);
 
         const startedAt = Date.now();
+        const unwatch = this._watchPrompt(worker, runId, rejectDone, this.promptWatch);
+        let late = null;
         try {
             await worker.submit(runId, apiWorkflow, {
                 workflowId: entry.id,
@@ -458,7 +488,7 @@ class BenchmarkService {
             });
             await Promise.race([
                 donePromise,
-                new Promise((_, rej) => setTimeout(() => rej(new Error('benchmark timed out')), CALIBRATION_TIMEOUT_MS))
+                new Promise((_, rej) => { late = setTimeout(() => rej(Object.assign(new Error('benchmark timed out'), { stillRunning: true })), CALIBRATION_TIMEOUT_MS); })
             ]);
             worker.finalize({ success: true });
             const finishedAt = Date.now();
@@ -469,9 +499,18 @@ class BenchmarkService {
             // not idle" means someone else holds it (a student job, another
             // calibration): finalize() would reset THEIR run, its events would be
             // dropped from then on, and it would wait out the two-hour timeout.
-            try { if (worker.getStatus().currentJobId === runId) worker.finalize({ success: false }); } catch { /* ignore */ }
+            // A run that ran out of time is still going: taken out of ComfyUI, or the
+            // next card waits behind it.
+            try {
+                if (worker.getStatus().currentJobId === runId) {
+                    if (e.stillRunning && typeof worker.cancel === 'function') await worker.cancel(runId);
+                    else worker.finalize({ success: false });
+                }
+            } catch { /* ignore */ }
             throw e;
         } finally {
+            unwatch();
+            clearTimeout(late);
             worker.off('progress', onProgress);
             worker.off('execution-finished', onFinished);
             worker.off('failed', onFailed);
@@ -533,6 +572,12 @@ class BenchmarkService {
         const worker = laneWorker || this.worker;
         if (worker.getStatus().state !== 'idle') {
             throw new Error('Worker is busy; calibrate after queue drains');
+        }
+        // Another lane's job loads its models on the same card: its memory would be
+        // written down as this workflow's, and kept.
+        const othersBusy = () => (this.lanes?.list?.() || []).filter(l => l.busy && l.workflowId !== workflowId);
+        if (othersBusy().length) {
+            throw new Error(`${othersBusy().map(l => l.name || l.workflowId).join(', ')} is running a job on the same graphics card: calibrate when it is done`);
         }
         // Refuse to gauge a workflow whose ComfyUI is running with a flag that
         // workflow declares it cannot use. AdminCalibrator masks those flags and
@@ -611,7 +656,7 @@ class BenchmarkService {
             // code, and the 3d_mesh_* tools name no model), and it is what
             // decides whether two workflows can be served side by side on one
             // card.
-            const vram = this._watchVram({ worker });
+            const vram = this._watchVram({ worker, shared: () => othersBusy().length > 0 });
             // stop() in a finally, or a run that throws leaves the 2 s poller
             // running for the life of the server — one more every time a
             // calibration fails.
@@ -688,7 +733,7 @@ class BenchmarkService {
 // again. A runtime.json from before this has no hash and keeps its higher figure,
 // which is the safe direction. vramLastPeakGb is what this run really measured.
 function keepHighestVram(runtime, prev, apiWorkflow) {
-    const vramGraph = crypto.createHash('sha1').update(JSON.stringify(apiWorkflow || {})).digest('hex').slice(0, 12);
+    const vramGraph = graphHash(apiWorkflow);
     const out = { ...runtime, vramLastPeakGb: runtime.vramPeakGb ?? null, vramGraph };
     const comparable = prev?.vramPeakGb && (!prev.vramGraph || prev.vramGraph === vramGraph);
     if (comparable && !(runtime.vramPeakGb >= prev.vramPeakGb)) out.vramPeakGb = prev.vramPeakGb;

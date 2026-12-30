@@ -65,13 +65,14 @@ class TrainingService {
      * @param {string} [o.root]             the training install (default: beside the serving one)
      * @param {number} [o.port]             the training ComfyUI's port (default 8190)
      * @param {Function} [o.fetch]          injected in tests
-     * @param {object} [o.proc]             { pidsOnPort, killPid, launchDetached } — injected in tests
+     * @param {object} [o.proc]             { pidsOnPort, killPid, pidAlive, launchDetached } — injected in tests
      * @param {() => Promise<{usedMb,totalMb}|null>} [o.gpu]
      */
-    constructor({ config, mode, dataDir, workflowsDir, root = null, port = 8190, fetch: fetchImpl = globalThis.fetch,
-        proc = launcher, gpu = null, pollMs = 10000, promptPollMs = 1500 }) {
+    constructor({ config, mode, blocker = () => null, dataDir, workflowsDir, root = null, port = 8190, fetch: fetchImpl = globalThis.fetch,
+        proc = launcher, gpu = null, pollMs = 10000, promptPollMs = 1500, startPollMs = 2000, lostMs = 60000 }) {
         this._config = config;
         this._mode = mode;
+        this._blocker = blocker;     // what else has the card or the install now (maintenance/busy.js)
         this.dataDir = dataDir;
         this.workflowsDir = workflowsDir;
         this._root = root;
@@ -81,8 +82,13 @@ class TrainingService {
         this.gpu = gpu || queryGpu;
         this.pollMs = pollMs;
         this.promptPollMs = promptPollMs;
-        this.task = null;            // { kind, label, done, total, startedAt, error? } — one at a time
-        this.starting = null;        // promise while the training ComfyUI boots
+        this.startPollMs = startPollMs;
+        this.lostMs = lostMs;        // a picture nobody knows any more is given up after this
+        this.task = null;            // { kind, label, done, total, startedAt, stopping?, error? } — one at a time
+        this.lastTask = null;        // the last one that ended: its error is shown until the next begins
+        this._misses = new Map();    // run id -> polls in a row without an answer
+        this.starting = null;        // { pid } while the training ComfyUI boots
+        this.startError = null;      // why the last start came to nothing
         this._timer = null;
         // A run left "running" by a previous ComfyQ keeps running in the training ComfyUI
         // (it outlives us): pick its polling back up. A ComfyQ-driven task (evaluation,
@@ -192,7 +198,7 @@ class TrainingService {
         const m = await this._get(`${this.base}/omni_lora/metrics`);
         if (m.ok) return { running: true, training: true, pids, metrics: m.body };
         const s = await this._get(`${this.base}/system_stats`);
-        return { running: true, training: false, pids, answering: s.ok };
+        return { running: true, training: false, pids, answering: s.ok, silent: m.status === 0 };
     }
 
     async status() {
@@ -207,21 +213,31 @@ class TrainingService {
                 port: this.port,
                 running: probe.running && probe.training,
                 starting: !!this.starting,
+                error: this.startError,
                 // Something else holds the port: never touched.
                 foreign: probe.running && !probe.training && !this.starting,
                 pids: probe.pids,
             },
             gpu,
             task: this.task,
+            lastTask: this.lastTask?.error ? { label: this.lastTask.label, error: this.lastTask.error, endedAt: this.lastTask.endedAt } : null,
             presets: Object.values(PRESETS).map(p => ({ key: p.key, label: p.label, defaults: p.defaults, secPerStep: p.secPerStep, vramGb: p.vramGb, evalSecPerPicture: p.evalSecPerPicture, publishPrefix: p.publishPrefix, cards: p.cards })),
             runs: this._runs().map(r => this._withCheckpoints(r)),
         };
     }
 
-    /** Why serving must not start now, or null. Called before any switch to student mode. */
-    async servingBlocker() {
+    /** What is going on here now, as a sentence, or null. Asked by everything else that wants the card (maintenance/busy.js). */
+    busyNow() {
         if (this._runs().some(r => r.status === 'running')) return 'A LoRA training run is in progress on this machine. Stop it (or let it finish) in the Training tab, then stop the training ComfyUI.';
         if (this.task) return `The Training tab is busy (${this.task.label}). Wait for it, then stop the training ComfyUI.`;
+        if (this.starting) return 'The training ComfyUI is starting. Stop it in the Training tab first.';
+        return null;
+    }
+
+    /** Why serving must not start now, or null. Called before any switch to student mode. */
+    async servingBlocker() {
+        const now = this.busyNow();
+        if (now) return now;
         const probe = await this._probe();
         if (probe.running && probe.training) return 'The training ComfyUI is running (port ' + this.port + '): it can hold up to 21 GB of the card. Stop it in the Training tab before serving.';
         return null;
@@ -233,31 +249,66 @@ class TrainingService {
         if (this._mode() !== 'admin') throw httpError(409, `${what} only in admin mode: this machine is serving students. Training never runs on a serving machine.`);
     }
 
+    // Pictures, a run, an evaluation: hours of the card. The sweep refuses beside a
+    // training run; the other way round nothing did (review of 2026-12-30).
+    _requireCard(what) {
+        this._requireAdmin(what);
+        const busy = this._blocker();
+        if (busy) throw httpError(409, busy);
+    }
+
     async start() {
-        this._requireAdmin('The training ComfyUI starts');
+        this._requireCard('The training ComfyUI starts');
         const inst = this.install();
         if (inst.problems.length) throw httpError(409, inst.problems.join(' '));
-        const probe = await this._probe();
-        if (probe.running && probe.training) return { ok: true, already: true };
-        if (probe.running) throw httpError(409, `Something else is listening on port ${this.port} and it is not a training ComfyUI (no OmniLoRA). It is left alone.`);
         if (this.starting) return { ok: true, starting: true };
-        const p = inst.paths;
+        // Said before the first wait: two clicks launched two ComfyUIs, and serving could
+        // start beside one that was still booting.
+        const mine = this.starting = { pid: null };
+        this.startError = null;
+        try {
+            const probe = await this._probe();
+            if (probe.running && probe.training) { this.starting = null; return { ok: true, already: true }; }
+            if (probe.running) throw httpError(409, `Something else is listening on port ${this.port} and it is not a training ComfyUI (no OmniLoRA). It is left alone.`);
+            await this._launch(inst.paths, mine);
+        } catch (e) {
+            if (this.starting === mine) this.starting = null;
+            throw e;
+        }
+        return { ok: true, pid: mine.pid, starting: this.starting === mine };
+    }
+
+    async _launch(p, mine) {
         const args = ['-s', path.join('ComfyUI', 'main.py'), '--windows-standalone-build', '--listen', '127.0.0.1', '--port', String(this.port), '--disable-auto-launch'];
-        const { pid } = await this.proc.launchDetached({ exe: p.python, args, cwd: p.root, env: process.env, logBase: path.join(p.logsDir, `comfyui-${this.port}`) });
-        this.starting = (async () => {
+        const logBase = path.join(p.logsDir, `comfyui-${this.port}`);
+        const { pid } = await this.proc.launchDetached({ exe: p.python, args, cwd: p.root, env: process.env, logBase });
+        mine.pid = pid;
+        // Stopped while it was being launched: there was no process to end yet.
+        if (this.starting !== mine) { await this.proc.killPid(pid); return; }
+        // Until it answers, at most 3 minutes. stop() clears this.starting, which ends the wait:
+        // it went on after a stop, and Start then answered "starting" and started nothing.
+        (async () => {
             const until = Date.now() + 180000;
-            while (Date.now() < until) {
-                await sleep(2000);
-                const m = await this._get(`${this.base}/omni_lora/metrics`);
-                if (m.ok) return true;
+            let error = `The training ComfyUI has not answered for 3 minutes. Its log: ${logBase}.err.log`;
+            while (Date.now() < until && this.starting === mine) {
+                await sleep(this.startPollMs);
+                if ((await this._get(`${this.base}/omni_lora/metrics`)).ok) { error = null; break; }
+                if (!this.proc.pidAlive(pid)) { error = `The training ComfyUI stopped while it was starting. Its log: ${logBase}.err.log`; break; }
             }
-            return false;
-        })().finally(() => { this.starting = null; });
-        return { ok: true, pid, starting: true };
+            if (this.starting === mine) { this.starting = null; this.startError = error; }
+        })();
     }
 
     async stop() {
         if (this.task || this._runs().some(r => r.status === 'running')) throw httpError(409, 'A run or a task is in progress: stop it first.');
+        this.startError = null;
+        // Still booting: it may not hold its port yet, but it is ours by its process.
+        if (this.starting) {
+            const { pid } = this.starting;
+            this.starting = null;
+            if (pid) await this.proc.killPid(pid);
+            return { ok: true, stopped: pid ? [pid] : [] };
+        }
         const probe = await this._probe();
         if (!probe.running) return { ok: true, already: true };
         if (!probe.training) throw httpError(409, `Port ${this.port} is held by something that is not the training ComfyUI: left alone.`);
@@ -294,13 +345,24 @@ class TrainingService {
 
     // ---- one picture through a card, on the training ComfyUI ----------------------------------
 
-    async _render(graph) {
-        const sent = await this._post(`${this.base}/prompt`, { prompt: graph, client_id: 'comfyq-training' });
+    // ★ It must end. A training ComfyUI that died here left the task waiting for ever, and the
+    // machine "busy" (no serving, no batch, no sweep) until ComfyQ was restarted. An error
+    // marked `fatal` ends the whole task; any other is about this picture only.
+    async _render(graph, task = {}) {
+        const fatal = (message) => Object.assign(new Error(message), { fatal: true });
+        const sent = await this._post(`${this.base}/prompt`, { prompt: graph, client_id: 'comfyq-training' })
+            .catch(e => { throw fatal(`The training ComfyUI did not take the picture: ${e.message}`); });
         if (!sent.ok || !sent.body?.prompt_id) throw new Error(`the training ComfyUI refused the picture: ${JSON.stringify(sent.body?.node_errors || sent.body?.error || sent.status).slice(0, 600)}`);
         const id = sent.body.prompt_id;
+        let unknownSince = null;
         for (;;) {
             await sleep(this.promptPollMs);
-            const h = (await this._get(`${this.base}/history/${id}`)).body?.[id];
+            if (task.stopping) {
+                await this._drop(id);
+                throw fatal('Stopped by the admin.');
+            }
+            const answer = await this._get(`${this.base}/history/${id}`);
+            const h = answer.body?.[id];
             if (h?.status?.status_str === 'error') {
                 const err = (h.status.messages || []).find(m => m[0] === 'execution_error');
                 throw new Error(err ? `${err[1].node_type}: ${String(err[1].exception_message).trim()}` : 'the picture failed');
@@ -312,12 +374,33 @@ class TrainingService {
                 if (!im) throw new Error(`completed with no picture (prompt ${id}): the training ComfyUI's log says why (often a missing LoRA file)`);
                 return path.join(this.paths().outputDir, im.subfolder || '', im.filename);
             }
+            if (answer.ok) {
+                // Not finished: then it waits or runs. Neither, for a minute: ComfyUI was restarted.
+                const q = await this._get(`${this.base}/queue`);
+                const known = !q.ok || [...(q.body?.queue_running || []), ...(q.body?.queue_pending || [])].some(x => x?.[1] === id);
+                unknownSince = known ? null : unknownSince ?? Date.now();
+                if (unknownSince && Date.now() - unknownSince > this.lostMs) throw fatal('The training ComfyUI no longer knows this picture: it was restarted meanwhile.');
+            } else if (!(await this.proc.pidsOnPort(this.port)).length) throw fatal('The training ComfyUI stopped.');
         }
+    }
+
+    /** Out of the queue if it has not started, interrupted if it has. */
+    async _drop(promptId) {
+        try { await this._post(`${this.base}/queue`, { delete: [promptId] }); } catch { /* not queued */ }
+        try { await this._post(`${this.base}/interrupt`, { prompt_id: promptId }); } catch { /* gone */ }
+    }
+
+    /** Regularisation pictures or an evaluation sheet: what is made so far is kept. */
+    stopTask() {
+        if (!this.task) throw httpError(409, 'Nothing to stop.');
+        this.task.stopping = true;
+        return { ok: true };
     }
 
     _beginTask(kind, label, total) {
         if (this.task) throw httpError(409, `The Training tab is busy: ${this.task.label}.`);
-        if (this._runs().some(r => r.status === 'running')) throw httpError(409, 'A training run is in progress: it holds the card until it ends.');
+        if (this._runs().some(r => r.status === 'running')) throw httpError(409, 'A training run is already in progress: it holds the card until it ends.');
+        this.lastTask = null;
         this.task = { kind, label, done: 0, total, startedAt: Date.now() };
         return this.task;
     }
@@ -377,11 +460,16 @@ class TrainingService {
         return { name, trigger: info.trigger || '', subjectClass: info.subjectClass || '', items, checks: checkCaptions(items, info.trigger || '') };
     }
 
-    _uniqueName(dir, stem, ext) {
-        const clean = String(stem).toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'picture';
-        let n = `${clean}${ext}`;
-        for (let i = 2; fs.existsSync(path.join(dir, n)); i++) n = `${clean}_${i}${ext}`;
-        return n;
+    // The role is the file name: `reg_…` is a regularisation picture, anything else a subject
+    // one, so a subject picture called "Reg-01.png" must not become `reg_01`. And a caption is
+    // the picture's name with .txt: photo.jpg beside photo.png would share one.
+    _uniqueName(dir, stem, ext, role) {
+        const clean = String(stem).toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(reg(_+|$))+/, '').slice(0, 40) || 'picture';
+        const base = (role === 'regularisation' ? 'reg_' : '') + clean;
+        const taken = new Set(fs.readdirSync(dir).map(f => f.replace(/\.[^.]+$/, '').toLowerCase()));
+        let n = base;
+        for (let i = 2; taken.has(n); i++) n = `${base}_${i}`;
+        return n + ext;
     }
 
     /** Copy pictures from the serving install's output folder (paths relative to it). */
@@ -394,9 +482,7 @@ class TrainingService {
         for (const rel of files || []) {
             const src = path.resolve(out, String(rel));
             if (!src.startsWith(out + path.sep) || !IMAGE_RE.test(src) || !fs.existsSync(src)) throw httpError(400, `"${rel}" is not a picture in the output folder.`);
-            // The role is the file name: `reg_…` is a regularisation picture, anything else a subject one.
-            const stem = (role === 'regularisation' ? 'reg_' : '') + path.basename(src).replace(IMAGE_RE, '').replace(/^reg_/, '');
-            const dest = this._uniqueName(dir, stem, path.extname(src).toLowerCase());
+            const dest = this._uniqueName(dir, path.basename(src).replace(IMAGE_RE, ''), path.extname(src).toLowerCase(), role);
             fs.copyFileSync(src, path.join(dir, dest));
             fs.writeFileSync(path.join(dir, dest.replace(IMAGE_RE, '.txt')), caption);
             added.push(dest);
@@ -410,8 +496,7 @@ class TrainingService {
         if (!fs.existsSync(dir)) throw httpError(404, `No dataset named ${name}.`);
         const ext = path.extname(String(originalName || '')).toLowerCase();
         if (!IMAGE_RE.test(ext)) throw httpError(400, 'Only PNG, JPEG or WebP pictures.');
-        const stem = (role === 'regularisation' ? 'reg_' : '') + path.basename(String(originalName), path.extname(String(originalName))).replace(/^reg_/, '');
-        const dest = this._uniqueName(dir, stem, ext === '.jpeg' ? '.jpg' : ext);
+        const dest = this._uniqueName(dir, path.basename(String(originalName), path.extname(String(originalName))), ext === '.jpeg' ? '.jpg' : ext, role);
         fs.writeFileSync(path.join(dir, dest), buffer);
         fs.writeFileSync(path.join(dir, dest.replace(IMAGE_RE, '.txt')), caption);
         return { added: [dest] };
@@ -473,7 +558,7 @@ class TrainingService {
 
     /** Regularisation pictures: the base model itself with no LoRA, one per prompt. */
     async makeRegularisation(name, { preset: presetKey, prompts }) {
-        this._requireAdmin('Pictures are made');
+        this._requireCard('Pictures are made');
         const preset = PRESETS[presetKey];
         if (!preset) throw httpError(400, 'Unknown base model.');
         const dir = this._datasetDir(name);
@@ -491,8 +576,8 @@ class TrainingService {
                 await this._makeRoom(preset.vramGb - 6);
                 for (let i = 0; i < list.length; i++) {
                     const g = cardGraph({ workflowsDir: this.workflowsDir, cardId: preset.evalCard, text: list[i], seed: 1000 + i, lora: null, prefix: `comfyq_training/reg_${name}/reg` });
-                    const file = await this._render(g);
-                    const dest = this._uniqueName(dir, `reg_${preset.key}_${String(i).padStart(2, '0')}`, path.extname(file));
+                    const file = await this._render(g, task);
+                    const dest = this._uniqueName(dir, `${preset.key}_${String(i).padStart(2, '0')}`, path.extname(file), 'regularisation');
                     fs.copyFileSync(file, path.join(dir, dest));
                     fs.writeFileSync(path.join(dir, dest.replace(IMAGE_RE, '.txt')), list[i]);
                     task.done = i + 1;
@@ -543,18 +628,24 @@ class TrainingService {
             // Written when a run is stopped (or its loss went NaN): not trusted after a NaN.
             if (m) out.push({ step: Number(m[1]), file: f, trusted: run.status !== 'stopped-nan', interrupted: true });
         }
+        // The trainer's own last save carries no step, and the numbered copies stop short of it
+        // when the steps are not a multiple of "save a copy every".
+        const last = `${run.name}.safetensors`;
+        if (run.status === 'done' && files.includes(last) && !out.some(c => c.step === run.steps)) out.push({ step: run.steps, file: last, trusted: true });
         return out.sort((a, b) => a.step - b.step);
     }
 
     _withCheckpoints(run) { return { ...run, checkpoints: this.checkpoints(run) }; }
 
     async startRun({ name, dataset, preset: presetKey, steps, learningRate, rank, every = 250, randomFlip = false }) {
-        this._requireAdmin('Training');
+        this._requireCard('Training');
         const preset = PRESETS[presetKey];
         if (!preset) throw httpError(400, 'Unknown base model.');
         if (!NAME_RE.test(String(name || ''))) throw httpError(400, 'A run name is 2-40 lower-case letters, digits or _ (it becomes the LoRA file name).');
         const st = Number(steps ?? preset.defaults.steps);
-        const lr = Number(learningRate ?? preset.defaults.learningRate);
+        // Read as it was typed, with a comma too. `null` is what the panel made of "0,0003":
+        // it took the default without a word (review of 2026-12-30).
+        const lr = learningRate === undefined || learningRate === '' ? preset.defaults.learningRate : Number(String(learningRate).replace(',', '.'));
         const rk = Number(rank ?? preset.defaults.rank);
         const ev = Number(every);
         if (!Number.isInteger(st) || st < 100 || st > 6000) throw httpError(400, 'Steps: a whole number between 100 and 6000.');
@@ -562,8 +653,8 @@ class TrainingService {
         if (![4, 8, 16, 32, 64].includes(rk)) throw httpError(400, 'Rank: 4, 8, 16, 32 or 64.');
         // ★ The copies are the run's insurance: a NaN mid-run leaves only what was saved.
         if (!Number.isInteger(ev) || ev < 50 || ev > 1000) throw httpError(400, 'Save a copy every 50 to 1000 steps.');
-        const runs = this._runs();
-        if (runs.some(r => r.name === name)) throw httpError(409, `A run named ${name} already exists: pick another name.`);
+        // One that was never sent left nothing: the same name can be used again.
+        if (this._runs().some(r => r.name === name && (r.promptId || r.status !== 'failed'))) throw httpError(409, `A run named ${name} already exists: pick another name.`);
         if (this.checkpoints({ name, status: 'new' }).length || fs.existsSync(path.join(this.paths().loraDir || '', `${name}.safetensors`))) {
             throw httpError(409, `LoRA files named ${name}_… already exist in the training install: pick another name.`);
         }
@@ -572,9 +663,14 @@ class TrainingService {
         if (subject < 5) throw httpError(400, `The dataset has ${subject} subject pictures: at least 5 (the pilots used 20-22).`);
         const blocking = ds.checks.filter(c => c.level === 'error');
         if (blocking.length) throw httpError(400, blocking.map(c => c.text).join(' '));
+        // Taken before the first wait: two clicks sent two runs, and the first one's row was lost.
+        const task = this._beginTask('start', `starting the run ${name}`, 1);
+        try { return await this._sendRun({ name, dataset, preset, st, lr, rk, ev, randomFlip, ds, subject }); }
+        finally { this._endTask(task); }
+    }
+
+    async _sendRun({ name, dataset, preset, st, lr, rk, ev, randomFlip, ds, subject }) {
         await this._requireRunning();
-        if (this.task) throw httpError(409, `The Training tab is busy: ${this.task.label}.`);
-        if (runs.some(r => r.status === 'running')) throw httpError(409, 'A training run is already in progress.');
         await this._makeRoom(preset.vramGb);
         const p = this.paths();
         const graph = trainingGraph({ preset, datasetPath: path.join(p.datasetsDir, dataset), name, steps: st, rank: rk, learningRate: lr, every: ev, loraDir: p.loraDir, randomFlip });
@@ -584,9 +680,9 @@ class TrainingService {
             subjectPictures: subject, regularisationPictures: ds.items.length - subject,
             status: 'queued', createdAt: Date.now(),
         };
-        runs.push(run);
-        this._saveRuns(runs);
-        const sent = await this._post(`${this.base}/prompt`, { prompt: graph, client_id: 'comfyq-training' });
+        this._saveRuns([...this._runs().filter(r => r.name !== name), run]);
+        const sent = await this._post(`${this.base}/prompt`, { prompt: graph, client_id: 'comfyq-training' })
+            .catch(e => ({ ok: false, status: `no answer (${e.message}). If the card is busy all the same, stop the training ComfyUI before you try again` }));
         if (!sent.ok || !sent.body?.prompt_id) {
             const error = `the training ComfyUI refused the run: ${JSON.stringify(sent.body?.node_errors || sent.body?.error || sent.status).slice(0, 800)}`;
             this._updateRun(run.id, { status: 'failed', error, endedAt: Date.now() });
@@ -600,10 +696,8 @@ class TrainingService {
     async stopRun(id) {
         const run = this._run(id);
         if (run.status !== 'running') throw httpError(409, 'This run is not running.');
-        // Out of the queue if it has not started, interrupted if it has: OmniLoRA then writes
-        // an `_interrupted_step_N` copy.
-        try { await this._post(`${this.base}/queue`, { delete: [run.promptId] }); } catch { /* not queued */ }
-        try { await this._post(`${this.base}/interrupt`, { prompt_id: run.promptId }); } catch { /* gone */ }
+        // Interrupted, OmniLoRA writes an `_interrupted_step_N` copy.
+        await this._drop(run.promptId);
         this._updateRun(id, { stopRequested: true });
         this._schedulePoll(2000);
         return { ok: true };
@@ -622,11 +716,18 @@ class TrainingService {
         const probe = await this._probe();
         for (const run of running) {
             if (!(probe.running && probe.training)) {
+                // ★ One answer that comes late is not a crash (a run was declared lost, and
+                // stayed so to its end): three polls in a row, and thirty when something still
+                // holds the port and only does not answer.
+                const misses = (this._misses.get(run.id) || 0) + 1;
+                this._misses.set(run.id, misses);
+                if (misses < (probe.silent ? 30 : 3)) continue;
                 // The training ComfyUI is gone (crash, reboot, stopped by hand): the copies on
                 // disk are what is left.
                 this._updateRun(run.id, { status: 'lost', error: 'The training ComfyUI stopped during the run. The copies saved so far are kept.', endedAt: Date.now() });
                 continue;
             }
+            this._misses.delete(run.id);
             const tracked = (probe.metrics?.runs || [])
                 .filter(t => String(t.run_id || '').startsWith(`${run.name}_`) && (t.started_at || 0) * 1000 >= (run.startedAt || 0) - 60000)
                 .sort((a, b) => (b.started_at || 0) - (a.started_at || 0))[0];
@@ -678,7 +779,7 @@ class TrainingService {
     }
 
     async evaluate(id, { prompts, steps: wanted, strength = 1, seed = 1234, card } = {}) {
-        this._requireAdmin('Evaluation');
+        this._requireCard('Evaluation');
         const run = this._run(id);
         const preset = PRESETS[run.preset];
         const cardId = card || preset.evalCard;
@@ -691,25 +792,29 @@ class TrainingService {
         const columns = [{ step: 0, file: null, label: 'no LoRA' }, ...chosen.map(c => ({ step: c.step, file: c.file, label: `step ${c.step}` }))];
         const task = this._beginTask('evaluate', `evaluating ${run.name}: ${list.length} prompts × ${columns.length} columns`, list.length * columns.length);
         const sheet = { card: cardId, seed, strength, prompts: list, columns, cells: columns.map(() => list.map(() => null)), startedAt: Date.now() };
-        this._updateRun(id, { eval: sheet });
         (async () => {
             try {
                 await this._makeRoom(preset.vramGb - 6);
+                this._updateRun(id, { eval: sheet });       // not before: a full card would cost the last sheet
                 for (let c = 0; c < columns.length; c++) {
                     for (let i = 0; i < list.length; i++) {
                         const g = cardGraph({ workflowsDir: this.workflowsDir, cardId, text: list[i], seed, lora: columns[c].file, strength, prefix: `comfyq_training/eval_${run.name}/s${columns[c].step}_p${i}` });
                         try {
-                            const file = await this._render(g);
+                            const file = await this._render(g, task);
                             sheet.cells[c][i] = path.relative(this.paths().outputDir, file).split(path.sep).join('/');
-                        } catch (e) { sheet.cells[c][i] = { error: e.message.slice(0, 300) }; }
+                        } catch (e) { if (e.fatal) throw e; sheet.cells[c][i] = { error: e.message.slice(0, 300) }; }
                         task.done++;
                         this._updateRun(id, { eval: sheet });
                     }
                 }
                 sheet.endedAt = Date.now();
                 this._updateRun(id, { eval: sheet });
-            } catch (e) { task.error = e.message; }
-            finally { this._endTask(task); }
+            } catch (e) {
+                task.error = e.message;
+                // The sheet begun is closed; one that never began leaves the last sheet alone.
+                try { this._updateRun(id, r => (r.eval?.startedAt === sheet.startedAt ? { eval: { ...sheet, endedAt: Date.now() } } : {})); }
+                catch { /* the disk is full: the error above says enough */ }
+            } finally { this._endTask(task); }
         })();
         return { ok: true, task };
     }

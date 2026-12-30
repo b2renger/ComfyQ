@@ -12,21 +12,6 @@ const { sameOriginGuard } = require('./auth/sameOrigin');
 const { finalErrorHandler } = require('./routes/finalError');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
-
-// Returns every non-internal IPv4 the server is reachable on (e.g.
-// ['192.168.1.10', '10.0.0.5']). Used at boot to print URLs the admin
-// can hand to students on the same LAN.
-function lanAddresses() {
-    const out = [];
-    const ifs = os.networkInterfaces();
-    for (const name of Object.keys(ifs)) {
-        for (const i of ifs[name] || []) {
-            if (i.family === 'IPv4' && !i.internal) out.push(i.address);
-        }
-    }
-    return out;
-}
 
 const configManager = require('./config/configManager');
 const { WorkflowRegistry } = require('./workflows/workflowRegistry');
@@ -48,7 +33,7 @@ const federationRoutes = require('./routes/federation');
 const trainingRoutes = require('./routes/training');
 const previewRoutes = require('./routes/preview');
 const { TrainingService } = require('./training/trainingService');
-const { detectSystemInfo } = require('./federation/systemInfo');
+const { detectSystemInfo, lanAddresses } = require('./federation/systemInfo');
 const { StatusBeacon } = require('./federation/beacon');
 const { PeerList } = require('./federation/peers');
 const { createLocal: createMcpLocal } = require('./mcp/local');
@@ -57,8 +42,9 @@ const { makeMcpRouter } = require('./mcp/router');
 const { ModelDownloader } = require('./models/modelDownloader');
 const { ScriptRunner } = require('./maintenance/scriptRunner');
 const { Updater } = require('./maintenance/updater');
+const { maintenanceBlocker } = require('./maintenance/busy');
 const { NodePackInstaller } = require('./models/nodePackInstaller');
-const { LibrarySweep } = require('./benchmark/librarySweep');
+const { LibrarySweep, LOCK_FILE } = require('./benchmark/librarySweep');
 
 // Prints the URLs students should use from another machine on the LAN.
 // They open Vite (5173) in their browser; Vite serves plain HTTP and
@@ -142,13 +128,14 @@ async function main() {
 
     // Auto-detect ComfyUI on boot when the configured root isn't a real ComfyUI
     // dir (e.g. the workshop drive was cloned to a different letter, or it's a
-    // fresh clone). Only runs when the path is missing/invalid, so it never
-    // overrides a working config — keeps `npm run dev` working with no manual
-    // reconfiguration.
+    // fresh clone), or when it is this machine's own install and not the one
+    // that came with the drive. Otherwise it never overrides a working config —
+    // keeps `npm run dev` working with no manual reconfiguration.
     try {
         const root = rawConfig.comfy_ui?.root_path;
-        const rootOk = root && fs.existsSync(path.join(root, 'main.py'));
-        if (!rootOk) {
+        const why = configManager.comfyRedetectReason(rawConfig);
+        if (why) {
+            if (why === 'cloned') console.log(`[ComfyQ] first start on this computer: using the ComfyUI beside ComfyQ, not ${root}`);
             const detected = configManager.detectComfyPaths();
             if (detected) {
                 console.log(`[ComfyQ] Auto-detected ComfyUI at ${detected.root_path}`);
@@ -163,7 +150,8 @@ async function main() {
                     const before = rawConfig.maintenance.workflowScanDirs;
                     const after = configManager.followDriveLetter(
                         before, detected.root_path,
-                        (m) => console.log(`[ComfyQ] scan folder followed the drive: ${m}`));
+                        (m) => console.log(`[ComfyQ] scan folder followed the drive: ${m}`),
+                        { evenIfThere: why === 'cloned' });
                     rawConfig.maintenance.workflowScanDirs = after;
                     // A switched-off folder is keyed by its path, so the off-list
                     // follows the same rewrite — or it would quietly switch back on.
@@ -171,6 +159,14 @@ async function main() {
                         const moved = new Map(before.map((b, i) => [b, after[i]]));
                         rawConfig.maintenance.scanDirsOff = rawConfig.maintenance.scanDirsOff.map(k => moved.get(k) ?? k);
                     }
+                }
+                // A quarantine folder set by hand holds the models set aside: left
+                // behind, the panel would list none of them.
+                if (rawConfig.maintenance?.quarantineDir) {
+                    rawConfig.maintenance.quarantineDir = configManager.followDriveLetter(
+                        [rawConfig.maintenance.quarantineDir], detected.root_path,
+                        (m) => console.log(`[ComfyQ] quarantine folder followed the drive: ${m}`),
+                        { evenIfThere: why === 'cloned' })[0];
                 }
                 configManager.save(rawConfig);
             } else if (root) {
@@ -258,12 +254,15 @@ async function main() {
     // instead of a console.
     runtime.scripts = new ScriptRunner({
         config: () => configManager.load().config,
+        mode: () => configManager.load().config.mode,
+        blocker: () => maintenanceBlocker(runtime, 'scripts'),
     });
 
     // Node packs, installed from here by git clone rather than through
     // ComfyUI-Manager's own interface.
     runtime.packs = new NodePackInstaller({
         config: () => configManager.load().config,
+        blocker: () => maintenanceBlocker(runtime, 'packs'),
     });
 
     // Updating ComfyUI and each node pack. Reads the mode lazily, because an
@@ -272,13 +271,17 @@ async function main() {
     runtime.updater = new Updater({
         config: () => configManager.load().config,
         mode: () => configManager.load().config.mode,
+        blocker: () => maintenanceBlocker(runtime, 'updater'),
+        dataDir: path.join(__dirname, 'data'),
     });
+    if (runtime.updater.status()) console.warn(`[ComfyQ] ⚠ ${runtime.updater.status().error}`);
 
     // Run every workflow once and record what each produced, plus which
     // weights ComfyUI actually opened. Reads the calibrator and the mode
     // lazily: the backend is created later in admin boot, and the mode can
     // change under it, and the sweep must refuse while the rig is serving.
     runtime.sweep = new LibrarySweep({
+        lockFile: LOCK_FILE,
         registry,
         calibrator: () => runtime.comfyBackend || null,
         config: () => configManager.load().config,
@@ -298,6 +301,7 @@ async function main() {
     // it can refuse to serve while training runs and report what it is doing; it only ever
     // trains in admin mode.
     runtime.training = new TrainingService({
+        blocker: () => maintenanceBlocker(runtime, 'training'),
         config: () => configManager.resolvePaths(configManager.load().config),
         mode: () => configManager.load().config.mode,
         dataDir: path.join(__dirname, 'data', 'training'),
@@ -361,7 +365,9 @@ async function main() {
         // instance. The router closure shares this `runtime` object by reference.
         runtime.comfyBackend = adminCalibrator;
         app.use('/workflows', workflowRoutes.makeRouter({
-            registry, configManager, benchmarkService: adminCalibrator, adminGate: gate
+            registry, configManager, benchmarkService: adminCalibrator, adminGate: gate,
+            // The calibrator says itself when it is taken in this process.
+            blocker: async () => (await runtime.training.servingBlocker()) || maintenanceBlocker(runtime, 'gauge'),
         }));
         // LAN status beacon — runs in admin mode too so idle rigs (nothing
         // launched) still appear in the fleet monitor.

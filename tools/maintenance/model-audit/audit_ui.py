@@ -12,7 +12,7 @@ truth anywhere. A swap edits the workflow file directly, keeping a .bak.
 
 Stdlib only, binds to localhost.
 """
-import csv, io, json, os, shutil, sys, threading, webbrowser
+import io, json, os, sys, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # ComfyUI's embedded Python pins sys.path (python312._pth) and leaves this
@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 # is put there by hand -- which is how AUDIT.bat runs this.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scan_links
+import sheet
 import swap_model
 import variants
 
@@ -28,38 +29,30 @@ CSV_PATH = os.path.join(HERE, 'model-audit.csv')
 INV_PATH = os.path.join(HERE, 'inventory.json')
 PORT = 8765
 
-# prune-models.ps1 reads this file, so the shape must not drift.
-DELIM = ';'
-ENCODING = 'utf-8-sig'
-
 _lock = threading.Lock()
 _cache = {}
 
 
 def load_rows():
-    with io.open(CSV_PATH, encoding=ENCODING, newline='') as fh:
-        rd = csv.DictReader(fh, delimiter=DELIM)
-        return list(rd), rd.fieldnames
+    return sheet.read_sheet(CSV_PATH)
 
 
 def save_actions(actions):
-    """Write ACTION back. Every other column is passed through untouched."""
+    """Write back the ACTIONs that were changed on the page. Every other row, and
+    every other column, is passed through untouched: a page left open since
+    yesterday must not bring back the marks it was opened with."""
     rows, fields = load_rows()
     changed = 0
     for r in rows:
-        want = (actions.get(r['relpath']) or '').strip().upper()
+        if r['relpath'] not in actions:
+            continue
+        want = (actions[r['relpath']] or '').strip().upper()
         if want not in ('', 'DELETE', 'KEEP'):
             want = ''
         if (r.get('ACTION') or '').strip().upper() != want:
             changed += 1
         r['ACTION'] = want
-    shutil.copyfile(CSV_PATH, CSV_PATH + '.bak')
-    tmp = CSV_PATH + '.tmp'
-    with io.open(tmp, 'w', encoding=ENCODING, newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=fields, delimiter=DELIM)
-        w.writeheader()
-        w.writerows(rows)
-    os.replace(tmp, CSV_PATH)
+    sheet.write_sheet(CSV_PATH, rows, fields)
     return changed, len(rows)
 
 
@@ -141,10 +134,12 @@ def do_swap(payload):
     if err:
         return {'ok': False, 'error': err}
     report = swap_model.apply(p, write=bool(payload.get('write')))
-    if payload.get('write'):
+    # apply() writes every file of the workflow or none of them.
+    wrote = bool(payload.get('write')) and all(r['changed'] == r['expected'] for r in report)
+    if wrote:
         build_links(force=True)     # the graph just changed
     return {'ok': True, 'report': report,
-            'wrote': bool(payload.get('write')),
+            'wrote': wrote,
             'value': variants.value_for(target)}
 
 
@@ -240,7 +235,7 @@ const inUse=r=>['LOADED','PICKABLE','AUTO-DOWNLOAD'].includes(r.status);
 const gb=n=>(+n).toFixed(2);
 
 Promise.all([fetch('data').then(r=>r.json()), fetch('links').then(r=>r.json())])
-  .then(([d,l])=>{ ROWS=d.rows; LINKS=l; setTab('models'); });
+  .then(([d,l])=>{ ROWS=d.rows; ROWS.forEach(r=>r.was=r.ACTION||''); LINKS=l; setTab('models'); });
 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function setTab(t){
@@ -466,7 +461,8 @@ function doSwap(btn){
       const lines=d.report.map(r=>'  '+r.file+'  '+r.changed+'/'+r.expected+
         ' site(s)'+(r.backup?'  (backup: '+r.backup+')':'')+
         (r.note?'\n     '+r.note:'')).join('\n');
-      alert('Replaced.\n\n'+lines);
+      alert((d.wrote?'Replaced.':'NOT replaced: no file was changed.')+'\n\n'+lines);
+      if(!d.wrote){ btn.disabled=false; btn.textContent='Replace'; return; }
       return fetch('links').then(r=>r.json()).then(l=>{LINKS=l; render();});
     }).catch(err=>{alert('Failed: '+err); btn.disabled=false; btn.textContent='Replace';});
 }
@@ -476,9 +472,11 @@ $('#markdel').onclick=()=>{const rs=shownModels();
   rs.forEach(r=>r.ACTION='DELETE'); render();};
 $('#clear').onclick=()=>{shownModels().forEach(r=>r.ACTION=''); render();};
 $('#save').onclick=()=>{
-  const a={}; ROWS.forEach(r=>a[r.relpath]=r.ACTION||'');
+  const a={}; ROWS.forEach(r=>{if((r.ACTION||'')!==r.was)a[r.relpath]=r.ACTION||'';});
   fetch('save',{method:'POST',body:JSON.stringify(a)})
     .then(r=>r.json()).then(d=>{
+      if(d.error) throw d.error;
+      ROWS.forEach(r=>{if(r.relpath in a)r.was=a[r.relpath];});
       const m=$('#msg'); m.className='show';
       m.style.background='color-mix(in srgb,var(--keep) 25%,transparent)';
       m.textContent='saved '+d.changed+' change(s)';

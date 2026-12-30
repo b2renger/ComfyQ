@@ -21,22 +21,42 @@
  * error text is gone. The report says so rather than implying the library is
  * clean. Run a fresh sweep when the rig is free if you need the failures.
  *
+ * A sweep writes a .jsonl as it goes, and publish_partial_sweep.cjs is the better way
+ * back whenever that file is there: it has the failures too. This is for when it is not.
+ *
  * Usage:  node tools/maintenance/recover_sweep.cjs [--since "2026-10-07T12:00"] [--write]
+ *   without --write it prints the report and writes nothing. --write needs --since:
+ *   a suite takes longer than any default would look back, and what it cannot see
+ *   it would leave out. The rows of the published report it did not find again are
+ *   kept, and the report it replaces stays beside it as a .bak.
  */
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const REPO = path.resolve(__dirname, '..', '..');
+const { localConfig, REPO } = require(path.join(__dirname, 'localConfig.cjs'));
+const { buildReport, publish } = require(path.join(__dirname, 'publish_partial_sweep.cjs'));
+const { LibrarySweep } = require(path.join(REPO, 'server', 'benchmark', 'librarySweep'));
 const { renderSweepReport } = require(path.join(REPO, 'server', 'benchmark', 'sweepReport.js'));
 
 const args = process.argv.slice(2);
 const sinceArg = (() => { const i = args.indexOf('--since'); return i >= 0 ? args[i + 1] : null; })();
 const WRITE = args.includes('--write');
+{
+    const at = args.indexOf('--since');
+    const bad = args.filter((a, i) => a !== '--write' && a !== '--since' && !(at >= 0 && i === at + 1));
+    const why = bad.length ? `Unknown option ${bad.join(', ')}.`
+        : at >= 0 && !Number.isFinite(Date.parse(sinceArg || '')) ? '--since needs a date, such as "2026-10-07T12:00".'
+        : WRITE && at < 0 ? '--write needs --since: when did the sweep start?' : null;
+    if (why) {
+        console.error(`${why} Nothing was written.\nUsage: node tools/maintenance/recover_sweep.cjs [--since "2026-10-07T12:00"] [--write]`);
+        process.exit(1);
+    }
+}
 
-const cfg = JSON.parse(fs.readFileSync(path.join(REPO, 'config.json'), 'utf8'));
-const comfyRoot = cfg.comfy_ui?.root_path;
-const outDir = cfg.comfy_ui?.output_dir || path.join(comfyRoot, 'output');
+let local;
+try { local = localConfig(); } catch (e) { console.error(`${e.message}. Nothing was written.`); process.exit(1); }
+const { cfg, comfy: comfyRoot, out: outDir } = local;
 const wfDir = path.join(REPO, 'workflows');
 const since = sinceArg ? Date.parse(sinceArg) : Date.now() - 6 * 3600 * 1000;
 
@@ -137,9 +157,11 @@ for (const b of ran) {
         wallSec: Math.round(durMs / 1000),
         warmSec: b.rt.estimatedDurationSec ?? null,
         coldSec: b.rt.coldDurationSec ?? null,
-        vramPeakGb: b.rt.vramPeakGb ?? null,
+        vramPeakGb: b.rt.vramLastPeakGb ?? b.rt.vramPeakGb ?? null,
         steps: b.rt.steps ?? null,
         gpu: b.rt.gpu ?? null,
+        // The wipe keeps the run records younger than the oldest start it knows.
+        startedAt: new Date(b.endedMs - durMs).toISOString(),
         finishedAt: b.rt.calibratedAt,
         outputs,
         flagged: outputs.filter(o => (o.flags || []).length || o.error)
@@ -189,9 +211,24 @@ const text = renderSweepReport(report)
     + '\nRECOVERY NOTE\n  ' + report.recoveryNote.replace(/(.{76}) /g, '$1\n  ') + '\n';
 
 if (WRITE) {
-    const dataDir = path.join(REPO, 'server', 'data');
-    fs.mkdirSync(dataDir, { recursive: true });
-    fs.writeFileSync(path.join(dataDir, 'library-sweep-latest.json'), JSON.stringify(report, null, 1));
-    console.error(`wrote server/data/library-sweep-latest.json (${results.length} bundles)`);
+    if (!results.length) {
+        console.error(`No bundle has run since ${new Date(since).toISOString()}, so there is nothing to publish. Nothing was written.`);
+        process.exit(1);
+    }
+    const file = path.join(REPO, 'server', 'data', 'library-sweep-latest.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    let prev = null;
+    try { prev = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* nothing published yet */ }
+    // The same merge as a rescued run: what this one found again replaces its row,
+    // and every other published row stays (a report with holes makes the next clone
+    // wipe delete the results that fell out of it).
+    const library = [...ran.map(b => b.id), ...didNotRun];
+    const { report: merged, carried } = buildReport({
+        lines: [{ type: 'start', at: report.startedAt, bundles: results.length, machine: report.machine },
+            ...results.map(r => ({ type: 'bundle', ...r }))],
+        prev, libraryIds: library, jsonlName: 'recover_sweep', summarize: (rows, rec) => LibrarySweep.summarize(rows, rec),
+    });
+    publish(file, { ...merged, recoveryNote: report.recoveryNote });
+    console.error(`wrote server/data/library-sweep-latest.json (${results.length} bundles found again, ${carried} kept from the report before; that one is library-sweep-latest.json.bak)`);
 }
 process.stdout.write(text);

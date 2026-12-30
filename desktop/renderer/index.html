@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <!-- No CSP meta: this is a fully local file:// app (opaque origin, where a
          `script-src 'self'` policy can block same-folder scripts in Chromium).
-         The renderer makes no network requests and all beacon-derived text is
-         HTML-escaped (esc() in renderer.js) or coerced to a number — pinned by
+         The renderer makes no network requests, what a machine sends is read into a
+         fixed shape first (cleanSnap() in main.js), and all of its text is HTML-escaped 
+         (esc() in renderer.js) or coerced to a number — pinned by
          desktop/discovery.test.js; contextIsolation + nodeIntegration:false
          (main.js) remain the real isolation boundary. -->
     <title>ComfyQ – Discovery</title>
@@ -26,6 +27,7 @@
             </div>
         </div>
         <div class="topbar-right">
+            <button id="updateBtn" class="btn-primary-sm hidden"></button>
             <span class="count" id="count">0 machines</span>
             <button id="themeBtn" class="icon-btn" title="Toggle light / dark">
                 <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -92,6 +94,11 @@
         <p class="hint">Machines are discovered automatically on your network. If nothing appears,
         open <strong>Settings</strong> (top-right) to check the search range or add a machine by its
         IP address. Make sure ComfyQ is running on the other machines.</p>
+    </div>
+    <div class="empty" id="emptyBatch" style="display:none">
+        <p>Every machine found is running a batch.</p>
+        <p class="hint">A machine that runs a batch takes no booking. It comes back here when its
+        batch ends.</p>
     </div>
     </div><!-- /#machinesView -->
 

@@ -36,6 +36,10 @@
  * left running at the end: ComfyUI outlives the process that started it (see
  * server/workers/comfyLauncher.js), and ComfyQ adopts it on its next start
  * instead of cold-booting another.
+ *
+ * While it runs, the panel's ComfyQ refuses to serve, update, train or sweep
+ * (server/data/.sweep-running). The other way round only a sweep is seen: do not
+ * start this while the panel updates ComfyUI or trains a LoRA.
  */
 const fs = require('fs');
 const path = require('path');
@@ -44,7 +48,7 @@ const REPO = path.resolve(__dirname, '..', '..');
 const configManager = require(path.join(REPO, 'server', 'config', 'configManager'));
 const { WorkflowRegistry } = require(path.join(REPO, 'server', 'workflows', 'workflowRegistry'));
 const { AdminCalibrator } = require(path.join(REPO, 'server', 'benchmark', 'adminCalibrator'));
-const { LibrarySweep } = require(path.join(REPO, 'server', 'benchmark', 'librarySweep'));
+const { LibrarySweep, LOCK_FILE } = require(path.join(REPO, 'server', 'benchmark', 'librarySweep'));
 const { loadSuite, validateSuite, parseMediaSpec, MEDIA_TYPES } = require(path.join(REPO, 'server', 'benchmark', 'suitePlan'));
 const { suiteAssets, missingAssetLines } = require(path.join(__dirname, 'suiteAssets.cjs'));
 
@@ -116,7 +120,7 @@ let ids = null;
 let runIds = null;
 if (value('--only')) {
     ids = value('--only').split(',').map(s => s.trim()).filter(Boolean);
-    const unknownRuns = ids.filter(id => id.includes('@') && !suite.runs.some(r => (r.id || r.workflow) === id));
+    const unknownRuns = ids.filter(id => !suite.runs.some(r => (r.id || r.workflow) === id || r.workflow === id));
     if (unknownRuns.length) { console.error(`--only: not a run of the suite: ${unknownRuns.join(', ')}. Nothing was run.`); process.exit(1); }
 }
 if (value('--from')) {
@@ -156,6 +160,7 @@ const cal = new AdminCalibrator({ configManager, registry });
 const dataDir = value('--data-dir') ? path.resolve(value('--data-dir')) : undefined;
 const sweep = new LibrarySweep({
     dataDir,
+    lockFile: LOCK_FILE,
     registry,
     calibrator: () => cal,
     config: () => configManager.load().config,

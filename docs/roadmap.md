@@ -22,8 +22,10 @@ when they move to the new LTS. See [the Node note in CLAUDE.md](../CLAUDE.md).
 message and the Mac update link; v2.1.2 (2026-12-23) hides a machine running a batch.
 
 **MCP server, the rest** ([mcp-plan.md](mcp-plan.md)). Built and live-tested on one
-machine on 2026-12-22; still to do: a real Open WebUI chat with the owner's tool, a
-booking passed between two machines, and a panel for `federation.peers`.
+machine on 2026-12-22, and used from Open WebUI through LlmOnLan on 2026-12-29 (one
+picture; LlmOnLan has not released it yet). Still to do: files from the chat (LlmOnLan
+hides `comfyq_upload` for now), a booking passed between two real machines, and a
+panel for `federation.peers`.
 
 ## Later
 

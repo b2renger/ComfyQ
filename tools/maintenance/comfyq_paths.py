@@ -14,8 +14,11 @@ scripts work wherever they sit, on whatever drive letter the NVMe happens to
 mount under, and they agree with the app rather than drifting from it.
 
 Resolution order, most explicit first:
-  1. ``COMFY_ROOT`` in the environment  (one-off override)
+  1. ``COMFY_ROOT`` in the environment  (one-off override). When it is set and
+     holds no install, the script stops: a typo must not repair another one.
   2. ``comfy_ui.root_path`` in ComfyQ's config.json, when it holds an install
+     -- unless this is the first run of a cloned drive on another computer that
+     has an install of its own at that path (see ``_is_cloned``)
   3. an install beside this checkout, in the two layouts ComfyQ's own boot
      looks for first (server/config/configManager.js, comfyCandidates):
      ``ComfyUI_windows_portable_nvidia\\ComfyUI_windows_portable\\ComfyUI``
@@ -28,6 +31,7 @@ Standard library only: these run under ComfyUI's bundled ``python_embeded``.
 """
 import json
 import os
+import socket
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -80,17 +84,31 @@ def beside_checkout():
     ]
 
 
+def _is_cloned(cfg, configured):
+    """True when `configured` is another computer's: its own install, found at the
+    path this drive had where it was made. ComfyQ's boot decides the same way
+    (comfyRedetectReason in server/config/configManager.js), and python-path.js."""
+    known = (cfg.get('instance') or {}).get('hostname')
+    drive = lambda p: os.path.splitdrive(os.path.abspath(p))[0].lower()
+    return bool(known) and known.lower() != socket.gethostname().lower() \
+        and drive(configured) != drive(repo_root() or HERE) \
+        and any(_is_install(c) for c in beside_checkout())
+
+
 def comfy_root(required=True):
     """The ComfyUI install directory."""
     env = os.environ.get('COMFY_ROOT')
-    if env and os.path.isdir(env):
+    if env:
+        if not _is_install(env):
+            raise SystemExit('COMFY_ROOT is set to %s, which holds no ComfyUI (no main.py). '
+                             'Nothing was changed.' % env)
         return os.path.normpath(env)
 
     cfg = load_config()
     configured = (cfg.get('comfy_ui') or {}).get('root_path') or ''
     # A configured path with no main.py is a stale one (another drive letter):
     # ComfyQ itself repoints such a config at its next boot.
-    if configured and _is_install(configured):
+    if configured and _is_install(configured) and not _is_cloned(cfg, configured):
         return os.path.normpath(configured)
 
     for cand in beside_checkout():
@@ -106,6 +124,18 @@ def comfy_root(required=True):
         '  with COMFY_ROOT=<path to ComfyUI>.\n'
         + (('  config.json says: %s\n' % configured) if configured else '')
     )
+
+
+def write_whole(path, data):
+    """Replace a file's bytes in one step: stopped half way, the old file is still whole."""
+    tmp = path + '.comfyq-tmp'
+    try:
+        with open(tmp, 'wb') as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def models_root(required=True):
@@ -138,6 +168,18 @@ def walk_workflows(base):
         dirs[:] = [d for d in dirs
                    if os.path.normcase(os.path.normpath(os.path.join(root, d))) not in skip]
         yield root, dirs, files
+
+
+def missing_workflow_dirs():
+    """Folders listed under Maintenance -> Folders scanned that are not there. What
+    only their workflows load reads as unused, so the audit says so."""
+    comfy = comfy_root(required=False)
+    off = _scan_off()
+    out = []
+    for entry in (load_config().get('maintenance') or {}).get('workflowScanDirs') or []:
+        if entry and entry not in off and not os.path.isdir(os.path.join(comfy or '', entry)):
+            out.append(entry)
+    return out
 
 
 def workflow_dirs():

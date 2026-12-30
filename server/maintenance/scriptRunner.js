@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { endTree, whenEnded } = require('./childTree');
 
 // Run the maintenance scripts from the admin panel instead of a console.
 //
@@ -34,16 +35,17 @@ const TASKS = [
         steps: [
             { kind: 'object-info', writes: 'model-audit/object_info.json' },
             { kind: 'python', script: 'model-audit/rescan.py', writes: 'model-audit/inventory.json' },
-            { kind: 'python', script: 'model-audit/rescan_nodes.py', writes: 'model-audit/nodes.json' },
             { kind: 'python', script: 'model-audit/scan_links.py', writes: 'model-audit/links.json' },
             { kind: 'python', script: 'model-audit/build_csv.py', writes: 'model-audit/model-audit.csv' },
+            // Last: it stops without ComfyUI's node list, and the sheet does not need it.
+            { kind: 'python', script: 'model-audit/rescan_nodes.py', writes: 'model-audit/nodes.json' },
         ],
     },
     {
         key: 'audit-verify',
         label: 'Verify the model audit',
-        blurb: 'Cross-checks model-audit.csv against the scan data and against what is'
-            + ' really on disk. Reads only. Run it before acting on the sheet.',
+        blurb: 'Cross-checks model-audit.csv against the scan data, and says what has changed'
+            + ' on the disk since that scan. Reads only. Run it before acting on the sheet.',
         mutating: false,
         needsComfy: false,
         steps: [{ kind: 'python', script: 'model-audit/verify_audit.py' }],
@@ -114,9 +116,13 @@ class ScriptRunner {
     /**
      * @param {object} opts
      * @param {() => object} opts.config   read fresh, so an edited path is honoured
+     * @param {() => string} [opts.mode]     'admin' | 'student'
+     * @param {() => string|null} [opts.blocker]  what else is changing the install (busy.js)
      */
-    constructor({ config }) {
+    constructor({ config, mode = () => 'admin', blocker = () => null }) {
         this._config = config;
+        this._mode = mode;
+        this._blocker = blocker;
         this._run = null;        // the one run in flight or last finished
         this._child = null;
     }
@@ -162,12 +168,21 @@ class ScriptRunner {
         }
         const task = TASKS.find(t => t.key === key);
         if (!task) return { ok: false, error: 'no such task' };
+        // A task that writes into the install must not do it under a class, a sweep
+        // or an update. The updater refuses for the same reasons.
+        if (task.mutating) {
+            if (this._mode() !== 'admin') {
+                return { ok: false, error: 'This machine is serving students, and this task changes the ComfyUI install they are using. Stop serving first.' };
+            }
+            const held = this._blocker();
+            if (held) return { ok: false, error: held };
+        }
 
         const py = this._python();
         if (!py) return { ok: false, error: "ComfyUI's python could not be found — check the paths under Manage ComfyUI" };
 
         const run = this._run = {
-            key, label: task.label, status: 'running',
+            key, label: task.label, mutating: task.mutating, status: 'running',
             startedAt: new Date().toISOString(),
             step: null, stepIndex: 0, steps: task.steps.length,
             output: [], wrote: [], error: null,
@@ -181,7 +196,7 @@ class ScriptRunner {
 
     stop() {
         if (!this._run || this._run.status !== 'running') return { ok: false, error: 'nothing is running' };
-        try { this._child?.kill(); } catch { /* already gone */ }
+        endTree(this._child);      // a repair starts programs of its own
         this._run.status = 'cancelled';
         return { ok: true };
     }
@@ -241,8 +256,8 @@ class ScriptRunner {
             this._log(`wrote ${writesRel} (${(text.length / 1024 ** 2).toFixed(1)} MB)`, run);
             this._noteWrote(writesRel, run);
         } catch (e) {
-            // Not fatal on its own: rescan_nodes.py will say what it is missing,
-            // and the rest of the chain does not depend on it.
+            // Not fatal on its own: rescan_nodes.py, the last step, will say what it
+            // is missing, and nothing else in the chain depends on it.
             this._log(`could not fetch the node list: ${e.message}`, run);
             this._log('ComfyUI must be running for this step — the node attribution will be stale', run);
         }
@@ -277,18 +292,24 @@ class ScriptRunner {
                 windowsHide: true,
             });
             this._child = child;
-            const feed = (buf) => {
-                for (const line of buf.toString('utf8').split(/\r?\n/)) {
-                    if (line.trim()) this._log(line, run);
-                }
+            // A line, or an accented letter, can arrive in two pieces.
+            const feed = (stream) => {
+                let rest = '';
+                stream.setEncoding?.('utf8');
+                stream.on('data', (text) => {
+                    const lines = (rest + text).split(/\r?\n/);
+                    rest = lines.pop();
+                    for (const line of lines) if (line.trim()) this._log(line, run);
+                });
+                stream.on('close', () => { if (rest.trim()) this._log(rest, run); rest = ''; });
             };
             // Only clear the handle if it is still ours: a stopped child closing
             // late must not orphan the next task's child from Stop.
             const release = () => { if (this._child === child) this._child = null; };
-            child.stdout.on('data', feed);
-            child.stderr.on('data', feed);
+            feed(child.stdout);
+            feed(child.stderr);
             child.on('error', (e) => { this._log(`could not start python: ${e.message}`, run); release(); resolve(1); });
-            child.on('close', (code) => { release(); resolve(code == null ? 1 : code); });
+            whenEnded(child, (code) => { release(); resolve(code); });
         });
     }
 }

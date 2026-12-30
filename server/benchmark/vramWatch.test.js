@@ -117,6 +117,20 @@ const run = async () => {
         assert.strictEqual(out.torchPeakGb, 9);
     });
 
+    await atest('another lane at work: its memory is not written down as this run\'s', async () => {
+        // ★ A second workflow loading its models during the run grew the card by 20 GB,
+        // and the highest figure is the one that is kept.
+        const { svc } = stubService([2, 12, 32, 32], [0, 8, 8]);
+        let other = false;
+        const w = svc._watchVram({ intervalMs: 5, settleMs: 1, shared: () => other });
+        await new Promise(r => setTimeout(r, 12));
+        other = true;
+        await new Promise(r => setTimeout(r, 40));
+        other = false;
+        const out = await w.stop();
+        assert.strictEqual(out.peakGb, 8, `what torch held for this run, got ${out.peakGb}`);
+    });
+
     await atest('settle waits for the drop, then returns', async () => {
         const { svc, reads } = stubService([22, 14, 6, 2, 2, 2]);
         const t0 = Date.now();
@@ -426,6 +440,87 @@ const run = async () => {
         assert.strictEqual(cal._calibrating, null, 'its claim is released after a failure');
         hold.release();
         await assert.rejects(() => cal.calibrate('card_click'), /Configure the ComfyUI paths/, 'released: anyone may calibrate again');
+    });
+
+    await atest('a sweep cannot take the calibrator from a card being calibrated', async () => {
+        const { cal } = makeCal();
+        cal._calibrating = 'image_x';
+        assert.throws(() => cal.reserve('the library sweep'), /image_x is being calibrated/);
+        assert.strictEqual(cal.gauging(), 'image_x', 'and the rest of the server can see it');
+        cal._calibrating = null;
+        const hold = cal.reserve('the library sweep');
+        cal._calibrating = 'bundle';
+        assert.strictEqual(cal.gauging(), null, 'inside a sweep it is the sweep that says so');
+        hold.release();
+    });
+
+    await atest('an assets folder saved in Settings is used by the next calibration', async () => {
+        // It was read when ComfyUI started, and the old folder went on feeding the runs.
+        const configManager = { load: () => ({ config: { comfy_ui: { api_port: 8199 }, queue: {}, assets: { dir: 'J:/_new' } } }) };
+        const cal = new AdminCalibrator({ configManager, registry: { get: () => null } });
+        cal._ensureWorker = async () => {};
+        cal._scheduleIdleFree = () => {};
+        let used = null;
+        cal.bench = { assetsDir: 'J:/_old', calibrate: async function () { used = this.assetsDir; return {}; } };
+        await cal.calibrate('wf');
+        assert.strictEqual(used, 'J:/_new');
+    });
+
+    await atest('stopping a ComfyUI ends the calibration that ran on it', async () => {
+        // ★ "Restart & take over" on a ComfyUI ComfyQ did not start: no process exit is
+        // seen, and the calibration waited out its two hours.
+        const configManager = { load: () => ({ config: { comfy_ui: { api_port: 8199 }, queue: {}, assets: {} } }) };
+        const cal = new AdminCalibrator({ configManager, registry: { get: () => null } });
+        const said = [];
+        cal.worker = { currentJobId: 'bench_1', emit: (ev, d) => said.push([ev, d.jobId, d.errorReason]), shutdown: async () => {}, process: null, getStatus: () => ({ state: 'busy' }) };
+        await cal._stopWorker();
+        assert.deepStrictEqual(said, [['failed', 'bench_1', 'comfyui-process-exited']]);
+    });
+
+    // --- the end of a run that nobody announces -------------------------------
+    const quietWorker = (queue) => {
+        const w = stubWorker();
+        const did = [];
+        w.did = did;
+        w.rest.getQueue = queue;
+        w.submit = async (runId) => { w.currentJobId = runId; w.currentPromptId = 'p1'; };
+        w.cancel = async () => { did.push('cancel'); };
+        w.finalize = () => { did.push('finalize'); w.currentJobId = null; };
+        return w;
+    };
+    const runOnce = (w, watch) => {
+        const svc = new BenchmarkService({ worker: w, registry: null, comfyConfig: {}, assetsDir: '' });
+        svc.promptWatch = watch;
+        const late = new Promise((_, rej) => { setTimeout(() => rej(new Error('still waiting')), 1500).unref?.(); });
+        const keep = setTimeout(() => {}, 2000);
+        return Promise.race([svc._runOnce({ id: 'wf', effective: { exposedParameters: [] }, meta: {} }, {}, {}, 'bench_1', w), late]).finally(() => clearTimeout(keep));
+    };
+    await atest('a run ComfyUI no longer has ends the calibration', async () => {
+        const w = quietWorker(async () => ({ queue_running: [], queue_pending: [] }));
+        await assert.rejects(() => runOnce(w, { everyMs: 5 }), /no longer has this run/);
+        assert.deepStrictEqual(w.did, ['finalize'], 'the worker is free for the next card');
+    });
+    await atest('a ComfyUI that stopped answering ends it too, after a while', async () => {
+        const w = quietWorker(async () => { throw new Error('ECONNREFUSED'); });
+        await assert.rejects(() => runOnce(w, { everyMs: 5, silentMs: 30 }), /stopped answering/);
+    });
+    await atest('a run ComfyUI still has is waited for', async () => {
+        let running = [[0, 'p1']];
+        const w = quietWorker(async () => ({ queue_running: running, queue_pending: [] }));
+        await assert.rejects(() => runOnce(w, { everyMs: 5 }), /still waiting/);
+        running = [];                                              // let it end, or its timer holds this process
+        for (let i = 0; i < 100 && !w.did.length; i++) await new Promise(r => setTimeout(r, 5));
+    });
+
+    await atest('a card is not calibrated beside another lane\'s job', async () => {
+        const worker = stubWorker();
+        const lane = (over) => ({ name: 'Klein edit', workflowId: 'image_klein', busy: true, ...over });
+        const svc = stubFor([], []);
+        svc.worker = worker;
+        svc.lanes = { list: () => [lane({})] };
+        await assert.rejects(() => svc.calibrate('wf'), /Klein edit is running a job on the same graphics card/);
+        svc.lanes = { list: () => [lane({ busy: false })] };
+        await assert.rejects(() => svc.calibrate('wf'), reachedRun);
     });
 
     await atest('the opener restart waits for a calibration too', async () => {

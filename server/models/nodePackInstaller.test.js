@@ -110,6 +110,33 @@ async function settle(inst, folder) {
     check('a pack that is on disk still gets its pip run', real.ok === true
         && pipCalls.length === 1 && pipCalls[0].includes(path.join('ComfyUI-Good', 'requirements.txt')));
 
+    // ★ One pip at a time: they all write into the one python_embeded.
+    for (const n of ['PackA', 'PackB', 'PackRisky']) {
+        fs.mkdirSync(path.join(comfy, 'custom_nodes', n, '.git'), { recursive: true });
+        fs.writeFileSync(path.join(comfy, 'custom_nodes', n, 'requirements.txt'), n === 'PackRisky' ? 'torch\n' : 'tqdm\n');
+        fs.writeFileSync(path.join(comfy, 'custom_nodes', n, '__init__.py'), '');
+    }
+    let end; let at = 0, most = 0;
+    const slow = installerWith(() => 0);
+    slow._python = () => path.join(comfy, 'python.exe');
+    slow._run = async () => { at++; most = Math.max(most, at); const code = await new Promise(r => { end = r; }); at--; return code; };
+    const first = await slow.pipInstall('PackA', true);
+    const twice = await slow.pipInstall('PackA', true);
+    const beside = await slow.pipInstall('PackB', true);
+    check('while a pip runs, the same pack and another one are refused, by name', first.ok && !twice.ok && !beside.ok
+        && /PackA is still being installed/.test(beside.error) && most === 1);
+    end(1);
+    await new Promise(r => setTimeout(r, 30));
+    check('a pip that failed says so', slow.list().find(x => x.folder === 'PackA').status === 'failed');
+    const retry = await slow.pipInstall('PackA', true);
+    check('...and can be run again, without the old error beside it', retry.ok && slow.list().find(x => x.folder === 'PackA').error === null);
+    end(0);
+    await new Promise(r => setTimeout(r, 30));
+    const asked = await slow.pipInstall('PackRisky');
+    const row = slow.list().find(x => x.folder === 'PackRisky');
+    check('a pack that would replace torch is refused, and listed so that the box can be ticked',
+        !asked.ok && asked.risky.includes('torch') && row?.requirements.risky.includes('torch') && row.pipRan === false);
+
     fs.rmSync(root, { recursive: true, force: true });
     console.log(`nodePackInstaller: all ${ok.length} checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

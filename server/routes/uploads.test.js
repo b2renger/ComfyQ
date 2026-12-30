@@ -56,6 +56,10 @@ const heic = Buffer.alloc(32); heic.write('ftypheic', 4, 'ascii');
 r = inspectUpload(file('f.jpg', heic), 'f.jpg');
 check('a HEIC renamed to .jpg is still refused', r.ok === false && r.status === 415, JSON.stringify(r));
 check('a video is not measured as a picture', inspectUpload(file('g.mp4', Buffer.alloc(64)), 'g.mp4').ok === true);
+for (const name of ['logo.svg', 'logo.png']) {
+    r = inspectUpload(file(name, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')), name);
+    check(`an SVG called ${name} is refused, and told to come back as a PNG`, r.ok === false && r.status === 415 && /PNG/.test(r.error), JSON.stringify(r));
+}
 r = inspectUpload(file('h.png', Buffer.from('not a png')), 'h.png');
 check('a broken picture is a 400 with a reason', r.ok === false && r.status === 400 && !!r.error, JSON.stringify(r));
 r = inspectUpload(path.join(dir, 'missing.png'), 'missing.png');

@@ -75,6 +75,9 @@ for (const file of files) {
             return { ok: false, error: String((e && e.stack) || e) };
         }
     }, graph, name);
+    // A node this ComfyUI does not know has no class: its pack is missing, and the graph cannot run.
+    const unknown = res.ok ? Object.entries(res.output).filter(([, n]) => !n.class_type).map(([id]) => id) : [];
+    if (unknown.length) { res.ok = false; res.error = `node(s) ${unknown.slice(0, 8).join(', ')} are not known to the ComfyUI at ${COMFY}: is their node pack installed?`; }
     if (res.ok) {
         fs.writeFileSync(path.join(outDir, `${name}.api.json`), JSON.stringify(res.output, null, 2));
         console.log(`OK   ${name}: ${Object.keys(res.output).length} nodes${logs.length ? ` (${logs.length} console warnings — see _report.json)` : ''}`);

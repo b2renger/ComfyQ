@@ -191,8 +191,18 @@ test('job: an output of a job that exists', () => {
     const p = plan(`workflow,prompt,image\n${EDIT},x,job:aaaaaaaa\n${EDIT},x,job:aaaaaaaa#2\n${EDIT},x,job:bbbbbbbb\n${EDIT},x,job:cccccccc\n`);
     assert.strictEqual(p.jobs[0].deps[0].sourceJobId, JOBS['aaaaaaaa-1111-2222-3333-444444444444'].id);
     assert.deepStrictEqual(p.errors.map(e => e.row), [3, 4, 5], messages(p));
-    assert.ok(/made 1 output, not 2/.test(messages(p)));
+    assert.ok(/made 1 output of the kind this input takes, so there is no #2/.test(messages(p)), messages(p));
     assert.ok(/failed/.test(messages(p)));
+});
+test('job:…#2 counts the outputs of the kind the input takes, as the run does', () => {
+    // A card that saves a clip and two stills: the first image is its second file.
+    JOBS.mixed = { id: 'dddddddd-1111-2222-3333-444444444444', status: 'completed',
+        outputs: [{ kind: 'video', filename: 'x.mp4' }, { kind: 'image', filename: 'a.png' }, { kind: 'image', filename: 'b.png' }] };
+    try {
+        const p = plan(`workflow,prompt,image\n${EDIT},x,job:dddddddd\n${EDIT},x,job:dddddddd#2\n${EDIT},x,job:dddddddd#3\n`);
+        assert.deepStrictEqual(p.errors.map(e => e.row), [4], messages(p));
+        assert.ok(/made 2 outputs of the kind/.test(messages(p)), messages(p));
+    } finally { delete JOBS.mixed; }
 });
 test('file: stages an asset', () => {
     const p = plan(`workflow,prompt,image\n${EDIT},x,file:Woman.png\n`);
@@ -279,6 +289,27 @@ test('the test suite columns: read past by a batch, kept for the suite', () => {
     assert.ok(/keepRuntime is yes or no/.test(messages(plan(`workflow,keepRuntime,prompt\n${T2I},maybe,x\n`))));
 });
 
+// ---- the review of 2026-12-30
+test('a row can give its second kind of output: the Idol card saves a film and a 3D model', () => {
+    const table = (use) => planBatch(`id,workflow,image,model3d,video\nbody,3d_idol_image_to_gaussian_splat,file:a.png,,\n${use}`, registry, env);
+    const mesh = table('skin,3d_mesh_uv_unwrap,,body,');
+    assert.ok(!/this input takes/.test(messages(mesh)), messages(mesh));
+    const wrong = table('up,utility_seedvr2_4k_upscale,body,,');
+    assert.ok(/makes a video and a 3D model, and this input takes an image/.test(messages(wrong)), messages(wrong));
+});
+test('"prompt" fills the box the card reads, not the one its AI switch leaves off', () => {
+    for (const s of registry.summaries({ includeUnavailable: false, includeHidden: false })) {
+        const ps = params(s.id).filter(p => p.enabled !== false);
+        const target = columnTarget('prompt', ps);
+        const sw = target?.disabledWhen && ps.find(p => p.key === target.disabledWhen.param);
+        assert.ok(!sw || sw.default !== target.disabledWhen.equals, `${s.id}: "prompt" fills ${target?.key}, which is switched off by default`);
+    }
+});
+test('a comment with a comma in it is a sentence, not a row that does not run', () => {
+    const csv = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'example.csv'), 'utf8');
+    assert.deepStrictEqual(planBatch(csv, registry, env).warnings.filter(w => /begins with "#"/.test(w.message)), [], 'the documented example');
+});
+
 // ---- the card list the editor builds rows from
 test('describeCards: every column it offers is one the planner reads the same way', () => {
     const { describeCards } = require('./batchPlan');
@@ -320,6 +351,80 @@ test('a row written from the card list plans with no error', () => {
     const steps = t2i.settings.find(s => s.key === 'steps_107');
     const p = plan(`id,workflow,prompt,${steps.key}\nhero,${t2i.id},a red door,${steps.max}\n`);
     assert.deepStrictEqual(p.errors, [], messages(p));
+});
+
+// ---- what the review of 2026-12-30 found
+// Every input of a card filled with a file, so a test can look at its settings.
+const anyFile = { ...env, assetExists: () => true };
+const FILE_OF = { image: 'a.png', video: 'a.mp4', audio: 'a.wav', model3d: 'a.glb', mask: 'a.png' };
+function row(id, cells) {
+    const { describeCards } = require('./batchPlan');
+    const card = describeCards(registry).find(c => c.id === id);
+    const all = { workflow: id, ...Object.fromEntries(card.inputs.map(i => [i.column, `file:${FILE_OF[i.kind] || 'a.png'}`])), ...cells };
+    return planBatch(`${Object.keys(all).join(',')}\n${Object.values(all).map(v => `"${v}"`).join(',')}\n`, registry, anyFile);
+}
+test('a sign and a decimal point count when a choice is matched', () => {
+    const yaw = (v) => row('3d_ultratex_texture_3d_model', { createcamerainfo_yaw_300: v });
+    for (const [typed, want] of [['-45', '-45'], ['-45\u00b0', '-45'], ['\u221245', '-45'], ['45\u00b0', '45'], ['0\u00b0', '0']]) {
+        const p = yaw(typed);
+        assert.deepStrictEqual(p.errors, [], messages(p));
+        assert.strictEqual(p.jobs[0].paramValues.createcamerainfo_yaw_300, want, typed);
+    }
+    const svg = (v) => row('utility_unlimited_svg_image_to_svg', { unlimitedsvg_imagetosvg_temperature_3: v });
+    assert.strictEqual(svg('0,6').jobs[0].paramValues.unlimitedsvg_imagetosvg_temperature_3, '0.6', 'a decimal comma');
+    assert.ok(/not one of the choices/.test(messages(svg('06'))), '"06" is not 0.6');
+});
+test('"1,280" is asked about, not read as 1.28', () => {
+    const steps = 'steps_107';
+    const p = plan(`workflow,prompt,${steps}\n${T2I},x,"1,280"\n`);
+    assert.ok(/can be read two ways: write 1280 or 1\.280/.test(messages(p)), messages(p));
+});
+test('a card that makes an SVG says so, and a picture input refuses it', () => {
+    const p = plan(`id,workflow,prompt,image\nart,utility_unlimited_svg_image_to_svg,,file:Woman.png\nlook,${EDIT},x,art\n`);
+    assert.ok(/an SVG drawing/.test(messages(p)), messages(p));
+});
+test('a card with two seeds: the second is a setting, the first has the seed column', () => {
+    const id = 'video_ltx2_5_systms_talking_portrait';
+    const ok = row(id, { seed: '7', systmsposeambientface_seed_9960: '11' });
+    assert.deepStrictEqual(ok.errors, [], messages(ok));
+    assert.strictEqual(ok.jobs[0].paramValues.randomnoise_noise_seed_4832, 7);
+    assert.strictEqual(ok.jobs[0].paramValues.systmsposeambientface_seed_9960, 11);
+    assert.ok(/Use the "seed" column/.test(messages(row(id, { randomnoise_noise_seed_4832: '7' }))));
+});
+test('prose for a card that wants a JSON caption warns, as a storyboard does', () => {
+    const p = plan('workflow,prompt\nimage_ideogram4_t2i,a red door\n');
+    assert.ok(p.warnings.some(w => w.row === 2 && w.column === 'prompt' && /JSON caption/.test(w.message)), JSON.stringify(p.warnings));
+    const json = plan('workflow,prompt\nimage_ideogram4_t2i,"{""a"": 1}"\n');
+    assert.ok(!json.warnings.some(w => /JSON caption/.test(w.message)), JSON.stringify(json.warnings));
+});
+test('what a table says and does not do is a warning', () => {
+    const p = plan(`id,workflow,prompt,\nhero,${T2I},a red door,30\n#hero2,${T2I},a blue door,\n# a note,,,\n`);
+    assert.deepStrictEqual(p.errors, [], messages(p));
+    assert.deepStrictEqual(p.warnings.map(w => w.row).sort(), [2, 3], JSON.stringify(p.warnings));
+    assert.ok(p.warnings.some(w => /Column 4 has no name/.test(w.message)));
+    assert.ok(p.warnings.some(w => /comment: it names a workflow/.test(w.message)));
+    const lost = plan(`workflow,prompt\n${T2I},un caf\ufffd\n`);
+    assert.ok(lost.warnings.some(w => /letters of this cell were lost/.test(w.message)), JSON.stringify(lost.warnings));
+});
+test('an error added after planning changes the summary', () => {
+    const p = plan(`workflow,prompt\n${T2I},a red door\n`);
+    assert.ok(/^1 job from 1 row/.test(p.summary), p.summary);
+    p.errors.push({ row: 2, column: 'image', message: 'too large' });
+    assert.ok(/^1 problem\. Nothing is queued/.test(p.summary), p.summary);
+});
+test('a name that says more than a card\'s id is refused, naming the card', () => {
+    const p = plan('workflow,prompt\nimage_moss_image_t2i_distilled,x\n');
+    assert.ok(/Did you mean "image_moss_image_t2i"\?/.test(messages(p)), messages(p));
+});
+test('a file saved by Excel in the Windows alphabet, or as Unicode text, keeps its accents', () => {
+    const { decodeText } = require('./csv');
+    const text = 'id;prompt\nh;\u00c9t\u00e9, caf\u00e9 \u2019';
+    const windows = Buffer.from([...text].map(c => (c === '\u2019' ? 0x92 : c.charCodeAt(0))));
+    assert.strictEqual(decodeText(windows), text, 'windows-1252');
+    assert.strictEqual(decodeText(Buffer.from(text, 'utf8')), text, 'utf-8');
+    assert.strictEqual(decodeText(Buffer.from('\ufeff' + text, 'utf8')), text, 'utf-8 with its mark');
+    assert.strictEqual(decodeText(Buffer.from('\ufeff' + text, 'utf16le')), text, 'utf-16');
+    assert.strictEqual(decodeText(Buffer.from('\ufeff' + text, 'utf16le').swap16()), text, 'utf-16, the other way round');
 });
 
 // ---- the assets folder on disk

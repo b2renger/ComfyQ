@@ -50,6 +50,8 @@ ok('each lane walks only its own queue', q.nextFreeSlot(T, MIN, 'lane_b') === T 
 
     const orphan = add('wf_gone', 3);
     const left = add('wf_c', 4);
+    ok('what closing a lane would cancel is counted: its plain jobs, not a batch\'s',
+        q2.waitingFor('wf_gone') === 1 && q2.waitingFor('wf_c') === 2 && q2.waitingFor('wf_a') === 0);
     const cancelled = q2.cancelUnserved(['wf_c'], 'workflow-not-served');
     ok('only the unserved plain job is cancelled', cancelled.length === 1 && cancelled[0].id === orphan.id);
     ok('it carries the reason', q2.get(orphan.id).status === sm.STATES.CANCELLED && q2.get(orphan.id).errorReason === 'workflow-not-served');

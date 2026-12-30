@@ -273,6 +273,19 @@ function gif(width, height, frames) {
         const realMeta = JSON.parse(fs.readFileSync(path.join(REPO, 'workflows', 'audio_ace_music_v1_flash', 'audio_ace_music_v1_flash.meta.json'), 'utf8'));
         let r = await fetch(`${baseOf(s)}/admin/workflows/..%2Fx/meta`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(realMeta) });
         check('PUT /workflows/..%2Fx/meta is refused (it wrote outside the library)', r.status === 400 && !fs.existsSync(path.join(tmp, 'library', 'x.meta.json')), `${r.status} ${fs.existsSync(path.join(tmp, 'library', 'x.meta.json'))}`);
+        // `workflows.dir: "workflows"`, without a leading dot, is a folder of the repository
+        // too: the metadata editor looked for it under the folder node was started in.
+        stored.workflows.dir = `server/../${path.relative(REPO, wfDir).replace(/\\/g, '/')}`;
+        const here = process.cwd();
+        const card = path.join(wfDir, 'audio_ace_music_v1_flash');
+        fs.mkdirSync(card, { recursive: true });
+        for (const f of ['api', 'meta']) fs.copyFileSync(path.join(REPO, 'workflows', 'audio_ace_music_v1_flash', `audio_ace_music_v1_flash.${f}.json`), path.join(card, `audio_ace_music_v1_flash.${f}.json`));
+        process.chdir(path.parse(REPO).root);
+        r = await fetch(`${baseOf(s)}/admin/workflows/audio_ace_music_v1_flash/meta`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...realMeta, title: 'Saved from elsewhere' }) });
+        process.chdir(here);
+        check('the metadata editor finds a card whatever folder node was started in', r.status === 200
+            && JSON.parse(fs.readFileSync(path.join(card, 'audio_ace_music_v1_flash.meta.json'), 'utf8')).title === 'Saved from elsewhere', `${r.status} ${(await r.text()).slice(0, 120)}`);
+        stored.workflows.dir = wfDir;
         r = await fetch(`${baseOf(s)}/admin/restart-server`, { method: 'POST' });
         await new Promise(res => setTimeout(res, 400));
         check('POST /restart-server is refused while a sweep runs', r.status === 409 && restarts.length === 0, `${r.status} restarts=${restarts.length}`);
@@ -314,6 +327,26 @@ function gif(width, height, frames) {
         console.error = origErr;
         check('a preview whose graph or submit throws answers 500 (was an unhandled rejection)',
             r.status === 500 && rejections.length === b2, `${r.status}, ${rejections.length - b2} unhandled`);
+        s.closeAllConnections?.();
+        s.close();
+    }
+
+    // ==================================================== the gauge asks first
+    {
+        // ★ A card could be calibrated beside a LoRA training run, an update or a suite
+        // in a terminal: its time and its memory were then the two together.
+        let why = 'A library sweep is running from a terminal on this machine.', ran = 0;
+        const app = express();
+        app.use('/workflows', require('./workflows').makeRouter({ registry: {}, configManager: cm, adminGate: (req, res, next) => next(),
+            benchmarkService: { calibrate: async () => { ran++; return {}; } }, blocker: async () => why }));
+        const s = await listen(app);
+        const go = () => fetch(`${baseOf(s)}/workflows/a/calibrate`, { method: 'POST' });
+        let r = await go();
+        check('a calibration beside something that has the card is refused, with the reason',
+            r.status === 409 && (await r.json()).error === why && ran === 0, `${r.status}, ran ${ran}`);
+        why = null;
+        r = await go();
+        check('control: with nothing in the way it runs', r.status === 200 && ran === 1);
         s.closeAllConnections?.();
         s.close();
     }

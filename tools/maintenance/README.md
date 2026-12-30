@@ -5,7 +5,8 @@ different machines and mounts under different letters (`J:`, `K:`, …), so noth
 hardcodes a drive letter — every script finds the ComfyUI install through
 [`comfyq_paths.py`](comfyq_paths.py): first `COMFY_ROOT` if you set it, then the path saved in
 ComfyQ under **Manage ComfyUI → ComfyUI Settings** (`comfy_ui.root_path` in ComfyQ's
-`config.json`).
+`config.json`), then an install beside the ComfyQ folder. A `COMFY_ROOT` that holds no ComfyUI
+stops the script instead of falling through to another install.
 
 These files used to live in `ComfyUI_windows_portable_nvidia\_maintenance\`, beside the
 install. That folder is gone: they now live in the ComfyQ repo, so they travel with it.
@@ -17,8 +18,8 @@ install. That folder is gone: they now live in the ComfyQ repo, so they travel w
 |---|---|
 | **just updated anything** (ComfyUI, a pack, Manager "update all") | **double-click [`REPAIR.bat`](REPAIR.bat)** (or Admin → Maintenance → Maintenance scripts → *Repair the ComfyUI install*) — re-applies the hand-fixes updates silently revert. Then [`fix_custom_node_patches.py`](fix_custom_node_patches.py) (*Re-apply the custom-node fixes* on the same card) for the Qwen-Image 2.1 ControlNet pack, and [`fix_comfy_kitchen.py`](fix_comfy_kitchen.py) (*Re-apply the comfy-kitchen fixes*) if ComfyUI was updated by hand rather than from ComfyQ, then restart ComfyUI (Admin → Manage ComfyUI → *Restart ComfyUI*, after *Reset to admin* if the machine is serving; or close and relaunch a ComfyUI you started by hand), then hard-refresh the browser (Ctrl+Shift+R) |
 | want to know *why* this install is fragile, and what was changed | **[`notice.md`](notice.md)** — the full background + checklist |
-| need disk space | Admin → Maintenance → *Prune unused models* (it moves files to `_model_quarantine\`; empty a batch from the *Quarantined models* card to free the space). For the per-model decision sheet see [`model-audit\`](model-audit/README.md); don't use `prune-models.ps1 -Purge` on a drive the panel has quarantined to |
-| plugged this drive into a new machine | the [*Hardware floor*](#-hardware-floor--check-this-before-plugging-the-drive-into-a-new-machine) section below, then [`notice.md`](notice.md) → *"First time on a new machine"*; `Readme.txt` at the root of the drive for Node 24 and `safe.directory` |
+| need disk space | Admin → Maintenance → *Prune unused models* (it moves files to `_model_quarantine\`; empty a batch from the *Quarantined models* card to free the space). For the per-model decision sheet see [`model-audit\`](model-audit/README.md). The panel and `prune-models.ps1` share their batches: `-Purge` without `-Batch` deletes the panel's too, after listing them |
+| plugged this drive into a new machine | the [*Hardware floor*](#-hardware-floor--check-this-before-plugging-the-drive-into-a-new-machine) section below, then [`notice.md`](notice.md) → *"First time on a new machine"*; `Readme.txt` at the root of the drive for Node 26 and `safe.directory` |
 | **can't get ComfyUI to start** | [*If it won't start*](#if-it-wont-start) below |
 | need the backup, or want to make one | [`backup-and-move.md`](backup-and-move.md) |
 | are wondering about ID-V2V / the ComfyUI core patch | [`integrations\idv2v.md`](integrations/idv2v.md) |
@@ -59,9 +60,17 @@ tools\maintenance\
                              preparing the drive to be cloned, and rescuing a killed library
                              sweep (see COMFYQ-NOTES.md → Preparing the drive to be cloned,
                              and docs/cloning-the-drive.md)
+  fork_watch.cjs / fork-watch.json
+                             is a pack we forked still needed? Read-only, every night
+                             (docs/forks.md). comfyui-waiting.json is the nightly report's
+                             list of what we wait for in ComfyUI
+  repair.test.cjs            the repair scripts, tested on copies of a made-up install
   laneResidue.cjs / exampleRules.cjs
                              the tested rules behind wipe_for_clone.cjs and
                              seed_examples.cjs (each with a *.test.cjs)
+  localConfig.cjs            config.json as the server reads it, for those four scripts
+  testMachine.cjs            an invented machine in a temporary folder: their tests run
+                             copies of them there, never on this install
   output_stats.py            measures each library-sweep output (black / flat / tiny /
                              empty); ComfyQ's library sweep runs it
   integrations\
@@ -82,10 +91,11 @@ tools\maintenance\
                                  model-audit/README.md → The rest of this folder
 ```
 
-For the install itself you only ever *run* four things: `REPAIR.bat` (safe always),
+For the install itself you only ever *run* these: `REPAIR.bat` (safe always),
 `fix_custom_node_patches.py` (after an update of the Qwen-Image 2.1 ControlNet pack — REPAIR
 does not cover it; the panel's
-*Re-apply the custom-node fixes* button runs it), `model-audit\AUDIT.bat` (opens the decision
+*Re-apply the custom-node fixes* button runs it; the same goes for `fix_comfy_kitchen.py` after
+a ComfyUI update made by hand), `model-audit\AUDIT.bat` (opens the decision
 sheet in a browser; *Save* writes only that CSV, but the Workflows tab's *Replace* edits the
 chosen workflow file in place and keeps a `.bak` — for a served bundle, both its `.api.json`
 and its `_template.json`), and `model-audit\prune-models.ps1` (deletes nothing

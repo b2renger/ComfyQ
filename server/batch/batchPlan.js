@@ -5,7 +5,7 @@
 // An input cell names where a file comes from:
 //
 //   hero          the first output of the row whose id is "hero"
-//   hero#2        its second output
+//   hero#2        its second output of the kind the input takes
 //   hero.3        the third copy of a row that made several
 //   file:a.png    a file in the assets folder
 //   folder:dir/   one job per file of the right kind in that folder
@@ -23,7 +23,7 @@
 const path = require('path');
 const { parseCsv } = require('./csv');
 const { resolveWorkflowAlias, buildIndex } = require('../storyboard/workflowResolver');
-const { predictOutputKind } = require('../storyboard/storyboardPlanner');
+const { predictOutputKinds, captionWarning } = require('../storyboard/storyboardPlanner');
 const { isSeedParam } = require('../benchmark/benchmarkService');
 const { classify } = require('../media/mediaTypes');
 const { splitPipeline, outputKind, extraAssets } = require('./deriveOps');
@@ -73,9 +73,12 @@ function enabledParams(entry) {
 function columnTarget(column, params) {
     const c = column.toLowerCase();
     if (c === 'prompt') {
+        // A card with an "improve with AI" switch has two boxes; the one its switch leaves
+        // off by default is not read, so it is chosen last.
+        const off = (p) => !!p.disabledWhen?.param && params.find(q => q.key === p.disabledWhen.param)?.default === p.disabledWhen.equals;
         const best = params.filter(p => ['textarea', 'text'].includes(p.type) && !isNegative(p))
-            .map(p => ({ p, s: promptScore(p) })).filter(x => x.s > 0)
-            .sort((a, b) => b.s - a.s)[0];
+            .map(p => ({ p, s: promptScore(p), off: off(p) })).filter(x => x.s > 0)
+            .sort((a, b) => a.off - b.off || b.s - a.s)[0];
         return best ? best.p : null;
     }
     if (c === 'negative') return params.find(p => ['textarea', 'text'].includes(p.type) && isNegative(p)) || null;
@@ -88,7 +91,16 @@ function columnTarget(column, params) {
     return params.find(p => p.key.toLowerCase() === c) || null;
 }
 
-function loose(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+// A choice as someone may type it: "Fast mode" for "fast_mode". ★ A sign and a decimal
+// point count: without them "-45°" chose 45, and "45" chose -45 on a card that has no 45.
+function loose(s) {
+    return String(s ?? '').toLowerCase()
+        .replace(/[\u2010-\u2015\u2212]/g, '-')                // the dashes a spreadsheet makes of a minus
+        .replace(/(\d),(?=\d)/g, '$1.')                       // 1,5 is 1.5
+        .replace(/(^|[^a-z0-9])-(?=\.?\d)/g, '$1~')
+        .replace(/(\d)\.(?=\d)/g, '$1;')
+        .replace(/[^a-z0-9~;]/g, '');
+}
 
 // A cell's value for a non-media parameter, or { error }.
 function readValue(raw, p, env) {
@@ -105,6 +117,8 @@ function readValue(raw, p, env) {
     switch (p.type) {
         case 'number': {
             // A French spreadsheet writes 1,5; accept one comma as the decimal point.
+            // "1,280" is 1280 to one reader and 1.28 to another: asked, not guessed.
+            if (/^[1-9]\d{0,2}(,\d{3})+$/.test(v.trim())) return { error: `"${raw}" can be read two ways: write ${v.trim().replace(/,/g, '')} or ${v.trim().replace(',', '.')}.` };
             const s = v.includes('.') ? v : v.replace(',', '.');
             const n = Number(s);
             if (!Number.isFinite(n) || s.trim() === '') return { error: `"${raw}" is not a number.` };
@@ -122,7 +136,8 @@ function readValue(raw, p, env) {
         case 'lora': {
             const options = p.type === 'lora' ? (env.optionsFor ? env.optionsFor(p) : null) : p.options;
             if (!Array.isArray(options) || !options.length) return { value: v };
-            const hit = options.find(o => o === v) || options.find(o => loose(o) === loose(v));
+            const near = options.filter(o => loose(o) === loose(v));
+            const hit = options.find(o => o === v) || (near.length === 1 ? near[0] : null);
             if (!hit) return { error: `"${raw}" is not one of the choices: ${options.slice(0, 12).join(', ')}${options.length > 12 ? ', …' : ''}.` };
             return { value: hit };
         }
@@ -245,6 +260,10 @@ function planBatch(text, registry, env = {}) {
         if (seen.has(h)) err(records[0].row, header[i], `The column "${header[i]}" appears twice.`);
         seen.set(h, i);
     });
+    lower.forEach((h, i) => {
+        const filled = h ? null : records.slice(1).find(r => String(r.cells[i] ?? '').trim());
+        if (filled) warn(filled.row, null, `Column ${i + 1} has no name in the first row, so what is written in it is not used.`);
+    });
     const col = (cells, name) => {
         const i = lower.indexOf(name);
         return i >= 0 ? String(cells[i] ?? '').trim() : '';
@@ -252,11 +271,16 @@ function planBatch(text, registry, env = {}) {
 
     // ---- pass 1: each row on its own -----------------------------------
     const index = buildIndex(registry);
+    const namesACard = (alias) => { try { return !!alias && !!resolveWorkflowAlias(alias, registry, index); } catch { return false; } };
     const rows = [];
     const byId = new Map();
     for (const rec of records.slice(1)) {
         const first = String(rec.cells[0] ?? '').trim();
-        if (first.startsWith('#')) continue;                 // a comment row
+        if (first.startsWith('#')) {                         // a comment row
+            // A sentence with a comma in it reaches this column too: only a card's name says a row was meant.
+            if (namesACard(col(rec.cells, 'workflow'))) warn(rec.row, null, `This row begins with "#", so it is a comment: it names a workflow and does not run.`);
+            continue;
+        }
         // filled: the params whose cell is not empty, even when the cell is wrong,
         // so a bad input is reported once and not again as a missing one.
         const r = { row: rec.row, cells: rec.cells, ok: true, media: [], values: {}, filled: new Set() };
@@ -299,6 +323,7 @@ function planBatch(text, registry, env = {}) {
 
         const seedParam = params.find(isSeed) || null;
         r.seedParam = seedParam;
+        const promptParam = columnTarget('prompt', params);
         for (let i = 0; i < header.length; i++) {
             const column = header[i];
             const name = lower[i];
@@ -328,12 +353,16 @@ function planBatch(text, registry, env = {}) {
                 r.media.push({ param: p, column, ref });
                 continue;
             }
-            if (isSeed(p)) { err(rec.row, column, `Use the "seed" column for the seed.`); r.ok = false; continue; }
+            // The "seed" column is the card's first seed; a second one is a setting by its own name.
+            if (p === seedParam) { err(rec.row, column, `Use the "seed" column for the seed.`); r.ok = false; continue; }
             // "empty" sets a text field to nothing; an empty cell leaves the card's default.
             if (/^empty$/i.test(raw.trim()) && ['textarea', 'text', 'keyframes'].includes(p.type)) { r.values[p.key] = ''; continue; }
             const got = readValue(raw.trim(), p, env);
             if (got.error) { err(rec.row, column, got.error); r.ok = false; continue; }
             r.values[p.key] = got.value;
+            const caution = p === promptParam && captionWarning(p, got.value, r.entry.id);
+            if (caution) warn(rec.row, column, caution);
+            if (typeof got.value === 'string' && got.value.includes('\ufffd')) warn(rec.row, column, 'Some letters of this cell were lost when the file was saved (they read \ufffd). Save the table again as "CSV UTF-8".');
         }
         const seedCell = col(rec.cells, 'seed');
         r.seed = null;
@@ -386,10 +415,11 @@ function planBatch(text, registry, env = {}) {
                 ref.jobId = job.id;
                 const outs = Array.isArray(job.outputs) ? job.outputs : [];
                 if (job.status === 'completed') {
-                    const out = outs[ref.outputIndex];
-                    if (!out) { err(r.row, m.column, `Job ${ref.job} made ${outs.length} output${outs.length === 1 ? '' : 's'}, not ${ref.outputIndex + 1}.`); r.ok = false; continue; }
-                    const kind = out.kind || kindOf(out.filename || out.file || '');
-                    if (kind !== want) { err(r.row, m.column, `Output ${ref.outputIndex + 1} of job ${ref.job} is ${article(kind)}, and this input takes ${article(want)}.`); r.ok = false; }
+                    // Counted as the run counts them (chainedInputs.pickOutput): among
+                    // the outputs of the kind this input takes.
+                    const n = outs.filter(o => o.filename && (o.kind || kindOf(o.filename)) === want).length;
+                    if (!n) { err(r.row, m.column, `Job ${ref.job} did not make ${article(want)}, and this input takes one.`); r.ok = false; }
+                    else if (ref.outputIndex >= n) { err(r.row, m.column, `Job ${ref.job} made ${n} output${n === 1 ? '' : 's'} of the kind this input takes, so there is no #${ref.outputIndex + 1}.`); r.ok = false; }
                 }
             } else {
                 const src = byId.get(ref.row);
@@ -397,9 +427,9 @@ function planBatch(text, registry, env = {}) {
                 if (src === r) { err(r.row, m.column, `A row cannot use its own result.`); r.ok = false; continue; }
                 m.source = src;
                 if (src.entry) {
-                    const kind = predictOutputKind(src.entry);
-                    if (kind && kind !== want) { err(r.row, m.column, `"${ref.row}" makes ${article(kind)}, and this input takes ${article(want)}.`); r.ok = false; }
-                    else if (!kind) warn(r.row, m.column, `What ${cardName(src.entry)} makes could not be told in advance; the job fails if it is not ${article(want)}.`);
+                    const kinds = predictOutputKinds(src.entry);
+                    if (kinds.length && !kinds.includes(want)) { err(r.row, m.column, `"${ref.row}" makes ${mainKinds(kinds).map(article).join(' and ')}, and this input takes ${article(want)}.`); r.ok = false; }
+                    else if (!kinds.length) warn(r.row, m.column, `What ${cardName(src.entry)} makes could not be told in advance; the job fails if it is not ${article(want)}.`);
                 }
             }
             if (m.param.type === 'mask' && (ref.row !== undefined || ref.job)) {
@@ -576,9 +606,13 @@ function planBatch(text, registry, env = {}) {
     return finish(jobs, { errors, warnings, blocked }, { start, ordering });
 }
 
+// What a card is said to make: the text some save beside their picture is not counted.
+const mainKinds = (kinds) => (kinds.length > 1 ? kinds.filter(k => k !== 'text') : kinds);
+
 function article(kind) {
     const k = String(kind || 'unknown');
     if (k === 'model3d') return 'a 3D model';
+    if (k === 'svg') return 'an SVG drawing';
     if (k === 'unknown' || k === 'binary') return 'a file of another kind';
     return /^[aeiou]/.test(k) ? `an ${k}` : `a ${k}`;
 }
@@ -602,16 +636,21 @@ function finish(jobs, { errors, warnings, blocked = [] }, { start = null, orderi
         if (j.estimatedDurationSec) total += j.estimatedDurationSec;
         else unknown.push(j.key);
     });
-    const loads = cost.loads;
-    const restarts = cost.restarts;
-    const total_rows = new Set(jobs.map(j => j.id)).size;
-    const summary = errors.length || blocked.length
-        ? `${errors.length} problem${errors.length === 1 ? '' : 's'}${blocked.length ? `, and ${blocked.length} row${blocked.length === 1 ? '' : 's'} waiting on a row with one` : ''}. Nothing is queued until the table is fixed.`
-        : `${jobs.length} job${jobs.length === 1 ? '' : 's'} from ${total_rows} row${total_rows === 1 ? '' : 's'}, ${loads} model load${loads === 1 ? '' : 's'}`
-            + `${restarts ? `, ${restarts} ComfyUI restart${restarts === 1 ? '' : 's'}` : ''}.`;
     if (ordering) ordering.savedSec = Math.max(0, Math.round(ordering.written.setupSec - cost.setupSec));
-    return { jobs, errors, warnings, blocked, summary, totalEstimatedSec: Math.round(total), modelLoads: loads, restarts,
+    const plan = { jobs, errors, warnings, blocked, totalEstimatedSec: Math.round(total), modelLoads: cost.loads, restarts: cost.restarts,
         ordering, unknownDurations: unknown };
+    // Read when it is asked for: the route adds errors of its own to a plan (a picture
+    // too large), and a refusal then said "1 job from 1 row, 1 model load."
+    Object.defineProperty(plan, 'summary', { enumerable: true, get: () => summaryOf(plan) });
+    return plan;
+}
+
+function summaryOf({ jobs, errors, blocked, modelLoads: loads, restarts }) {
+    const rows = new Set(jobs.map(j => j.id)).size;
+    return errors.length || blocked.length
+        ? `${errors.length} problem${errors.length === 1 ? '' : 's'}${blocked.length ? `, and ${blocked.length} row${blocked.length === 1 ? '' : 's'} waiting on a row with one` : ''}. Nothing is queued until the table is fixed.`
+        : `${jobs.length} job${jobs.length === 1 ? '' : 's'} from ${rows} row${rows === 1 ? '' : 's'}, ${loads} model load${loads === 1 ? '' : 's'}`
+            + `${restarts ? `, ${restarts} ComfyUI restart${restarts === 1 ? '' : 's'}` : ''}.`;
 }
 
 // The cards a table can name, described in the table's own terms, for the batch
@@ -662,7 +701,8 @@ function describeCards(registry, { optionsFor } = {}) {
             description: s.description || '',
             category: entry.summary?.category || entry.meta?.category || null,
             experimental: !!entry.meta?.experimental,
-            produces: predictOutputKind(entry),
+            produces: predictOutputKinds(entry)[0] || null,
+            makes: mainKinds(predictOutputKinds(entry)),      // every kind another row can take from it
             prompt: prompt ? { key: prompt.key, label: prompt.label || prompt.key, default: prompt.default ?? '' } : null,
             negative: negative ? { key: negative.key, label: negative.label || negative.key, default: negative.default ?? '' } : null,
             seed: seed ? { key: seed.key, max: Number.isFinite(seed.max) ? seed.max : null } : null,

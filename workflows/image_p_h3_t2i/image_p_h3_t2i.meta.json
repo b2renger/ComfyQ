@@ -3,7 +3,7 @@
   "id": "image_p_h3_t2i",
   "name": "P-H3-Image — text to image",
   "title": "Make a large, detailed picture",
-  "summary": "Describe the picture in detail and P-H3-Image paints it at 4 megapixels in 8 steps. Strong at photos, film looks, posters and short written words. Its prompt writer does not run on this machine yet, so write the full description yourself.",
+  "summary": "Describe the picture in detail and P-H3-Image paints it at 4 megapixels in 8 steps. Strong at photos, film looks, posters and short written words. Write a full description, or switch on its prompt writer to make one from your idea.",
   "description": "Pruna's P-H3-Image: an image model made from MiniMax H3, the film model, run here as a LoRA on H3.\n\nIt renders long, precise descriptions best: write the subject, the setting, the light, the lens and the look, and put any words to be written in quotes. It draws in 8 steps, without a negative prompt, at about 4 megapixels.\n\nIt comes with a prompt upsampler (a Qwen3.5-9B writer) that turns a one-line request into such a description, for the aspect ratio you pick. It is off by default and adds about a minute when switched on.\n\nIt loads the 20 GB H3 model and its text encoder, so the first picture after another card is slow.",
   "category": "t2i",
   "experimental": true,

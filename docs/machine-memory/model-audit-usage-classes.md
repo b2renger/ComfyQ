@@ -11,12 +11,12 @@ metadata:
 **Moved 2026-10-06: the audit is now `ComfyQ\tools\maintenance\model-audit\`, not
 `<nvme>\_maintenance\`** (the original is deleted). Every script resolves the install through
 `tools/maintenance/comfyq_paths.py` — `COMFY_ROOT` env → `comfy_ui.root_path` from
-`config.json` → legacy sibling layout — so none of them cares about the drive letter
-(see [[portable-no-drive-letters]]). Its scripts run from two of the panel's five
-Maintenance-tab tasks: Rebuild the audit (rescan.py, rescan_nodes.py, scan_links.py,
-build_csv.py) and Verify it (verify_audit.py). The whitelist is in
+`config.json` → an install beside the checkout — so none of them cares about the drive letter
+(see [[portable-no-drive-letters]]). Its scripts run from two of the panel's six
+Maintenance-tab tasks: Rebuild the audit (rescan.py, scan_links.py, build_csv.py,
+rescan_nodes.py) and Verify it (verify_audit.py). The whitelist is in
 server/maintenance/scriptRunner.js: audit-rebuild, audit-verify, custom-node-fixes,
-install-repair, portablize-paths.
+kitchen-fixes, install-repair, portablize-paths.
 ComfyQ's own prune card shares one engine with the CLI: `server/workflows/modelUsage.js`.
 
 Nine ways a model is in use that a plain filename grep gets wrong. Each one caused a wrong

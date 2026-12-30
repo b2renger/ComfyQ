@@ -57,8 +57,9 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                 method: 'POST', headers, body: JSON.stringify(body),
             });
             const out = await res.json();
-            if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+            // After a refusal too: the row with the box to tick is made by it.
             await load();
+            if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
             return out;
         } catch (e) {
             onToast?.(e.message, 'err');
@@ -88,9 +89,11 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
             {!data.known ? (
                 <p className="text-sm text-warning flex items-start gap-2">
                     <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-                    Whether a pack is missing cannot be told right now — ComfyUI is not
-                    answering and there is no cached node list. Run <em>Rebuild the model
-                    audit</em> under Maintenance with ComfyUI up, or start the backend.
+                    <span>
+                        Whether a pack is missing cannot be told right now — ComfyUI is not
+                        answering and there is no cached node list. Run <em>Rebuild the model
+                        audit</em> under Maintenance with ComfyUI up, or start the backend.
+                    </span>
                 </p>
             ) : gaps === 0 ? (
                 <p className="text-sm text-muted flex items-start gap-2">
@@ -185,7 +188,7 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                                     <span className="text-muted">{j.step || j.status}</span>
                                 </div>
                                 <div className="flex gap-1 shrink-0">
-                                    {j.status === 'cloned' && j.requirements?.exists && !j.pipRan && (
+                                    {['cloned', 'failed'].includes(j.status) && j.requirements?.exists && (
                                         // ★ The flag is sent only when someone ticked the box below.
                                         // It used to be `risky.length > 0` — true in exactly the case
                                         // the server's guard exists for, so "say so explicitly" was
@@ -201,7 +204,7 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                                                 folder: j.folder,
                                                 acceptRisky: !!accepted[j.folder],
                                             }, j.folder)}>
-                                            <Terminal size={13} /> Run pip
+                                            <Terminal size={13} /> {j.pipRan ? 'Run pip again' : 'Run pip'}
                                         </Button>
                                     )}
                                     {!['cloning', 'pip'].includes(j.status) && (
@@ -213,7 +216,7 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                                 </div>
                             </div>
                             {j.error && <p className="text-xs text-danger">{j.error}</p>}
-                            {j.requirements?.risky?.length > 0 && !j.pipRan && (
+                            {j.requirements?.risky?.length > 0 && ['cloned', 'failed'].includes(j.status) && (
                                 <>
                                     <p className="text-xs text-warning mt-1">
                                         ⚠ Its requirements replace packages the whole install shares:{' '}
@@ -252,9 +255,9 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
 
             {/* Install something by hand */}
             <div className="mt-4 pt-3 border-t border-border">
-                <label className="text-xs text-muted">Install a pack by URL</label>
+                <label htmlFor="node-pack-url" className="text-xs text-muted">Install a pack by URL</label>
                 <div className="flex gap-2 mt-1">
-                    <input value={manual} onChange={e => setManual(e.target.value)}
+                    <input id="node-pack-url" value={manual} onChange={e => setManual(e.target.value)}
                         placeholder="https://github.com/author/ComfyUI-Something"
                         className="flex-1 rounded bg-background border border-border px-2 py-1.5 text-sm" />
                     <Button variant="secondary" disabled={!manual.trim() || busy === 'manual'}
@@ -290,6 +293,14 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                             </span>
                             {p.requirements?.length > 0 && (
                                 <Badge variant="warning" className="!px-1.5 !py-0">shared deps</Badge>
+                            )}
+                            {p.hasRequirements && (
+                                <button type="button" disabled={working || busy === p.name}
+                                    title="Install its requirements.txt: after an update that changed it, or when a pip failed. Asks first if it would replace a package the whole install shares."
+                                    onClick={() => post('pip', { folder: p.name }, p.name)}
+                                    className="ml-auto text-primary hover:underline shrink-0 disabled:opacity-50">
+                                    pip
+                                </button>
                             )}
                         </div>
                     ))}

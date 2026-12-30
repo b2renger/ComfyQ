@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { parseArgs, evaluate, exitCode, gitGrep, gitFiles } = require('./fork_watch.cjs');
+const { parseArgs, evaluate, exitCode, gitGrep, gitFiles, fetchUpstream } = require('./fork_watch.cjs');
 
 let passed = 0;
 function check(name, fn) {
@@ -55,6 +55,17 @@ check('git searches find, miss, and fail loudly on a ref that does not exist', (
         assert.strictEqual(gitGrep(dir, 'HEAD', 'class\\s+\\w*Train\\w*Splat\\b', ['lib']), true);
         assert.strictEqual(gitGrep(dir, 'HEAD', '\\bvggt\\b', ['lib']), false);
         assert.strictEqual(gitGrep(dir, 'no-such-ref', 'class', ['lib']), null);
+        assert.strictEqual(gitGrep(dir, 'HEAD', '\\bvggt\\b', ['lib/']), false);
+        assert.strictEqual(gitGrep(dir, 'HEAD', '\\bvggt\\b', ['*.py', ':(exclude)lib']), false);
+        // Upstream moved the file: nothing was searched, so nothing was "not found".
+        assert.strictEqual(gitGrep(dir, 'HEAD', '\\bvggt\\b', ['lib/moved.py']), null);
+        assert.strictEqual(gitGrep(dir, 'HEAD', 'TrainGaussian', ['lib', 'lib/moved.py']), true);
+        // A clone made by the panel: it has an origin and no "upstream".
+        const fork = path.join(dir, 'fork');
+        spawnSync('git', ['init', '-q', fork]);
+        g('branch', '-f', 'main');
+        assert.strictEqual(fetchUpstream(fork, { upstream: dir, upstreamRef: 'upstream/main' }).ok, true);
+        assert.strictEqual(gitGrep(fork, 'upstream/main', 'TrainGaussian', ['lib']), true);
         assert.strictEqual(gitFiles(dir, 'HEAD', '\\.pyd$'), true);
         assert.strictEqual(gitFiles(dir, 'HEAD', '\\.so$'), false);
         assert.strictEqual(gitFiles(dir, 'no-such-ref', '\\.pyd$'), null);

@@ -69,7 +69,7 @@ const OPEN = new Set([
     'POST /autodetect-paths',  // read-only: returns what it found, saves nothing
 ]);
 
-const srv = app.listen(0, async () => {
+const srv = app.listen(0, '127.0.0.1', async () => {
     const base = `http://127.0.0.1:${srv.address().port}/admin`;
     const call = (method, p, { body, pw } = {}) => fetch(base + p, {
         method,
@@ -98,6 +98,10 @@ const srv = app.listen(0, async () => {
         }
         check('no write route answers without the password', open.length === 0, open.join(', '));
         for (const w of OPEN) check(`${w} is still a route (the allow-list is not stale)`, writes.includes(w));
+        for (const p of ['/models/usage?fresh=1', '/library-sweep/report.txt']) {
+            const r = await call('GET', p);
+            check(`GET ${p}, a scan of the whole library, is refused without the password`, r.status === 401, String(r.status));
+        }
         check('nothing was restarted by the walk', restarts.length === 0, JSON.stringify(restarts));
 
         for (const [m, p] of [['PUT', '/comfy'], ['POST', '/check-paths'], ['POST', '/activate-workflow'],
@@ -222,6 +226,50 @@ const srv = app.listen(0, async () => {
         runtime.sweep.status = realStatus;
         await new Promise(ok => setTimeout(ok, 350));   // let the stubbed restart land
 
+        // ★ Every service that lives in this process, against every route that restarts
+        // it: until 2026-12-30 only the sweep was asked, and "Activate & serve" cut a
+        // ComfyUI update half way and then served a class on what was left of it.
+        console.log('\nno route restarts ComfyQ under an update, a repair or a node pack install');
+        const inTheWay = [
+            ['a ComfyUI update', () => { runtime.updater = { inFlight: () => 'ComfyUI' }; }, () => { delete runtime.updater; }, /ComfyUI is being updated/],
+            ['a repair of the install', () => { runtime.scripts = { status: () => ({ status: 'running', mutating: true, label: 'Repair the ComfyUI install' }) }; }, () => { delete runtime.scripts; }, /Repair the ComfyUI install/],
+            ['a node pack install', () => { runtime.packs.list = () => [{ folder: 'SomePack', status: 'pip' }]; }, () => { delete runtime.packs.list; }, /SomePack is being installed/],
+        ];
+        for (const [what, on, off, says] of inTheWay) {
+            on();
+            for (const p of ['/activate-workflow', '/restart-server', '/reset-to-admin']) {
+                stored.mode = 'admin';
+                const n = restarts.length;
+                r = await call('POST', p, { body: { workflowId: 'wf_b' } });
+                const e = (await r.json()).error;
+                await new Promise(res => setTimeout(res, 300));
+                check(`${what} holds ${p}`, r.status === 409 && says.test(e) && restarts.length === n && stored.mode === 'admin', `${r.status} ${e}`);
+            }
+            r = await call('POST', '/library-sweep/run', { body: {} });
+            check(`${what} holds the start of a sweep`, r.status === 409 && says.test((await r.json()).error), String(r.status));
+            off();
+        }
+        runtime.scripts = { status: () => ({ status: 'running', mutating: false, label: 'Rebuild the model audit' }) };
+        r = await call('POST', '/restart-server');
+        check('rebuilding the model audit, which changes no install, holds nothing', r.status === 200, String(r.status));
+        delete runtime.scripts;
+
+        console.log('\nstopping or restarting ComfyUI under one of them is refused until the panel says so');
+        const cut = [];
+        runtime.comfyBackend = { gauging: () => 'wf_b', stopBackend: async () => { cut.push('stop'); return {}; }, restartBackend: async () => { cut.push('restart'); return {}; } };
+        for (const p of ['/comfyui/stop', '/comfyui/restart']) {
+            r = await call('POST', p);
+            const e = await r.json();
+            check(`${p} says what is running`, r.status === 409 && e.code === 'running' && /wf_b is being calibrated/.test(e.error) && !cut.length, `${r.status} ${JSON.stringify(e)}`);
+        }
+        await call('POST', '/comfyui/stop?force=1'); await call('POST', '/comfyui/restart?force=1');
+        check('and with a yes it is done', cut.join() === 'stop,restart', cut.join());
+        cut.length = 0; runtime.comfyBackend.gauging = () => null;
+        runtime.training = { busyNow: () => 'A training is running.' };
+        r = await call('POST', '/comfyui/restart');
+        check('a training, which has a ComfyUI of its own, is not in the way', r.status === 200 && cut.join() === 'restart', String(r.status));
+        delete runtime.training; delete runtime.comfyBackend;
+
         // -------------------------------------- Stop & kill all ----
         console.log('\nStop & kill all forgets the extra lanes, as Reset to admin does');
         runtime.queue = { list: () => [], transitionStatus() {}, delete() {} };
@@ -263,6 +311,40 @@ const srv = app.listen(0, async () => {
     } catch (e) {
         fails++;
         console.error('  FAIL the route checks threw:', e);
+    }
+
+    // ------------------------------------------- a batch half way ----
+    console.log('\ncleaning the outputs leaves what a waiting job needs');
+    {
+        const { JobQueue } = require('../queue/jobQueue');
+        const queue = new JobQueue(path.join(tmp, 'queue.db'));
+        const out = path.join(tmp, 'output');
+        fs.mkdirSync(out, { recursive: true });
+        stored.comfy_ui = { ...stored.comfy_ui, output_dir: out };
+        hash = HASH;
+        const done = (name) => {
+            const id = queue.insert({ userId: 'sb', workflowId: 'w', scheduledAt: 1, batchId: 'B' }).id;
+            for (const st of ['uploading-inputs', 'submitted', 'executing', 'collecting-outputs', 'completed']) queue.transitionStatus(id, st);
+            fs.writeFileSync(path.join(out, name), 'x');
+            queue.setOutputs(id, [{ kind: 'image', filename: name, subfolder: '', type: 'output' }]);
+            return id;
+        };
+        const needed = done('needed.png'), spare = done('spare.png');
+        queue.insert({ userId: 'sb', workflowId: 'w', scheduledAt: 2, batchId: 'B',
+            deps: [{ paramKey: 'img', sourceJobId: needed, outputIndex: 0, kind: 'image' }] });
+        runtime.queue = queue;
+        queue.insert({ userId: 'ana', workflowId: 'w', scheduledAt: 3 });
+        runtime.lanes = { cardVramGb: () => 24, list: () => [{ workflowId: 'w' }, { workflowId: 'v' }], fit: () => null };
+        const lanes = await (await fetch(`http://127.0.0.1:${srv.address().port}/admin/lanes`, { headers: { 'X-Admin-Password': PW } })).json();
+        check('the panel is told how many batch jobs are left', lanes.batchJobs === 1, JSON.stringify(lanes));
+        check('and how many booked jobs wait for each lane', lanes.lanes?.map(l => l.waiting).join() === '1,0', JSON.stringify(lanes.lanes));
+        const r = await fetch(`http://127.0.0.1:${srv.address().port}/admin/cleanup-outputs`, { method: 'POST', headers: { 'X-Admin-Password': PW } });
+        const d = await r.json();
+        check('the frame the next shot is made from is still there', fs.existsSync(path.join(out, 'needed.png')) && queue.get(needed).outputs.length === 1, JSON.stringify(d));
+        check('the one nobody waits for is gone', !fs.existsSync(path.join(out, 'spare.png')) && queue.get(spare).outputs.length === 0);
+        check('and the answer says so', d.filesDeleted === 1 && d.keptForWaiting === 1, JSON.stringify(d));
+        delete runtime.queue; delete runtime.lanes;
+        queue.close();
     }
 
     // ------------------------------------------- the editor's merge ----

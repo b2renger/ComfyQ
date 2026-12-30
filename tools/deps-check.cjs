@@ -5,8 +5,9 @@
  * machine on another Node: both used to end in a crash at boot.
  *
  * A stamp in node_modules/.comfyq-deps holds a hash of the dependency lists of the
- * three package.json files, and the Node ABI the native module was built for.
- *   - same stamp: nothing to do, and no cost beyond reading three small files;
+ * three package.json files and of the versions their lockfiles fix, and the Node ABI
+ * the native module was built for.
+ *   - same stamp: nothing to do, and no cost beyond reading six files;
  *   - lists changed: npm install;
  *   - ABI changed: better-sqlite3 is fetched again for this Node.
  * An install that fails (an offline rig) warns and starts anyway, as long as the
@@ -24,11 +25,20 @@ const { spawnSync } = require('child_process');
 const SUPPORTED_MAJORS = [22, 24, 26];
 const PACKAGES = ['package.json', 'client/package.json', 'server/package.json'];
 
-/** The dependency lists only: a version bump or a script edit needs no install. */
+/**
+ * The dependency lists, and what the lockfiles fix them to: a version bump of ComfyQ or a
+ * script edit needs no install, a pull that only moves a locked version does.
+ */
 function depsHash(root) {
     const lists = PACKAGES.map((f) => {
         const p = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-        return { f, deps: p.dependencies || {}, dev: p.devDependencies || {} };
+        let locked = null;
+        try {
+            const l = JSON.parse(fs.readFileSync(path.join(root, f.replace('package.json', 'package-lock.json')), 'utf8'));
+            // '' is the package itself: its version is ComfyQ's own.
+            locked = Object.entries(l.packages || {}).filter(([k]) => k).map(([k, v]) => [k, v.version, v.integrity]);
+        } catch { /* no lockfile: the lists alone */ }
+        return { f, deps: p.dependencies || {}, dev: p.devDependencies || {}, locked };
     });
     return crypto.createHash('sha1').update(JSON.stringify(lists)).digest('hex').slice(0, 16);
 }
@@ -96,7 +106,8 @@ function main(root) {
         console.error('  Connect to the network and start again, or delete server/node_modules and run npm install.\n');
         return 1;
     }
-    if (ok) writeStamp(root, here);
+    // Read again: npm may have rewritten a lockfile, and the old hash would install at every start.
+    if (ok) writeStamp(root, { ...here, hash: depsHash(root) });
     else console.warn('\n  The install did not finish. Starting anyway with what is here: it runs again next time.\n');
     return 0;
 }

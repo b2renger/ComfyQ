@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { uploadBox, IMAGE_MAX_LONG, IMAGE_MAX_SHORT } from './uploadBox.js';
+import { uploadBox, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, UPLOAD_MAX_BYTES } from './uploadBox.js';
 import { resizeImageFile } from '../../utils/imageResize.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +22,13 @@ const require = createRequire(import.meta.url);
 const uploads = require(path.join(repo, 'server/routes/uploads.js'));
 assert.strictEqual(IMAGE_MAX_LONG, uploads.IMAGE_MAX_LONG, 'client long-edge cap must equal server/routes/uploads.js');
 assert.strictEqual(IMAGE_MAX_SHORT, uploads.IMAGE_MAX_SHORT, 'client short-edge cap must equal server/routes/uploads.js');
+assert.strictEqual(UPLOAD_MAX_BYTES, uploads.UPLOAD_MAX_BYTES, 'client file-size cap must equal server/routes/uploads.js');
+
+// An SVG is no picture to ComfyUI (Pillow cannot open one): refused here with
+// what to do instead, by its type and by its name.
+for (const svg of [new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }), new File(['<svg/>'], 'logo.svg', { type: '' })]) {
+    await assert.rejects(() => resizeImageFile(svg, 1920), /SVG.*PNG/, `an SVG of type "${svg.type}" must be refused`);
+}
 
 // 2. The box for each kind of declaration.
 assert.deepStrictEqual(uploadBox(undefined), { maxLong: 1920, maxShort: 1080 }, 'no maxInputEdge → the full box');

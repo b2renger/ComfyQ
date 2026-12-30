@@ -4,6 +4,7 @@ import {
     parse, serialize, stateAt, valueAt, rangeOf, r2, EASES, STUDIO_CONTROLS, STUDIO_LABEL,
 } from '../../utils/faceKeyframes';
 import { PRESETS, presetText } from '../../utils/faceKeyframes/presets';
+import NumberBox from '../ui/NumberBox';
 
 // KeyframeStudio — a timeline editor for face and head keyframes, the widget of
 // a `keyframes` parameter. Its value is the keyframe TEXT the ComfyUI-Face-
@@ -188,21 +189,21 @@ function Ruler({ seconds, t, onSeek }) {
     );
 }
 
-function KeyInspector({ track, k, onChange, onDelete, disabled }) {
+function KeyInspector({ track, k, seconds, onChange, onDelete, disabled }) {
     const { min, max } = rangeOf(track.control);
     return (
         <div className="flex flex-wrap items-end gap-2 text-xs bg-background border border-border rounded-lg px-2.5 py-2">
             <span className="text-muted self-center">{STUDIO_LABEL[track.control] || track.control} key:</span>
             <label className="flex flex-col gap-0.5">
                 <span className="text-[10px] text-muted">time (s)</span>
-                <input type="number" step="0.01" min="0" value={fmt(k.t, 2)} disabled={disabled}
-                    onChange={e => onChange({ t: r2(Math.max(0, Number(e.target.value) || 0)) })}
+                <NumberBox step="0.01" min={0} max={seconds} value={k.t} disabled={disabled}
+                    onChange={v => onChange({ t: r2(v) })}
                     className="w-20 bg-surface border border-border rounded px-1.5 py-1" />
             </label>
             <label className="flex flex-col gap-0.5">
                 <span className="text-[10px] text-muted">value ({fmt(min, 1)} to {fmt(max, 1)})</span>
-                <input type="number" step="0.01" min={min} max={max} value={fmt(k.v, 2)} disabled={disabled}
-                    onChange={e => onChange({ v: r2(clamp(Number(e.target.value) || 0, min, max)) })}
+                <NumberBox step="0.01" min={min} max={max} value={k.v} disabled={disabled}
+                    onChange={v => onChange({ v: r2(v) })}
                     className="w-24 bg-surface border border-border rounded px-1.5 py-1" />
             </label>
             <label className="flex flex-col gap-0.5">
@@ -371,7 +372,7 @@ export default function KeyframeStudio({ label, value, onChange, seconds = 4, fp
                 <p className="text-xs text-danger">Line {error.line}: {error.message}. The timeline shows the last version that read correctly; the job would stop on this line.</p>
             )}
             {!textMode && selKey && (
-                <KeyInspector track={selTrack} k={selKey} disabled={disabled}
+                <KeyInspector key={`${sel.ti}:${sel.ki}`} track={selTrack} k={selKey} seconds={len} disabled={disabled}
                     onChange={patch => setTracks(ts => { Object.assign(ts[sel.ti].keys[sel.ki], patch); return ts; })}
                     onDelete={() => { const s = sel; setSel(null); setTracks(ts => { ts[s.ti].keys.splice(s.ki, 1); return ts.filter(x => x.keys.length); }); }} />
             )}

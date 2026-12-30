@@ -16,7 +16,7 @@ publish:
   provider: github
   owner: b2renger
   repo: ComfyQ
-  releaseType: release          # full release, not draft/prerelease (drafts are ignored by the updater)
+  releaseType: release          # a full release; CI prepares it as a draft (which the updater ignores) and publishes it when complete
 win:
   target: nsis
   icon: assets/icon.png

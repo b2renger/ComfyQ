@@ -45,8 +45,9 @@ const UsernameModal = () => {
 
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold text-muted uppercase tracking-widest ml-1">Your Name</label>
+                                <label htmlFor="comfyq-name" className="text-xs font-semibold text-muted uppercase tracking-widest ml-1">Your Name</label>
                                 <input
+                                    id="comfyq-name"
                                     autoFocus
                                     type="text"
                                     className="w-full bg-background border border-border rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-muted/30"

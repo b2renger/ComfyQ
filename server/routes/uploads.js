@@ -110,6 +110,8 @@ function frameCount(b, type) {
 
 const HEIC_MSG = 'HEIC/HEIF images aren’t supported. On iPhone, take a new photo with the camera button (it saves as JPEG), or pick a JPEG/PNG/WebP from your gallery.';
 
+const SVG_MSG = 'SVG drawings aren’t supported here. Export yours as a PNG and add that.';
+
 function readHeader(absPath, n) {
     const fd = fs.openSync(absPath, 'r');
     try {
@@ -140,6 +142,8 @@ function inspectUpload(absPath, originalName) {
     if (HEIC_EXTS.has(ext) || isHeicBuffer(header)) {
         return { ok: false, status: 415, error: HEIC_MSG };
     }
+    // Pillow, which ComfyUI opens pictures with, reads no SVG: the job would fail.
+    if (ext === '.svg' || ext === '.svgz') return { ok: false, status: 415, error: SVG_MSG };
 
     // Only pictures get the dimension/size cap; videos and other inputs are
     // bounded by the multer file-size ceiling alone. A picture is a picture by
@@ -164,6 +168,7 @@ function inspectUpload(absPath, originalName) {
     if (dim && (dim.type === 'heic' || dim.type === 'heif')) {
         return { ok: false, status: 415, error: HEIC_MSG };
     }
+    if (dim?.type === 'svg') return { ok: false, status: 415, error: SVG_MSG };
     const longest = Math.max(dim?.width || 0, dim?.height || 0);
     const shortest = Math.min(dim?.width || 0, dim?.height || 0);
     if (longest > IMAGE_MAX_LONG || shortest > IMAGE_MAX_SHORT) {
@@ -265,4 +270,4 @@ function makeRouter({ comfyConfig }) {
     return router;
 }
 
-module.exports = { makeRouter, inspectUpload, imageMagic, frameCount, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, IMAGE_MAX_BYTES };
+module.exports = { makeRouter, inspectUpload, imageMagic, frameCount, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, IMAGE_MAX_BYTES, UPLOAD_MAX_BYTES };

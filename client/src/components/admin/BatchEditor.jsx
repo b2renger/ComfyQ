@@ -8,7 +8,7 @@ import Badge from '../ui/Badge';
 import { CardName, CardAbout } from './CardText';
 import { SERVER_URL } from '../../utils/api';
 import {
-    tableFromCsv, csvFromRows, parseRef, formatRef, sourceRows, freeId, newUid,
+    readText, tableFromCsv, csvFromRows, parseRef, formatRef, sourceRows, freeId, newUid,
 } from '../../utils/batchTable';
 
 // BatchEditor — make or change a batch table without a spreadsheet.
@@ -23,6 +23,7 @@ import {
 const FIELD = 'w-full px-2.5 py-1.5 rounded-lg bg-background border text-sm text-foreground focus:outline-none focus:border-primary';
 const fieldCls = (bad) => `${FIELD} ${bad ? 'border-danger' : 'border-border'}`;
 const DRAFT_KEY = 'comfyq.batchEditor.draft';
+const SUITE_RUN_MIN = 2.16;     // 2026-12-11 on an RTX 5090: 140 runs in 5 h 2 min
 const KIND_LABEL = { image: 'picture', video: 'video', audio: 'sound', model3d: '3D model' };
 
 function fmtDuration(sec) {
@@ -36,7 +37,7 @@ function fmtDuration(sec) {
 function readDraft() {
     try {
         const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-        if (d && Array.isArray(d.rows)) return { name: String(d.name || 'batch'), rows: d.rows.filter(r => r && r.uid && r.cells), suite: typeof d.suite === 'string' ? d.suite : null };
+        if (d && Array.isArray(d.rows)) return { name: String(d.name || 'batch'), rows: d.rows.filter(r => r && r.uid && r.cells), suite: typeof d.suite === 'string' ? d.suite : null, comments: Array.isArray(d.comments) ? d.comments.map(String) : [] };
     } catch { /* no storage, or a draft from another version */ }
     return null;
 }
@@ -208,11 +209,13 @@ const SettingField = ({ setting, value, onChange, onRemove, problem }) => {
 // Columns a row may hold whatever its card: everything else must be the card's.
 const ROW_COLUMNS = new Set(['id', 'workflow', 'prompt', 'negative', 'repeat', 'seed', 'notes', 'stage', 'caption', 'keepRuntime']);
 
-const RowItem = ({ row, index, count, rows, cards, cardById, assets, problems, cautions, jobs, blocked, open, suite, onToggle, onCells, onRemove, onDuplicate, onMove }) => {
-    const card = cardById.get(row.cells.workflow);
+const RowItem = ({ row, index, count, rows, cards, cardById, cardId, assets, problems, cautions, jobs, blocked, open, suite, onToggle, onCells, onRename, onRemove, onDuplicate, onMove }) => {
+    // `cardId`: the card the server read in a short name ("ltx2_5_i2v").
+    const card = cardById.get(row.cells.workflow) || cardById.get(cardId);
     const c = row.cells;
     const problemAt = (column) => problems.filter(p => p.column === column).map(p => p.message).join(' ') || null;
     const set = (column, value) => onCells(row.uid, { [column]: value });
+    const idBefore = useRef('');   // the name while it is being typed over
     const setSettings = card?.settings.filter(s => c[s.key] !== undefined) || [];
     const unsetSettings = card?.settings.filter(s => c[s.key] === undefined) || [];
     const known = new Set([...ROW_COLUMNS, ...(card?.inputs.map(i => i.column) || []), ...(card?.settings.map(s => s.key) || [])]);
@@ -263,7 +266,8 @@ const RowItem = ({ row, index, count, rows, cards, cardById, assets, problems, c
                     <div className="grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-2">
                         <div className="space-y-1">
                             <label className="text-xs text-muted">Id (how other rows name it)</label>
-                            <input className={fieldCls(problemAt('id'))} value={c.id || ''} onChange={e => set('id', e.target.value.replace(/[^A-Za-z0-9_-]/g, ''))} />
+                            <input className={fieldCls(problemAt('id'))} aria-label="Id" value={c.id || ''} onChange={e => set('id', e.target.value.replace(/[^A-Za-z0-9_@-]/g, ''))}
+                                onFocus={() => { idBefore.current = c.id || ''; }} onBlur={() => onRename(row.uid, idBefore.current)} />
                         </div>
                         <div className="space-y-1">
                             <label className="text-xs text-muted">Workflow</label>
@@ -417,6 +421,8 @@ const BatchEditor = ({ adminPassword, notify }) => {
     // The test suite this table is (its name), when it was opened with Open the test suite:
     // it is then saved back to tools/test-suite and run by the library sweep, not queued.
     const [suite, setSuite] = useState(draft?.suite || null);
+    // The table's comment rows: not shown, written back by Export and Save.
+    const [comments, setComments] = useState(draft?.comments || []);
     const [suiteBusy, setSuiteBusy] = useState(null);
     const [confirmRun, setConfirmRun] = useState(false);
     const fileRef = useRef(null);
@@ -441,8 +447,8 @@ const BatchEditor = ({ adminPassword, notify }) => {
 
     // Keep the draft, so a reload or a server restart does not lose the work.
     useEffect(() => {
-        try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, rows, suite })); } catch { /* storage off */ }
-    }, [name, rows, suite]);
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, rows, suite, comments })); } catch { /* storage off */ }
+    }, [name, rows, suite, comments]);
 
     const csv = useMemo(() => csvFromRows(rows), [rows]);
 
@@ -491,6 +497,7 @@ const BatchEditor = ({ adminPassword, notify }) => {
         for (const j of preview?.jobs || []) { const uid = rows[j.row - 2]?.uid; if (uid) m.set(uid, (m.get(uid) || 0) + 1); }
         return m;
     }, [preview, rows]);
+    const cardIdBy = useMemo(() => new Map((preview?.jobs || []).map(j => [rows[j.row - 2]?.uid, j.workflowId])), [preview, rows]);
     const tableProblems = (preview?.problems || []).filter(p => !p.row || !rows[p.row - 2]);
 
     // ---- row operations
@@ -503,10 +510,15 @@ const BatchEditor = ({ adminPassword, notify }) => {
             return { ...r, cells };
         }));
     }, []);
-    // A renamed row: every input cell that named it follows.
-    const renameRefs = useCallback((uid, oldId, newId) => {
-        if (!oldId || !newId || oldId === newId) return;
-        setRows(rs => rs.map(r => {
+    // A renamed row: every input cell that named it follows, once the new name is written.
+    // Following letter by letter, a name passed through another row's ("look1" to "look2" by
+    // way of "look") and took that row's inputs along (review of 2026-12-30). A name two rows
+    // share is left alone: the check says so, and whose inputs they are is not known.
+    const onRename = useCallback((uid, oldId) => setRows(rs => {
+        const newId = rs.find(r => r.uid === uid)?.cells.id;
+        if (!oldId || !newId || oldId === newId) return rs;
+        if (rs.some(r => r.uid !== uid && (r.cells.id === oldId || r.cells.id === newId))) return rs;
+        return rs.map(r => {
             if (r.uid === uid) return r;
             let changed = false;
             const cells = { ...r.cells };
@@ -518,15 +530,8 @@ const BatchEditor = ({ adminPassword, notify }) => {
                 }
             }
             return changed ? { ...r, cells } : r;
-        }));
-    }, []);
-    const setCellsWithRename = useCallback((uid, patch, replace) => {
-        if (patch.id !== undefined) {
-            const old = rows.find(r => r.uid === uid)?.cells.id;
-            renameRefs(uid, old, patch.id);
-        }
-        onCells(uid, patch, replace);
-    }, [rows, onCells, renameRefs]);
+        });
+    }), []);
 
     const addRow = () => {
         const last = rows[rows.length - 1];
@@ -556,12 +561,13 @@ const BatchEditor = ({ adminPassword, notify }) => {
     const importFile = async (f) => {
         if (!f) return;
         try {
-            const { rows: imported, skipped } = tableFromCsv(await f.text());
+            const { rows: imported, comments: notes, unnamed } = tableFromCsv(readText(await f.arrayBuffer()));
             setRows(imported);
+            setComments(notes);
             setName(f.name.replace(/\.[^.]+$/, '') || 'batch');
             setSuite(null);
             setOpenUid(null);
-            notify?.(`Opened ${f.name}: ${imported.length} row${imported.length === 1 ? '' : 's'}${skipped ? `, ${skipped} comment row${skipped === 1 ? '' : 's'} left out` : ''}.`);
+            notify?.(`Opened ${f.name}: ${imported.length} row${imported.length === 1 ? '' : 's'}${notes.length ? `, ${notes.length} comment row${notes.length === 1 ? '' : 's'} kept for the export` : ''}${unnamed ? `. ${unnamed} column${unnamed === 1 ? ' has' : 's have'} no name in the first row and ${unnamed === 1 ? 'was' : 'were'} left out` : ''}.`, unnamed ? 'err' : undefined);
         } catch (e) {
             notify?.(`Could not read ${f.name}: ${e.message}`, 'err');
         } finally {
@@ -569,7 +575,8 @@ const BatchEditor = ({ adminPassword, notify }) => {
         }
     };
     const exportFile = () => {
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        // The mark tells Excel the file is UTF-8; without it, accents open garbled.
+        const blob = new Blob(['\ufeff', csvFromRows(rows, comments)], { type: 'text/csv;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -582,6 +589,7 @@ const BatchEditor = ({ adminPassword, notify }) => {
     const newBatch = () => {
         setConfirmNew(false);
         setRows([]);
+        setComments([]);
         setName('batch');
         setSuite(null);
         setPreview(null);
@@ -600,8 +608,9 @@ const BatchEditor = ({ adminPassword, notify }) => {
             const res = await fetch(`${SERVER_URL}/storyboard/suite/${SUITE}`, { headers: authHeaders() });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'The test suite did not open.');
-            const { rows: loaded } = tableFromCsv(data.table);
+            const { rows: loaded, comments: notes } = tableFromCsv(data.table);
             setRows(loaded);
+            setComments(notes);
             setName(`${SUITE}.suite`);
             setSuite(SUITE);
             setSavedCsv(csvFromRows(loaded));
@@ -613,13 +622,15 @@ const BatchEditor = ({ adminPassword, notify }) => {
     // Replacing rows that are there asks first: confirmNew holds what comes next.
     const replaceRows = (action) => {
         if (rows.length && confirmNew !== action) { setConfirmNew(action); return; }
-        if (action === 'suite') openSuite(); else newBatch();
+        if (action === 'suite') openSuite();
+        else if (action === 'import') { setConfirmNew(false); fileRef.current?.click(); }
+        else newBatch();
     };
     const saveSuite = async () => {
         setSuiteBusy('save');
         try {
             const res = await fetch(`${SERVER_URL}/storyboard/suite/${suite}`, {
-                method: 'PUT', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ table: csv }),
+                method: 'PUT', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ table: csvFromRows(rows, comments) }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error([data.error, ...(data.errors || []).slice(0, 5)].join(' '));
@@ -646,8 +657,12 @@ const BatchEditor = ({ adminPassword, notify }) => {
     // Unknown counts as unsaved: after a reload the draft is not known to be on disk.
     const suiteUnsaved = !!suite && csv !== savedCsv;
 
+    // What was queued last: the button stays there, and a second click booked it all again.
+    const [queued, setQueued] = useState(null);
+    const queueKey = JSON.stringify([csv, name, orderMode]);
     const queue = async () => {
         if (queueingRef.current) return;
+        if (queued === queueKey && !window.confirm('This batch is queued already. Queue it a second time?')) return;
         queueingRef.current = true;
         setQueueing(true);
         try {
@@ -657,7 +672,8 @@ const BatchEditor = ({ adminPassword, notify }) => {
                 body: JSON.stringify({ table: csv, name: `${name || 'batch'}.csv`, folder: name || 'batch', order: orderMode }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'The batch was not queued.');
+            if (!res.ok) throw new Error([data.error || 'The batch was not queued.', ...(data.errors || []).filter(e => e !== data.error).slice(0, 3)].join(' '));
+            setQueued(queueKey);
             notify?.(data.restarting
                 ? `Queued ${data.totalJobs} jobs. Starting the queue on ${data.startingWorkflowId}; the server restarts for a few seconds.`
                 : `Queued ${data.totalJobs} jobs. Progress is in the list below.`);
@@ -675,7 +691,7 @@ const BatchEditor = ({ adminPassword, notify }) => {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-                <input className={`${FIELD} border-border w-48`} value={name} title="The file name, and the output folder"
+                <input className={`${FIELD} border-border !w-48`} value={name} title="The file name, and the output folder"
                     onChange={e => setName(e.target.value.replace(/[\\/:*?"<>|]/g, ''))} />
                 <Button size="sm" variant="secondary" icon={FilePlus2} onClick={() => replaceRows('new')}>
                     {confirmNew === 'new' ? 'Discard these rows?' : 'New batch'}
@@ -684,7 +700,9 @@ const BatchEditor = ({ adminPassword, notify }) => {
                     {confirmNew === 'suite' ? 'Replace these rows with the test suite?' : 'Open the test suite'}
                 </Button>
                 {confirmNew && <Button size="sm" variant="ghost" onClick={() => setConfirmNew(false)}>Keep them</Button>}
-                <Button size="sm" variant="secondary" icon={Upload} onClick={() => fileRef.current?.click()}>Import .csv</Button>
+                <Button size="sm" variant="secondary" icon={Upload} onClick={() => replaceRows('import')}>
+                    {confirmNew === 'import' ? 'Replace these rows with a file?' : 'Import .csv'}
+                </Button>
                 <input ref={fileRef} type="file" accept=".csv,.tsv,text/csv" className="hidden" onChange={e => importFile(e.target.files?.[0])} />
                 <Button size="sm" variant="secondary" icon={Download} disabled={!rows.length} onClick={exportFile}>Export .csv</Button>
                 <Button size="sm" variant="ghost" icon={RefreshCw} onClick={loadLists} title="Reload the cards and the assets folder">Refresh lists</Button>
@@ -694,10 +712,10 @@ const BatchEditor = ({ adminPassword, notify }) => {
 
             <div className="space-y-2">
                 {rows.map((row, i) => (
-                    <RowItem key={row.uid} row={row} index={i} count={rows.length} rows={rows} cards={cards} cardById={cardById}
+                    <RowItem key={row.uid} row={row} index={i} count={rows.length} rows={rows} cards={cards} cardById={cardById} cardId={cardIdBy.get(row.uid)}
                         assets={assets} problems={problemsBy.get(row.uid) || []} cautions={cautionsBy.get(row.uid) || []}
                         jobs={jobsBy.get(row.uid) || 0} blocked={blockedBy.get(row.uid)}
-                        open={openUid === row.uid} suite={!!suite} onToggle={toggle} onCells={setCellsWithRename}
+                        open={openUid === row.uid} suite={!!suite} onToggle={toggle} onCells={onCells} onRename={onRename}
                         onRemove={removeRow} onDuplicate={duplicateRow} onMove={moveRow} />
                 ))}
                 {!rows.length && (
@@ -727,7 +745,7 @@ const BatchEditor = ({ adminPassword, notify }) => {
                         ) : null}
                         {!suite && rows.length > 1 && (
                             <label className="flex items-center gap-1.5 text-xs text-muted cursor-pointer"
-                                title="Unticked, the batch runs in the order that loads models the fewest times its inputs allow. Ticked, it runs in the table's order, each row only moved below the rows it uses.">
+                                title="Unticked, the batch runs in the order that loads models the fewest times its inputs allow. Ticked, it runs in the table's order; a row that is used before its place is pulled up.">
                                 <input type="checkbox" checked={keepOrder} onChange={e => setKeepOrder(e.target.checked)} />
                                 Keep the table&apos;s order
                             </label>
@@ -781,19 +799,19 @@ const BatchEditor = ({ adminPassword, notify }) => {
                             </Button>
                             <Button size="sm" icon={Play} isLoading={suiteBusy === 'run'} disabled={suiteUnsaved || problemCount > 0 || !rows.length}
                                 onClick={runSuite} title={suiteUnsaved ? 'Save first: the run reads the saved suite' : ''}>
-                                {confirmRun ? `Start all ${rows.length} runs (about 4 h)?` : 'Run the test suite'}
+                                {confirmRun ? `Start all ${rows.length} runs (about ${Math.max(1, Math.round(rows.length * SUITE_RUN_MIN / 60))} h)?` : 'Run the test suite'}
                             </Button>
                             {confirmRun && <Button size="sm" variant="ghost" onClick={() => setConfirmRun(false)}>Not now</Button>}
                             <span className="text-xs text-muted">
                                 The test suite (<span className="text-foreground">tools/test-suite/{suite}.suite.csv</span>) runs
-                                through the library sweep in admin mode: every card is timed and its row becomes its example.
-                                Its progress is under Maintenance.
+                                through the library sweep in admin mode: every card is timed. Its progress is under Maintenance.
+                                To make the results the cards&apos; examples, run <span className="text-foreground">seed_examples.cjs --replace</span> afterwards.
                             </span>
                         </div>
                     ) : (
                         <div className="flex flex-wrap items-center gap-3 pt-1">
                             <Button size="sm" icon={Play} isLoading={queueing} disabled={!canQueue} onClick={queue}>
-                                {preview?.totalJobs ? `Queue ${preview.totalJobs} job${preview.totalJobs === 1 ? '' : 's'}` : 'Queue'}
+                                {queued === queueKey ? 'Queued' : preview?.totalJobs ? `Queue ${preview.totalJobs} job${preview.totalJobs === 1 ? '' : 's'}` : 'Queue'}
                             </Button>
                             <span className="text-xs text-muted">
                                 One job at a time on the main lane, after the jobs already booked. Results go to the

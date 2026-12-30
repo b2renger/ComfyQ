@@ -4,6 +4,32 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-30 b: Second round of the review (areas 4 to 12, MCP again): 189 findings, a README for users, a test of the pages
+
+Asked by the owner: *"blind reviews of the full comfyQ ecosystem and mcp. We need something robust, check the code against the docs everything needs to be in synch. Review the readme facing users"*. Areas 1 to 3 had theirs on 23 and 24 December. One blind reviewer per area, one at a time, on a copy without the history or the review log. Each finding was checked in the code before a line changed. The tables: [docs/code-review-2026-12.md](docs/code-review-2026-12.md).
+
+- **189 findings, 183 fixed.** Three wait for the owner (Discovery's Electron and electron-builder, which go together; whether a `keepRuntime` run may raise a card's VRAM peak), one is fixed in part (batches 18), one is a sentence of the Discovery guide, one is reported and left to a person (repair and audit 11: after a swap, the card's text still names the old model).
+- ★ **The clone wipe would have deleted the showcase of this drive.** The published report keeps absolute paths of `J:`; the drive is now `E:`; 121 of 121 were missing, and the wipe keeps only what it finds. Fixed where the report is read (`server/benchmark/reportPaths.js`).
+- ★ **One list of what is running** ([server/maintenance/busy.js](server/maintenance/busy.js)) is asked by every route that restarts or changes something. Before, only the sweep was, and *Activate & serve* could cut a ComfyUI update in half.
+- ★ **The unit tests stopped at the first failure**: one `&&` chain, so on a machine without `J:` 73 commands never ran. Now Node's own runner, every file, about 30 s.
+- **`npm run test:ui`** ([tools/ui-check](tools/ui-check/check.cjs)): the first test that opens a page. 94 checks in 30 groups in a headless browser, on the real routes with a stand-in for ComfyUI, under 4 minutes. 78 of them fail on the code before the fixes, 14 are controls. ★ Run a new check on the old code too, and see each one fail there: the one for a phone passed, because the helper scrolls sideways to what it measures, and several groups stopped at a button the old page did not have, so their later checks had proved nothing.
+- **README.md** is for users; the rest moved to [student-guide](docs/student-guide.md), [admin-guide](docs/admin-guide.md), [discovery](docs/discovery.md), [troubleshooting](docs/troubleshooting.md) and [development](docs/development.md).
+- **Reports are HTML pages** ([docs/reports/](docs/reports/template.html), asked the same night).
+
+A last reviewer read the code of the whole change (13,621 lines, without the tests, the documents and the cards) for serious regressions, and found none.
+
+**Not done:** nothing ran on a GPU or on a real ComfyUI; no real update, pip, download, repair, wipe or training; no two machines; no Mac, Linux, Firefox or Safari. While reviewing Discovery, one reviewer's probe asked the 1,270 built-in addresses for their status, once, and left 40 headless browsers open for some minutes; the reviewers after it were told to stay off the network. Another ran a test that listened on every network interface for a few seconds; that test now stays on 127.0.0.1.
+
+## 2026-12-30 a: Three experimental cards: video to stereo, picture repair, a faster TRELLIS.2
+
+Asked by the owner on 2026-12-29, each from a link. Commit ff017bf, pushed at the owner's yes. Each was run on the GPU on ComfyUI 0.49.3.
+
+- **Turn a video into a left/right stereo pair** (`video_edit_ltx2_5_stereograft_video_to_stereo`; StereoGraft, MIT, on LTX-2.5 and Depth Anything 3; 59 s and a 40.07 GB peak for the measured clip). Side by side, and red/cyan. ★ The node pack ComfyUI-StereoGraft (installed at f3a0df9) shifts the picture by whole cells of 32 pixels: *Depth strength* moves in steps of 32, default 64. 48 gave a ghost beside the body, and 16 or less gives no depth. Tested on one silent 4 s clip only.
+- **Repair a small, blurry or over-compressed picture** (`image_edit_ideogram4_6_restore_upscale`; the restore LoRA on Ideogram 4.6, non-commercial; 42 s, 19.06 GB). The prompt is fixed: the LoRA was trained on that sentence. It redraws detail that is gone (a cat's green eyes came back yellow), so the card says not to use it to identify a person or read a document.
+- **Picture to textured 3D model, with fewer steps** (`3d_trellis2_turbo_image_to_model`; TRELLIS.2 Turbo, MIT; 48 s, 9.97 GB). The two shape stages take 4 steps instead of 12, on ComfyUI's own nodes. Its authors say that most of the time is the mesh export. To compare with the Pixal3D / TRELLIS.2 card on the same picture.
+
+A suite row for each card, and direct links for their four new model files (`known-sources.json`).
+
 ## 2026-12-24 a: Consolidation, area 3 (HTTP routes, auth, uploads, media): 14 findings, 12 fixed
 
 **Area 3** covers `server/routes`, `server/auth`, `server/media` and `server/index.js`, about 4,300 lines. One blind reviewer used about 281k tokens over 13 min. All 14 findings held in the code. The full table is in [docs/code-review-2026-12.md](docs/code-review-2026-12.md).

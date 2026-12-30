@@ -50,6 +50,9 @@ const ModelPrune = ({
     const dirsDirty = norm(scanDirs) !== norm(savedScanDirs)
         || JSON.stringify([...(scanDirsOff || [])].sort()) !== JSON.stringify([...(savedScanDirsOff || [])].sort());
 
+    // The scan needs the password; read when it runs, so typing one starts no scan.
+    const headersNow = useRef(headers);
+    headersNow.current = headers;
     const load = useCallback(async () => {
         setLoading(true);
         setError(null);
@@ -57,7 +60,7 @@ const ModelPrune = ({
             // Always a fresh scan: the server otherwise answers parts of this from
             // ten-minute caches, and the point of coming here after deleting
             // workflows is to see what that freed.
-            const { res, data } = await diagFetch('prune', 'rescan', `${SERVER_URL}/admin/models/usage?fresh=1`, {},
+            const { res, data } = await diagFetch('prune', 'rescan', `${SERVER_URL}/admin/models/usage?fresh=1`, { headers: headersNow.current },
                 (d) => ({
                 bundles: d.scanned?.bundles, workflowFiles: d.scanned?.files,
                 folders: (d.folders || []).map(f => `${f.on ? 'on' : 'OFF'}:${f.kind === 'custom' ? f.entry : f.key}${f.exists ? '' : '(missing)'}`),
@@ -69,6 +72,7 @@ const ModelPrune = ({
                 unusedBecauseFolderOff: (d.models || []).filter(m => m.unused && (m.excludedBy || []).length).length,
                 missingModels: d.totals?.missing,
             }));
+            if (res.status === 401) throw new Error('Type the admin password at the top of the page, then press Rescan.');
             if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
             setReport(data);
             setPicked(new Set());

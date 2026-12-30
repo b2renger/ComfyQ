@@ -84,7 +84,6 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
     const [previewing, setPreviewing] = useState(false);
     const [previewError, setPreviewError] = useState(null);
     const [queueing, setQueueing] = useState(false);
-    const [spacing, setSpacing] = useState('estimated');
     // A table: the fewest model loads its inputs allow, or the order it is written
     // in (server/batch/runOrder.js). A markdown storyboard groups its shots either way.
     const [order, setOrder] = useState('fewest-loads');
@@ -124,10 +123,12 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
         } catch { /* server may be restarting */ }
     }, [authHeaders]);
 
+    const [locked, setLocked] = useState(false);
     const loadBatches = useCallback(async () => {
         try {
             const res = await fetch(`${SERVER_URL}/storyboard/batches`, { headers: authHeaders() });
-            if (!res.ok) return;                       // not serving / wrong password
+            setLocked(res.status === 401);
+            if (!res.ok) return;
             const data = await res.json();
             setBatches(data.batches || []);
         } catch { /* server may be restarting */ }
@@ -182,7 +183,9 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
     // `folderOverride`: the folder to send for a newly picked file. The state
     // update in pickFile has not landed yet when this runs, so `folder` here is
     // still the previous document's.
+    const previewRun = useRef(0);   // the answer about a file taken away must not describe the next one
     const runPreview = async (f, folderOverride, orderOverride) => {
+        const run = ++previewRun.current;
         const fld = folderOverride !== undefined ? folderOverride : folder;
         setPreviewing(true);
         setPreviewError(null);
@@ -197,13 +200,14 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
                 method: 'POST', headers: authHeaders(), body: form
             });
             const data = await res.json();
+            if (run !== previewRun.current) return;
             if (!res.ok) throw new Error(data.error || 'Could not read that storyboard');
             setPreview(data);
             if (!fld && data.outputFolder) setFolder(data.outputFolder);
         } catch (e) {
-            setPreviewError(e.message);
+            if (run === previewRun.current) setPreviewError(e.message);
         } finally {
-            setPreviewing(false);
+            if (run === previewRun.current) setPreviewing(false);
         }
     };
 
@@ -225,6 +229,7 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
     };
 
     const clearFile = () => {
+        previewRun.current++; setPreviewing(false);
         setFile(null); setPreview(null); setPreviewError(null); setShowJobs(false);
         setFolder(''); folderTyped.current = false;
         if (inputRef.current) inputRef.current.value = '';
@@ -237,7 +242,6 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
         try {
             const form = new FormData();
             form.append('file', file);
-            form.append('spacing', spacing);
             form.append('order', order);
             form.append('label', file.name);
             if (folder) form.append('folder', folder);
@@ -245,7 +249,7 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
                 method: 'POST', headers: authHeaders(), body: form
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Could not queue the storyboard');
+            if (!res.ok) throw new Error([data.error || 'Could not queue it', ...(data.errors || []).filter(e => e !== data.error).slice(0, 3)].join(' '));
             const summary = data.phases.filter(p => p.count > 0).map(p => `${p.count} ${p.label}`).join(', ');
             if (data.restarting) {
                 // The server is switching to student mode to start the executor;
@@ -269,10 +273,10 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
     // Re-run only the shots that failed, once whatever broke them is fixed on
     // the server. The completed shots keep their outputs; the failed ones keep
     // their place in the run order and their wiring.
-    const retryBatch = async (batchId) => {
+    const retryBatch = async (batchId, includeCancelled = false) => {
         setRetryingId(batchId);
         try {
-            const res = await fetch(`${SERVER_URL}/storyboard/batches/${encodeURIComponent(batchId)}/retry`, {
+            const res = await fetch(`${SERVER_URL}/storyboard/batches/${encodeURIComponent(batchId)}/retry${includeCancelled ? '?includeCancelled=1' : ''}`, {
                 method: 'POST', headers: authHeaders()
             });
             const data = await res.json();
@@ -291,15 +295,23 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
         }
     };
 
-    const removeBatch = async (batchId) => {
+    // Working: stop it, and keep what it has made. Finished: the results are all there
+    // is left, so removing it means deleting them. Both ask first.
+    const removeBatch = async (b) => {
+        const batchId = b.batchId;
+        const live = (b.pending || 0) + (b.running || 0) > 0;
+        const kept = `${b.completed} finished result${b.completed === 1 ? '' : 's'}`;
+        if (!window.confirm(live
+            ? `Stop “${b.batchLabel || batchId.slice(0, 8)}”? The job it is running is cut and the ${b.pending || 0} waiting are removed.${b.completed ? ` Its ${kept} stay.` : ''}`
+            : `Remove “${b.batchLabel || batchId.slice(0, 8)}” from this list?${b.completed ? ` This deletes its ${kept}, files included.` : ''}`)) return;
         setRemovingId(batchId);
         try {
-            const res = await fetch(`${SERVER_URL}/storyboard/batches/${encodeURIComponent(batchId)}`, {
+            const res = await fetch(`${SERVER_URL}/storyboard/batches/${encodeURIComponent(batchId)}${live ? '' : '?keepCompleted=0'}`, {
                 method: 'DELETE', headers: authHeaders()
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Could not stop that batch');
-            notify(`Stopped ${data.cancelled} job(s), removed ${data.removed}`);
+            notify(live ? `Stopped ${data.cancelled} job(s), removed ${data.removed}` : `Removed ${data.removed} job(s)`);
             loadBatches();
         } catch (e) {
             notify(e.message, 'err');
@@ -340,8 +352,9 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
                     <FileText size={28} className="mx-auto mb-2 text-muted" />
                     <p className="text-sm font-medium">Drop a batch table (.csv) or a storyboard (.md), or click to choose one</p>
                     <p className="text-xs text-muted mt-1">
-                        A table runs one job per row, in the order written, after the rows it uses
-                        (see docs/batch-format.md). A storyboard runs images first, then the videos, then audio.
+                        A table runs one job per row, in the order that loads models the fewest times, each row
+                        after the rows it uses (see docs/batch-format.md). A storyboard runs images first, then the
+                        videos, then audio. Nobody can book until the batch has ended.
                     </p>
                 </div>
             )}
@@ -529,14 +542,6 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
                                 className="bg-background border border-border rounded-lg px-2 py-1 text-xs text-foreground w-48"
                             />
                         </label>
-                        <label className="flex items-center gap-2 text-xs text-muted">
-                            Timeline
-                            <select value={spacing} onChange={(e) => setSpacing(e.target.value)}
-                                className="bg-background border border-border rounded-lg px-2 py-1 text-xs text-foreground">
-                                <option value="estimated">Spread by estimated duration</option>
-                                <option value="asap">Back to back (dedicated machine)</option>
-                            </select>
-                        </label>
                         {preview.format === 'table' && (
                             <label className="flex items-center gap-2 text-xs text-muted">
                                 Order
@@ -574,14 +579,16 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
             )}
 
             {/* ---- batches already in the queue ---- */}
+            {locked && <p className="text-xs text-muted">The admin password is needed to see the batches.</p>}
             {batches.length > 0 && (
                 <div className="pt-3 border-t border-border space-y-2">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Queued storyboards</h3>
+                        <h3 className="text-sm font-medium">Batches on this machine</h3>
                         <Button variant="ghost" size="sm" icon={RefreshCw} onClick={loadBatches}>Refresh</Button>
                     </div>
                     {batches.map(b => {
-                        const done = (b.completed || 0) + (b.failed || 0);
+                        const done = (b.completed || 0) + (b.failed || 0) + (b.cancelled || 0);
+                        const live = (b.pending || 0) + (b.running || 0) > 0;
                         const pct = b.total ? Math.round((done / b.total) * 100) : 0;
                         return (
                             <div key={b.batchId} className="border border-border rounded-lg p-3">
@@ -607,9 +614,16 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
                                                 Retry failed ({b.failed})
                                             </Button>
                                         )}
+                                        {b.cancelled > 0 && (
+                                            <Button variant="secondary" size="sm" icon={RotateCcw}
+                                                isLoading={retryingId === b.batchId}
+                                                onClick={() => retryBatch(b.batchId, true)}>
+                                                Run all that is left ({(b.failed || 0) + b.cancelled})
+                                            </Button>
+                                        )}
                                         <Button variant="danger" size="sm" icon={Trash2}
                                             isLoading={removingId === b.batchId}
-                                            onClick={() => removeBatch(b.batchId)}>Stop &amp; remove</Button>
+                                            onClick={() => removeBatch(b)}>{live ? 'Stop & remove' : 'Remove'}</Button>
                                     </div>
                                 </div>
                                 <div className="h-1.5 bg-background rounded-full overflow-hidden mb-1.5">
@@ -620,6 +634,7 @@ const StoryboardUpload = ({ adminPassword, serving, notify }) => {
                                     <span className="text-success">{b.completed || 0} generated</span>
                                     <span>{b.pending || 0} pending</span>
                                     {b.failed > 0 && <span className="text-danger">{b.failed} failed</span>}
+                                    {b.cancelled > 0 && <span>{b.cancelled} cancelled</span>}
                                 </div>
                                 {b.current && (
                                     <p className="flex items-center gap-1.5 text-xs text-primary mt-1 min-w-0">

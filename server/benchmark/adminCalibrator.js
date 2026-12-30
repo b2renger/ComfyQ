@@ -233,6 +233,9 @@ class AdminCalibrator {
         this._spawnMasked = false;
         this._openerLoaded = false;
         if (w) {
+            // Its run ends here. For a ComfyUI we did not start nothing else says so (no
+            // process to see exit), and the calibration waited out its two hours.
+            if (w.currentJobId) w.emit('failed', { jobId: w.currentJobId, errorReason: 'comfyui-process-exited', errorPhase: 'executing' });
             try { await w.shutdown(); } catch { /* WS close */ }
             try { await w.process?.stop(); } catch { /* kill spawned ComfyUI */ }
         }
@@ -283,6 +286,9 @@ class AdminCalibrator {
         return { ...this.comfyStatus(), openerLoaded: after === null ? (this._openerLoaded && !this._external) : after };
     }
 
+    /** The workflow the gauge is measuring now, or null (a sweep says so itself). */
+    gauging() { return this._reservation ? null : this._calibrating; }
+
     /** What the last calibration was actually fed — prompts, params, asset paths. */
     lastRunDetails() { return this.bench?.lastRun || null; }
 
@@ -294,6 +300,7 @@ class AdminCalibrator {
      */
     reserve(by) {
         if (this._reservation) throw new Error(`${this._reservation.by} is already using the calibrator`);
+        if (this._calibrating) throw new Error(`${this._calibrating} is being calibrated: start ${by} when it is done`);
         const r = { by, release: () => { if (this._reservation === r) this._reservation = null; } };
         this._reservation = r;
         return r;
@@ -318,6 +325,7 @@ class AdminCalibrator {
         this._calibrating = workflowId;
         try {
             await this._ensureWorker({ workflowId });
+            this.bench.assetsDir = this.assetsDir;      // Settings may have changed it since ComfyUI started
             this._clearIdle();
             try {
                 return await this.bench.calibrate(workflowId, opts);

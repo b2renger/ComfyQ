@@ -91,3 +91,6 @@ the batch skill's `examples/` and the storyboard fixtures (content, not claims).
   kinds, the prompt box's 208/104 px, the layer picking's 12 px and 40 %, the upload limits, the retention times, the env
   vars stripped before ComfyUI starts, ...). Still to read: `docs/` (forks, nightly-update, machine-memory), `tools/`
   READMEs and the maintenance notes, the batch skill, then the cards.
+- 2026-12-30: **finished**, inside the second round of [code-review-2026-12.md](code-review-2026-12.md). Each area's reviewer read the
+  area's documents against its code: the forks, the nightly recipe, the machine notes, the `tools/` READMEs, the maintenance notes, the
+  batch skill, and the texts of the 115 cards. `README.md` is rewritten for its users, with five guides beside it. This file stays as the record.

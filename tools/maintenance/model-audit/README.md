@@ -30,26 +30,32 @@ It opens in your browser with three views of the same data:
 | **Leaderboard** | which models earn their space: how many workflows and nodes use each |
 
 Search, filter and sort work in all three. **Save** writes `model-audit.csv` (keeping a
-`.bak`). You can edit the CSV in Excel instead; the editor is just easier to read.
+`.bak`), and only the marks you changed on the page. You can edit the CSV in Excel instead:
+saved with commas or in Excel's own alphabet, it is still read. A sheet that has lost its
+`ACTION` or `relpath` column stops the rebuild, with nothing changed.
 
 ### Swapping a model inside a workflow
 
 The Workflows tab lists, under each model, any interchangeable file already on the drive and
 what switching would save. **Replace** edits the workflow file in place and keeps a `.bak`
-next to it.
+next to it (`.bak2`, `.bak3` for later swaps: the first stays the original).
 
 - only **loader** slots are touched. Note text and ComfyUI's `properties.models` download
   hints are left alone — rewriting those would change documentation, not what runs
 - a ComfyQ bundle is edited as a unit, so `<id>.api.json` (what executes) and
-  `<id>_template.json` (what opens in the editor) stay in agreement
+  `<id>_template.json` (what opens in the editor) stay in agreement: if one of them
+  cannot be changed, neither is written. The card's own sheet (`<id>.meta.json`: required
+  models, dropdown choices, defaults) is **not** edited; the report says when it still names
+  the old model
 - formatting is preserved: the edit is a text substitution, accepted only after re-parsing
   proves it produced exactly the intended document. A file that keeps arrays inline (which
   `json` cannot reproduce) is re-serialised instead, and the report says so
 
-**A swap is offered only when the two files are genuinely interchangeable** — same weights at
-a different precision (`BUILD`), or the same job and size from a different lineage
-(`LINEAGE`, flagged risky: it runs, but the output changes). A different **generation** is
-never offered, however similar the names look.
+**A swap is offered only when the two files are interchangeable, judged by name and size** — the
+same file in two folders (`COPY`), same weights at a different precision (`BUILD`), or the same
+job and size from a different lineage (`LINEAGE`, flagged risky: it runs, but the output
+changes). A different **version** or **generation** is never offered, nor a file in a folder that
+loader does not list, however similar the names look.
 
 **2. Dry run.**
 
@@ -101,13 +107,15 @@ leaves that one in quarantine and names it.
 | | Meaning | Deleting it |
 |---|---|---|
 | `LOADED` | a workflow names it **in a loader widget** | breaks that workflow |
-| `PICKABLE` | a ComfyQ dropdown offers it, built from disk at booking time | breaks a menu entry |
+| `PICKABLE` | a card names it: one of its dropdown choices (listed in the card, or built from disk at booking time), its default, or a model it requires | breaks a menu entry, or the card |
 | `AUTO-DOWNLOAD` | custom-node source fetches it by name at runtime | it returns, or the node fails |
-| `MENTIONED` | named only in note text or download metadata | nothing runs it |
+| `MENTIONED` | named only in note text, download metadata or a calibration record | nothing runs it |
 | `UNUSED` | no claim of any kind | safe as far as this drive knows |
 
 `prune-models.ps1` **refuses** to delete anything that is `LOADED`, `PICKABLE` or
-`AUTO-DOWNLOAD` and tells you what needs it. Override with `-AllowInUse` only if you mean it.
+`AUTO-DOWNLOAD` and tells you what needs it. The sheet is as old as its last rebuild, so it
+also looks in the library's files as they are now, and refuses any model a workflow names
+there, `UNUSED` or not. Override with `-AllowInUse` only if you mean it.
 
 Two traps behind those statuses, both of which produced wrong verdicts on an earlier pass:
 
@@ -133,13 +141,14 @@ Two traps behind those statuses, both of which produced wrong verdicts on an ear
 
 | | Meaning | Safe to collapse? |
 |---|---|---|
-| `COPY` | byte-identical file in two folders | **yes** — delete either |
-| `BUILD` | same weights, different precision (`bf16` vs `int8`) | **yes, with a quality call** — repoint the workflows |
+| `COPY` | same name and same size in two folders (not compared byte by byte) | **yes** — repoint the workflows that load the one you delete |
+| `BUILD` | same folder, format and version, different precision (`bf16` vs `int8`) | **yes, with a quality call** — repoint the workflows |
 | `LINEAGE` | same job and size, **different weights** (a fine-tune, a re-release) | **no** — swapping changes output |
 
 Models that differ by a *role* token are never grouped: Wan 2.2 loads `high_noise` **and**
 `low_noise` in one sampler, and canny/depth/pose controls do different jobs. Neither are
-different **parameter counts** (19b vs 22b) or different **generations**.
+different **parameter counts** (19b vs 22b), different **versions** (v1 vs v2) or different
+**generations**.
 
 ### Can I just use the newest checkpoint everywhere?
 
@@ -167,12 +176,15 @@ $py = node ..\python-path.js   # ComfyUI's own python, from ComfyQ's config.json
 # (ComfyUI must be running):
 Invoke-WebRequest http://127.0.0.1:8188/object_info -OutFile object_info.json
 & $py rescan.py         # what is on disk + which workflows load it
-& $py rescan_nodes.py   # which pack provides each node (reads object_info.json)
+& $py scan_links.py     # -> links.json, the same as a graph (nothing below needs it)
 & $py build_csv.py      # -> model-audit.csv
+& $py rescan_nodes.py   # which pack provides each node (reads object_info.json)
 & $py verify_audit.py   # checks the sheet, and lists broken workflow dependencies
 ```
 
-`verify_audit.py` also reports **models a workflow loads that are not on the drive** — those
+`verify_audit.py` fails when the sheet can no longer be trusted: a workflow it could not read, a
+listed folder that is not there, a workflow or a model added or changed since the scan. Rebuild,
+then look again. It also reports **models a workflow loads that are not on the drive** — those
 workflows cannot run as they stand. Worth a look after any rescan.
 
 `rescan_nodes.py` uses ComfyUI's own node list because several packs register nodes in ways
@@ -221,7 +233,7 @@ folder switched off, those models read `UNUSED`.
 
 > The old `%USERPROFILE%\Downloads\workflows_a_tester` staging folder was retired 2026-09-11.
 > It sat on `C:`, so the audit's answer changed depending on which machine the drive was
-> plugged into. Nothing off this drive is scanned any more.
+> plugged into. Only a folder you add yourself can be on another drive now; the check notes it.
 
 ⚠ **One trap the raw scan does not avoid:** it greps all of `custom_nodes\`, so
 `comfyui-manager\model-list.json` (a download *catalogue*, not evidence of use) and unused
@@ -237,6 +249,8 @@ justified ~295 GB. Treat that status as "check the pack", not "required".
 | `build_csv.py` | rebuilds `model-audit.csv` from the scan data |
 | `scan_links.py` | the model <-> workflow graph, with the exact edit site of every name |
 | `variants.py` | which models are interchangeable (shared by the sheet and the swaps) |
+| `sheet.py` | reads and writes `model-audit.csv`, for the three scripts that do |
+| `scripts.test.cjs` | all of it, tested on a made-up drive |
 | `swap_model.py` | performs a replacement; also runnable from the command line |
 | `rescan.py` / `rescan_nodes.py` | rebuild the scan data |
 | `verify_audit.py` | checks the sheet agrees with the scan and with disk |
@@ -247,5 +261,5 @@ justified ~295 GB. Treat that status as "check the pack", not "required".
 | `decisions.json` | the audit's written verdict and reason per model — hand-curated (from the 2026-09-11 audit, copied into the repo 2026-10-05), not regenerated; `build_csv.py` reads it for the `verdict`, `reason` and `redownload` columns |
 | `nodes.json` | which pack provides each node — `rescan_nodes.py`'s report, not the CSV |
 | `object_info.json` | ComfyUI's list of node classes. `rescan_nodes.py` reads it, and ComfyQ's missing-node-pack check uses it as its fallback when ComfyUI is down — ComfyQ rewrites it whenever ComfyUI answers. **Do not delete it** |
-| `links.json` | the model ↔ workflow graph, dumped by `scan_links.py` (the editor rebuilds it live) |
+| `links.json` | the model ↔ workflow graph, dumped by `scan_links.py`, to look at: no script reads it (the editor builds its own, live) |
 | `prune-log.csv` | what was quarantined, when |

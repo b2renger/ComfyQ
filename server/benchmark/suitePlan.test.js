@@ -210,6 +210,18 @@ const entry = { id: 'edit', effective: { exposedParameters: [
     r = await sweep._resolveSuiteParams(entry, { params: { mesh: 'output:tri' } });
     assert.strictEqual(r.params.mesh, `file:${glb}`, 'the .glb wins over the .ply');
 
+    // ★ Each run of a card has its own derived input. Named by card, a variant's
+    // picture replaced the one the main run had been fed, and the report's link to
+    // the main run's input then opened the variant's.
+    const kept = sweep._derive;
+    const names = [];
+    sweep._derive = async (src, ops, name) => { names.push(name); return src; };
+    const flip = { image: { from: 't2i', derive: [{ op: 'flip' }] } };
+    await sweep._resolveSuiteParams(entry, { id: 'edit', params: flip });
+    await sweep._resolveSuiteParams(entry, { id: 'edit@photo', variant: 'photo', params: flip });
+    sweep._derive = kept;
+    assert.deepStrictEqual(names, ['edit__image', 'edit--photo__image'], 'a variant derives into a file of its own');
+
     // A failed row is never a source — and ★ neither is the previous report's
     // picture for a bundle that failed in THIS run: it is a result this run never
     // made, often from an older version of the suite.

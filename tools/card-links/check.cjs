@@ -9,9 +9,11 @@
 //   moved     it answers, but only after a redirect to a different page —
 //             usually fine, worth updating so the card does not depend on a
 //             redirect a site can drop
-//   gated     401/403 from huggingface.co: the repo exists and needs a licence
-//             accepted. ★ Not proof that the path is right — HF answers 401 for
-//             ANY path inside a gated repo.
+//   gated     huggingface.co refuses and says "GatedRepo": the repo exists and
+//             needs a licence accepted. ★ Not proof that the path is right — HF
+//             gives that answer for ANY path inside a gated repo.
+//   norepo    401 from huggingface.co without that word: no such repo, or a
+//             private one. It was renamed or removed.
 //   blocked   403/429 from a site that refuses scripted clients. Concludes
 //             nothing about whether a person can open it.
 //   missing   404/410, or a 200 page whose title says "not found" (a soft 404)
@@ -24,18 +26,30 @@
 //                labels the download instead of opening a login wall
 //   --templates  also read the notes inside each <id>_template.json (what an
 //                admin sees after "Open in ComfyUI")
-// Exit code 1 when anything is missing or has a dead anchor.
+// Exit code 1 when anything is missing, has no repo or has a dead anchor; 2 when no
+// link could be checked (no network) or an argument is not known.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const WF = path.resolve(__dirname, '..', '..', 'workflows');
-const argv = process.argv.slice(2);
-const opt = (name) => { const i = argv.indexOf(name); return i > -1 ? argv[i + 1] : null; };
-const JSON_OUT = opt('--json');
-const ONLY = opt('--only');
-const TEMPLATES = argv.includes('--templates');
-const MARK_GATED = argv.includes('--mark-gated');
+const { parseArgs } = require('util');
+const { refusal } = require('../model-provenance/hfRefusal.cjs');
+let args;
+try {
+    args = parseArgs({ options: {
+        json: { type: 'string' }, only: { type: 'string' },
+        templates: { type: 'boolean' }, 'mark-gated': { type: 'boolean' },
+    } }).values;
+    if (args.only === '' || args.json === '') throw new Error('--only and --json need a value');
+} catch (e) {
+    console.error(`${e.message}\nusage: node tools/card-links/check.cjs [--json <out.json>] [--only <substring>] [--templates] [--mark-gated]`);
+    process.exit(2);
+}
+const JSON_OUT = args.json || null;
+const ONLY = args.only || null;
+const TEMPLATES = !!args.templates;
+const MARK_GATED = !!args['mark-gated'];
 const { execFileSync } = require('child_process');
 const CONCURRENCY = 6;
 const TIMEOUT_MS = 25000;
@@ -123,10 +137,8 @@ async function check(url) {
             return { kind: 'error', status: e.name === 'TimeoutError' ? 'timeout' : String(e.cause?.code || e.message).slice(0, 60) };
         }
         const finalUrl = res.url;
-        const hf = /huggingface\.co/.test(base);
         if (res.status === 429) { if (attempt < 2) { await sleep(20000); continue; } return { kind: 'blocked', status: 429 }; }
-        if (res.status === 401 || (res.status === 403 && hf)) return { kind: 'gated', status: res.status };
-        if (res.status === 403) return { kind: 'blocked', status: 403 };
+        if (res.status === 401 || res.status === 403) return { kind: refusal(base, res) || 'blocked', status: res.status };
         if (res.status === 404 || res.status === 410) return { kind: 'missing', status: res.status };
         if (!res.ok) return { kind: 'error', status: res.status };
         let body = '';
@@ -168,6 +180,8 @@ function markGated(results) {
         const meta = JSON.parse(raw);
         let touched = false;
         for (const m of meta.requirements?.models || []) {
+            // The flag is about the direct link: an --only run that checked the page alone says nothing about it.
+            if (m.url && !results.has(m.url)) continue;
             const r = results.get(m.url) || results.get(m.source);
             if (!r || r.kind === 'error' || r.kind === 'blocked') continue;   // concludes nothing
             const gated = results.get(m.url)?.kind === 'gated';
@@ -197,7 +211,7 @@ async function main() {
             results.set(u, await check(u));
         }
     }));
-    const order = ['missing', 'anchor', 'error', 'blocked', 'moved', 'gated', 'ok'];
+    const order = ['missing', 'norepo', 'anchor', 'error', 'blocked', 'moved', 'gated', 'ok'];
     const rows = urls.map(u => ({ url: u, ...results.get(u), uses: uses.get(u) }))
         .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.url.localeCompare(b.url));
     const count = {};
@@ -214,7 +228,11 @@ async function main() {
     console.log(`\n${Object.entries(count).map(([k, n]) => `${n} ${k}`).join(' · ')}`);
     if (MARK_GATED) markGated(results);
     if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ checkedAt: new Date().toISOString(), count, rows }, null, 1));
-    process.exit((count.missing || 0) + (count.anchor || 0) > 0 ? 1 : 0);
+    if (rows.length && (count.error || 0) === rows.length) {
+        console.error('No link could be checked: is this machine on the network?');
+        process.exit(2);
+    }
+    process.exit((count.missing || 0) + (count.norepo || 0) + (count.anchor || 0) > 0 ? 1 : 0);
 }
 
 main().catch(e => { console.error(e); process.exit(2); });

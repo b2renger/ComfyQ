@@ -7,6 +7,8 @@
 //     does not restart for a change to config.json.
 //   * With several lanes, every in-flight job is reported and each job says
 //     which model it belongs to, so a monitor can put it on the right card.
+//   * With Network presence off, a machine does not answer Discovery's search
+//     either; and the address it gives first is one the others can open.
 
 const { StatusBeacon } = require('./beacon');
 const { buildSnapshot } = require('./statusSnapshot');
@@ -95,6 +97,28 @@ const idle = buildSnapshot({
     registry: { get: () => null }, runtime: {}, sysInfo: {},
 });
 check('a machine with no queue reports an empty list, not undefined', Array.isArray(idle.jobs.runningAll) && idle.jobs.runningAll.length === 0);
+
+console.log('\nnetwork presence off');
+const ask = (enabled) => {
+    const { makeRouter } = require('../routes/federation');
+    const cm = { load: () => ({ config: { mode: 'student', federation: enabled === undefined ? {} : { enabled }, auth: {}, workflows: {}, comfy_ui: {}, server: {} } }) };
+    const router = makeRouter({ configManager: cm, registry: { get: () => null }, runtime: {}, getSysInfo: () => ({}) });
+    const got = { status: 200 };
+    const res = { status: (c) => { got.status = c; return res; }, json: (b) => { got.body = b; } };
+    router.stack.find(l => l.route && l.route.path === '/self').route.stack[0].handle({}, res);
+    return got;
+};
+check('off: the search gets 404, not the machine', ask(false).status === 404 && !ask(false).body.id, JSON.stringify(ask(false).status));
+check('on, or never set: it answers', ask(true).status === 200 && ask(true).body.v != null && ask(undefined).status === 200);
+
+console.log('\nthe address given first');
+const os = require('os');
+const { lanAddresses } = require('./systemInfo');
+const realIfs = os.networkInterfaces;
+const v4 = (address) => [{ family: 'IPv6', internal: false, address: 'fe80::1' }, { family: 'IPv4', internal: false, address }];
+os.networkInterfaces = () => ({ 'vEthernet (WSL (Hyper-V firewall))': v4('172.29.64.1'), 'Ethernet 2': v4('169.254.10.20'), 'Ethernet': v4('10.10.17.9'), 'Loopback Pseudo-Interface 1': [{ family: 'IPv4', internal: true, address: '127.0.0.1' }] });
+check('the network card before a virtual adapter and an unplugged cable', lanAddresses().join() === '10.10.17.9,172.29.64.1,169.254.10.20', lanAddresses().join());
+os.networkInterfaces = realIfs;
 
 if (fails) { console.error(`\nfederation: ${fails} FAILED, ${passes} passed`); process.exitCode = 1; }
 else console.log(`\nfederation: all ${passes} checks passed`);

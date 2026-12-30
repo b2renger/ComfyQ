@@ -38,13 +38,14 @@ const { parseStoryboard } = require('../storyboard/storyboardParser');
 const { planStoryboard } = require('../storyboard/storyboardPlanner');
 const { planBatch, describeCards } = require('../batch/batchPlan');
 const { assetEnv } = require('../batch/assetEnv');
+const { decodeText } = require('../batch/csv');
 const batchQueue = require('../batch/batchQueue');
 const { listModelFiles, withoutExcluded } = require('../workflows/modelOptions');
 const { classify } = require('../media/mediaTypes');
 const { deriveInput, comfyPython } = require('../benchmark/deriveInput');
 const { suitePath, suiteFromTable, validateSuite } = require('../benchmark/suitePlan');
 const cleanup = require('../storage/jobCleanup');
-const { sweepBlocksRestart, SWEEP_RUNNING_MESSAGE } = require('./sweepGuard');
+const { restartBlocker } = require('../maintenance/busy');
 
 // Storyboards are prose; a megabyte is already an enormous one.
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -52,6 +53,8 @@ const MAX_JOBS = 500;
 // Nominal runtime allowed for the last job already on the timeline, so a new
 // batch starts after it rather than on top of it.
 const TAIL_PAD_MS = 60 * 1000;
+// A batch that starts later than this has a booking before it worth a warning.
+const LATE_START_MS = 15 * 60 * 1000;
 
 // Open the configured queue file directly. Used only in admin mode, where no
 // JobQueue instance exists yet; the caller must release it.
@@ -100,9 +103,9 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
     // A table carries `table` instead of `markdown`.
     function readMarkdown(req) {
         if (req.file && batchQueue.isTableName(req.file.originalname)) {
-            return { table: req.file.buffer.toString('utf8'), name: req.file.originalname };
+            return { table: decodeText(req.file.buffer), name: req.file.originalname };
         }
-        if (req.file) return { markdown: req.file.buffer.toString('utf8'), name: req.file.originalname };
+        if (req.file) return { markdown: decodeText(req.file.buffer), name: req.file.originalname };
         const table = req.body?.table;
         if (typeof table === 'string' && table.trim()) return { table, name: req.body?.name || 'batch.csv' };
         const md = req.body?.markdown;
@@ -143,16 +146,31 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
         // Defaults to the document's own name so two storyboards never mix.
         const outputFolder = String(req.body?.folder ?? doc.name.replace(/\.[^.]+$/, '')).slice(0, 80);
         const userId = String(req.body?.user_id || req.body?.userId || 'storyboard').slice(0, 64);
-        // Start the batch AFTER everything already on the timeline. nextFreeSlot
-        // only steps over jobs its duration window overlaps, so asking it for a
-        // 1s slot would drop the batch at "now", interleaved with (and ahead of)
-        // bookings students already made. The pad stands in for the last pending
-        // job's own runtime, which the queue does not record.
-        const busyUntil = queue.latestActiveStart();
-        const startAt = Math.max(Date.now(), busyUntil ? busyUntil + TAIL_PAD_MS : 0);
+        const startAt = startAfter(queue);
         const plan = planStoryboard(parsed, registry, { userId, startAt, spacing, outputFolder });
+        plan.warnings.unshift(...lateStart(startAt));
 
         return { doc, parsed, plan, spacing, userId, outputFolder };
+    }
+
+    // Start the batch AFTER everything already on the timeline. nextFreeSlot
+    // only steps over jobs its duration window overlaps, so asking it for a
+    // 1s slot would drop the batch at "now", interleaved with (and ahead of)
+    // bookings students already made. The pad stands in for the last pending
+    // job's own runtime, which the queue does not record.
+    function startAfter(queue, opts) {
+        const busyUntil = queue.latestActiveStart(opts);
+        return Math.max(Date.now(), busyUntil ? busyUntil + TAIL_PAD_MS : 0);
+    }
+
+    // ★ One booking for this evening held a batch, and the whole class with it (no
+    // booking is taken while a batch waits), until then; nothing said so (review of
+    // 2026-12-30).
+    function lateStart(startAt) {
+        if (startAt - Date.now() < LATE_START_MS) return [];
+        const when = new Date(startAt).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+        return [`Someone has booked a later time, and a batch waits for every booking already made: it starts about ${when}. `
+            + 'From the moment it is queued until it ends, nobody can book. To start sooner, cancel that booking first.'];
     }
 
     // A batch table: plan it against this machine's cards, assets folder and
@@ -179,11 +197,14 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
             plan.errors.push(...batchQueue.checkAssetImages(plan, assetsDir));
             plan.errors.sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
         }
+        if (plan.jobs.length > MAX_JOBS) {
+            plan.errors.push({ row: null, column: null, message: `The table makes ${plan.jobs.length} jobs, and a batch holds at most ${MAX_JOBS}. Split it in two.` });
+        }
         const spacing = req.body?.spacing === 'asap' ? 'asap' : 'estimated';
         const outputFolder = String(req.body?.folder ?? doc.name.replace(/\.[^.]+$/, '')).slice(0, 80);
         const userId = String(req.body?.user_id || req.body?.userId || 'storyboard').slice(0, 64);
-        const busyUntil = queue.latestActiveStart();
-        const startAt = Math.max(Date.now(), busyUntil ? busyUntil + TAIL_PAD_MS : 0);
+        const startAt = startAfter(queue);
+        plan.warnings.unshift(...lateStart(startAt).map(message => ({ row: null, column: null, message })));
         return { doc, table: true, plan, preview: batchQueue.toPreview(plan, registry), assetsDir, config, spacing, userId, outputFolder, startAt };
     }
 
@@ -267,9 +288,6 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
             } };
         }
         if (plan.jobs.length === 0) return { status: 422, body: { error: 'Nothing to queue.', errors: [] } };
-        if (plan.jobs.length > MAX_JOBS) {
-            return { status: 413, body: { error: `That table makes ${plan.jobs.length} jobs; the limit is ${MAX_JOBS}.` } };
-        }
         // Files first, prepared where the table gives steps. A file that cannot be
         // prepared, or comes out too large, stops the batch before any row is written.
         let staged;
@@ -320,11 +338,10 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
         let restartTo = null;
         try {
             // From admin mode the batch starts by restarting the server, which
-            // would kill a library sweep mid-bundle. Refused before anything
-            // is queued, so the batch is not left half-started.
-            if (!c.serving && sweepBlocksRestart(runtime)) {
-                return res.status(409).json({ error: SWEEP_RUNNING_MESSAGE });
-            }
+            // would kill a library sweep mid-bundle or an update half way. Refused
+            // before anything is queued, so the batch is not left half-started.
+            const busy = c.serving ? null : restartBlocker(runtime);
+            if (busy) return res.status(409).json({ error: busy });
             // Nor beside a LoRA training run, which can hold 21 GB of the card.
             if (!c.serving && runtime?.training) {
                 const trainingRefusal = await runtime.training.servingBlocker();
@@ -569,10 +586,12 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
     // been fixed on the server (a stale dropdown option, an acceleration flag,
     // a model that was missing). Requeueing beats re-uploading the document:
     // the completed shots keep their outputs, and the failed ones keep their
-    // place in the run order and their job_deps wiring.
+    // order and their job_deps wiring.
     router.post('/batches/:id/retry', adminGate, (req, res) => {
         const c = ctx();
         try {
+            const lanesRefusal = extraLanesMessage();
+            if (lanesRefusal) return res.status(409).json({ error: lanesRefusal, code: 'lanes-open' });
             const jobs = c.queue.listBatch(req.params.id);
             if (jobs.length === 0) return res.status(404).json({ error: 'unknown batch' });
 
@@ -587,8 +606,12 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
             // executor's next tick none of them is FAILED any more, so
             // failBlockedJobs() has nothing to collapse and the order in which
             // they were requeued cannot matter.
+            // ★ Behind the bookings made since, like a new batch: with the time they had,
+            // an old batch's shots ran before every student who was waiting.
+            const others = c.queue.latestActiveStart({ exceptBatch: req.params.id });
+            const from = others ? startAfter(c.queue, { exceptBatch: req.params.id }) : null;
             c.queue.db.transaction(() => {
-                for (const job of targets) c.queue.requeue(job.id, 'retry');
+                targets.forEach((job, i) => c.queue.requeue(job.id, 'retry', { scheduledAt: from && from + i }));
             })();
 
             // A shot whose source was DELETED rather than merely failed can
@@ -620,7 +643,14 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
             if (jobs.length === 0) return res.status(404).json({ error: 'unknown batch' });
             const keepCompleted = req.query.keepCompleted !== '0';
             let cancelled = 0, removed = 0;
+            // ★ What waits first, all at once: cutting the job that runs takes up to 30 s,
+            // and the lane started the next one meanwhile. It was then deleted while it
+            // rendered, and its files belonged to nobody (review of 2026-12-30).
             for (const job of jobs) {
+                if (job.status !== sm.STATES.SCHEDULED) continue;
+                try { c.queue.transitionStatus(job.id, sm.STATES.CANCELLED); cancelled++; } catch { /* raced to terminal */ }
+            }
+            for (const job of c.queue.listBatch(req.params.id)) {
                 if (sm.isInFlight(job.status)) {
                     // Only a live executor can interrupt ComfyUI. In admin mode
                     // there is nothing running, so the row is simply retired.
@@ -636,8 +666,6 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
                         if (cut?.outputs?.length) job.outputs = [...(job.outputs || []), ...cut.outputs];
                     } else { try { c.queue.transitionStatus(job.id, sm.STATES.CANCELLED); } catch { /* terminal */ } }
                     cancelled++;
-                } else if (job.status === sm.STATES.SCHEDULED) {
-                    try { c.queue.transitionStatus(job.id, sm.STATES.CANCELLED); cancelled++; } catch { /* raced to terminal */ }
                 }
                 if (keepCompleted && job.status === sm.STATES.COMPLETED) continue;
                 // Take the job's files with it — outputs, the durable

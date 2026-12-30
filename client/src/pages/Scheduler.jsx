@@ -11,7 +11,7 @@ import MyJobsPanel from '../components/MyJobsPanel';
 import JobCard from '../components/JobCard';
 import { useInView } from '../hooks/useInView';
 import ImageLightbox from '../components/ImageLightbox';
-import ConfirmDialog from '../components/ui/ConfirmDialog';
+import JobActionDialog from '../components/JobActionDialog';
 import { getUserColor } from '../utils/userColor';
 import { getDisplayPrompt } from '../utils/jobDisplay';
 import { cardLabel } from '../utils/cardLabel';
@@ -43,7 +43,7 @@ const WINDOW_AFTER_MS = 50 * 60 * 1000;
 const FOLLOW_TICK_MS = 10 * 1000;
 
 const SchedulerPage = () => {
-    const { state, bookJob, deleteJob, cancelJob, reorderJob, username, workflowsById, scopedWorkflowId } = useSocket();
+    const { state, bookJob, deleteJob, reorderJob, username, forgetUser, workflowsById, scopedWorkflowId } = useSocket();
     const timelineRef = useRef(null);
     const containerRef = useRef(null);
     const itemsRef = useRef(null); // vis-data DataSet
@@ -63,7 +63,7 @@ const SchedulerPage = () => {
     // schedule view, not a results view, so hiding bookings there would
     // confuse the room).
     const [searchQuery, setSearchQuery] = useState('');
-    // Pending delete/cancel; populated by the X button. Drives ConfirmDialog.
+    // Pending delete/cancel; populated by the X button. Drives JobActionDialog.
     const [pendingAction, setPendingAction] = useState(null);
     // Live Schedule (timeline) collapse — collapsed by default; a student's choice
     // is persisted (stores '0' once they expand), so it only stays open if they
@@ -215,7 +215,8 @@ const SchedulerPage = () => {
 
     const openJob = useCallback((job) => {
         setSelectedJob(job);
-        if (job.status === 'completed') setLightboxJob(job);
+        // A failed or cancelled one too: its settings are what to book again.
+        if (['completed', 'failed', 'cancelled'].includes(job.status)) setLightboxJob(job);
     }, []);
 
     const openBooking = useCallback(() => {
@@ -267,6 +268,8 @@ const SchedulerPage = () => {
             },
             onAdd: (item, callback) => {
                 callback(null); // Don't add directly, wait for server
+                // The form would open, take a prompt and an upload, and be refused.
+                if (stateRef.current.bookings_closed) { window.alert(stateRef.current.bookings_closed); return; }
                 // In "All lanes", a double-click on ANOTHER model's row would
                 // book this tab's model at that time — on the wrong row. Say so.
                 if (item.group && item.group !== myLaneIdRef.current) {
@@ -337,7 +340,11 @@ const SchedulerPage = () => {
             // the page while the cursor is over the timeline is "caught" (zooms
             // the schedule instead of scrolling the page). With a zoomKey set,
             // vis-timeline lets a plain wheel event through to the page.
-            zoomKey: 'ctrlKey'
+            zoomKey: 'ctrlKey',
+            // The library cleans every text it shows, and by default that drops
+            // the classes and the colour of the student's initials. Everything a
+            // person typed is escaped below; these three are ours.
+            xss: { filterOptions: { whiteList: { div: ['class'], span: ['class', 'style'], br: [] } } }
         };
 
         const timeline = new Timeline(containerRef.current, items, options);
@@ -351,7 +358,9 @@ const SchedulerPage = () => {
 
         timeline.on('doubleClick', (properties) => {
             // onAdd fires on the same double-click and has already said why a
-            // booking on another model's row is refused; don't open the form anyway.
+            // booking is refused (closed, or another model's row); don't open the
+            // form anyway.
+            if (stateRef.current.bookings_closed) return;
             if (properties.group && properties.group !== myLaneIdRef.current) return;
             if (!properties.item) {
                 setBookingTime(properties.time.getTime());
@@ -387,15 +396,14 @@ const SchedulerPage = () => {
 
     // When the schedule is expanded after being collapsed, the timeline was laid
     // out inside a display:none box (0×0 — no resize event fires on un-hide), so
-    // tell vis-timeline to recompute its size and re-center on "now".
+    // tell vis-timeline to recompute its size and re-center on "now". Several
+    // times: each pass places the hours with the height the one before measured,
+    // and with a single one they stayed out of sight for some ten seconds.
     useEffect(() => {
         if (scheduleCollapsed || !timelineRef.current) return;
-        const id = requestAnimationFrame(() => {
-            if (!timelineRef.current) return;
-            timelineRef.current.redraw();
-            if (followNowRef.current) slideToNow();
-        });
-        return () => cancelAnimationFrame(id);
+        const ids = [0, 60, 120].map((ms) => setTimeout(() => timelineRef.current?.redraw(), ms));
+        ids.push(setTimeout(() => { if (followNowRef.current) slideToNow(); }, 180));
+        return () => ids.forEach(clearTimeout);
     }, [scheduleCollapsed]);
 
     // One timeline row per lane in "All lanes" (this tab's lane first), plus a
@@ -473,7 +481,7 @@ const SchedulerPage = () => {
                     // Left stripe = user color. Background tint is intentionally
                     // skipped — the status-driven className already drives bg.
                     style: `border-left: 3px solid ${color.dot};`,
-                    title: `${job.user_id}: ${promptText}`,
+                    title: escapeHtml(`${job.user_id}: ${promptText}`),
                     editable: isMine && job.status === 'scheduled'
                 };
             });
@@ -503,7 +511,7 @@ const SchedulerPage = () => {
         <div className="h-full flex overflow-hidden relative">
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto custom-scrollbar">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                         <div className="flex items-center space-x-2 text-primary mb-1">
                             <Sparkles size={16} />
@@ -511,7 +519,8 @@ const SchedulerPage = () => {
                         </div>
                         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Timeline</h2>
                         <p className="text-muted text-sm sm:text-base mt-1">
-                            Hello, <span className="text-primary font-bold">{username}</span>. Plan your generations
+                            Hello, <span className="text-primary font-bold">{username}</span> (<button type="button" onClick={forgetUser} className="text-xs underline decoration-dotted hover:text-foreground"
+                                title={`Type another name. What was booked as ${username} stays under that name.`}>not you?</button>). Plan your generations
                             {state.machine?.name && (
                                 <> on <span className="inline-flex items-center gap-1 font-semibold text-foreground" title={state.machine.gpu || ''}>
                                     <Monitor size={14} className="text-primary" />{state.machine.name}
@@ -564,7 +573,7 @@ const SchedulerPage = () => {
                                 specialityExamples={specialityExamplesFor(wf.id)} />
                         ))}
                     </div>
-                    <div className="flex items-center space-x-2 sm:space-x-4">
+                    <div className="flex flex-wrap lg:flex-nowrap lg:shrink-0 items-center gap-2 sm:gap-4 whitespace-nowrap">
                         <Button
                             variant="primary"
                             size="lg"
@@ -764,7 +773,7 @@ const SchedulerPage = () => {
                                             onChange={(e) => setUserFilter(e.target.value)}
                                             className="bg-surface border border-border rounded-md px-2 py-1.5 text-xs text-white"
                                         >
-                                            <option value="all">All users ({state.jobs.length})</option>
+                                            <option value="all">All users — {state.jobs.length}</option>
                                             {users.map(u => {
                                                 const count = state.jobs.filter(j => j.user_id === u).length;
                                                 return <option key={u} value={u}>{u === username ? `${u} (you)` : u} — {count}</option>;
@@ -820,24 +829,7 @@ const SchedulerPage = () => {
                 <MyJobsPanel />
             </div>
 
-            <ConfirmDialog
-                isOpen={!!pendingAction}
-                title={pendingAction?.title || ''}
-                message={pendingAction?.message || ''}
-                confirmLabel={pendingAction?.kind === 'cancel' ? 'Yes, cancel job' : 'Yes, delete'}
-                requirePassword={pendingAction && !pendingAction.isMine}
-                passwordHint={pendingAction && !pendingAction.isMine
-                    ? `${pendingAction.userId}'s job — admin password required. If no password is set, this action is disabled.`
-                    : null}
-                onClose={() => setPendingAction(null)}
-                onConfirm={(pw) => {
-                    if (!pendingAction) return;
-                    const { jobId, kind } = pendingAction;
-                    if (kind === 'cancel') cancelJob(jobId, pw);
-                    else deleteJob(jobId, pw);
-                    setPendingAction(null);
-                }}
-            />
+            <JobActionDialog action={pendingAction} onClose={() => setPendingAction(null)} />
 
             {/* My Jobs Sidebar - Mobile Overlay */}
             {

@@ -6,7 +6,7 @@
 //   node tools/doc-check/check.cjs --all      also list what the dated records point at (never fails)
 //
 // Reads only. Checks, in every living doc (the list below):
-//   - every relative link, and every repo path written in backticks, exists;
+//   - every relative link (its #heading too), and every repo path written in backticks, exists;
 //   - every route written as `GET /x/:id` is one the server mounts (read from
 //     server/index.js and the routers it mounts);
 //   - every `npm run <script>` is a script of one of the package.json files;
@@ -118,7 +118,35 @@ function libraryCounts() {
 
 // --- one doc -------------------------------------------------------------------
 
+// Windows opens README.MD for readme.md; GitHub and Linux do not. (A path that goes
+// through a junction has another real name: only the letter case is compared.)
+function existsAsWritten(p) {
+    if (!fs.existsSync(p)) return false;
+    const real = fs.realpathSync.native(p), said = path.resolve(p);
+    return real.toLowerCase() !== said.toLowerCase() || real.slice(1) === said.slice(1);
+}
+
+// Every link of a line of markdown: [x](a.md), [x](<a b.md>), [ref]: a.md, src="a.png", href="a.md".
+const LINK_RX = [/\]\(<([^>]+)>(?:\s+"[^"]*")?\)/g, /\]\(([^)\s<]+)(?:\s+"[^"]*")?\)/g, /^\s*\[[^\]^][^\]]*\]:\s*<?([^\s>]+)>?/g, /\b(?:src|href)="([^"]+)"/g];
+
 const REPO_ROOTS = /^(server|client|tools|docs|workflows|desktop|batch-skill)\//;
+
+// The anchors GitHub gives a markdown file's headings: lower case, punctuation dropped,
+// each space a dash, a repeated heading numbered.
+function anchorsOf(file) {
+    const seen = new Map(), out = new Set();
+    let fence = false;
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+        if (/^\s*```/.test(line)) { fence = !fence; continue; }
+        const h = !fence && /^#{1,6}\s+(.*?)\s*#*$/.exec(line);
+        if (!h) continue;
+        const slug = h[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '').replace(/ /g, '-');
+        const k = seen.get(slug) || 0;
+        seen.set(slug, k + 1);
+        out.add(k ? `${slug}-${k}` : slug);
+    }
+    return out;
+}
 
 // ctx: { routes, scripts, root?, add?, checked? } (the last three for tests).
 function checkDoc(rel, ctx) {
@@ -134,14 +162,15 @@ function checkDoc(rel, ctx) {
         if (/^\s*```/.test(line)) { inFence = !inFence; }
 
         // Relative links.
-        for (const m of line.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+        for (const m of inFence ? [] : LINK_RX.flatMap(rx => [...line.replace(/`[^`]*`/g, '').matchAll(rx)])) {
             let target = m[1];
-            if (/^(https?:|mailto:|#|data:)/.test(target)) continue;
+            if (/^(https?:|mailto:|data:)/.test(target)) continue;
+            const hash = decodeURI(target.split('#')[1] || '');
             target = decodeURI(target.split('#')[0]);
-            if (!target) continue;
-            const resolved = path.resolve(path.dirname(abs), target);
+            const resolved = target ? path.resolve(path.dirname(abs), target) : abs;
             checked.link++;
-            if (!fs.existsSync(resolved)) add(rel, n, 'link', `${m[1]} does not exist`);
+            if (!existsAsWritten(resolved)) add(rel, n, 'link', `${m[1]} does not exist`);
+            else if (hash && /\.md$/i.test(resolved) && !anchorsOf(resolved).has(hash)) add(rel, n, 'link', `${m[1]}: no such heading`);
         }
 
         // Repo paths in backticks.
@@ -152,7 +181,7 @@ function checkDoc(rel, ctx) {
             if (/[<>*{}…|]|\.\.\.|^server\/data(\/|$)/.test(p) || /node_modules/.test(p)) continue;
             const clean = p.split(/[#?]/)[0].replace(/:\d+(-\d+)?$/, '');
             checked.path++;
-            if (!fs.existsSync(path.join(root, clean))) add(rel, n, 'path', `\`${p}\` does not exist`);
+            if (!existsAsWritten(path.join(root, clean))) add(rel, n, 'path', `\`${p}\` does not exist`);
         }
 
         // Routes.
@@ -160,8 +189,14 @@ function checkDoc(rel, ctx) {
             const shape = routeShape(m[2]);
             if (/^\/(api\/v1|lol|api)\//.test(m[2])) continue;          // another program's routes (Open WebUI, LlmOnLan)
             checked.route++;
-            const hit = ctx.routes.some(r => r.method === m[1] && routeShape(r.path) === shape)
-                || ctx.routes.some(r => r.method === m[1] && routeShape(r.path).endsWith('/*') && shape.startsWith(routeShape(r.path).slice(0, -1)));
+            const said = shape.split('/');
+            const hit = ctx.routes.some(r => {
+                if (r.method !== m[1]) return false;
+                const is = routeShape(r.path).split('/');
+                // ":id" is one part of the path; only a route mounted as "/x/:path(*)" takes what follows.
+                const rest = /\*\)?$/.test(r.path);
+                return (rest ? said.length >= is.length : said.length === is.length) && is.every((seg, i) => seg === '*' || seg === said[i]);
+            });
             if (!hit) add(rel, n, 'route', `${m[1]} ${m[2]} is not a route the server mounts`);
         }
 
@@ -180,7 +215,8 @@ function checkDoc(rel, ctx) {
             const src = fs.readFileSync(script, 'utf8');
             for (const f of m[2].matchAll(/(?:^|\s)(--[a-z][a-z0-9-]*)/g)) {
                 checked.flag++;
-                if (!src.includes(f[1])) add(rel, n, 'flag', `${m[1]} does not read ${f[1]}`);
+                // The whole flag: --mark is not --mark-gated.
+                if (!new RegExp(`${f[1]}(?![\\w-])`).test(src)) add(rel, n, 'flag', `${m[1]} does not read ${f[1]}`);
             }
         }
     });

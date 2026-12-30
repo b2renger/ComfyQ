@@ -10,18 +10,23 @@ const os = require('os');
 const { execFile } = require('child_process');
 const { v4: uuidv4 } = require('uuid');
 
-// Every non-internal IPv4 this machine is reachable on. (Same logic as
-// server/index.js lanAddresses() and routes/admin.js lanUrls(); kept here so
-// the federation module is self-contained.)
+// Adapters made by software (WSL, Hyper-V, Docker, a VPN): nobody else on the network
+// can open their addresses. Discovery has the same list (desktop/main.js).
+const VIRTUAL_IFACE_RX = /(vethernet|default switch|wsl|hyper-v|vmware|virtualbox|vbox|loopback|pseudo|tailscale|zerotier|docker|tap-|tun-)/i;
+
+// Every non-internal IPv4 this machine is reachable on, the one to hand out first:
+// the first of the list is the link on this machine's card in an older Discovery, and
+// Windows may name a virtual adapter before the network card. The virtual ones, and
+// the 169.254 address of a cable that is not plugged in, come last; none is dropped.
 function lanAddresses() {
-    const out = [];
-    const ifs = os.networkInterfaces();
-    for (const name of Object.keys(ifs)) {
-        for (const i of ifs[name] || []) {
-            if (i.family === 'IPv4' && !i.internal) out.push(i.address);
+    const real = [], last = [];
+    for (const [name, list] of Object.entries(os.networkInterfaces())) {
+        for (const i of list || []) {
+            if (i.family !== 'IPv4' || i.internal) continue;
+            (VIRTUAL_IFACE_RX.test(name) || i.address.startsWith('169.254.') ? last : real).push(i.address);
         }
     }
-    return out;
+    return [...real, ...last];
 }
 
 function execFileP(cmd, args, timeoutMs = 4000) {

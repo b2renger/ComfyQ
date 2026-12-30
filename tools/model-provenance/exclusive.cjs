@@ -9,46 +9,47 @@
 // have deleted 35 GB that four live bundles need. This exists so that cannot
 // happen by hand.
 //
-// ★ It shares its engine with the admin panel's Maintenance tab
-// (server/workflows/modelUsage.js), deliberately: if the command line and the
-// panel disagreed about what is unused, one of them would be inviting someone
-// to delete a model that is needed. Read that file for what "used" covers —
-// bundles, their editable templates, lora dropdown prefixes, and workflows in
-// the candidate / demo / ComfyUI-user folders.
+// ★ It asks the same function as the admin panel's Maintenance tab
+// (usageWithConfidence in server/workflows/modelConfidence.js), deliberately: if the
+// command line and the panel disagreed about what is unused, one of them would be
+// inviting someone to delete a model that is needed. So a doubt the panel shows (a
+// folder or a workflow file that could not be read, a folder switched off, a second
+// file of the same name) is printed here too, and only a file with no doubt is
+// called safe. modelUsage.js says what "used" covers.
 //
-// Usage: COMFY_ROOT=<install> node exclusive.cjs <bundle-id> [<bundle-id>…]
+// Usage: node exclusive.cjs <bundle-id> [<bundle-id>…]
 //        --unused   list everything unused on the disk instead
+// The ComfyUI folder comes from config.json; COMFY_ROOT=<folder> names another.
 const fs = require('fs');
 const path = require('path');
+const { parseArgs } = require('util');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WF = path.join(ROOT, 'workflows');
-const UNUSED_MODE = process.argv.includes('--unused');
-const REMOVE = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const fail = (why) => { console.error(why); process.exit(2); };
+const USAGE = 'usage: node exclusive.cjs <bundle-id> [<bundle-id>…]\n       node exclusive.cjs --unused';
+let args;
+try { args = parseArgs({ options: { unused: { type: 'boolean' } }, allowPositionals: true }); }
+catch (e) { fail(`${e.message}\n${USAGE}`); }
+const UNUSED_MODE = !!args.values.unused;
+const REMOVE = args.positionals;
+if (!REMOVE.length && !UNUSED_MODE) fail(USAGE);
 
-if (!REMOVE.length && !UNUSED_MODE) {
-    console.error('usage: COMFY_ROOT=<install> node exclusive.cjs <bundle-id> [<bundle-id>…]');
-    console.error('       COMFY_ROOT=<install> node exclusive.cjs --unused');
-    process.exit(2);
-}
-
-let comfyRoot = process.env.COMFY_ROOT;
+// ★ No config.json is normal (a fresh checkout). One that cannot be read is not: it
+// names the extra workflow folders, and without them their models look unused.
+const CONFIG = path.join(ROOT, 'config.json');
 let cfg = {};
-try {
-    cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
-    comfyRoot = comfyRoot || cfg.comfy_ui?.root_path;
-} catch { /* no config on this machine */ }
-if (!comfyRoot || !fs.existsSync(comfyRoot)) {
-    console.error('ComfyUI install not found — set COMFY_ROOT');
-    process.exit(2);
+if (fs.existsSync(CONFIG)) {
+    const { decodeText } = require(path.join(ROOT, 'server', 'batch', 'csv'));
+    try { cfg = JSON.parse(decodeText(fs.readFileSync(CONFIG))); }
+    catch (e) { fail(`config.json cannot be read (${e.message}), so the workflow folders it names are not known. Nothing is said about any model.`); }
 }
-// The same folders, switched on and off the same way, as the admin panel —
-// one resolver, so the two cannot disagree. See server/workflows/scanFolders.js.
-const { scanSetup } = require(path.join(ROOT, 'server', 'workflows', 'scanFolders'));
-const usageOpts = scanSetup({ ...cfg, comfy_ui: { ...(cfg.comfy_ui || {}), root_path: comfyRoot } },
-    { repoRoot: ROOT, workflowsDir: WF }).usageOpts;
+const comfyRoot = process.env.COMFY_ROOT || cfg.comfy_ui?.root_path;
+if (!comfyRoot || !fs.existsSync(path.join(comfyRoot, 'models'))) fail('ComfyUI install not found — set COMFY_ROOT to the folder that holds models/ and custom_nodes/');
+const config = { ...cfg, comfy_ui: { ...(cfg.comfy_ui || {}), root_path: comfyRoot } };
 
-const { buildModelUsage } = require(path.join(ROOT, 'server', 'workflows', 'modelUsage'));
+const { usageWithConfidence } = require(path.join(ROOT, 'server', 'workflows', 'modelConfidence'));
+const usage = (ignoreBundles) => usageWithConfidence(config, { repoRoot: ROOT, workflowsDir: WF, ignoreBundles });
 const gb = (n) => `${n.toFixed(2)} GB`.padStart(10);
 const sum = (rows) => rows.reduce((t, m) => t + m.gb, 0);
 
@@ -56,15 +57,39 @@ for (const id of REMOVE) {
     if (!fs.existsSync(path.join(WF, id))) { console.error(`no such bundle: ${id}`); process.exit(2); }
 }
 
-const report = buildModelUsage({ comfyRoot, workflowsDir: WF, ...usageOpts, ignoreBundles: REMOVE });
+const report = usage(REMOVE);
 console.log(`scanned ${report.scanned.bundles} bundles and ${report.scanned.files} workflow files`);
 for (const d of report.scanned.dirs) console.log(`   also: ${d}`);
+for (const f of report.folders.filter(f => !f.on)) console.log(`   switched off, so it protects nothing: ${f.path}`);
+const blind = report.scanned.blind;
+if (blind.length) {
+    console.log('\n⚠ THIS SCAN IS INCOMPLETE, so no file below can be called safe to delete:');
+    for (const why of blind) console.log(`   ${why}`);
+    for (const d of report.scanned.missingDirs) console.log(`      ${d}`);
+    for (const f of report.scanned.unreadable) console.log(`      ${f}`);
+}
+
+// Files nothing references, in two lists: no doubt at all, and look first (with why).
+function printUnused(rows, title) {
+    const sure = rows.filter(m => m.confidence === 'high'), doubt = rows.filter(m => m.confidence !== 'high');
+    console.log(`\n${title} — safe to delete (${sum(sure).toFixed(2)} GB):`);
+    for (const m of sure) console.log(`   ${gb(m.gb)}  ${m.rel}`);
+    if (!sure.length) console.log('   (none)');
+    if (!doubt.length) return;
+    console.log(`\n${title}, BUT LOOK FIRST (${sum(doubt).toFixed(2)} GB):`);
+    for (const m of doubt) {
+        console.log(`   ${gb(m.gb)}  ${m.rel}`);
+        for (const r of m.confidenceReasons) {
+            if (r.effect === 'lowers' && r.code !== 'scan-incomplete') console.log(`               ${r.detail}`);
+        }
+    }
+}
 
 if (UNUSED_MODE) {
     const unused = report.models.filter(m => m.unused);
     console.log(`\n${report.totals.all} model files, ${report.totals.allGb} GB in all`);
-    console.log(`UNUSED: ${unused.length} files, ${report.totals.unusedGb} GB\n`);
-    for (const m of unused) console.log(`   ${gb(m.gb)}  ${m.rel}`);
+    console.log(`UNUSED: ${unused.length} files, ${report.totals.unusedGb} GB`);
+    printUnused(unused, 'UNUSED');
     const review = report.models.filter(m => !m.unused && m.textOnly);
     if (review.length) {
         console.log(`\nKEPT, but every mention is text rather than a loader (${report.totals.reviewGb} GB):`);
@@ -79,7 +104,7 @@ if (UNUSED_MODE) {
 
 // What the doomed bundles reference is whatever became unused by ignoring them,
 // plus anything of theirs that is still held by something else.
-const full = buildModelUsage({ comfyRoot, workflowsDir: WF, ...usageOpts });
+const full = usage();
 const theirs = new Set();
 for (const m of full.models) {
     const mine = [...m.usedBy, ...m.templateOnly, ...m.dropdowns].some(b => REMOVE.includes(b));
@@ -116,8 +141,6 @@ for (const m of shared) {
 }
 if (!shared.length) console.log('   (none)');
 
-console.log(`\nEXCLUSIVE — safe to delete (${sum(exclusive).toFixed(2)} GB):`);
-for (const m of exclusive) console.log(`   ${gb(m.gb)}  ${m.rel}`);
-if (!exclusive.length) console.log('   (none)');
+printUnused(exclusive, 'EXCLUSIVE');
 
 console.log('\nNothing was deleted — this tool only reports.');

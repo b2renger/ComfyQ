@@ -12,6 +12,17 @@
 
 const SEPARATORS = [',', ';', '\t'];
 
+// The text of a file a person saved. Excel's plain "CSV" is in the Windows alphabet,
+// not UTF-8, and its "Unicode text" is UTF-16: read as UTF-8, every accent of a prompt
+// became "\ufffd" and nothing said so. Keep in step with readText in client/src/utils/batchTable.js.
+function decodeText(buffer) {
+    const b = Buffer.from(buffer);
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+    if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+    catch { return new TextDecoder('windows-1252').decode(b); }
+}
+
 // The separator that splits the header into the most cells, counted outside
 // quotes. A header with one column has no separator to find: "," then.
 function guessSeparator(text) {
@@ -83,4 +94,4 @@ function parseCsv(input) {
     return { separator, records };
 }
 
-module.exports = { parseCsv, guessSeparator };
+module.exports = { parseCsv, guessSeparator, decodeText };

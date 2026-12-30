@@ -12,9 +12,9 @@
 // package-lock.json, no git) — npm's built-in git commit/tag step has proven
 // unreliable here (it silently skipped committing). This script does the git
 // half explicitly so it either works or fails loudly: commit the version bump,
-// create an annotated tag, and push branch + tag. Pushing the tag is what
-// triggers .github/workflows/release.yml, which builds installers for every OS
-// and publishes them to a GitHub Release.
+// create an annotated tag, and push branch + tag, both or neither. Pushing the tag
+// is what triggers .github/workflows/release.yml, which builds installers for every
+// OS and publishes them to a GitHub Release.
 
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -41,6 +41,16 @@ if (!succeeds(`git diff --quiet HEAD -- ${VERSION_FILES}`)) {
     fail(`⚠  ${VERSION_FILES} have uncommitted changes.`,
         '   Aborting — nothing was changed. Commit or discard them, then re-run.');
 }
+// The push takes `main` with it, so it is refused when GitHub's main has commits this
+// copy lacks. Found out only then, the tag had gone up alone: the installers were built
+// from a commit that was on no branch.
+if (!succeeds('git fetch origin main')) {
+    fail('⚠  GitHub cannot be reached (git fetch origin main).', '   Aborting — nothing was changed.');
+}
+if (!succeeds('git merge-base --is-ancestor FETCH_HEAD HEAD')) {
+    fail('⚠  main on GitHub has commits this copy lacks.',
+        '   Aborting — nothing was changed. Pull them, test, and re-run.');
+}
 
 run(`npm version ${type} --no-git-tag-version`);
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
@@ -51,5 +61,9 @@ console.log(`\nReleasing ${tag} from ${branch}…`);
 // config.json, or a file already staged for some other commit — stays out.
 run(`git commit -m "desktop: release ${tag}" -- ${VERSION_FILES}`);
 run(`git tag -a ${tag} -m "ComfyQ Discovery ${tag}"`);
-run('git push origin HEAD --follow-tags');
-console.log(`\n✓ Pushed ${tag}. CI is now building + publishing the installers.`);
+// Both or neither.
+if (!succeeds(`git push --atomic origin HEAD:main refs/tags/${tag}`)) {
+    fail(`⚠  The push was refused: nothing went to GitHub. To see why: git push --atomic origin HEAD:main refs/tags/${tag}`,
+        `   To take the version back instead: git tag -d ${tag}, then git reset --soft HEAD~1 and git restore --staged --worktree ${VERSION_FILES}`);
+}
+console.log(`\n✓ Pushed ${tag}. CI is now building the installers; the release appears when all of them are there.`);

@@ -1,6 +1,6 @@
 // The batch editor's table model (node client/src/utils/batchTable.test.mjs).
 import assert from 'assert';
-import { parseCsv, tableFromCsv, csvFromRows, columnsFor, parseRef, formatRef, sourceRows, freeId } from './batchTable.js';
+import { readText, parseCsv, tableFromCsv, csvFromRows, columnsFor, parseRef, formatRef, sourceRows, freeId } from './batchTable.js';
 
 let passed = 0;
 const test = (name, fn) => {
@@ -20,10 +20,26 @@ test('a French spreadsheet: semicolons and a byte-order mark', () => {
     assert.deepStrictEqual(rows[0].cells, { id: 'hero', workflow: 'moss', prompt: 'un, deux' });
 });
 test('comment and empty rows are not rows; an unclosed quote is refused', () => {
-    const { rows, skipped } = tableFromCsv('id,workflow\n# a note\n,\nhero,moss\n');
+    const { rows, comments } = tableFromCsv('id,workflow\n# a note\n,\nhero,moss\n');
     assert.strictEqual(rows.length, 1);
-    assert.strictEqual(skipped, 1);
+    assert.deepStrictEqual(comments, ['# a note']);
     assert.throws(() => parseCsv('a,b\n"open,x\n'), /Row 2/);
+});
+test('the note of a table is written back, once', () => {
+    const text = 'id,workflow\r\n"# Poses, and light",\r\nhero,moss\r\n';
+    const { rows, comments } = tableFromCsv(text);
+    const saved = csvFromRows(rows, comments);
+    assert.strictEqual(saved, 'id,workflow\r\n"# Poses, and light"\r\nhero,moss\r\n');
+    assert.deepStrictEqual(tableFromCsv(saved).comments, comments);
+});
+test('a file in the Windows alphabet keeps its accents, and what is exported says it is UTF-8', () => {
+    const bytes = Uint8Array.from([...'id;prompt\nh;caf\u00e9'].map(c => c.charCodeAt(0)));
+    assert.strictEqual(readText(bytes.buffer), 'id;prompt\nh;caf\u00e9');
+    assert.strictEqual(readText(new TextEncoder().encode('caf\u00e9').buffer), 'caf\u00e9');
+});
+test('a column somebody filled and did not name is counted', () => {
+    assert.strictEqual(tableFromCsv('id,workflow,\nhero,moss,30\n').unnamed, 1);
+    assert.strictEqual(tableFromCsv('id,workflow,\nhero,moss,\n').unnamed, 0);
 });
 test('the suite columns keep their names, whatever case the file used', () => {
     const { rows } = tableFromCsv('ID,Workflow,KEEPRUNTIME,Stage,caption\nx,moss,yes,1 — Pictures,a door\n');
@@ -57,6 +73,10 @@ test('a row can take its file from rows whose card makes that kind, not from its
     ];
     assert.deepStrictEqual(sourceRows(rows, cards, 'a', 'image').map(r => r.cells.id), ['later']);
     assert.deepStrictEqual(sourceRows(rows, cards, 'b', 'image').map(r => r.cells.id), ['hero', 'later']);
+    // A card that saves a film and a 3D model gives either.
+    const idol = [...cards, { id: 'idol', produces: 'video', makes: ['video', 'model3d'] }];
+    const made = [{ uid: 'd', cells: { id: 'body', workflow: 'idol' } }];
+    assert.deepStrictEqual(['video', 'model3d', 'image'].map(k => sourceRows(made, idol, 'x', k).length), [1, 1, 0]);
 });
 test('a free id', () => {
     const rows = [{ cells: { id: 'row1' } }, { cells: { id: 'hero' } }];

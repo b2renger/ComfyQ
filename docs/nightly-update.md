@@ -74,11 +74,10 @@ Read the release notes (`gh release view vX -R comfyanonymous/ComfyUI`). Note ev
 1. Before: `GET /admin/updates`. Note `comfy.dirty`, ComfyUI's own modified files.
    - Accept the stash (`acceptStash: true`) **only** if every dirty file is a hand-applied fix whose `comfyui-waiting.json` entry is now in the new release (it replaces the patch).
    - Anything else dirty: stop, report.
-2. `POST /admin/updates/comfyui`, then poll `GET /admin/updates` until `run.status` is `done`. Read:
+2. `POST /admin/updates/comfyui`, then poll `GET /admin/updates` until `run.status` is no longer `running`, for 40 minutes at most. Only `done` is a success. On `failed`, stop and report `run.error`; on `cancelled`, `run.verdict`: they say where ComfyUI stands. It is also `failed`, with *ComfyQ stopped while ComfyUI was being updated*, when ComfyQ was restarted in the middle: run the same update once more. On `done`, read:
    - `run.verdict` (before → after),
    - `run.kitchenFixes` (must be `ok`: the comfy-kitchen fixes are re-applied by the updater),
-   - `run.requirements`.
-   - A requirement the vendor updater did not install is left for the owner (no pip unattended).
+   - `run.requirements.pending`: `true` when the vendor updater, which runs pip itself, could not install ComfyUI's list. Left for the owner (no pip unattended), and the first thing to report.
 3. `POST /admin/comfyui/restart`. Then check:
    - the log in `.comfyq-lanes/logs/` has no `IMPORT FAILED`;
    - the node count;
@@ -109,7 +108,7 @@ Then compare each with the live report, on decoded content:
   - note which examples' "Use these settings" no longer reproduce.
 - **SAME** on everything a release did not touch is the control.
 
-Then the library rows of cards the release notes name, into another scratch folder: `run-suite.cjs library --only <card> --data-dir server/data/regression-<date>/library`. The whole library (about 8 h, and it has lost the GPU) does not fit in a night; propose it in the report when the release is broad.
+Then the library rows of cards the release notes name, into another scratch folder: `run-suite.cjs library --only <card> --data-dir server/data/regression-<date>/library`. The whole library (140 runs took 5 h 2 min on 2026-12-11, in three parts because the GPU was lost twice; it has about 160 now) does not fit in a night beside the rest; propose it in the report when the release is broad.
 
 ## 5. A card for each new local template
 
@@ -118,7 +117,7 @@ Follow the promotion recipe in CLAUDE.md (Key implementation patterns, Experimen
 1. Download the weights the template names; every model gets its source via `tools/model-provenance`.
 2. Convert with `tools/ui-to-api/convert.mjs`.
 3. Write the meta: `experimental: true`, title, summary, description and `warmupParams`. Name the model on every mention (`cardLabel`).
-4. Make the template json with `tools/api-to-ui`.
+4. Keep the template's own graph as `<id>_template.json`: its notes hold the download links step 1 reads. (`tools/api-to-ui` is for a card that has only an api.json.)
 5. Add a library suite row, run it (`--only`), and **open the output** (look; listen to sound).
 6. Write the caption only after that.
 7. Run `npm run test:storyboard`.
@@ -141,7 +140,10 @@ A card that needs a new param type, a viewer or any `server/`/`client/` change s
   - `POST /admin/activate-workflow {workflowId: <main>}`, then `POST /admin/lanes {workflowId}` for each other lane.
   - Check that `GET /admin/lanes` lists the same workflows, idle.
 - **If ComfyQ was down with `.serving` set:** set it back the way it was.
-- **Write the report:**
-  - A dated PROJECT-HISTORY entry at the top (`## <date>: Nightly …`). It says what was found, what was updated, the comparison tallies per suite, what was looked at, what was built, what failed, and what waits for the owner.
+- **Write the report**, a page for the owner to open in a browser (asked on 2026-12-30: *"I would like the daily reports to be html they could include images, videos and other type of assets, they should tell what as been done, what needs to be answered and what is next"*):
+  - `docs/reports/<date>.html`, copied from [reports/template.html](reports/template.html), styled by the [report.css](reports/report.css) beside it. Its parts, by their fixed ids, which later nights search: `done`, `questions` (each with what is recommended, and what happens without an answer), `next`, then `details` (`not-done`, `found`, `run`).
+  - Its pictures and films go in `docs/reports/assets/<date>/`: a card's new result, a before and after of the regression, a screen that changed. They are published with the repository: our own test results only, nothing about a person; a picture under 500 KB, a film under 5 MB, at most 10 MB a report.
+  - Look at the page once in a headless browser before the end: every picture and film loads.
+  - The long account stays a dated PROJECT-HISTORY entry at the top (`## <date>: Nightly …`). It says what was found, what was updated, the comparison tallies per suite, what was looked at, what was built, what failed, and what waits for the owner.
   - Update CLAUDE.md's "Current state" ComfyUI line if the version moved.
 - Nothing is committed.

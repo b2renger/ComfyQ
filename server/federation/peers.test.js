@@ -163,6 +163,55 @@ const settle = () => new Promise(r => setTimeout(r, 0));
     await list.tick();
     check('an added address that is this machine is not listed', !list.list().some(x => x.id === SELF || x.id === 'added:10.1.0.9:3000'));
 
+    console.log('\none machine at two addresses, and a slow one (2026-12-30 review)');
+    const lastB = () => list.list().find(x => x.id === B);
+    config.federation.peers = [];
+    clock += 700_000;
+    await list.tick();
+    answers.set('10.0.0.2:3000', snap(B, { ips: ['10.0.0.2', '10.7.0.2'] }));
+    datagram(snap(B), '10.0.0.2');
+    await settle();
+    datagram(snap(B), '10.7.0.2');
+    check('its beacon from its second network card is not an impostor', lastB() && !lastB().conflict && lastB().url === 'http://10.0.0.2:3000', JSON.stringify(list.list()));
+    clock += 25_000;
+    datagram(snap(B), '10.7.0.2');
+    clock += 10_000;
+    check('...and keeps it heard', lastB()?.stale === false, JSON.stringify(lastB()));
+    config.federation.peers = ['lab-pc-3'];
+    answers.set('lab-pc-3:3000', snap(B, { ips: ['10.0.0.2', '10.7.0.2'] }));
+    clock += 11_000;
+    await list.tick();
+    datagram(snap(B), '10.0.0.2');
+    check('a machine added by its host name is not in conflict with its own beacon', lastB()?.url === 'http://lab-pc-3:3000' && !lastB().conflict, JSON.stringify(list.list()));
+    answers.delete('lab-pc-3:3000');
+    clock += 35_000;
+    await list.tick();
+    check('an added machine that stops is listed once, with why', list.list().length === 1 && lastB()?.stale && /ECONNREFUSED/.test(lastB().why || ''), JSON.stringify(list.list()));
+    config.federation.peers = [];
+    clock += 11_000;
+    await list.tick();
+    clock += 121_000;
+    await list.tick();
+    check('taken off the list, it is dropped as any machine is (120 s, not 10 min)', !lastB(), JSON.stringify(list.list()));
+
+    datagram(snap(B), '10.0.0.2');
+    await settle();
+    answers.set('10.0.0.2:3000', new Error('busy'));
+    clock += 31_000; datagram(snap(B), '10.0.0.2'); await settle();
+    check('a checked machine that misses one check, still heard, stays listed', !!lastB() && !lastB().stale, JSON.stringify(list.list()));
+    for (let i = 0; i < 2; i++) { clock += 31_000; datagram(snap(B), '10.0.0.2'); await settle(); }
+    check('...and is no longer after three in a row', !lastB());
+    answers.set('10.0.0.3:3000', snap(B));
+    asked.length = 0;
+    datagram(snap(B), '10.0.0.3');
+    await settle();
+    check('...but its address does not go to another device while it is heard', !lastB() && !asked.some(u => u.includes('10.0.0.3')), asked.join(' '));
+    answers.set('10.0.0.2:3000', snap(B));
+    clock += 31_000; datagram(snap(B), '10.0.0.2'); await settle();
+    check('...and it comes back by itself', lastB()?.url === 'http://10.0.0.2:3000', JSON.stringify(list.list()));
+    clock += 700_000;
+    await list.tick();
+
     console.log('\nfederation switched off');
     answers.set('10.0.0.2:3000', snap(B));
     datagram(snap(B), '10.0.0.2');
@@ -182,7 +231,23 @@ const settle = () => new Promise(r => setTimeout(r, 0));
         dgramImpl: { createSocket: () => { throw new Error('listened while switched off'); } } });
     let started = true;
     try { off.start(); } catch { started = false; }
-    check('switched off: start() neither listens nor sets a timer', started && off.timer === null && off.socket === null);
+    check('switched off: start() does not listen', started && off.socket === null);
+    // Switched on while it runs: it listens from the next tick, and stops when switched off.
+    const socks = [];
+    const live = { instance: { id: SELF }, federation: { enabled: false, peers: [] } };
+    const later = new PeerList({ configManager: { load: () => ({ config: live }) }, fetchImpl, now: () => clock, log: {},
+        dgramImpl: { createSocket: () => { const s = { on() {}, bind(port) { s.port = port; }, close() { s.closed = true; } }; socks.push(s); return s; } } });
+    later.start();
+    live.federation = { enabled: true, port: 41999, peers: [] };
+    await later.tick();
+    check('switched on while it runs: it listens at the next tick', socks.length === 1 && socks[0].port === 41999, socks.length);
+    live.federation = { enabled: true, port: 42000, peers: [] };
+    await later.tick();
+    check('...on the new port when the port changes', socks.length === 2 && socks[0].closed && socks[1].port === 42000, socks.length);
+    live.federation = { enabled: false, peers: [] };
+    await later.tick();
+    check('...and no more once switched off', socks.length === 2 && socks[1].closed && later.socket === null);
+    later.stop();
     off.stop();
 
     console.log(`\npeers: ${fails ? `${fails} FAILED, ` : ''}${passes} checks passed`);

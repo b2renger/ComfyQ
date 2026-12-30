@@ -116,6 +116,8 @@ const InstallUpdates = ({ headers, onToast, mode, pollMs = 1500 }) => {
     const withUpdates = packs.filter(p => (p.behind || 0) > 0);
     const clones = packs.filter(p => p.isGit);
     const copies = packs.filter(p => !p.isGit);
+    // Those whose remote answered: about the others nothing is known.
+    const level = clones.length - (scan?.unreachable || 0) - (scan?.refused || 0);
     const shown = showAll ? packs : (checked ? withUpdates : clones);
 
     const installed = comfy.version || comfy.describe || comfy.head || 'unknown';
@@ -259,9 +261,11 @@ const InstallUpdates = ({ headers, onToast, mode, pollMs = 1500 }) => {
                     <div className="mt-3 pt-2 border-t border-border">
                         <div className="flex items-start justify-between gap-3">
                             <p className="text-xs text-muted">
-                                ComfyUI's own pinned dependencies (<code>current_requirements.txt</code>,{' '}
-                                {deps.lines.length} lines). ComfyUI reinstalls its frontend packages by
-                                itself at boot, so this is rarely needed.
+                                {deps.pending
+                                    ? <span className="text-warning">⚠ The Python packages this version of ComfyUI asks for
+                                        are not all installed: the last update could not do it. Press <em>Run pip</em> before serving.</span>
+                                    : <>The Python packages ComfyUI asks for (its <code>requirements.txt</code>,{' '}
+                                        {deps.lines.length} lines) were installed by the last update, so this is rarely needed.</>}
                             </p>
                             <Button variant="ghost" className="shrink-0"
                                 disabled={serving || working || !!busy
@@ -278,7 +282,8 @@ const InstallUpdates = ({ headers, onToast, mode, pollMs = 1500 }) => {
                                 <p className="text-xs text-warning mt-1">
                                     ⚠ This list replaces packages the whole install shares:{' '}
                                     {deps.risky.join(', ')}. <strong>torch here is deliberately held at
-                                    2.8.0+cu128</strong> because the Pixal3D and TRELLIS2 packs need it, and
+                                    2.8.0+cu128</strong> because some 3D cards and node packs need it (BLIP-3D,
+                                    H3 Splat, Pixal3D, TRELLIS2), and
                                     one <code>python_embeded</code> is shared by every lane and every rig
                                     imaged from this drive.
                                 </p>
@@ -309,7 +314,7 @@ const InstallUpdates = ({ headers, onToast, mode, pollMs = 1500 }) => {
                     {checked && (
                         <span className="text-xs text-muted">
                             {withUpdates.length === 0
-                                ? `${clones.length} clone${clones.length === 1 ? '' : 's'} level with their remotes`
+                                ? `${level} clone${level === 1 ? '' : 's'} level with their remotes`
                                 : `${withUpdates.length} with an update`}
                             {copies.length > 0 && ` · ${copies.length} cannot be updated`}
                         </span>
@@ -489,8 +494,9 @@ const InstallUpdates = ({ headers, onToast, mode, pollMs = 1500 }) => {
                     )}
                     {run.requirementsChanged && (
                         <p className="text-xs text-warning mt-1">
-                            Its <code>requirements.txt</code> changed in this update. Read it before
-                            running pip for it — one python_embeded is shared by the whole install.
+                            Its <code>requirements.txt</code> changed in this update. If the pack no longer
+                            loads after a restart, read it, then press <em>pip</em> beside the pack
+                            (<em>Manage ComfyUI</em>, Node packs, <em>installed</em>): one python_embeded is shared by the whole install.
                         </p>
                     )}
 

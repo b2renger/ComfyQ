@@ -38,6 +38,10 @@ check('and when neither says, it REFUSES rather than guessing',
 check('a declared type is never allowed to override the link',
     destinationFor({ url: 'https://huggingface.co/o/r/resolve/main/vae/x.safetensors', type: 'lora' }).dir === 'vae');
 
+check("...unless the card's own note names the folder",
+    destinationFor({ url: 'https://huggingface.co/o/r/resolve/main/x.safetensors', type: 'other', note: 'The pose model (6 GB). Goes in models/sapiens2.' }).dir === 'sapiens2'
+    && destinationFor({ url: 'https://huggingface.co/o/r/resolve/main/x.safetensors', type: 'other', note: 'Goes in models/nowhere.' }).dir === null);
+
 // Untrusted input: a filename comes off a URL, so it must not be able to steer
 // the write anywhere but into a model folder.
 check('a traversal in the filename is reduced to a basename',
@@ -51,9 +55,15 @@ check('...and a real one is honoured',
 
 // ---------------------------------------------------------------- transfer
 const BODY = Buffer.alloc(64 * 1024, 7);
-let mode = 'normal';
+const OTHER = Buffer.alloc(64 * 1024, 9);      // another file of the same size
+let mode = 'normal', etag = '"seven"';
+const ranges = [];
 const server = http.createServer((req, res) => {
-    if (mode === 'gated') { res.writeHead(401); return res.end(); }
+    const BODY_ = /other/.test(req.url) ? OTHER : BODY;
+    ranges.push(req.headers.range || null);
+    if (mode === 'page') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<html>Sign in</html>'); }
+    if (mode === 'gated') { res.writeHead(401, { 'x-error-code': 'GatedRepo' }); return res.end(); }
+    if (mode === 'gone') { res.writeHead(401, { 'x-error-message': 'Invalid username or password.' }); return res.end(); }
     if (mode === 'notfound') { res.writeHead(404); return res.end(); }
     const range = req.headers.range;
     if (mode === 'ignore-range') {            // a server that restarts regardless
@@ -66,14 +76,19 @@ const server = http.createServer((req, res) => {
     }
     if (range) {
         const from = Number(/bytes=(\d+)-/.exec(range)?.[1] || 0);
-        if (from >= BODY.length) { res.writeHead(416); return res.end(); }
-        const slice = BODY.subarray(from);
-        res.writeHead(206, { 'content-length': String(slice.length) });
+        if (from >= BODY_.length) { res.writeHead(416, { 'content-range': `bytes */${BODY_.length}` }); return res.end(); }
+        const slice = BODY_.subarray(from);
+        res.writeHead(206, { 'content-length': String(slice.length), 'content-range': `bytes ${from}-${BODY_.length - 1}/${BODY_.length}`, ...(etag ? { etag } : {}) });
         return res.end(slice);
     }
-    res.writeHead(200, { 'content-length': String(BODY.length) });
-    res.end(BODY);
+    res.writeHead(200, { 'content-length': String(BODY_.length), ...(etag ? { etag } : {}) });
+    res.end(BODY_);
 });
+// What a cancelled download leaves: the first bytes, and what they are the beginning of.
+const half = (abs, url, bytes, note = {}) => {
+    fs.writeFileSync(abs + '.part', bytes);
+    fs.writeFileSync(abs + '.part.json', JSON.stringify({ url: url.replace(/^http:/, 'https:'), etag: '"seven"', total: BODY.length, ...note }));
+};
 
 const settle = async (dl, key, tries = 200) => {
     for (let i = 0; i < tries; i++) {
@@ -117,17 +132,19 @@ const settle = async (dl, key, tries = 200) => {
 
     // 3. ★ resume: a partial .part is continued, not restarted
     const partDest = path.join(comfy, 'models', 'loras', 'half.safetensors');
-    fs.writeFileSync(partDest + '.part', BODY.subarray(0, 20 * 1024));
+    half(partDest, `${base}/half.safetensors`, BODY.subarray(0, 20 * 1024));
     r = dl.enqueue({ name: 'half.safetensors', url: `${base}/half.safetensors`, type: 'lora' });
     j = await settle(dl, r.key);
     check('a partial download resumes to the right size', j.status === 'done'
         && fs.statSync(partDest).size === BODY.length);
     check('...and the bytes are correct, not doubled up',
         Buffer.compare(fs.readFileSync(partDest), BODY) === 0);
+    check('...it asked only for the rest', ranges[ranges.length - 1] === `bytes=${20 * 1024}-`);
+    check('...and its note is gone with the .part', !fs.existsSync(partDest + '.part.json'));
 
     // 4. ★ a server that ignores Range must restart, not append
     const ignDest = path.join(comfy, 'models', 'loras', 'ignored.safetensors');
-    fs.writeFileSync(ignDest + '.part', BODY.subarray(0, 20 * 1024));
+    half(ignDest, `${base}/ignored.safetensors`, BODY.subarray(0, 20 * 1024));
     mode = 'ignore-range';
     r = dl.enqueue({ name: 'ignored.safetensors', url: `${base}/ignored.safetensors`, type: 'lora' });
     j = await settle(dl, r.key);
@@ -137,7 +154,7 @@ const settle = async (dl, key, tries = 200) => {
 
     // 5. a .part that is already complete (416)
     const fullDest = path.join(comfy, 'models', 'loras', 'allthere.safetensors');
-    fs.writeFileSync(fullDest + '.part', BODY);
+    half(fullDest, `${base}/allthere.safetensors`, BODY);
     mode = 'normal';
     r = dl.enqueue({ name: 'allthere.safetensors', url: `${base}/allthere.safetensors`, type: 'lora' });
     j = await settle(dl, r.key);
@@ -159,6 +176,12 @@ const settle = async (dl, key, tries = 200) => {
     j = await settle(dl, r.key);
     check('a gated repo fails with advice, not a status code',
         j.status === 'failed' && /gated/.test(j.error) && /token/.test(j.error));
+    // ...and a repository that is gone, which HuggingFace also answers with 401, does not ask for a licence
+    mode = 'gone';
+    r = dl.enqueue({ name: 'gone.safetensors', url: `${base}/gone.safetensors`, type: 'lora' });
+    j = await settle(dl, r.key);
+    check('a 401 that does not say "gated" says the repository is gone or private',
+        j.status === 'failed' && /renamed, removed or made private/.test(j.error) && !/licence/.test(j.error));
 
     mode = 'notfound';
     r = dl.enqueue({ name: 'missing.safetensors', url: `${base}/missing.safetensors`, type: 'lora' });
@@ -183,13 +206,56 @@ const settle = async (dl, key, tries = 200) => {
     check('a finished row can be forgotten', dl.forget(a.key).ok === true
         && !dl.list().some(x => x.key === a.key));
 
+    // 10. ★ what is resumed is the file that was begun, or it starts again
+    const loras = path.join(comfy, 'models', 'loras');
+    const fetched = async (name, link) => { const q = dl.enqueue({ name, url: `${base}/${link}`, type: 'lora' }); return q.ok ? settle(dl, q.key) : q; };
+    const whole = (name, body) => Buffer.compare(fs.readFileSync(path.join(loras, name)), body) === 0;
+    half(path.join(loras, 'wrong.safetensors'), `${base}/other.safetensors`, OTHER.subarray(0, 30 * 1024));
+    j = await fetched('wrong.safetensors', 'right.safetensors');
+    check('a wrong link cancelled, then the right one: not a file made of both', j.status === 'done' && whole('wrong.safetensors', BODY));
+    half(path.join(loras, 'moved.safetensors'), `${base}/moved.safetensors`, OTHER.subarray(0, 30 * 1024), { etag: '"nine"' });
+    j = await fetched('moved.safetensors', 'moved.safetensors');
+    check('the same link that holds another file since: from the start', j.status === 'done' && whole('moved.safetensors', BODY));
+    etag = null;
+    half(path.join(loras, 'noetag.safetensors'), `${base}/noetag.safetensors`, OTHER.subarray(0, 30 * 1024), { etag: null, total: 999 });
+    j = await fetched('noetag.safetensors', 'noetag.safetensors');
+    check('...told by its size when the server gives no mark', j.status === 'done' && whole('noetag.safetensors', BODY));
+    etag = '"seven"';
+    half(path.join(loras, 'long.safetensors'), `${base}/long.safetensors`, Buffer.concat([OTHER, OTHER]));
+    j = await fetched('long.safetensors', 'long.safetensors');
+    check('a .part longer than the file is not installed as it is', j.status === 'done' && whole('long.safetensors', BODY));
+
+    // 11. a web page is not a model
+    mode = 'page';
+    j = await fetched('page.safetensors', 'page.safetensors');
+    check('a link that answers with a page fails, and says what to copy', j.status === 'failed' && /web page/.test(j.error)
+        && !fs.existsSync(path.join(loras, 'page.safetensors')));
+    mode = 'normal';
+    const seen = [];
+    const hf = new ModelDownloader({ config: cfg, onChange: (l) => seen.push(l[0]?.url) });
+    hf._pump = () => {};
+    hf.enqueue({ name: 'b.safetensors', url: 'https://huggingface.co/o/r/blob/main/loras/b.safetensors', type: 'lora' });
+    check("the address of a file's page on HuggingFace is turned into the file's", seen[0] === 'https://huggingface.co/o/r/resolve/main/loras/b.safetensors');
+
+    // 12. nothing is written over what arrived meanwhile
+    {
+        const abs = path.join(loras, 'meanwhile.safetensors');
+        const q = dl.enqueue({ name: 'meanwhile.safetensors', url: `${base}/meanwhile.safetensors`, type: 'lora' });
+        fs.writeFileSync(abs, 'copied by hand');
+        j = await settle(dl, q.key);
+        check('a file copied there by hand during the download is left alone', j.status === 'failed' && /appeared/.test(j.error)
+            && fs.readFileSync(abs, 'utf8') === 'copied by hand');
+    }
+    check('the pose model of the face cards has its folder', resolveDestination({ comfyRoot: comfy, url: 'https://x/a.safetensors', dir: 'sapiens2' }).dir === 'sapiens2');
+
     // A cancelled download's partial file goes with its row.
     {
         const abs = path.join(root, 'stale.safetensors');
         fs.writeFileSync(abs + '.part', 'partial');
+        fs.writeFileSync(abs + '.part.json', '{}');
         dl._jobs.set('stale', { key: 'stale', abs, status: 'cancelled' });
         check('forgetting a cancelled download deletes its .part',
-            dl.forget('stale').ok === true && !fs.existsSync(abs + '.part'));
+            dl.forget('stale').ok === true && !fs.existsSync(abs + '.part') && !fs.existsSync(abs + '.part.json'));
         dl._jobs.set('gone', { key: 'gone', abs, status: 'failed' });
         check('a .part already gone is not an error', dl.forget('gone').ok === true);
     }

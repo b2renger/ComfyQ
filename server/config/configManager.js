@@ -1,6 +1,8 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { AppConfig } = require('./schemas');
+const { decodeText } = require('../batch/csv');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const CONFIG_PATH = path.resolve(PROJECT_ROOT, 'config.json');
@@ -45,42 +47,40 @@ function load() {
         save(cfg);
         return { config: cfg, fresh: true };
     }
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
+    const bytes = fs.readFileSync(CONFIG_PATH);
     let parsed;
-    try { parsed = JSON.parse(raw); } catch (e) {
-        // ★ Keep the broken file. It holds both password hashes, the paths, the
-        // HF token and the machine's name, and a trailing comma typed into it
-        // must not cost all of that -- the beacon re-reads this file every few
-        // seconds, so a running server got here within moments of the typo.
-        const cfg = defaultConfig();
-        const aside = keepBrokenCopy(CONFIG_PATH);
-        if (!aside) {
-            console.error(`[Config] config.json is not valid JSON (${e.message}) and no copy of it could be kept — `
-                + 'leaving it as it is and using the defaults until it is fixed');
-            return { config: cfg, fresh: true };
-        }
-        console.warn(`[Config] config.json is not valid JSON (${e.message}) — kept as ${path.basename(aside)}, starting fresh in admin mode`);
-        save(cfg);
-        return { config: cfg, fresh: true };
+    try { parsed = JSON.parse(decodeText(bytes)); } catch (e) {
+        return startAfresh(`is not valid JSON (${e.message})`);
     }
     // v1 → v2: detect old shape (no schemaVersion or schemaVersion !== 2) and reset to admin.
-    if (parsed.schemaVersion !== 2) {
-        console.warn('[Config] Detected v1 config.json (or unversioned). Archiving to config.json.v1.bak and starting fresh.');
-        try {
-            fs.renameSync(CONFIG_PATH, CONFIG_PATH + '.v1.bak');
-        } catch (e) {
-            console.warn('[Config] Failed to archive old config:', e.message);
-        }
-        const cfg = defaultConfig();
-        save(cfg);
-        return { config: cfg, fresh: true };
-    }
+    if (parsed?.schemaVersion !== 2) return startAfresh('is from another version of ComfyQ', 'v1');
     const result = AppConfig.safeParse(parsed);
     if (!result.success) {
         console.error('[Config] config.json failed validation:', result.error.issues);
         throw new Error('Invalid config.json — fix or delete it and restart.');
     }
+    // ★ Notepad and PowerShell may save it as "UTF-8 with BOM" or UTF-16. That is the same
+    // configuration, and was taken for a broken one: the machine started again with no
+    // passwords. Saved back as plain UTF-8, because the tools read this file as well.
+    if (bytes[0] > 0x7f) save(result.data);
     return { config: result.data, fresh: false };
+}
+
+// ★ Defaults, and the file that cannot be used kept beside them. It holds both password
+// hashes, the paths, the HF token and the machine's name, and a trailing comma typed into
+// it must not cost all of that -- the beacon re-reads this file every few seconds, so a
+// running server gets here within moments of the typo.
+function startAfresh(why, tag = 'broken') {
+    const cfg = defaultConfig();
+    const aside = keepBrokenCopy(CONFIG_PATH, Date.now(), tag);
+    if (!aside) {
+        console.error(`[Config] config.json ${why} and no copy of it could be kept — `
+            + 'leaving it as it is and using the defaults until it is fixed');
+        return { config: cfg, fresh: true };
+    }
+    console.warn(`[Config] config.json ${why} — kept as ${path.basename(aside)}, starting fresh in admin mode`);
+    save(cfg);
+    return { config: cfg, fresh: true };
 }
 
 function save(config) {
@@ -119,8 +119,8 @@ function writeAtomic(file, text) {
 // Move a file that cannot be read out of the way, so that writing defaults in
 // its place does not destroy it. Returns where it went, or null when no copy
 // could be kept -- and then the caller must not overwrite it.
-function keepBrokenCopy(file, now = Date.now()) {
-    const aside = `${file}.broken-${now}.bak`;   // .bak: gitignored, it holds secrets
+function keepBrokenCopy(file, now = Date.now(), tag = 'broken') {
+    const aside = `${file}.${tag}-${now}.bak`;   // .bak: gitignored, it holds secrets
     try { fs.renameSync(file, aside); return aside; } catch { /* held open by an editor? */ }
     try { fs.copyFileSync(file, aside); return aside; } catch { return null; }
 }
@@ -210,6 +210,26 @@ function detectComfyPaths({ projectRoot = PROJECT_ROOT } = {}) {
     return null;
 }
 
+// Why the ComfyUI install has to be looked for again at boot, or null when the
+// configured one stands.
+//
+// 'missing': there is no main.py at the configured path.
+// 'cloned': there is one, but it is the wrong machine's. A drive made as D: and now
+// mounted as E: names D:\ComfyUI_windows_portable_nvidia, and many rigs have an
+// install of their own right there: ComfyQ then served, repaired, pruned and updated
+// that one, with its own install lying beside it. Told apart from a rig that keeps
+// ComfyQ and ComfyUI on two drives on purpose by the recorded computer name, which
+// only differs on the first boot on another machine.
+function comfyRedetectReason(config, { projectRoot = PROJECT_ROOT, hostname = os.hostname(), exists = fs.existsSync } = {}) {
+    const root = config?.comfy_ui?.root_path;
+    if (!root || !exists(path.join(root, 'main.py'))) return 'missing';
+    const known = config.instance?.hostname;
+    const drive = (p) => path.parse(path.resolve(p)).root.toLowerCase();
+    if (!known || known === hostname || drive(root) === drive(projectRoot)) return null;
+    const beside = [...comfyCandidates([], projectRoot, () => [])];      // no drives: only the paths beside this checkout
+    return beside.some(p => exists(path.join(p, 'main.py'))) ? 'cloned' : null;
+}
+
 // A configured absolute folder, pointed at whatever drive the install is on now.
 //
 // This drive is cloned between machines that mount it under different letters,
@@ -225,13 +245,15 @@ function detectComfyPaths({ projectRoot = PROJECT_ROOT } = {}) {
 // It rewrites a path only when that path is BOTH unreachable now AND reachable
 // on the new drive. A folder missing for any other reason is left alone so the
 // scan reports it, rather than being quietly redirected somewhere plausible.
-function followDriveLetter(dirs, installRoot, log = () => {}) {
+// `evenIfThere`: the first boot of a clone on a computer that has a folder of its
+// own at the old path (comfyRedetectReason 'cloned'); being there proves nothing then.
+function followDriveLetter(dirs, installRoot, log = () => {}, { evenIfThere = false } = {}) {
     const to = (String(installRoot || '').match(/^([A-Za-z]):/) || [])[1];
     if (!to || !Array.isArray(dirs)) return dirs;
     return dirs.map((d) => {
-        if (typeof d !== 'string' || !/^[A-Za-z]:/.test(d) || fs.existsSync(d)) return d;
+        if (typeof d !== 'string' || !/^[A-Za-z]:/.test(d) || (!evenIfThere && fs.existsSync(d))) return d;
         const moved = to + d.slice(1);
-        if (!fs.existsSync(moved)) return d;
+        if (moved === d || !fs.existsSync(moved)) return d;
         log(`${d} -> ${moved}`);
         return moved;
     });
@@ -274,6 +296,7 @@ module.exports = {
     defaultConfig,
     detectComfyPaths,
     comfyCandidates,
+    comfyRedetectReason,
     followDriveLetter,
     writeAtomic,
     keepBrokenCopy

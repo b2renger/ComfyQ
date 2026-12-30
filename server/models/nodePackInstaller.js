@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { endTree, whenEnded } = require('../maintenance/childTree');
 const { readRequirements, repoName, invalidateNodePacks, listInstalledPacks } = require('../workflows/nodePacks');
 
 // Install a node pack from ComfyQ's own backend.
@@ -33,9 +34,11 @@ class NodePackInstaller {
     /**
      * @param {object} opts
      * @param {() => object} opts.config  read fresh, so an edited path is honoured
+     * @param {() => string|null} [opts.blocker]  what else is changing the install (maintenance/busy.js)
      */
-    constructor({ config }) {
+    constructor({ config, blocker = () => null }) {
         this._config = config;
+        this._blocker = blocker;
         this._jobs = new Map();   // folder -> job
     }
 
@@ -97,6 +100,8 @@ class NodePackInstaller {
         if (p.exists) return { ok: false, error: `custom_nodes/${p.folder} already exists — nothing was touched` };
         const running = this._jobs.get(p.folder);
         if (running && running.status === 'cloning') return { ok: false, error: 'that pack is already being installed' };
+        const held = this._blocker();
+        if (held) return { ok: false, error: held };
 
         const job = {
             folder: p.folder, url: p.url, dest: p.dest, status: 'cloning', step: 'git clone',
@@ -180,7 +185,15 @@ class NodePackInstaller {
 
         const reqs = readRequirements(dest);
         if (!reqs.exists) return { ok: false, error: 'that pack has no requirements.txt' };
+        // ★ One at a time: every pack's pip writes into the one python_embeded they share.
+        const other = [...this._jobs.values()].find(j => j.status === 'pip' || (j === job && j.status === 'cloning'));
+        if (other) return { ok: false, error: `${other.folder} is still being installed: wait for it to finish` };
         if (reqs.risky.length && !acceptRisky) {
+            // Listed, so that the panel can show the box to tick.
+            if (!job) {
+                this._jobs.set(folder, { folder, url: null, dest, status: 'cloned', step: 'waiting for your yes',
+                    output: [], error: null, requirements: reqs, pipRan: false, needsRestart: false });
+            }
             return {
                 ok: false,
                 error: 'these requirements replace packages the whole install shares: '
@@ -191,6 +204,8 @@ class NodePackInstaller {
         }
         const py = this._python();
         if (!py) return { ok: false, error: "ComfyUI's python could not be found" };
+        const held = this._blocker();
+        if (held) return { ok: false, error: held };
 
         const j = job || {
             folder, url: null, dest, status: 'cloned', step: null,
@@ -198,6 +213,7 @@ class NodePackInstaller {
         };
         this._jobs.set(folder, j);
         j.status = 'pip';
+        j.error = null;
         j.step = 'pip install -r requirements.txt';
         j.output.push(`--- pip, with ${path.basename(py)}`);
 
@@ -241,7 +257,7 @@ class NodePackInstaller {
             }
             const timer = setTimeout(() => {
                 job.output.push(`timed out after ${Math.round(timeout / 60000)} min`);
-                try { child.kill(); } catch { /* already gone */ }
+                endTree(child);
             }, timeout);
             const feed = (buf) => {
                 for (const line of buf.toString('utf8').split(/\r?\n/)) {
@@ -258,7 +274,7 @@ class NodePackInstaller {
                 job.output.push(`${cmd} failed to start: ${e.message}`);
                 resolve(1);
             });
-            child.on('close', (code) => { clearTimeout(timer); resolve(code == null ? 1 : code); });
+            whenEnded(child, (code) => { clearTimeout(timer); resolve(code); });
         });
     }
 }

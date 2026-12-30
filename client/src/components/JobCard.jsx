@@ -7,7 +7,7 @@ import WorkflowChip from './ui/WorkflowChip';
 import ProgressViz from './ui/ProgressViz';
 import { getDownloadUrl } from '../utils/api';
 import { getUserColor } from '../utils/userColor';
-import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, statusBadgeVariant, failureText } from '../utils/jobDisplay';
+import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, statusBadgeVariant, failureText, jobAction } from '../utils/jobDisplay';
 import { computeEtaSeconds } from '../utils/jobEta';
 
 // One result card in the Scheduler grid.
@@ -22,12 +22,10 @@ import { computeEtaSeconds } from '../utils/jobEta';
 const JobCard = React.memo(function JobCard({
     job, isMine, isSelected, workflowsById, workflowInfo, onOpen, onRequestAction,
 }) {
-    const isScheduled = job.status === 'scheduled';
     const isProcessing = job.status === 'processing';
     const isFailed = job.status === 'failed';
     const isCancelled = job.status === 'cancelled';
-    const isCompletedOrFailed = job.status === 'completed' || job.status === 'failed' || job.status === 'cancelled';
-    const hasAction = isScheduled || isProcessing || isCompletedOrFailed;
+    const hasAction = ['scheduled', 'processing', 'completed', 'failed', 'cancelled'].includes(job.status);
     const prompt = getDisplayPrompt(job);
     const color = getUserColor(job.user_id);
     const genMs = getGenerationMs(job);
@@ -35,27 +33,7 @@ const JobCard = React.memo(function JobCard({
 
     const requestAction = (e) => {
         e.stopPropagation();
-        let title, message, kind;
-        if (isProcessing) {
-            title = 'Cancel running job?';
-            message = isMine
-                ? 'This will interrupt ComfyUI for your job. The job will be marked as cancelled.'
-                : `Cancel ${job.user_id}'s running job? ComfyUI will be interrupted.`;
-            kind = 'cancel';
-        } else if (isScheduled) {
-            title = 'Cancel scheduled job?';
-            message = isMine
-                ? 'Remove this scheduled job from the timeline?'
-                : `Remove ${job.user_id}'s scheduled job from the timeline?`;
-            kind = 'delete';
-        } else {
-            title = 'Delete this result?';
-            message = isMine
-                ? 'Delete this job record and its output file from disk? This cannot be undone.'
-                : `Delete ${job.user_id}'s job record and output file from disk? This cannot be undone.`;
-            kind = 'delete';
-        }
-        onRequestAction({ jobId: job.id, kind, isMine, title, message, userId: job.user_id });
+        onRequestAction(jobAction(job, isMine));
     };
 
     const download = (e) => {
@@ -81,9 +59,7 @@ const JobCard = React.memo(function JobCard({
                         <button
                             onClick={requestAction}
                             className="p-1.5 bg-danger/10 text-danger hover:bg-danger hover:text-on-primary transition-colors rounded-bl-lg border-l border-b border-danger/20"
-                            title={isMine
-                                ? (isProcessing ? 'Cancel running job?' : isScheduled ? 'Cancel scheduled job?' : 'Delete this result?')
-                                : 'Admin password required'}
+                            title={isMine ? jobAction(job, isMine).title : 'Admin password required'}
                         >
                             <X size={12} />
                         </button>
@@ -121,7 +97,7 @@ const JobCard = React.memo(function JobCard({
                             )}
                             <button
                                 onClick={download}
-                                className="absolute bottom-2 right-2 p-2 rounded-full bg-black/60 hover:bg-primary text-white backdrop-blur-md opacity-0 group-hover/img:opacity-100 transition-all duration-300 scale-75 group-hover/img:scale-100 shadow-lg border border-white/10"
+                                className="absolute bottom-2 right-2 p-2 rounded-full bg-black/60 hover:bg-primary text-white backdrop-blur-md opacity-0 group-hover/img:opacity-100 focus-visible:opacity-100 transition-all duration-300 scale-75 group-hover/img:scale-100 shadow-lg border border-white/10"
                                 title="Download Image"
                             >
                                 <Download size={14} />
@@ -168,20 +144,25 @@ const JobCard = React.memo(function JobCard({
                     )}
                 </div>
 
-                <p className="text-xs text-slate-300 line-clamp-2 italic leading-relaxed">
-                    {prompt ? `"${prompt}"` : <span className="text-muted not-italic">no prompt</span>}
-                </p>
+                {/* A button, so that the keyboard can open the job: its click
+                    reaches the card, which opens it. */}
+                <button type="button" className="block w-full text-left rounded outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <span className="text-xs text-slate-300 line-clamp-2 italic leading-relaxed">
+                        {prompt ? `"${prompt}"` : <span className="text-muted not-italic">no prompt</span>}
+                    </span>
+                </button>
 
                 <div className="flex items-center justify-between pt-2 border-t border-border/30 gap-2">
-                    <div className="flex items-center space-x-1.5 overflow-hidden" title={`User: ${job.user_id || 'anonymous'}`}>
+                    {/* The name keeps its place; the workflow's label is what shrinks. */}
+                    <div className="flex items-center space-x-1.5 overflow-hidden shrink-0 max-w-[45%]" title={`User: ${job.user_id || 'anonymous'}`}>
                         <div className="w-3 h-3 rounded-full shrink-0 ring-1 ring-black/30" style={{ backgroundColor: color.dot }} />
                         <span className="text-[10px] truncate font-medium" style={{ color: color.ring }}>
                             {isMine ? 'You' : job.user_id}
                         </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 min-w-0">
                         {job.status === 'completed' && genMs != null && (
-                            <span className="flex items-center gap-1 text-[10px] text-muted whitespace-nowrap" title="Time to generate">
+                            <span className="flex items-center gap-1 text-[10px] text-muted whitespace-nowrap shrink-0" title="Time to generate">
                                 <Clock size={10} />{formatDuration(genMs)}
                             </span>
                         )}

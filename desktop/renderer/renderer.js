@@ -13,6 +13,7 @@ const cardKey = (p, wf) => `${p._key || p.id || ''}${wf && wf.id ? `::${wf.id}` 
 
 const appEl = document.getElementById('app');
 const emptyEl = document.getElementById('empty');
+const emptyBatchEl = document.getElementById('emptyBatch');
 const countEl = document.getElementById('count');
 const subtitleEl = document.getElementById('subtitle');
 const bannerEl = document.getElementById('banner');
@@ -34,6 +35,7 @@ const controlsEl = document.getElementById('controls');
 const toastEl = document.getElementById('toast');
 const appVersionEl = document.getElementById('appVersion');
 const checkUpdatesBtn = document.getElementById('checkUpdatesBtn');
+const updateBtn = document.getElementById('updateBtn');
 const tabbarEl = document.getElementById('tabbar');
 const machinesViewEl = document.getElementById('machinesView');
 const webviewsEl = document.getElementById('webviews');
@@ -132,7 +134,8 @@ function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
+    // Long enough to read: two short words, or two sentences.
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), Math.max(1800, String(msg).length * 80));
 }
 
 function esc(s) {
@@ -225,13 +228,25 @@ function wfLabel(wf) {
     return wf && wf.name && wf.name !== title ? `${title} · ${wf.name}` : title;
 }
 
+// The address a card shows first and links to: the one the machine was heard from
+// (main.js), never one it only claims. This computer heard through its own loopback
+// address is shown with one the others can open.
+function hostOf(p) {
+    const h = p._host || '';
+    return h && !h.startsWith('127.') ? h : (p.ips && p.ips[0]) || h;
+}
+function isSelf(p, selfIps) {
+    return p._host ? p._host.startsWith('127.') || (selfIps || []).includes(p._host)
+        : (p.ips || []).some(x => (selfIps || []).includes(x));
+}
+
 // One card per served model. A machine can run several at once (each in its own
 // lane with its own queue), and the model is chosen HERE — clicking a card opens
 // the scheduler for that model alone (…/user?workflow=<id>), so the booking form
 // on the other side never has to ask which one.
 function cardHtml(p, selfIps, wf) {
     const kind = classify(p);
-    const ip = (p.ips && p.ips[0]) || '';
+    const ip = hostOf(p);
     const uiPort = p.uiPort || 5173;
     // Scope the tab to this card's model. Older servers send no workflow id —
     // then the plain URL opens whatever that machine is serving.
@@ -244,7 +259,7 @@ function cardHtml(p, selfIps, wf) {
     const studentUrl = isServing ? url : '';
     const label = wfLabel(wf);
     const isAdmin = p.mode === 'admin';
-    const isSelf = (p.ips || []).some(x => (selfIps || []).includes(x));
+    const self = isSelf(p, selfIps);
 
     const hw = [];
     if (p.gpu) hw.push(`<span class="chip">${esc(p.gpu)}${p.vramGb ? ` · ${esc(p.vramGb)} GB` : ''}</span>`);
@@ -287,11 +302,9 @@ function cardHtml(p, selfIps, wf) {
             </div>
             <div class="open-hint">${p.accessLocked ? `${LOCK_SVG} Click to schedule — you'll be asked for this machine's password` : 'Click this card to schedule a job ↗'}</div>`;
     } else {
-        workHtml = `<div class="standby">${isAdmin ? 'Not serving a workflow right now.' : 'Ready — no workflow active.'}</div>`;
+        workHtml = `<div class="standby">${kind === 'stale' ? 'It has stopped answering. It may be off, asleep or restarting.'
+            : isAdmin ? 'Not serving a workflow right now.' : 'Ready — no workflow active.'}</div>`;
     }
-
-    const sourceTag = p._source === 'added' ? ' · added by IP'
-        : p._source === 'scan' ? ' · found by search' : '';
 
     const copyBtn = studentUrl
         ? `<button class="copy-btn" data-copy="${esc(studentUrl)}" data-label="${esc(label)}" title="${esc(`Copy the student link for ${label}`)}">
@@ -312,14 +325,14 @@ function cardHtml(p, selfIps, wf) {
         : '';
 
     return `
-        <div class="card ${kind === 'stale' ? 'stale' : ''}${isSelf ? ' self' : ''}${isServing && url ? ' clickable' : ''}"
+        <div class="card ${kind === 'stale' ? 'stale' : ''}${self ? ' self' : ''}${isServing && url ? ' clickable' : ''}"
              data-id="${esc(cardKey(p, wf))}" data-peer="${esc(p._key || p.id || '')}"
              ${isServing && url ? `data-url="${esc(url)}" data-name="${esc(wf.title || wf.name || 'a workflow')}" data-machine="${esc(p.name || 'Machine')}"` : ''}>
             <div class="card-head">
                 <div class="head-main">
-                    <div class="machine-name">${esc(p.name || 'Unknown machine')}${isSelf ? '<span class="self-tag">This machine</span>' : ''}</div>
+                    <div class="machine-name">${esc(p.name || 'Unknown machine')}${self ? '<span class="self-tag">This machine</span>' : ''}</div>
                     ${host}
-                    <div class="machine-ip">${esc((p.ips || []).join(', ') || '—')}${copyBtn}</div>
+                    <div class="machine-ip">${esc([...new Set([ip, ...(p.ips || [])])].filter(Boolean).join(', ') || '—')}${copyBtn}</div>
                 </div>
                 <span class="dot ${kind}" title="${esc(stateLabel(p, kind))}"></span>
             </div>
@@ -334,9 +347,34 @@ function cardHtml(p, selfIps, wf) {
 
             ${workHtml}
 
-            <div class="footer"><span class="updated" data-ts="${p._lastSeen || Date.now()}" data-src="${esc(sourceTag)}">Updated ${esc(ago(p._ageMs || 0))}${esc(sourceTag)}</span></div>
+            <div class="footer"><span class="updated" data-ts="${p._lastSeen || Date.now()}" data-src="${esc(sourceTag(p))}">Updated ${esc(ago(p._ageMs || 0))}${esc(sourceTag(p))}</span></div>
         </div>`;
 }
+
+function sourceTag(p) {
+    return p._source === 'added' ? ' · added by IP' : p._source === 'scan' ? ' · found by search' : '';
+}
+
+// One machine's cards. What it sent may still hold something no card can be made of:
+// then that card is missing, and the others are drawn.
+function cardsOf(p, selfIps) {
+    return servedOf(p).map((wf) => {
+        try { return cardHtml(p, selfIps, wf || {}); }
+        catch (e) { console.warn('[Discovery] a card could not be drawn:', e.message); return ''; }
+    }).join('');
+}
+
+// Between press and release the cards stay as they are: one rebuilt under the
+// pointer loses the click. (Not ended by `blur`: a window can lose the focus while the
+// button is down, and the release still comes.)
+let pressing = false;
+function released() {
+    if (pressing) setTimeout(() => { pressing = false; render(last); }, 0);   // after the click itself
+}
+appEl.addEventListener('pointerdown', () => { pressing = true; });
+window.addEventListener('pointerup', released);
+window.addEventListener('pointercancel', released);
+window.addEventListener('pointermove', (e) => { if (!e.buttons) released(); });   // a release that never came
 
 // A machine running a batch takes no booking: it is hidden until the batch
 // ends (owner, 2026-12-23). Older servers never send batchRunning.
@@ -354,12 +392,12 @@ function render(data) {
     countEl.textContent = `${peers.length} machine${peers.length === 1 ? '' : 's'}`;
     // Lead with the answer to "who's running what": how many rigs are serving.
     const servingCount = peers.filter(p => classify(p) === 'serving').length;
+    const hidden = all.length - peers.length;
     subtitleEl.textContent = !peers.length
-        ? 'Looking for machines…'
+        ? (hidden ? 'No machine to book on right now' : 'Looking for machines…')
         : servingCount
             ? `${servingCount} serving a workflow · ${peers.length - servingCount} idle`
             : 'Machines on your network · none serving a workflow';
-    const hidden = all.length - peers.length;
     if (hidden) subtitleEl.textContent += ` · ${hidden} hidden while running a batch`;
 
     if (data.socketError) {
@@ -369,7 +407,8 @@ function render(data) {
         bannerEl.classList.add('hidden');
     }
 
-    emptyEl.style.display = peers.length ? 'none' : 'block';
+    emptyEl.style.display = all.length ? 'none' : 'block';
+    emptyBatchEl.style.display = hidden && !peers.length ? 'block' : 'none';
     const selfIps = data.selfIps || [];
 
     // Rebuild the card DOM ONLY when the material content changes. A constant
@@ -378,44 +417,48 @@ function render(data) {
     // refreshed in place by tickTimes(); per-push freshness (data-ts, stale) is
     // patched onto existing cards below without a rebuild.
     const sig = cardsSignature(peers, selfIps);
-    if (sig !== lastCardsSig) {
+    if (sig !== lastCardsSig && !pressing) {
         lastCardsSig = sig;
-        appEl.innerHTML = peers.map(p => servedOf(p).map(wf => cardHtml(p, selfIps, wf || {})).join('')).join('');
+        appEl.innerHTML = peers.map(p => cardsOf(p, selfIps)).join('');
     } else {
         for (const p of peers) {
             const cards = appEl.querySelectorAll(`.card[data-peer="${cssAttr(p._key || p.id)}"]`);
             for (const card of cards) {
                 const upd = card.querySelector('.updated');
-                if (upd) upd.setAttribute('data-ts', p._lastSeen || Date.now());
+                if (upd) {
+                    upd.setAttribute('data-ts', p._lastSeen || Date.now());
+                    upd.setAttribute('data-src', sourceTag(p));
+                }
                 card.classList.toggle('stale', !!p._stale);
             }
         }
     }
     tickTimes();
 
-    if (data.staticPeers) renderStaticChips(data.staticPeers);
+    if (data.staticPeers) renderStaticChips(data.staticPeers, data.staticLive);
     if (data.scan) renderScan(data.scan);
 }
 
 // Stable signature of everything that affects how cards render — excludes
-// time-volatile fields (_ageMs/_lastSeen/ts) and uses a coarse 30s idle bucket,
+// time-volatile fields (_ageMs/_lastSeen/ts, and _source: a machine heard both by
+// its announcements and by the search changes it every few seconds) and uses a coarse 30s idle bucket,
 // so heartbeats with no real change don't trigger a rebuild.
 function cardsSignature(peers, selfIps) {
     return JSON.stringify(peers.map(p => [
-        p._key, p.id, p.name, p.hostname, p._idClash, (p.ips || []).join(','), p.gpu, p.vramGb, p.ramGb, p.mode,
+        p._key, p.id, p.name, p.hostname, p._idClash, hostOf(p), (p.ips || []).join(','), p.gpu, p.vramGb, p.ramGb, p.mode,
         !!(p.comfy && p.comfy.running),
         p.activeWorkflow && [p.activeWorkflow.id, p.activeWorkflow.name, p.activeWorkflow.title, p.activeWorkflow.summary, p.activeWorkflow.description, p.activeWorkflow.category],
         servedOf(p).map(w => [w.id, w.name, w.title, w.summary, w.description, w.category, w.busy]),
         p.usage && p.usage.usersConnected, !!p.accessLocked,
         Math.floor(((p.usage && p.usage.idleSec) || 0) / 30),
-        p._stale, p._source,
+        p._stale,
         // Each card's own queue (see jobsFor): a job moving between models, or
         // starting on one lane while another is busy, rebuilds the right card.
         servedOf(p).map(w => {
             const j = jobsFor(p, w || {});
             return [j.running.map(r => [r.id, r.user, r.prompt, r.startedAt]), j.scheduled.map(s => [s.id, s.user, s.prompt, s.scheduledAt])];
         }),
-        (selfIps || []).some(x => (p.ips || []).includes(x))
+        isSelf(p, selfIps)
     ]));
 }
 function cssAttr(s) { return String(s == null ? '' : s).replace(/["\\]/g, '\\$&'); }
@@ -447,32 +490,29 @@ function renderScan(scan) {
     }
     if (rescanBtn) rescanBtn.disabled = !scan.enabled || scan.scanning;
 
-    // Populate the range editor (don't clobber a field the user is editing).
+    // Populate the range editor, unless somebody is changing it: an update arrives
+    // every few seconds, and put the old number back as soon as they left a field.
     const r = scan.range;
     if (r) {
-        const set = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
-        set(rangeBase, r.base);
-        set(rangeT0, r.third[0]); set(rangeT1, r.third[1]);
-        set(rangeF0, r.fourth[0]); set(rangeF1, r.fourth[1]);
+        if (!rangeEdited) {
+            rangeBase.value = r.base;
+            rangeT0.value = r.third[0]; rangeT1.value = r.third[1];
+            rangeF0.value = r.fourth[0]; rangeF1.value = r.fourth[1];
+        }
         for (const el of [rangeBase, rangeT0, rangeT1, rangeF0, rangeF1, rangeApply]) if (el) el.disabled = !scan.enabled;
     }
 }
 
-function liveHostSet(peers) {
-    const s = new Set();
-    for (const p of peers) for (const ip of (p.ips || [])) s.add(ip);
-    return s;
-}
-
 let lastChipsSig = '';
-function renderStaticChips(hosts) {
-    const live = liveHostSet(last.peers || []);
-    const sig = JSON.stringify((hosts || []).map(h => [h, live.has(String(h).split(':')[0])]));
+// `answering`: those of the added machines that answered lately (main.js knows; a
+// machine added by its name was never "responding" when compared with addresses).
+function renderStaticChips(hosts, answering) {
+    const live = new Set(answering || []);
+    const sig = JSON.stringify((hosts || []).map(h => [h, live.has(h)]));
     if (sig === lastChipsSig) return;        // avoid rebuilding chips mid-click
     lastChipsSig = sig;
     peerChipsEl.innerHTML = (hosts || []).map(h => {
-        const ip = String(h).split(':')[0];
-        const ok = live.has(ip);
+        const ok = live.has(h);
         return `<span class="chip-peer" title="${ok ? 'responding' : 'no response yet'}">
             <span class="dot-mini ${ok ? 'ok' : 'wait'}"></span>${esc(h)}
             <button class="chip-x" data-host="${esc(h)}" title="Remove">×</button>
@@ -483,17 +523,38 @@ function renderStaticChips(hosts) {
 addPeerForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = peerInput.value.trim();
-    if (v) { window.fleet.addStaticPeer(v); peerInput.value = ''; }
+    if (!v) return;
+    Promise.resolve(window.fleet.addStaticPeer(v)).then((r) => {
+        if (r && r.ok === false) { showToast(r.error); return; }      // what was typed stays, to correct
+        peerInput.value = '';
+        showToast(`${(r && r.added) || v} added`);
+    });
 });
-settingsBtn.addEventListener('click', () => controlsEl.classList.toggle('hidden'));
+settingsBtn.addEventListener('click', () => {
+    controlsEl.classList.toggle('hidden');
+    if (controlsEl.classList.contains('hidden')) rangeEdited = false;   // closed without Apply
+});
 // Once an update is downloaded the button becomes "Restart to update"; the same
 // click then installs instead of re-checking (single handler, flag-driven).
-// On a Mac it becomes a link to the release instead, opened in the browser.
+// On a Mac, or after a download that failed, it opens the release in the browser.
+// The same button shows at the top of the window: nobody opens Settings to look.
 let updateReady = false;
 let updateIsManual = false;
+function runUpdate() {
+    if (updateIsManual) window.fleet.openReleases();
+    else if (updateReady) window.fleet.quitAndInstall();
+    else return false;
+    return true;
+}
+function offerUpdate(text) {
+    checkUpdatesBtn.disabled = false;
+    checkUpdatesBtn.textContent = text;
+    updateBtn.textContent = text;
+    updateBtn.classList.remove('hidden');
+}
+updateBtn.addEventListener('click', runUpdate);
 checkUpdatesBtn.addEventListener('click', () => {
-    if (updateIsManual) { window.fleet.openReleases(); return; }
-    if (updateReady) { window.fleet.quitAndInstall(); return; }
+    if (runUpdate()) return;
     checkUpdatesBtn.disabled = true;
     showToast('Checking for updates…');
     Promise.resolve(window.fleet.checkForUpdates())
@@ -502,11 +563,16 @@ checkUpdatesBtn.addEventListener('click', () => {
 });
 autoScanChk.addEventListener('change', () => window.fleet.setAutoScan(autoScanChk.checked));
 rescanBtn.addEventListener('click', () => window.fleet.rescan());
+for (const el of [rangeBase, rangeT0, rangeT1, rangeF0, rangeF1]) el.addEventListener('input', () => { rangeEdited = true; });
 rangeApply.addEventListener('click', () => {
-    window.fleet.setScanRange({
+    Promise.resolve(window.fleet.setScanRange({
         base: rangeBase.value.trim(),
         third: [Number(rangeT0.value), Number(rangeT1.value)],
         fourth: [Number(rangeF0.value), Number(rangeF1.value)]
+    })).then((r) => {
+        if (r && r.ok === false) { showToast(r.error); return; }
+        rangeEdited = false;
+        showToast('Search range saved. Searching…');
     });
 });
 
@@ -546,7 +612,14 @@ function openMachineTab(key, name, url, machine) {
     if (!url) return;
     key = key || url;
     name = name || 'a workflow';            // the workflow the machine is serving
-    if (!tabs.has(key)) {
+    const open = tabs.get(key);
+    if (open && (open.failed || open.url !== url)) {
+        // The page never came (the machine was restarting), or the machine has another
+        // address now: the card's click loads it again.
+        Object.assign(open, { url, failed: false });
+        Promise.resolve(open.wv.loadURL(url)).catch(() => { /* did-fail-load says it */ });
+    }
+    if (!open) {
         const wv = document.createElement('webview');
         wv.className = 'tabview';
         wv.setAttribute('src', url);
@@ -559,7 +632,10 @@ function openMachineTab(key, name, url, machine) {
         // to the system browser. Must be set before the element is attached.
         wv.setAttribute('allowpopups', '');
         wv.addEventListener('did-fail-load', (e) => {
-            if (e.errorCode && e.errorCode !== -3) showToast(`Couldn't reach ${machine || name}`);
+            if (!e.errorCode || e.errorCode === -3 || e.isMainFrame === false) return;   // -3: cancelled
+            const t = tabs.get(key);
+            if (t) t.failed = true;
+            showToast(`Couldn't reach ${machine || name}. It may be off or restarting: go back to Machines and click its card again in a moment.`);
         });
         // The tab is named after the workflow the machine served when it was
         // opened — and kept that name after the machine switched model. A
@@ -630,10 +706,11 @@ peerChipsEl.addEventListener('click', (e) => {
 // Latest payload + the card signature gate (declared before first render).
 let last = { peers: [], staticPeers: [], scan: null };
 let lastCardsSig = '';
+let rangeEdited = false;        // the Search range holds something not applied yet
 window.fleet.onPeers((d) => { last = d; render(d); });
 setInterval(tickTimes, 1000);   // refresh relative-time text only — no DOM rebuild
 
-window.fleet.getStaticPeers().then(renderStaticChips);
+window.fleet.getStaticPeers().then((hosts) => renderStaticChips(hosts, last.staticLive));
 
 // App version + auto-update lifecycle (events pushed from main.js).
 window.fleet.getVersion().then((v) => { if (appVersionEl) appVersionEl.textContent = `v${v}`; }).catch(() => {});
@@ -644,21 +721,24 @@ window.fleet.onUpdateStatus((d) => {
         case 'manual':
             showToast(`v${d.version} is out — download it from Releases`);
             updateIsManual = true;
-            if (checkUpdatesBtn) {
-                checkUpdatesBtn.disabled = false;
-                checkUpdatesBtn.textContent = `Download v${d.version}`;
-            }
+            offerUpdate(`Download v${d.version}`);
             break;
         case 'not-available': if (!d.dev) showToast('You’re on the latest version'); break;
         case 'downloading':   showToast(`Downloading update… ${d.percent}%`); break;
         case 'downloaded':
             showToast(`Update v${d.version} ready — restart to apply`);
             updateReady = true;
-            if (checkUpdatesBtn) {
-                checkUpdatesBtn.disabled = false;
-                checkUpdatesBtn.textContent = 'Restart to update';
+            updateIsManual = false;
+            offerUpdate('Restart to update');
+            break;
+        case 'error':
+            if (d.version && !updateReady) {
+                showToast(`Update v${d.version} could not be downloaded. Take it from Releases, or start the app again later.`);
+                updateIsManual = true;
+                offerUpdate(`Download v${d.version}`);
+            } else if (!updateReady) {
+                showToast('Could not look for updates. Is this computer on the internet?');
             }
             break;
-        case 'error':         showToast('Update check failed'); break;
     }
 });

@@ -73,7 +73,7 @@ if (process.platform === 'win32') {
 console.log('\nthrough the routes');
 const app = express();
 app.use(makeRouter({ output_dir: output, root_path: comfyRoot }));
-const srv = app.listen(0, async () => {
+const srv = app.listen(0, '127.0.0.1', async () => {
     const base = `http://127.0.0.1:${srv.address().port}`;
     try {
         let r = await fetch(`${base}/images/pic.png`);

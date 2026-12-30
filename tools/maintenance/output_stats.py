@@ -32,9 +32,10 @@ than raising, because a sweep must survive one odd output.
 
 Uses ComfyUI's own python_embeded (PIL, numpy, cv2) -- never system python.
 """
-import io
 import json
+import math
 import os
+import struct
 import sys
 
 IMAGE_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff'}
@@ -136,6 +137,8 @@ def describe_video(path):
     if read:
         out['mean'] = round(sum(s['mean'] for s in read) / len(read), 2)
         out['std'] = round(max(s['std'] for s in read), 2)
+    else:
+        out['error'] = 'no frame could be decoded'
     px = out.get('width', 0) * out.get('height', 0)
     out['flags'] = _flags(out, px)
     # Every sampled frame black is a different statement from "the clip averages dark".
@@ -143,6 +146,8 @@ def describe_video(path):
         out['flags'].append('black')
     if out.get('frames', 0) <= 1:
         out['flags'].append('single-frame')
+    if not read:
+        out['flags'].append('unreadable')
     return out
 
 
@@ -182,7 +187,9 @@ def describe_audio(path):
             out['peak'] = round(peak, 5)
             out['rms'] = round((sq / n) ** 0.5, 5) if n else 0.0
             flags = []
-            if peak < 1e-4:
+            if not math.isfinite(sq):
+                flags.append('not-a-number')    # NaN never wins max(): it would read as silent
+            elif peak < 1e-4:
                 flags.append('silent')
             # A float format can go past 1.0; an integer one stops at its rail,
             # so there clipping shows as samples sitting on the largest value.
@@ -195,16 +202,24 @@ def describe_audio(path):
 
 
 def describe_mesh(path):
-    """Magic bytes only. Geometry is a human's job; an empty file is not."""
+    """The first bytes only. Geometry is a human's job; an empty file is not."""
     out = {'kind': 'model3d', 'flags': []}
+    ext = os.path.splitext(path)[1].lower()
+    size = os.path.getsize(path)
     with open(path, 'rb') as fh:
-        head = fh.read(12)
+        head = fh.read(4096)
     if head[:4] == b'glTF':
         out['format'] = 'glb'
     elif head[:3] == b'ply' or head[:3] == b'PLY':
         out['format'] = 'ply'
-    elif path.lower().endswith('.spz'):
-        out['format'] = 'spz'
+    elif (ext in ('.spz', '.ksplat')                                    # packed: no plain header
+          or (ext == '.splat' and size % 32 == 0)                       # 32 bytes a splat
+          or (ext == '.gltf' and head.lstrip()[:1] == b'{')
+          or (ext == '.obj' and any(line.split(b' ')[0].strip() in (b'#', b'v', b'o', b'g', b'mtllib')
+                                    for line in head.splitlines()))
+          or (ext == '.stl' and (head[:5] == b'solid' or (len(head) >= 84
+              and size == 84 + 50 * struct.unpack('<I', head[80:84])[0])))):
+        out['format'] = ext[1:]
     else:
         out['format'] = 'unknown'
         out['flags'].append('unrecognised-header')
@@ -269,6 +284,15 @@ def describe(path):
     return rec
 
 
+def finite(o):
+    """NaN is not JSON: one of them made the reader drop every measurement of the call."""
+    if isinstance(o, float) and not math.isfinite(o):
+        return None
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    return [finite(v) for v in o] if isinstance(o, list) else o
+
+
 def main():
     try:
         paths = json.loads(sys.stdin.read() or '[]')
@@ -276,7 +300,7 @@ def main():
         print(json.dumps({'error': f'bad input: {e}'}))
         return 1
     out = [describe(p) for p in paths if isinstance(p, str)]
-    print(json.dumps(out))
+    print(json.dumps(finite(out), allow_nan=False))
     return 0
 
 

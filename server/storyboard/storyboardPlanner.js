@@ -41,6 +41,7 @@ const SAVE_NODE_KINDS = [
     [/videocombine|savevideo|savewebm|saveanimated/i, 'video'],
     [/saveaudio/i, 'audio'],
     [/saveglb|savegltf|savemesh|saveply|savespz/i, 'model3d'],
+    [/savesvg/i, 'svg'],
     [/saveimage/i, 'image'],
     [/previewany|showtext|savetext/i, 'text']
 ];
@@ -55,7 +56,9 @@ const CATEGORY_KINDS = {
     '3d': 'model3d', 'description': 'text'
 };
 
-function predictOutputKind(entry) {
+// Every kind of file a card saves, the main one first (SAVE_NODE_KINDS' order): the
+// Idol card saves a film and two 3D models, and another row can use either.
+function predictOutputKinds(entry) {
     // A save node that produces no result does not say what the card makes: one
     // the card hides (meta.hiddenOutputNodes, dropped from every job by the
     // collector) or a VideoHelperSuite save writing to temp (save_output off),
@@ -65,11 +68,12 @@ function predictOutputKind(entry) {
         .filter(([id, n]) => !hidden.has(String(id)) && n?.inputs?.save_output !== false)
         .map(([, n]) => n);
     const classes = nodes.map(n => String(n?.class_type || ''));
-    for (const [rx, kind] of SAVE_NODE_KINDS) {
-        if (classes.some(c => rx.test(c))) return kind;
-    }
-    return CATEGORY_KINDS[entry.summary?.category || entry.meta?.category] || null;
+    const kinds = SAVE_NODE_KINDS.filter(([rx]) => classes.some(c => rx.test(c))).map(([, kind]) => kind);
+    if (kinds.length) return kinds;
+    const byCategory = CATEGORY_KINDS[entry.summary?.category || entry.meta?.category];
+    return byCategory ? [byCategory] : [];
 }
+const predictOutputKind = (entry) => predictOutputKinds(entry)[0] || null;
 
 // Which run phase a produced medium belongs to.
 const PHASE_FOR_KIND = { image: 0, video: 1, audio: 2 };
@@ -98,6 +102,14 @@ const OPTION_SYNONYMS = {
     'song': 'music',
     'one shot': 'one-shot'
 };
+
+// The Ideogram card says it itself: prose usually comes back as a gray "blocked"
+// picture, reported as a success. For the storyboard and the table. → text | null
+function captionWarning(param, prompt, cardId) {
+    if (param?.format !== 'ideogram4-caption' || String(prompt || '').trim().startsWith('{')) return null;
+    return `${cardId} wants a JSON caption, and this prompt is plain prose, ` +
+        'which usually comes back as a gray "blocked" picture. Use image_moss_image_t2i for a text card.';
+}
 
 function normLoose(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
@@ -487,12 +499,8 @@ function planStoryboard({ items, states = [], dropped: parserDropped = [] }, reg
         spec.promptParamKey = candidates[0].p.key;
         spec.paramValues[spec.promptParamKey] = prompt;
         spec.prompt = prompt;
-        // The Ideogram card says it itself: prose usually comes back as a gray
-        // "blocked" picture, reported as a success.
-        if (candidates[0].p.format === 'ideogram4-caption' && !prompt.trim().startsWith('{')) {
-            warnings.push(`${where}: ${entry.id} wants a JSON caption, and this prompt is plain prose, ` +
-                'which usually comes back as a gray "blocked" picture. Use image_moss_image_t2i for a text card.');
-        }
+        const caution = captionWarning(candidates[0].p, prompt, entry.id);
+        if (caution) warnings.push(`${where}: ${caution}`);
 
         // A resolution written in the document overrides the workflow default.
         // Applied before the seed loop so clampParamValue still sees it as a
@@ -957,4 +965,4 @@ function summariseRuns(jobs) {
     return runs;
 }
 
-module.exports = { planStoryboard, predictOutputKind, orderByWorkflow, PHASE_LABELS, isSeed };
+module.exports = { planStoryboard, predictOutputKind, predictOutputKinds, captionWarning, orderByWorkflow, PHASE_LABELS, isSeed };

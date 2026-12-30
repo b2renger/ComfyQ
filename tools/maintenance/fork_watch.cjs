@@ -35,13 +35,15 @@ function parseArgs(argv) {
     return { fetch: !argv.includes('--no-fetch') };
 }
 
-// → true (matched), false (searched, no match), null (could not search: bad ref, git error).
+// → true (matched), false (searched, no match), null (could not search: bad ref, git error,
+// or a path that is not there any more: git finds nothing in it and calls that a clean search).
 function gitGrep(dir, ref, pattern, paths) {
     const r = spawnSync('git', ['-C', dir, 'grep', '-q', '-I', '-P', '-e', pattern, ref, '--', ...(paths || [])],
         { encoding: 'utf8', timeout: 60000 });
     if (r.status === 0) return true;
-    if (r.status === 1 && !String(r.stderr || '').trim()) return false;
-    return null;
+    if (r.status !== 1 || String(r.stderr || '').trim()) return null;
+    const there = (p) => spawnSync('git', ['-C', dir, 'cat-file', '-e', `${ref}:${p.replace(/\/$/, '')}`], { timeout: 60000 }).status === 0;
+    return (paths || []).filter(p => !/[*?[]|^:/.test(p)).every(there) ? false : null;      // a glob names no one file
 }
 
 function gitFiles(dir, ref, pattern) {
@@ -54,6 +56,13 @@ function gitFiles(dir, ref, pattern) {
 function git(dir, args, timeout = 180000) {
     const r = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', timeout });
     return { ok: r.status === 0, out: String(r.stdout || '').trim(), err: String(r.stderr || r.error || '').trim() };
+}
+
+// By the address in the watch list, not by a remote called "upstream": a pack cloned by
+// the admin panel has only its origin, and the watch then answered UNKNOWN for ever.
+function fetchUpstream(dir, pack) {
+    const branch = pack.upstreamRef.split('/').slice(1).join('/');
+    return git(dir, ['fetch', '-q', '--no-tags', pack.upstream, `+refs/heads/${branch}:refs/remotes/${pack.upstreamRef}`]);
 }
 
 // What one signal means, from where its pattern was found. `found` maps a place to true/false/null.
@@ -114,7 +123,7 @@ function main() {
         let upstreamUsable = false;
         if (pack.upstream) {
             if (args.fetch) {
-                const f = git(dir, ['fetch', '-q', 'upstream']);
+                const f = fetchUpstream(dir, pack);
                 if (!f.ok) say(`UNKNOWN  upstream fetch failed (${f.err.split('\n')[0]})`), results.push({ state: 'unknown' });
             }
             const c = pack.upstreamControl;
@@ -152,4 +161,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { parseArgs, evaluate, exitCode, gitGrep, gitFiles };
+module.exports = { parseArgs, evaluate, exitCode, gitGrep, gitFiles, fetchUpstream };

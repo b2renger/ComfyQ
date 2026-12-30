@@ -230,6 +230,9 @@ function buildSnapshot({ configManager, registry, runtime, sysInfo }) {
         // This machine answers MCP at /mcp (server/mcp): another ComfyQ forwards
         // a booking to it only when this is true. An older build never says it.
         mcp: true,
+        // ...and gives a forwarded booking the id the other machine chose for it
+        // (x-comfyq-job-id), so a booking whose answer was lost can be found.
+        mcpBookingId: true,
         ts: Date.now()
     };
 }

@@ -46,8 +46,8 @@ them into the `examples` jobs students can browse in **All jobs**.
 ```bash
 node tools/test-suite/run-suite.cjs library --check          # validate against the library
 node tools/test-suite/run-suite.cjs library --dry            # print every run and where each input comes from
-node tools/test-suite/run-suite.cjs library                  # everything (about 5 h on a 5090: 140 runs, 5 h 2 min of generation on 2026-12-11)
-node tools/test-suite/run-suite.cjs library --only a,b       # just these cards (with their variants), in suite order; a@v is one run
+node tools/test-suite/run-suite.cjs library                  # everything (about 6 h on a 5090: 163 runs; on 2026-12-11, 140 runs took 5 h 2 min)
+node tools/test-suite/run-suite.cjs library --only a,b       # just these cards (with their variants), in suite order; a@v is one run; a name the suite does not have stops it
 node tools/test-suite/run-suite.cjs library --from <id>      # resume: this run and every run after it, nothing earlier
 node tools/test-suite/run-suite.cjs library --data-dir <dir> # an experiment: the report goes to <dir>
 node tools/maintenance/seed_examples.cjs --replace           # then: the results become the examples
@@ -70,8 +70,13 @@ discards any other uncommitted `runtime.json` change) or mark the suite's runs
 
 Since 2026-11-04 ComfyUI outlives the process that started it, so the ComfyUI
 a suite starts is left running at the end and the next ComfyQ adopts it. A suite
-groups the cards that need a speed-up switched off (only SeedVR2 7B int8 on this
-rig) so ComfyUI restarts as rarely as possible.
+groups the cards that need a speed-up switched off so ComfyUI restarts as rarely as possible.
+
+While a suite runs in a terminal, the panel's ComfyQ knows it (`server/data/.sweep-running`):
+it refuses to serve, sweep, calibrate, train, update, or run a script that writes into the
+install. The other way round the terminal sees only a sweep, so do not start a
+suite while the panel updates ComfyUI or trains a LoRA. A suite that was killed stops counting
+after two minutes.
 
 The machine must be in **admin mode** (not serving) — the same rule as the
 panel's sweep, because a suite holds the GPU for hours and restarts ComfyUI

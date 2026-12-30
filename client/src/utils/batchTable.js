@@ -8,6 +8,16 @@
 
 const SEPARATORS = [',', ';', '\t'];
 
+// The text of a chosen file, in the alphabet it was saved in: Excel's plain "CSV" is
+// not UTF-8. Keep in step with decodeText in server/batch/csv.js.
+export function readText(buffer) {
+    const b = new Uint8Array(buffer);
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+    if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+    catch { return new TextDecoder('windows-1252').decode(b); }
+}
+
 // The separator that splits the header into the most cells, outside quotes.
 function guessSeparator(text) {
     let line = '';
@@ -81,17 +91,20 @@ const MEDIA_ORDER = ['image', 'mask', 'video', 'audio', 'model3d'];
 let uidCounter = 0;
 export const newUid = () => `r${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
 
-// A file → { rows: [{ uid, cells }], skipped } where cells is { column: text }.
+// A file → { rows: [{ uid, cells }], comments } where cells is { column: text }.
 // Comment rows (first cell "#…") and empty rows are not rows of the batch;
-// `skipped` counts the comments so the editor can say they were dropped.
+// `comments` keeps the text of the first, for csvFromRows to write back: a suite
+// saved from the editor lost the note that explains it (review of 2026-12-30).
 export function tableFromCsv(text) {
     const records = parseCsv(text).filter(r => r.some(c => String(c).trim() !== ''));
-    if (!records.length) return { rows: [], skipped: 0 };
+    if (!records.length) return { rows: [], comments: [], unnamed: 0 };
     const header = records[0].map(h => String(h).trim());
-    let skipped = 0;
+    const comments = [];
+    // Columns someone filled without naming them: the editor has no place for them.
+    const unnamed = header.filter((h, i) => !h && records.slice(1).some(r => String(r[i] ?? '').trim())).length;
     const rows = [];
     for (const rec of records.slice(1)) {
-        if (String(rec[0] ?? '').trim().startsWith('#')) { skipped++; continue; }
+        if (String(rec[0] ?? '').trim().startsWith('#')) { comments.push(rec.filter(c => String(c).trim()).join(', ')); continue; }
         const cells = {};
         header.forEach((h, i) => {
             if (!h) return;
@@ -102,7 +115,7 @@ export function tableFromCsv(text) {
         });
         rows.push({ uid: newUid(), cells });
     }
-    return { rows, skipped };
+    return { rows, comments, unnamed };
 }
 
 // The header a set of rows needs: every column some row fills, in a stable
@@ -131,9 +144,10 @@ export function columnsFor(rows) {
     ];
 }
 
-export function csvFromRows(rows) {
+// `comments` go under the header, together: where each one stood is not kept.
+export function csvFromRows(rows, comments = []) {
     const header = columnsFor(rows);
-    return toCsv(header, rows.map(r => header.map(h => r.cells[h] ?? '')));
+    return toCsv(header, [...comments.map(c => [c]), ...rows.map(r => header.map(h => r.cells[h] ?? ''))]);
 }
 
 // An input cell, read into its parts, and written back. Anything this does not
@@ -182,7 +196,10 @@ export function formatRef(ref) {
 // that kind, above or below (the batch runs a source first either way).
 export function sourceRows(rows, cards, selfUid, kind) {
     const byId = new Map(cards.map(c => [c.id, c]));
-    return rows.filter(r => r.uid !== selfUid && r.cells.id && byId.get(r.cells.workflow)?.produces === kind);
+    return rows.filter(r => {
+        const card = byId.get(r.cells.workflow);
+        return r.uid !== selfUid && r.cells.id && card && (card.makes || [card.produces]).includes(kind);
+    });
 }
 
 // A free id for a new row: hero, hero2, … or row1, row2, …

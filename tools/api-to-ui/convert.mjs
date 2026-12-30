@@ -25,6 +25,11 @@
 //   node convert.mjs <bundle-id-or-dir> [more ...]        # writes in place
 //   node convert.mjs --out <dir> <bundle ...>             # writes elsewhere
 //   node convert.mjs --check <bundle ...>                 # verify only
+//   node convert.mjs --force <bundle ...>                 # also replace a hand-made template
+//
+// ★ A template this tool did not write (no "ComfyQ bundle" note) is somebody's work:
+// its groups, its notes and the download links the notes hold are not in the api.json
+// and would be lost. It is left alone unless --force is given.
 //
 // Env: COMFY_URL (default http://127.0.0.1:8188), CHROME (path to chrome/msedge),
 //      WORKFLOWS (default ../../workflows).
@@ -35,21 +40,28 @@ import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORKFLOWS = process.env.WORKFLOWS || path.resolve(HERE, '../../workflows');
 
-const argv = process.argv.slice(2);
-let outDir = null, checkOnly = false;
-const targets = [];
-for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--out') outDir = argv[++i];
-    else if (argv[i] === '--check') checkOnly = true;
-    else targets.push(argv[i]);
-}
-if (targets.length === 0) {
-    console.error('usage: node convert.mjs [--out <dir>] [--check] <bundle-id-or-dir> [more ...]');
+let args;
+try {
+    args = parseArgs({ options: { out: { type: 'string' }, check: { type: 'boolean' }, force: { type: 'boolean' } }, allowPositionals: true });
+    if (args.values.out === '') throw new Error('--out needs a folder');
+    if (!args.positionals.length) throw new Error('which bundle?');
+} catch (e) {
+    console.error(`${e.message}\nusage: node convert.mjs [--out <dir>] [--check] [--force] <bundle-id-or-dir> [more ...]`);
     process.exit(2);
+}
+const outDir = args.values.out || null, checkOnly = !!args.values.check, targets = args.positionals;
+
+// A template already there that this tool did not write.
+const NOTE_TITLE = 'ComfyQ bundle';
+function handMade(file) {
+    if (!fs.existsSync(file)) return false;
+    try { return !(JSON.parse(fs.readFileSync(file, 'utf8')).nodes || []).some(n => n.title === NOTE_TITLE); }
+    catch { return true; }
 }
 
 // A target may be a bundle id, a bundle directory, or an api.json path.
@@ -110,7 +122,7 @@ function addNote(graph, id, text) {
     graph.nodes = graph.nodes || [];
     graph.nodes.unshift({
         id: noteId, type: 'Note', pos: [minX, minY - 260], size: [520, 200],
-        flags: {}, order: 0, mode: 0, inputs: [], outputs: [], title: 'ComfyQ bundle',
+        flags: {}, order: 0, mode: 0, inputs: [], outputs: [], title: NOTE_TITLE,
         properties: {}, widgets_values: [text], color: '#432', bgcolor: '#653',
     });
     if (typeof graph.last_node_id === 'number') graph.last_node_id = Math.max(graph.last_node_id, noteId);
@@ -147,6 +159,13 @@ for (const target of targets) {
     try { b = resolveBundle(target); }
     catch (e) { console.log(`FAIL ${target}: ${e.message}`); failures++; continue; }
 
+    const dest = path.join(outDir || b.dir, `${b.id}_template.json`);
+    if (!checkOnly && !args.values.force && handMade(dest)) {
+        console.log(`FAIL ${b.id}: ${path.relative(process.cwd(), dest)} was not made by this tool — left as it is (--check to compare, --out <dir> to write elsewhere, --force to replace it)`);
+        report.push({ id: b.id, ok: false, error: 'the template there was not made by this tool' });
+        failures++;
+        continue;
+    }
     const apiJson = JSON.parse(fs.readFileSync(b.api, 'utf8'));
     logs.length = 0;
 
@@ -219,7 +238,6 @@ for (const target of targets) {
     }
 
     const diffs = compareGraphs(apiJson, round.output);
-    const dest = path.join(outDir || b.dir, `${b.id}_template.json`);
     if (diffs.length) {
         console.log(`FAIL ${b.id}: ${diffs.length} round-trip difference(s) — NOT written`);
         for (const d of diffs.slice(0, 8)) console.log(`      ${d}`);

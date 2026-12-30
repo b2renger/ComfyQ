@@ -17,6 +17,7 @@ npm install                                   # once — puppeteer-core only
 node convert.mjs <bundle-id> [more ...]       # writes <id>_template.json in place
 node convert.mjs --check <bundle-id>          # verify, write nothing
 node convert.mjs --out <dir> <bundle-id>      # write somewhere else
+node convert.mjs --force <bundle-id>          # replace a template this tool did not make
 ```
 
 `COMFY_URL` (default `http://127.0.0.1:8188`), `CHROME`, `WORKFLOWS` override the
@@ -24,7 +25,7 @@ defaults. **ComfyUI must be running with every node pack the bundle uses.**
 
 ## What it refuses to do
 
-Both of these fail silently if you do the conversion by hand, which is why the
+The first two fail silently if you do the conversion by hand, which is why the
 tool exists:
 
 1. **An unknown `class_type` does not throw.** `loadApiJson` swaps in a
@@ -36,6 +37,10 @@ tool exists:
    `graphToPrompt()` — the "Export (API)" path — and diffed against the
    api.json it came from, input by input. A mismatch is printed and nothing is
    written.
+3. **A template it did not make is not replaced** (one with no *ComfyQ bundle*
+   note). Its groups, its notes and the download links in them are not in the
+   api.json, and would be lost. `--force` replaces it all the same. An argument it
+   does not know stops it before it writes anything.
 
 Exit code is 1 if any bundle failed, so it can gate a script.
 

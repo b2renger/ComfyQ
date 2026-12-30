@@ -87,7 +87,7 @@ function makeMachine(name, id, cards) {
     app.use('/mcp', makeMcpRouter({ network, configManager }));
     app.use(express.json());
     const server = http.createServer(app);
-    return { name, id, short: id.replace(/-/g, '').slice(0, 8), config, queue, comfyRoot, cancelled, holder, server, url: null };
+    return { name, id, short: id.replace(/-/g, '').slice(0, 8), config, queue, runtime, comfyRoot, cancelled, holder, server, url: null };
 }
 
 async function listen(m) {
@@ -126,6 +126,14 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     const tools = (await ca.listTools()).tools.map(t => t.name).sort();
     check('six tools, all comfyq_', JSON.stringify(tools) === JSON.stringify(['comfyq_cancel', 'comfyq_card_guide', 'comfyq_generate', 'comfyq_job', 'comfyq_list_cards', 'comfyq_upload']), tools);
     check('the instructions say the order of the calls', /comfyq_list_cards/.test(ca.getInstructions() || ''));
+
+    // LlmOnLan edits these by exact match: a changed word would ask people for a name again.
+    const words = ca.getInstructions() || '';
+    const genTool = (await ca.listTools()).tools.find(t => t.name === 'comfyq_generate');
+    const g0 = json(await call(ca, 'comfyq_card_guide', { card: `t2i_card@${A.short}` }));
+    check('the four phrases LlmOnLan replaces are there, word for word',
+        words.includes('ask the person for their name (it is shown on the queue) and for what the guide lists') && /Files the person attaches[^.]*\.\s/.test(words) &&
+        genTool.description.includes(', under the person\'s name,') && g0.howToBook.includes('name (the person\'s), '));
 
     console.log('\nlisting, network-wide');
     let r = await call(ca, 'comfyq_list_cards', {});
@@ -380,6 +388,137 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     check('the right key, from a page on the machine\'s own address, is let in', res.status === 200, res.status);
     C.config.auth.accessPasswordHash = '';
     C.server.close(); C.queue.db?.close?.();
+
+    console.log('\nthe 2026-12-30 review: texts the card would fill in by itself');
+    const LYRICS = '[Verse]\nsomebody else\'s words';
+    const D = makeMachine('Machine D', 'dddddddd-1111-2222-3333-444444444444', [
+        // SAM 3's shape: one short text field, no textarea.
+        entry('segment_card', 'Cut out of a video', 'preprocessor', [
+            { key: 'segment_text', nodeId: '1', field: 'text', type: 'text', label: 'What to segment', default: 'person', order: 0 },
+        ]),
+        // ACE's shape: a prompt, and lyrics that open on a sample; its negative is known by its label only.
+        entry('song_card', 'Make a song', 'audio', [
+            { key: 'style_2', nodeId: '1', field: 'value', type: 'textarea', label: 'Style', default: 'music box', order: 0 },
+            { key: 'value_3', nodeId: '2', field: 'value', type: 'textarea', label: 'Lyrics (leave empty for an instrumental)', default: LYRICS, order: 1 },
+            { key: 'text_67', nodeId: '3', field: 'text', type: 'textarea', label: 'Negative prompt', default: 'noise', order: 2 },
+            { key: 'mood', nodeId: '4', field: 'mood', type: 'select', label: 'Mood', default: 'calm', options: ['calm', 'loud'], optionLabels: { calm: 'Quiet', loud: 'Strong' }, order: 3 },
+        ]),
+        entry('mask_card', 'Repaint a part', 'image-edit', [
+            { key: 'image_1', nodeId: '1', field: 'image', type: 'image', label: 'Picture', required: true, maxInputEdge: 64, order: 0 },
+            { key: 'mask_1', nodeId: '2', field: 'image', type: 'mask', label: 'Mask', required: true, order: 1 },
+            { key: 'prompt', nodeId: '3', field: 'text', type: 'textarea', label: 'Prompt', default: 'a hat', order: 2 },
+        ]),
+    ]);
+    await listen(D);
+    const cd = await connect(D);
+    const bookedOn = (m, res_) => m.queue.get(json(res_)?.job?.split('@')[0])?.paramValues || {};
+    r = await call(cd, 'comfyq_generate', { card: `segment_card@${D.short}`, name: 'Ana', prompt: 'the red car', wait_seconds: 0 });
+    check('the words go into a card\'s only text field (it ran its sample, “person”)', bookedOn(D, r).segment_text === 'the red car', text(r));
+    r = await call(cd, 'comfyq_generate', { card: `segment_card@${D.short}`, name: 'Ana', wait_seconds: 0 });
+    check('...and without words the booking is refused, as for any prompt', r.isError && /needs a prompt/.test(text(r)), text(r));
+    j = json(await call(cd, 'comfyq_card_guide', { card: `song_card@${D.short}` }));
+    check('the guide asks for the lyrics too, and says the sample is sung without them', j.askFor.length === 2 && /Lyrics/.test(j.askFor[1]) && /value_3/.test(j.askFor[1]) && /sample/.test(j.askFor[1]), JSON.stringify(j.askFor));
+    j = json(await call(cd, 'comfyq_list_cards', {}));
+    check('...and so does the list', /Lyrics/.test(j.cards.find(c => c.card.startsWith('song_card')).give), JSON.stringify(j.cards));
+    r = await call(cd, 'comfyq_generate', { card: `song_card@${D.short}`, name: 'Ana', prompt: 'jazz', wait_seconds: 0 });
+    check('a booking that leaves the lyrics at the sample says so, inside the JSON', /Lyrics/.test(json(r)?.note || '') && !/Negative/.test(json(r)?.note || '') && bookedOn(D, r).value_3 === LYRICS, text(r));
+    r = await call(cd, 'comfyq_generate', { card: `song_card@${D.short}`, name: 'Ana', prompt: 'jazz', settings: { value_3: '' }, wait_seconds: 0 });
+    check('"" is an instrumental: booked empty, with nothing to note', bookedOn(D, r).value_3 === '' && !json(r)?.note, JSON.stringify(bookedOn(D, r)) + text(r));
+    r = await call(cd, 'comfyq_generate', { card: `song_card@${D.short}`, name: 'Ana', prompt: 'jazz', settings: { mood: 'loud (Strong)', value_3: 'la' }, wait_seconds: 0 });
+    check('a choice is taken the way the guide writes it', bookedOn(D, r).mood === 'loud', text(r));
+
+    console.log('\nthe 2026-12-30 review: what a model gets wrong');
+    let odd = null;
+    try { odd = await call(cd, 'comfyq_generate', { card: `song_card@${D.short}`, name: 'Ana', prompt: 'jazz', mood: 'loud', wait_seconds: 0 }); } catch (e) { odd = { isError: true, content: [{ type: 'text', text: e.message }] }; }
+    check('a setting written beside the prompt is refused, not dropped, and it learns where it goes', odd.isError && /settings/.test(text(odd)), text(odd));
+    j = json(await call(cd, 'comfyq_list_cards', { kind: 'music' }));
+    check('“music” finds the sound cards', j.cards.length === 1 && /song_card/.test(j.cards[0].card), JSON.stringify(j));
+    j = json(await call(cd, 'comfyq_list_cards', { kind: '3D' }));
+    check('a kind nobody serves is answered with the kinds served now', j.cards.length === 0 && /sound/.test(j.next) && /picture edit/.test(j.next), j.next);
+    const opaque = json(await call(cd, 'comfyq_upload', { card: `mask_card@${D.short}`, filename: 'opaque.png', data_base64: PNG.toString('base64') }))?.file;
+    r = await call(cd, 'comfyq_generate', { card: `mask_card@${D.short}`, name: 'Ana', prompt: 'x', files: { image_1: opaque, mask_1: opaque }, wait_seconds: 0 });
+    check('a mask with no transparent area is refused', r.isError && /transparent/.test(text(r)), text(r));
+
+    console.log('\nthe 2026-12-30 review: chaining and results');
+    const finish = (m, id, file, bytes) => {
+        fs.writeFileSync(path.join(m.comfyRoot, 'output', file), bytes);
+        for (const s of [sm.STATES.UPLOADING_INPUTS, sm.STATES.SUBMITTED, sm.STATES.EXECUTING, sm.STATES.COLLECTING_OUTPUTS]) m.queue.transitionStatus(id, s);
+        m.queue.setOutputs(id, [{ kind: 'image', mime: 'image/png', filename: file, subfolder: '', type: 'output' }]);
+        m.queue.transitionStatus(id, sm.STATES.COMPLETED);
+    };
+    const small = D.queue.insert({ userId: 'Ana', workflowId: 'mask_card', workflowVersion: 1, scheduledAt: Date.now(), paramValues: {} });
+    const large = D.queue.insert({ userId: 'Ana', workflowId: 'mask_card', workflowVersion: 1, scheduledAt: Date.now(), paramValues: {} });
+    finish(D, small.id, 'small.png', PNG); finish(D, large.id, 'large.png', pngOf(100, 100));
+    const inputs = () => fs.readdirSync(path.join(D.comfyRoot, 'input')).length;
+    const before = inputs();
+    r = await call(cd, 'comfyq_generate', { card: `mask_card@${D.short}`, name: 'Ana', prompt: 'x', files: { image_1: `job:${small.id}#1` }, wait_seconds: 0 });
+    check('a refused booking leaves no copy of a result behind', r.isError && /Still missing: Mask/.test(text(r)) && inputs() === before, `${text(r)} ${inputs() - before} file(s)`);
+    r = await call(cd, 'comfyq_generate', { card: `mask_card@${D.short}`, name: 'Ana', prompt: 'x', files: { image_1: `job:${large.id}#1` }, wait_seconds: 0 });
+    check('a result too large for the card is not to be “resized and sent again”: nobody can', r.isError && /100×100/.test(text(r)) && !/send it again/.test(text(r)) && /smaller/.test(text(r)), text(r));
+    j = json(await call(cd, 'comfyq_job', { job: `${small.id}@${D.short}` }));
+    check('a finished picture is to be put in the answer as a Markdown image, not said to show', /!\[/.test(j.next) && !/show in the chat/.test(j.next), j.next);
+    const lost = D.queue.insert({ userId: 'Ana', workflowId: 'song_card', workflowVersion: 1, scheduledAt: Date.now(), paramValues: {} });
+    for (const s of [sm.STATES.UPLOADING_INPUTS, sm.STATES.SUBMITTED, sm.STATES.EXECUTING]) D.queue.transitionStatus(lost.id, s);
+    D.queue.transitionStatus(lost.id, sm.STATES.FAILED, { payload: { errorReason: 'prompt-lost' } });
+    j = json(await call(cd, 'comfyq_job', { job: `${lost.id}@${D.short}` }));
+    check('a failure comes in the student page\'s words, not as a code', /book it again/.test(j.reason || ''), JSON.stringify(j));
+    for (const q of D.queue.list({ status: sm.STATES.SCHEDULED })) D.queue.transitionStatus(q.id, sm.STATES.CANCELLED);
+    await call(cd, 'comfyq_generate', { card: `song_card@${D.short}`, name: 'Ana', prompt: 'a', settings: { value_3: '' }, wait_seconds: 0 });
+    r = await call(cd, 'comfyq_generate', { card: `song_card@${D.short}`, name: 'Ana', prompt: 'b', settings: { value_3: '' }, wait_seconds: 0 });
+    check('the start is given as a time to wait, which a chat can tell a person', /^in about \d+ (s|min)$/.test(json(r).estimatedStart || ''), text(r));
+    const kept = json(r).job;
+    const q_ = D.runtime.queue;
+    D.config.mode = 'admin'; D.runtime.queue = undefined;
+    r = await call(cd, 'comfyq_job', { job: kept });
+    check('a machine being set up says its queue cannot be read, not that the job does not exist', r.isError && /being set up/.test(text(r)) && !/No job/.test(text(r)), text(r));
+    D.config.mode = 'student'; D.runtime.queue = q_;
+    await cd.close(); D.server.close(); D.queue.db?.close?.();
+
+    console.log('\nthe 2026-12-30 review: another machine, when things go wrong');
+    // B behind a door that passes the call on, then hangs up before the answer.
+    const lossy = http.createServer((req, res_) => {
+        const parts = [];
+        req.on('data', d => parts.push(d));
+        req.on('end', async () => {
+            const { host, connection, 'content-length': _l, ...headers } = req.headers;
+            await fetch(`${B.url}${req.url}`, { method: 'POST', headers, body: Buffer.concat(parts) }).then(x => x.text());
+            res_.socket.destroy();
+        });
+    });
+    await new Promise(ok => lossy.listen(0, '127.0.0.1', ok));
+    const bCard = `sound_card@${B.short}`;
+    const jobsOnB = () => B.queue.list({}).length;
+    const had = jobsOnB();
+    bPeer = peerOf(B, { url: `http://127.0.0.1:${lossy.address().port}`, bookingId: true });
+    r = await call(ca, 'comfyq_generate', { card: bCard, name: 'Cleo', prompt: 'wind', wait_seconds: 0 });
+    const ref = /“([0-9a-f-]{36}@[0-9a-f]{8})”/.exec(text(r))?.[1];
+    check('the answer is lost after B booked: said so, with the job to ask for', r.isError && jobsOnB() === had + 1 && /may have been booked/.test(text(r)) && !!ref, text(r));
+    bPeer = peerOf(B, { bookingId: true });
+    r = await call(ca, 'comfyq_job', { job: ref || 'x@y' });
+    check('...and that job is really there', json(r)?.status === 'scheduled' && json(r)?.name === 'Cleo', text(r));
+    bPeer = peerOf(B, { url: `http://127.0.0.1:${lossy.address().port}` });
+    r = await call(ca, 'comfyq_generate', { card: bCard, name: 'Cleo', prompt: 'wind', wait_seconds: 0 });
+    check('an older ComfyQ, which would ignore that id, is not given one', r.isError && /may have been booked/.test(text(r)) && /list the cards/i.test(text(r)) && !/comfyq_job with/.test(text(r)), text(r));
+    const closedPort = lossy.address().port;
+    await new Promise(ok => { lossy.close(ok); lossy.closeAllConnections(); });
+    bPeer = peerOf(B, { url: `http://127.0.0.1:${closedPort}`, bookingId: true });
+    r = await call(ca, 'comfyq_generate', { card: bCard, name: 'Cleo', prompt: 'wind', wait_seconds: 0 });
+    check('a machine that refuses the connection booked nothing, and nothing says it might have', r.isError && !/may have been booked/.test(text(r)), text(r));
+    // A caller that is not a forwarding machine cannot choose a job's id.
+    const own = '12345678-1234-4234-8234-123456789012';
+    const chooser = await connect(A, { 'x-comfyq-job-id': own });
+    await call(chooser, 'comfyq_generate', { card: `t2i_card@${A.short}`, name: 'Ana', prompt: 'x', wait_seconds: 0 });
+    check('only a forwarded booking takes the id it comes with', !A.queue.get(own));
+    await chooser.close();
+    const jobOnB = B.queue.list({ userId: 'Cleo' })[0].id;
+    bPeer = peerOf(B, { batch: true });
+    r = await call(ca, 'comfyq_job', { job: `${jobOnB}@${B.short}` });
+    check('a job on a machine that runs a batch can still be followed', !r.isError && json(r)?.job === `${jobOnB}@${B.short}`, text(r));
+    r = await call(ca, 'comfyq_cancel', { job: `${jobOnB}@${B.short}`, name: 'Cleo' });
+    check('...and cancelled', json(r)?.status === 'cancelled', text(r));
+    r = await call(ca, 'comfyq_generate', { card: bCard, name: 'Cleo', prompt: 'x', wait_seconds: 0 });
+    check('...while a new booking there is refused, with why', r.isError && /takes no booking from here: running a batch/.test(text(r)), text(r));
+    bPeer = peerOf(B);
 
     console.log('\nadmin mode');
     A.config.mode = 'admin';

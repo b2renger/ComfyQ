@@ -9,10 +9,10 @@ import LinkOut from '../ui/ExternalLink';
  *
  * ★ Two different sources, deliberately. Whether a model is PRESENT is derived
  * from the graph (server/workflows/vramEstimate.js), because what a bundle
- * actually loads is the only honest answer to "can it run here?" — the
- * hand-written `requirements.models` carries prose entries ("auto-downloaded
- * by …") and HuggingFace repo ids that no file check could satisfy. Where a
- * model COMES FROM is the meta's job, filled by tools/model-provenance from the
+ * actually loads is the honest answer to "can it run here?", and from the meta
+ * for what no graph can name: a folder, a weight a node pack opens by itself.
+ * What a pack fetches on its first run is marked `auto` and never called missing.
+ * Where a model COMES FROM is the meta's job, filled by tools/model-provenance from the
  * download links the workflows' own notes already carried. The two are joined
  * here by filename.
  *
@@ -27,7 +27,8 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
     // basename -> { folders, choice }: the downloader could not tell which
     // models/ folder the file belongs in, so the admin picks one.
     const [dirAsk, setDirAsk] = useState({});
-    if (!vram?.known) return null;
+    const fetched = models.filter(m => m.auto);
+    if (!vram || (!vram.known && !fetched.length)) return null;
 
     // filename -> provenance. The meta may spell a name with a subfolder the way
     // ComfyUI reports it on Windows, so both sides reduce to a basename.
@@ -56,7 +57,7 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
     };
     // ★★ Fetch it onto THE RIG, not onto whoever has the panel open.
     // The server-side downloader has existed since 2026-10-05 -- resume, a
-    // free-space check, a .part renamed only once the byte count matches, 29
+    // free-space check, a .part renamed only once the byte count matches, 41
     // tests -- and until now NOTHING in the client ever POSTed its route: the
     // only thing a missing row offered was an <a href> to HuggingFace, which
     // lands the file on the laptop. That is the exact failure the server-side
@@ -82,7 +83,7 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
             const res = await fetch(`${SERVER_URL}/admin/models/download`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...headers },
-                body: JSON.stringify({ name: p.file, url: p.url, type: p.type, ...(dir ? { dir } : {}) }),
+                body: JSON.stringify({ name: p.file, url: p.url, type: p.type, note: p.note, ...(dir ? { dir } : {}) }),
             });
             const out = await res.json();
             if (res.status === 409 && out.needsDir && !dir) {
@@ -111,7 +112,7 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
         if (!p?.url) return null;
         const st = jobs[base(name)];
         if (st === 'queued') {
-            return <span className="flex-shrink-0 text-success whitespace-nowrap">fetching — see Maintenance</span>;
+            return <span className="flex-shrink-0 text-success whitespace-nowrap">started: see Maintenance</span>;
         }
         return (
             <button type="button"
@@ -135,7 +136,7 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
         return (
             <div className="flex flex-wrap items-center gap-2 pl-4 text-foreground">
                 <span>
-                    Neither the link nor the declared type says which model folder {p?.file || k} goes
+                    Neither the link nor the card says which model folder {p?.file || k} goes
                     in. Pick the one ComfyUI loads it from:
                 </span>
                 <select value={ask.choice}
@@ -186,12 +187,14 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
             : 'text-muted hover:text-foreground';
     const label = missing.length ? `${missing.length} model${missing.length > 1 ? 's' : ''} missing`
         : later.length ? `${have.length} on disk, ${later.length} missing for other settings`
-            : `${have.length} model${have.length > 1 ? 's' : ''} on disk`;
+            : have.length ? `${have.length} model${have.length > 1 ? 's' : ''} on disk`
+                : 'models fetched on the first run';
     const title = missing.length
         ? `This workflow cannot run on this machine: ${missing.length} model file(s) it loads are not installed.\n${missing.join('\n')}`
         : later.length
             ? `Runs on its default settings, but ${later.length} model(s) reached through another setting are not installed:\n${later.join('\n')}`
-            : `All ${have.length} model files this workflow loads are on this machine. Click to see where.`;
+            : have.length ? `All ${have.length} models this workflow loads are on this machine. Click to see where.`
+                : 'Its node pack downloads its models the first time it runs: run it once, with the internet on, before a class.';
 
     return (
         <>
@@ -252,7 +255,7 @@ const ModelReadiness = ({ vram, models = [], headers = {} }) => {
                     {/* Declared in the meta but fetched by a node pack rather than
                         living under models/, so the disk check above can neither
                         find them nor sensibly call them missing. */}
-                    {models.filter(m => m.auto).map(m => (
+                    {fetched.map(m => (
                         <div key={`a-${m.file}`} className="flex items-start gap-2 text-muted">
                             <Download size={11} className="mt-0.5 flex-shrink-0 opacity-50" />
                             <span className="font-mono break-all" title={m.note || ''}>{m.file}</span>

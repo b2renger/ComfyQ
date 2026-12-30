@@ -63,11 +63,13 @@ try {
         assert.ok(rel(plan.remove).includes('processes.json'));
     });
 
-    check('an unreadable registry keeps nothing and does not throw', () => {
+    check('★ an unreadable registry: what is running is unknown, so nothing is residue', () => {
         layout({});
         fs.writeFileSync(path.join(tmp, 'processes.json'), '{ not json');
         const plan = planLaneWipe(tmp, alive([100]));
-        assert.strictEqual(plan.keep.length, 0);
+        assert.strictEqual(plan.unreadable, true);
+        assert.deepStrictEqual(plan.remove, []);
+        assert.ok(rel(plan.keep).includes('logs') && rel(plan.keep).includes('processes.json'));
     });
 
     check('a missing folder plans nothing', () => {

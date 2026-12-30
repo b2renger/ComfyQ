@@ -108,7 +108,7 @@ class LaneManager {
         if (measured) return measured;
         if (!entry.apiWorkflow) return null;
         try {
-            const est = estimateWorkflowVram(entry.apiWorkflow, this._config().comfy_ui?.root_path);
+            const est = estimateWorkflowVram(entry.apiWorkflow, this._config().comfy_ui?.root_path, entry.effective);
             return est.known ? est.weightsGb : null;
         } catch { return null; }
     }

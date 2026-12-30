@@ -20,7 +20,8 @@ This file covers only what the move changed.
 
 - the scripts (`repair_all.py`, `portablize_paths.py`, `fix_resolution_combos.py`,
   `model-audit/*.py`, `prune-models.ps1`, the `.bat` entry points)
-- the docs, and `integrations/` with the ComfyUI PR patch
+- the docs, and `integrations/` (the ComfyUI patch itself is kept in
+  `docs/comfyui-patches/`, as a record)
 - `model-audit/model-audit.csv` and `decisions.json` — **curated snapshots from
   this rig.** They took real work: `decisions.json` holds a written verdict and
   reason per model, and the CSV's `redownload` column is hand-researched
@@ -124,7 +125,7 @@ which is where the order and the reasons are. Each takes `--dry`.
 
 | | |
 |---|---|
-| `wipe_for_clone.cjs` | clear a workshop's residue, sparing exactly the files the published sweep report points at. Refuses to touch anything in `ComfyUI/input` that ComfyQ did not put there. |
+| `wipe_for_clone.cjs` | clear a workshop's residue, sparing exactly the files the published reports point at (the library's and each speciality's). Runs with ComfyQ closed, and refuses otherwise. Refuses to touch anything in `ComfyUI/input` that ComfyQ did not put there. |
 | `seed_examples.cjs` | turn the sweep's results into one browsable example job per workflow, under the user `examples`. Run **after** the wipe. |
 | `publish_partial_sweep.cjs` | rescue a sweep that was killed mid-run, from the per-run `.jsonl` it left. Prints the bundles still to sweep, so the merge produces one complete report. A killed *subset* run (say the "Run the remaining N" after a first rescue) keeps the rows already published instead of replacing them. It writes `library-sweep-latest.json` beside the `.jsonl`: `server/data` for an ordinary sweep, the experiment's own folder for a `--data-dir` run, so rescuing an experiment leaves the published report alone. |
 

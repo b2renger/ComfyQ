@@ -564,7 +564,11 @@ class LocalComfyUIWorker extends Worker {
         for (const p of exposedParameters) {
             if (paramValues == null) continue;
             const raw = paramValues[p.key];
-            if (raw === undefined || raw === null || raw === '') continue;
+            if (raw === undefined || raw === null) continue;
+            // ★ An emptied text is empty ("leave empty for an instrumental"): the
+            // graph's own sample used to stay in its place, so the card sang it
+            // (review of 2026-12-30). Every other type keeps the graph's value.
+            if (raw === '' && p.type !== 'text' && p.type !== 'textarea') continue;
             // A camera POSITION is one control over several fields — three
             // numbers on a CameraAngle node, or the nearest label in two
             // dropdowns — so it writes its own targets and skips the

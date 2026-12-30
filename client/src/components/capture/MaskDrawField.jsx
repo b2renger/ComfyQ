@@ -168,11 +168,12 @@ const MaskDrawField = ({
     // While the modal is open: Escape closes it, and the background doesn't scroll.
     useEffect(() => {
         if (!editing) return;
-        const onKey = (e) => { if (e.key === 'Escape') closeEditor(); };
-        window.addEventListener('keydown', onKey);
+        // Captured and stopped: the booking form underneath listens for Escape too.
+        const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeEditor(); } };
+        window.addEventListener('keydown', onKey, true);
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+        return () => { window.removeEventListener('keydown', onKey, true); document.body.style.overflow = prev; };
     }, [editing, closeEditor]);
 
     const loadBase = async (file) => {
@@ -188,7 +189,16 @@ const MaskDrawField = ({
             const w = bmp.width || bmp.naturalWidth;
             const h = bmp.height || bmp.naturalHeight;
             if (!w || !h) throw new Error('Couldn’t read this image. Use a standard JPEG or PNG.');
-            baseRef.current = bmp;
+            // On white. The mask travels in the transparency of the file, so what
+            // is transparent in the picture would be repainted without having
+            // been painted, and nothing on screen would say so.
+            const flat = document.createElement('canvas');
+            flat.width = w; flat.height = h;
+            const fctx = flat.getContext('2d');
+            fctx.fillStyle = '#ffffff'; fctx.fillRect(0, 0, w, h);
+            fctx.drawImage(bmp, 0, 0);
+            bmp.close?.();
+            baseRef.current = flat;
             const mask = document.createElement('canvas');
             mask.width = w; mask.height = h;
             maskRef.current = mask;
@@ -386,7 +396,7 @@ const MaskDrawField = ({
         if (processing) return;
         const file = e.dataTransfer?.files?.[0];
         if (!file) return;
-        if (file.type && !file.type.startsWith('image/')) return;
+        if (file.type && !file.type.startsWith('image/')) { setError(`“${file.name}” isn’t a picture. Use a JPEG or a PNG.`); return; }
         loadBase(file);
     };
 
@@ -533,7 +543,7 @@ const MaskDrawField = ({
                     onDragLeave={onDragLeave}
                     onDrop={onDrop}
                 >
-                    <label className={`group flex flex-col items-center justify-center gap-2 py-6 px-2 rounded-lg border border-border bg-background/30 cursor-pointer hover:border-primary/40 hover:bg-surface/60 transition-colors ${processing ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <label className={`group relative flex flex-col items-center justify-center gap-2 py-6 px-2 rounded-lg border border-border bg-background/30 cursor-pointer focus-within:ring-2 focus-within:ring-primary hover:border-primary/40 hover:bg-surface/60 transition-colors ${processing ? 'opacity-50 pointer-events-none' : ''}`}>
                         <div className="p-2 rounded-full bg-surface border border-border group-hover:border-primary/30 group-hover:scale-105 transition-all">
                             {processing
                                 ? <Loader2 size={20} className="text-primary animate-spin" />
@@ -546,7 +556,8 @@ const MaskDrawField = ({
                         <input
                             ref={fileInputRef}
                             type="file"
-                            className="hidden"
+                            className="sr-only"
+                            aria-label={`${label}: upload an image to mask`}
                             accept="image/*"
                             onChange={(e) => loadBase(e.target.files?.[0])}
                         />

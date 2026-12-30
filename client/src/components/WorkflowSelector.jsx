@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     Image, Video, Wand2, Music, Box, LayoutGrid, List,
     RefreshCw, ChevronRight, Sparkles, Clock,
@@ -55,7 +55,7 @@ const PERF_FLAG_LABELS = { use_sage_attention: 'Sage attention', fp16_accumulati
  * beside this one. A bundle whose models are resolved inside its nodes reports
  * nothing rather than pretending to be free.
  */
-const VramChip = ({ vram, gpu, fit, servedHere, measured }) => {
+const VramChip = ({ vram, gpu, fit, servedHere, measured, graphChanged }) => {
     if (!vram && !measured) return null;
     // A measured peak from calibration beats the static estimate — and it is
     // the only figure for a pipeline whose models aren't named as files in the
@@ -65,8 +65,9 @@ const VramChip = ({ vram, gpu, fit, servedHere, measured }) => {
         return (
             <span className={`flex items-center gap-1 ${tone}`}
                 title={`Measured on this GPU during calibration: ${measured} GB at peak.`
-                    + (vram?.known ? ` The models on disk add up to ${vram.weightsGb} GB — the run never holds all of it at once.` : '')}>
-                <MemoryStick size={12} />{measured} GB measured
+                    + (graphChanged ? '\nThe workflow was changed after that. Calibrate it again: it may need more now.' : '')
+                    + (vram?.known && vram.weightsGb > measured ? ` The models on disk add up to ${vram.weightsGb} GB — the run never holds all of it at once.` : '')}>
+                <MemoryStick size={12} />{measured} GB measured{graphChanged ? ', before a change' : ''}
             </span>
         );
     }
@@ -147,7 +148,7 @@ const MissingPackChip = ({ classes, packs, source }) => {
     );
 };
 
-const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowId, activeWorkflowId, onSelect, onEdit, onDelete, onCalibrate, calibratingIds = new Set(), onOpenInComfy, openingComfyId = null, onActivate, activatingId = null, canActivate = true, onDeactivate, deactivating = false, serving = false, onValidate, validatingId = null,
+const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, selectedWorkflowId, activeWorkflowId, onSelect, onEdit, onDelete, onCalibrate, calibratingIds = new Set(), onOpenInComfy, openingComfyId = null, onActivate, activatingId = null, canActivate = true, onDeactivate, deactivating = false, serving = false, onValidate, validatingId = null,
     lanes = [], laneFit = {}, onServeAlongside = null, serveAlongsideId = null, onCloseLane = null, closingLaneId = null, onSweepRunning = null,
     favorites = [], onToggleFavorite = null }) => {
     const [workflows, setWorkflows] = useState([]);
@@ -207,7 +208,9 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
         }
     };
 
-    useEffect(() => { fetchWorkflows(); }, []);
+    // Again when something changed a card. In place: a remount lost the search, the filters
+    // and the card picked, and the button below then served another one (review of 2026-12-30).
+    useEffect(() => { fetchWorkflows(); }, [refreshKey]);
 
     // A library sweep runs inside this server process, and "Activate & serve"
     // from admin mode restarts it, so the server refuses (409) while a sweep is
@@ -248,7 +251,9 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedWorkflowId]);
 
+    const askedFor = useRef(null);   // two quick clicks: the last card wins, not the last answer
     const fetchDetails = async (id) => {
+        askedFor.current = id;
         try {
             const res = await fetch(`${SERVER_URL}/workflows/${id}`, { headers: accessHeaders() });
             if (!res.ok) {
@@ -256,6 +261,7 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                 throw new Error(body.error || 'Failed to fetch workflow details');
             }
             const data = await res.json();
+            if (askedFor.current !== id) return;
             setSelectedWorkflow(data);
             if (onSelect) onSelect(data);
         } catch (err) {
@@ -296,7 +302,7 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
         .map(g => ({ ...g, count: searched.filter(w => groupOf(w.category) === g.key).length }))
         .filter(g => g.count > 0);
 
-    if (loading) {
+    if (loading && workflows.length === 0) {
         return (
             <div className="flex items-center justify-center py-12">
                 <RefreshCw className="w-6 h-6 text-primary animate-spin" />
@@ -328,7 +334,7 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-primary" />
                     <h3 className="font-semibold">Select Workflow</h3>
@@ -350,15 +356,15 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                         </select>
                     </label>
                     <div className="flex bg-surface border border-border rounded-lg p-0.5">
-                        <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-primary/20 text-primary' : 'text-muted hover:text-white'}`}>
+                        <button aria-label="Show as a grid" aria-pressed={viewMode === 'grid'} onClick={() => setViewMode('grid')} className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-primary/20 text-primary' : 'text-muted hover:text-white'}`}>
                             <LayoutGrid size={16} />
                         </button>
-                        <button onClick={() => setViewMode('list')} className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-primary/20 text-primary' : 'text-muted hover:text-white'}`}>
+                        <button aria-label="Show as a list" aria-pressed={viewMode === 'list'} onClick={() => setViewMode('list')} className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-primary/20 text-primary' : 'text-muted hover:text-white'}`}>
                             <List size={16} />
                         </button>
                     </div>
                     <button onClick={fetchWorkflows} className="p-1.5 text-muted hover:text-white" title="Refresh">
-                        <RefreshCw size={16} />
+                        <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                     </button>
                 </div>
             </div>
@@ -480,7 +486,7 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                         >
                             {/* Per-card action buttons (visible on hover; always visible if selected) */}
                             {(onEdit || onDelete || onCalibrate) && (
-                                <div className={`absolute top-2 right-2 flex items-center gap-1 transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                                <div className={`absolute top-2 right-2 flex items-center gap-1 transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'}`}>
                                     {onCalibrate && (
                                         <button
                                             type="button"
@@ -526,7 +532,10 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                                     <div className="min-w-0">
                                         {/* The admin reads the model's own name first; the plain
                                             title is what students see first, so it sits under it. */}
-                                        <h4 className={`font-medium truncate ${isSelected ? 'text-primary' : 'text-foreground'}`} title={w.name || w.title}>{w.name || w.title}</h4>
+                                        <h4 className={`font-medium truncate ${isSelected ? 'text-primary' : 'text-foreground'}`} title={w.name || w.title}>
+                                            {/* What the keyboard picks the card with: its click goes to the card. */}
+                                            <button type="button" aria-pressed={isSelected} className="block w-full text-left truncate">{w.name || w.title}</button>
+                                        </h4>
                                         {w.title && w.title !== w.name && <p className="text-[11px] text-muted truncate" title={`Students see: ${w.title}`}>{w.title}</p>}
                                     </div>
                                     <div className="flex items-center gap-1 flex-shrink-0">
@@ -568,7 +577,7 @@ const WorkflowSelector = ({ headers = {}, nodePackGaps = null, selectedWorkflowI
                                             </span>
                                         );
                                     })()}
-                                    <VramChip vram={w.vram} gpu={gpu} fit={anyLaneRunning ? fit : null} servedHere={!!lane} measured={w.calibration?.vramPeakGb || null} />
+                                    <VramChip vram={w.vram} gpu={gpu} fit={anyLaneRunning ? fit : null} servedHere={!!lane} measured={w.calibration?.vramPeakGb || null} graphChanged={w.calibration?.graphChanged} />
                                     <MissingPackChip
                                         classes={nodePackGaps?.missingByBundle?.[w.id]}
                                         packs={nodePackGaps?.packs} source={nodePackGaps?.source} />

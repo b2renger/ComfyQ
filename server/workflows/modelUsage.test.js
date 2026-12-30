@@ -696,5 +696,45 @@ check('and the reclaimable total is that one file',
     fs.rmSync(path.join(wf, 'select_weights'), { recursive: true, force: true });
 }
 
+// ---- what a workflow uses without writing it as a plain file name ----------
+{
+    const put = (rel, body = 'x') => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); return f; };
+    const c2 = path.join(root, 'c2'), flows = path.join(root, 'flows'), wf2 = path.join(root, 'wf2');
+    for (const m of ['loras/style_row.safetensors', 'loras/style_off.safetensors', 'loras/nobody.safetensors', 'LLM/Teacher-VL-4B/model-00001-of-00002.safetensors',
+        'LLM/Teacher-VL-4B/model-00002-of-00002.safetensors', 'LLM/Other-VL/weights.safetensors', 'diffusion_models/bom_unet.safetensors', 'vae/linked_vae.safetensors']) put(`c2/models/${m}`);
+    fs.mkdirSync(wf2);
+    // rgthree's Power Lora Loader: a row is an object
+    put('flows/power.json', JSON.stringify({ nodes: [{ id: 1, type: 'Power Lora Loader (rgthree)', inputs: [{ name: 'Other-VL', type: 'MODEL' }], widgets_values: [{}, { on: true, lora: 'style_row.safetensors', strength: 1 }, { on: false, lora: 'sub\\\\style_off.safetensors' }] }] }));
+    // a loader of whole folders
+    put('flows/llm.json', JSON.stringify({ nodes: [{ id: 1, type: 'LoadLLM', inputs: [], widgets_values: ['org/Teacher-VL-4B', 'fp16'] }] }));
+    // saved by Notepad, with a byte-order mark
+    put('flows/bom.json', '\ufeff' + JSON.stringify({ nodes: [{ id: 1, type: 'UNETLoader', inputs: [], widgets_values: ['bom_unet.safetensors'] }] }));
+    // a folder kept elsewhere and linked
+    put('kept/linked.json', JSON.stringify({ nodes: [{ id: 1, type: 'VAELoader', inputs: [], widgets_values: ['linked_vae.safetensors'] }] }));
+    fs.symlinkSync(path.join(root, 'kept'), path.join(flows, 'link'), 'junction');
+    fs.symlinkSync(flows, path.join(root, 'kept', 'back'), 'junction');        // and it leads back
+    const run = () => buildModelUsage({ comfyRoot: c2, workflowsDir: wf2, extraDirs: [flows] });
+    let r = run();
+    const unused = (n) => r.models.find(m => m.name === n).unused;
+    check('a LoRA in a Power Lora Loader row is in use, switched on or off', !unused('style_row.safetensors') && !unused('style_off.safetensors'));
+    check('a model chosen by its folder is in use, every part of it', !unused('model-00001-of-00002.safetensors') && !unused('model-00002-of-00002.safetensors'));
+    check('...a folder nobody names is not (a socket of that name is not a choice)', unused('weights.safetensors') && unused('nobody.safetensors'));
+    check('a workflow saved with a byte-order mark is read', !unused('bom_unet.safetensors'));
+    check('a linked folder of workflows is read, and one that leads back does not loop', !unused('linked_vae.safetensors'));
+    check('nothing was passed over', r.scanned.unreadable.length === 0 && !r.missing.some(m => /^dir:/.test(m.name)));
+    // ★ A file that cannot be read was passed over in silence: what it used read "unused, sure".
+    put('flows/half.json', '{"nodes":[{"id":1,"type":"LoraLoader"');
+    r = run();
+    check('a workflow that cannot be read is named', r.scanned.unreadable.length === 1 && /half\.json$/.test(r.scanned.unreadable[0]));
+    const { scoreDeletable } = require('./modelConfidence');
+    r.scanDirs = ['set by the admin'];
+    scoreDeletable(r, { comfyRoot: c2, repoRoot: root });
+    const orphan = r.models.find(m => m.name === 'nobody.safetensors');
+    check('...and no file is offered as a sure removal until it is', orphan.confidence !== 'high'
+        && orphan.confidenceReasons.some(x => x.code === 'scan-incomplete' && /half\.json/.test(x.detail)));
+    const { isGenericBasename } = require('./modelUsage');
+    check('a part of a model cut in pieces says nothing by its name', isGenericBasename('model-00001-of-00004.safetensors') && !isGenericBasename('flux-00001-of-00004.safetensors'));
+}
+
 fs.rmSync(root, { recursive: true, force: true });
 console.log(`modelUsage: all ${ok.length} checks passed`);

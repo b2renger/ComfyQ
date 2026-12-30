@@ -115,8 +115,10 @@ def apply_fix(custom_nodes, fix):
         return 'failed', '%s/%s is missing -- the pack is installed but not as expected' % (
             fix['pack'], fix['file'])
 
-    with io.open(target, encoding='utf-8') as fh:
+    with io.open(target, encoding='utf-8', newline='') as fh:
         src = fh.read()
+    crlf = '\r\n' in src
+    src = src.replace('\r\n', '\n')
 
     if fix['marker'] in src:
         return 'already', 'already applied'
@@ -141,12 +143,16 @@ def apply_fix(custom_nodes, fix):
     except SyntaxError as exc:
         return 'failed', 'the patched file would not parse (%s) -- nothing was written' % exc
 
-    with io.open(target, 'w', encoding='utf-8', newline='\n') as fh:
-        fh.write(patched)
+    comfyq_paths.write_whole(target, (patched.replace('\n', '\r\n') if crlf else patched).encode('utf-8'))
     return 'applied', 'patched %s/%s' % (fix['pack'], fix['file'])
 
 
 def main():
+    # It writes as soon as it runs, so an option (it has none) stops it.
+    if len(sys.argv) > 1:
+        print(__doc__)
+        print('It takes no options. Nothing was changed.')
+        return 2
     root = comfyq_paths.comfy_root()
     custom_nodes = os.path.join(root, 'custom_nodes')
     print('ComfyUI install: %s' % root)

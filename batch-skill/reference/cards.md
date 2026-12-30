@@ -17,7 +17,7 @@ A storyboard (.md) uses only the six cards named in [workflows.md](workflows.md)
 
 **Add fine detail to a rough 3D model** · model: **Direct3D-V3 1.1 — refine a rough 3D model from one picture** · makes **model3d** · experimental
 
-Give it a rough 3D model and a picture of the object, and get the same model back with a cleaner, more detailed surface: folds, edges, small holes. Add pictures of its sides and back for the parts the front cannot see. Shape only, no colour. About 2 to 8 minutes, longer for a bulky object.
+Give it a rough 3D model and a picture of the object, and get the same model back with a cleaner, more detailed surface: folds, edges, small holes. Add pictures of its sides and back for the parts the front cannot see. Shape only, no colour. About 2 to 10 minutes, longer for a bulky object.
 
 > Direct3D-V3 (Comfy-Org's int8 repack of version 1.1, MIT licence) on ComfyUI's built-in nodes. Your model and picture go through three passes at 512, 1024 and 1536 (15 steps each, with a stronger guidance in the middle of each pass), and the surface is then rebuilt and reduced to the size you pick. You get a GLB of the shape alone, with no colour and no UV map: to paint it, prepare it with *Prepare a 3D model for texturing · UV unwrap & bake AO*, then *Paint a 3D model from a picture · UltraTex*. The model is the starting shape: a mesh from *Turn a picture into textured 3D in seconds · BLIP-3D* or *Turn a picture into textured 3D · Pixal3D / TRELLIS.2*, a scan, or your own blockout. Its front is the side facing +Z (the front these cards and a Blender OBJ or GLB export give). The picture must show that front: say whether it is straight on or turned three-quarters, and the card turns the model to match the picture before refining it, then turns the result back. A grey clay render or a normal map of the object gives the most detail; detail that exists only as colour in a photo (a printed pattern, a painted line) is mostly lost. Up to three more pictures help the surfaces the front cannot see: its left side, its back and its right side, each seen square on, at the same distance and in the same light as the front. They only make sense with a straight-on front picture, because they are read at right angles to it. On a character that *Turn a picture into textured 3D in seconds · BLIP-3D* built from a turnaround sheet, refining from the front alone turned the back of her rucksack into a flat panel with a blob for a handle; with her side (and its mirror image as the other side) and her back added, it has its handle loop and a rounded flap. Every picture has its background removed. On the template's frog knight (a coarse, faceted mesh and a straight-on clay render) the facets became a smooth surface with folds and a fine grain in the scarf, the lips, the holes in the belt and the pouch. On the cane chair of *Turn a picture into textured 3D in seconds · BLIP-3D* with its own photo (turned three-quarters, its front towards the left), the wood came out cleaner with crisper edges and the cane of the back became an even woven relief, open only in a few small gaps. See-through detail like this is fragile: on version 1.0 the same photo gave an open weave on one side and a closed middle, and saved as PNG instead of WebP (colours differing by about 1 in 255 once ComfyUI decodes them) an open weave all over. The seat, seen almost edge-on in the photo, has an inset with a fine diagonal texture (1.0 made it a solid panel), and refined without saying how the chair sits in the photo the back came out solid (on 1.0). On the character, version 1.1 turned her curly hair into spiky lumps. Experimental.
 
@@ -63,9 +63,9 @@ Settings (a column named by the key; empty keeps the default):
 
 ### `3d_ultratex_texture_3d_model`
 
-**Paint a 3D model from a picture** · model: **UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)** · makes **model3d** · experimental
+**Paint a 3D model from a picture** · model: **UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)** · makes **model3d** and **image** · experimental
 
-Give it a 3D model that has a UV map and a picture of how the object should look, and get the model back textured all round, with colour, metal and roughness maps. About 40 seconds.
+Give it a 3D model that has a UV map and a picture of how the object should look, and get the model back textured all round, with colour, metal and roughness maps. About a minute.
 
 > UltraTex (SIGGRAPH Asia 2026) on ComfyUI's built-in nodes: the model is rendered from six sides (four around it, plus top and bottom), FLUX.2 Klein base 9B wearing the UltraTex LoRAs paints those views to match your picture, and the views are baked into the model's own UV map: the colour (albedo) in one pass, metal and roughness in another. You get a textured GLB and the three maps as 4096-pixel PNGs. Licence: FLUX non-commercial. The model must already have a UV map: a mesh from *Prepare a 3D model for texturing · UV unwrap & bake AO* or from *Turn a picture into textured 3D · Pixal3D / TRELLIS.2* works; an STL or a raw scan has none, and the run stops with that message. The picture lands on the front view, so say how the object sits in it: straight on, or turned three-quarters with its front towards the left or the right of the picture. The model's front is the side facing +Z (the usual front of a Blender OBJ or GLB export). On the template's frog knight (a three-quarter picture) the lotus on the shield, the striped trousers, the rivets and the gloves came out sharp on every side; on the low-poly desk lamp of the industrial examples, a straight-on picture of its terracotta and sage green version gave the same colours all round and a braided cable, the cable browner than in the picture. ComfyUI's template framed the model with the 3D viewer's default camera, which leaves a small model tiny in the views; this card frames the camera on the model itself. Seeds change surface detail only. Experimental.
 
@@ -91,11 +91,11 @@ Settings (a column named by the key; empty keeps the default):
 
 ### `3d_mesh_uv_unwrap`
 
-**Prepare a 3D model for texturing** · model: **UV unwrap & bake AO - prepare a model for texturing** · makes **model3d** · experimental
+**Prepare a 3D model for texturing** · model: **UV unwrap & bake AO - prepare a model for texturing** · makes **model3d** and **image** · experimental
 
 Give it a 3D model and get the same model back ready for painting or texturing, with an image of how its surface was flattened and a map of its soft shadows.
 
-> Upload a 3D model (GLB, GLTF, OBJ or STL - convert a PLY or FBX file to GLB first) and get back the same model with a clean UV layout, plus the two maps that layout makes possible. This is what lets you paint or bake textures onto a mesh that arrived without usable UVs - which most generated and scanned meshes do. It cuts the surface into islands, packs them into one square atlas, and bakes an ambient-occlusion map from the ORIGINAL geometry: the soft contact shadows in creases and crevices that make a model read as solid rather than flat. RESULTS: the .glb carrying the new UVs, a UV layout PNG (each island in its own colour, so you can see how the surface was cut and packed), and the AO map PNG. Atlas resolution drives all three stages at once - the unwrap, the layout render and the AO bake. Rays per texel trades AO quality against time. Island splitting: 'pec' is the general-purpose cut, 'adaptive' sizes islands by how much detail the surface carries there. Time scales with how dense the model is, not with the atlas size: about 15 s for a few thousand triangles, about 45 s for half a million. Unlike the remesh bundle this one is not fussy about the model's scale - it was checked on the same mesh at 50x difference and produced the same atlas and the same AO.
+> Upload a 3D model (GLB, GLTF, OBJ or STL - convert a PLY or FBX file to GLB first) and get back the same model with a clean UV layout, plus the two maps that layout makes possible. This is what lets you paint or bake textures onto a mesh that arrived without usable UVs - which most generated and scanned meshes do. It cuts the surface into islands, packs them into one square atlas, and bakes an ambient-occlusion map from the ORIGINAL geometry: the soft contact shadows in creases and crevices that make a model read as solid rather than flat. RESULTS: the .glb carrying the new UVs, a UV layout PNG (each island in its own colour, so you can see how the surface was cut and packed), and the AO map PNG. Atlas resolution drives all three stages at once - the unwrap, the layout render and the AO bake. Rays per texel trades AO quality against time. Island splitting: 'pec' is the general-purpose cut, 'adaptive' sizes islands by how much detail the surface carries there. Time scales with how dense the model is, not with the atlas size: about 15 s for a few thousand triangles, about 45 s for half a million. The model's scale does not matter: the same mesh fifty times larger gave the same atlas and the same AO.
 
 Columns: `model3d` 3D model (GLB, GLTF, OBJ or STL) (model3d, required)
 
@@ -139,7 +139,7 @@ Settings (a column named by the key; empty keeps the default):
 
 ### `3d_idol_image_to_gaussian_splat`
 
-**Turn a picture into 3D, with a turntable video** · model: **IDOL — image to 3D** · makes **video**
+**Turn a picture into 3D, with a turntable video** · model: **IDOL — image to 3D** · makes **video** and **model3d**
 
 Give it one picture of an object or a character and get a soft 3D "splat", a rough mesh and a short video that turns around it. A sibling of TripoSplat, with its own model.
 
@@ -154,7 +154,7 @@ Settings (a column named by the key; empty keeps the default):
 
 ### `3d_h3splat_image_to_gaussian_splat`
 
-**Turn a picture into a 3D splat you can see from every side** · model: **H3 Splat — picture to full-sphere Gaussian splat (MiniMax H3 orbits + VGGT + gsplat)** · makes **model3d** · experimental
+**Turn a picture into a 3D splat you can see from every side** · model: **H3 Splat — picture to full-sphere Gaussian splat (MiniMax H3 orbits + VGGT + gsplat)** · makes **model3d** and **image** · experimental
 
 Give it one picture of a character or an object and, about 45 minutes later, get a soft 3D "splat" you can turn all the way round, from above and from below too. It films four turns around the subject and learns the 3D from them. Slow: for a batch or an overnight run, not a quick try.
 
@@ -370,7 +370,7 @@ Settings (a column named by the key; empty keeps the default):
 
 ### `utility_unlimited_svg_image_to_svg`
 
-**Redraw a picture as an editable SVG** · model: **Unlimited-SVG — redraw a picture as an editable SVG** · makes **image** · experimental
+**Redraw a picture as an editable SVG** · model: **Unlimited-SVG — redraw a picture as an editable SVG** · makes **svg** · experimental
 
 Give it a picture (a logo, an icon, a drawing, a chart or a photo) and get it back as an SVG: the same picture redrawn as vector shapes you can edit, recolour and scale without blur. About 25 seconds for a simple drawing, a few minutes for a photo.
 
@@ -396,7 +396,7 @@ Columns: `seed` · `image` The blurry or low-resolution picture (image, required
 
 Settings (a column named by the key; empty keeps the default):
   - `textencodeqwenimageeditplus_prompt_427_221_151` Anything to add (optional; the trigger words "unblur and upscale" are added for you)
-  - `loraloadermodelonly_lora_name_427_221_220` Training checkpoint (20 and 15 are the author's picks); default Qwen-Image-Edit-Unblur-Upscale_20.safetensors
+  - `loraloadermodelonly_lora_name_427_221_220` Training checkpoint (20 and 15 are the author's picks) — a LoRA file on that machine, by its name (the Batches tab lists them); default Qwen-Image-Edit-Unblur-Upscale_20.safetensors
   - `loraloadermodelonly_strength_model_427_221_220` Adapter strength - set to 0 to see the base model on the same picture — 0…1.5, step 0.05; default 1
   - `primitiveboolean_value_427_221_168` Fast mode (4 steps instead of 40 - leave on unless the result looks thin) — yes / no; default true
 
@@ -434,7 +434,7 @@ Columns: `prompt` (Prompt (the person, the place, the light, the sound)) · `see
 
 Settings (a column named by the key; empty keeps the default):
   - `systmsposefacemorph_key_timing_9942` Key times (frames at 24 fps, the portrait first: "0, 24, 48, 72"; empty = evenly spaced)
-  - `systmsposefacemorph_ease_9942` Between poses — one of: ease_in_out_cubic, ease_in_out_sine, ease_in_out_expo, snappy_overshoot, anticipate_overshoot, ease_out_cubic, ease_in_cubic, step_hold, … (9); default ease_in_out_cubic
+  - `systmsposefacemorph_ease_9942` Between poses — one of: ease_in_out_cubic, ease_in_out_sine, ease_in_out_expo, snappy_overshoot, anticipate_overshoot, ease_out_cubic, ease_in_cubic, step_hold, linear; default ease_in_out_cubic
   - `systmsposefacemorph_hold_ratio_9942` Hold (share of each slot spent still on the pose) — 0…0.9, step 0.05; default 0.25
   - `systmsposefacemorph_loop_mode_9942` Then — one of: once, loop_closed, ping_pong; default once
   - `systmsposefacemorph_expression_strength_9942` How strong the expressions are (1 = as in the pictures) — 0.5…2.5, step 0.05; default 1
@@ -488,7 +488,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Give it four pictures in order and a sentence on how to move from each one to the next; it draws the motion in between and returns one smooth silent clip. Pick it when two pictures (a start and an end) are not enough.
 
-> Turn four still key frames into one continuous video. Wan 2.2 generates a smooth animated transition between each consecutive pair of frames (frame 1→2, 2→3, 3→4) and stitches the three segments into a single clip. If you are targetting an animation you need to provide a detailled prompt, with context (see the default prompts); leave a box empty to just morph between those two frames. Runs the fast 4-step Lightning path, by default at 720×720. Your four pictures are center-cropped to Width × Height, so set those to your pictures' shape (for example 624×832 for a 3:4 portrait) or their edges are cut off. Tip: use frames that share the same subject and framing so the transitions stay coherent.
+> Turn four still key frames into one continuous video. Wan 2.2 generates a smooth animated transition between each consecutive pair of frames (frame 1→2, 2→3, 3→4) and stitches the three segments into a single clip. If you are after an animation, write a detailed prompt, with context (see the default prompts); leave a box empty to just morph between those two frames. Runs the fast 4-step Lightning path, by default at 720×720. Your four pictures are center-cropped to Width × Height, so set those to your pictures' shape (for example 624×832 for a 3:4 portrait) or their edges are cut off. Tip: use frames that share the same subject and framing so the transitions stay coherent.
 
 Prompting: [Wan 2.2 in ComfyUI — first/last frame](https://docs.comfy.org/tutorials/video/wan/wan2_2)
 
@@ -536,7 +536,7 @@ Tip: Describe the person, the place, the light and the sound; the mood and the c
 Columns: `prompt` (Prompt (the person, the place, the light, the sound)) · `seed` · `image` Portrait (one face, seen from the front) (image, required)
 
 Settings (a column named by the key; empty keeps the default):
-  - `systmsposeambientface_preset_9960` Mood (how the face lives: blinks, glances, breathing, small head moves) — one of: natural_calm, attentive_listening, happy, nervous, fear, twitchy, angry_tense, sad_melancholic, … (11); default natural_calm
+  - `systmsposeambientface_preset_9960` Mood (how the face lives: blinks, glances, breathing, small head moves) — one of: natural_calm, attentive_listening, happy, nervous, fear, twitchy, angry_tense, sad_melancholic, suspicious, sleepy_bored, confident_smirk; default natural_calm
   - `systmsposeambientface_intensity_9960` How lively the face is — 0…2, step 0.05; default 1
   - `primitiveboolean_value_9966` Move the camera — yes / no; default false
   - `systmsposecameramotion_preset_9961` Camera movement — one of: floating_gimbal, handheld, handheld_intense, cinematic_push_in, cinematic_pull_out, dutch_sway, vertigo_dolly; default floating_gimbal
@@ -646,7 +646,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Give a picture of a character and a voice recording; the character speaks the recording with matching lips and expressions, in a short video. Pick it when the voice must be your own audio.
 
-> Bring a character image to life with a voice clip. Upload an image and a reference audio (speech), describe the shot, and LTX 2.3 generates a talking video synced to the audio. An in-graph Gemma model rewrites your prompt into an LTX-optimized one (toggle "Enhance prompt with AI" off to use your text as-is). It runs the LTX 2.3 dev model with the distilled LoRA (no IC-LoRA despite the bundle id, and no identity LoRA), so it follows your prompt freely rather than locking to a real person's face. The AI prompt rewrite cannot see your picture — describe what is in it yourself (who, where, the light) so the rewrite keeps it. Set the duration to roughly match your audio clip.
+> Bring a character image to life with a voice clip. Upload an image and a reference audio (speech), describe the shot, and LTX 2.3 generates a talking video synced to the audio. An in-graph Gemma model rewrites your prompt into an LTX-optimized one (toggle "Enhance prompt with AI" off to use your text as-is). It runs the LTX 2.3 dev model with the distilled LoRA (no identity LoRA), so it follows your prompt freely rather than locking to a real person's face. The AI prompt rewrite cannot see your picture — describe what is in it yourself (who, where, the light) so the rewrite keeps it. Set the duration to roughly match your audio clip.
 
 Prompting: [LTX-2.3 prompt guide — Lightricks blog](https://ltx.io/blog/ltx-2-3-prompt-guide) · [LTX prompting guide](https://docs.ltx.io/open-source-model/usage-guides/prompting-guide)
 Tip: Longer, detailed prompts beat short ones: one present-tense paragraph describing the character, their expressions and gestures while they speak, the camera and the setting.
@@ -731,7 +731,7 @@ Tip: Describe the person, the place, the light and the sound; the expression com
 Columns: `prompt` (Prompt (the person, the place, the light, the sound)) · `seed` · `image` Portrait (one face, seen from the front) (image, required)
 
 Settings (a column named by the key; empty keeps the default):
-  - `systmsposefacefx_motion_9942` Expression — one of: strong_wink, eyebrow_wave_wink, vocal_vibrato_trill, mouth_wave, rodent_chew_circle, crossed_eyes_goofy, wall_eyed_derp, inhale_squash_pop, … (12); default strong_wink
+  - `systmsposefacefx_motion_9942` Expression — one of: strong_wink, eyebrow_wave_wink, vocal_vibrato_trill, mouth_wave, rodent_chew_circle, crossed_eyes_goofy, wall_eyed_derp, inhale_squash_pop, soundwave_ripple, bass_shockwave, audio_eq_face, rubber_vortex; default strong_wink
   - `comfyswitchnode_switch_5556` Enhance prompt with AI — yes / no; default false
   - `systmsposefacefx_amplitude_9942` How strong the expression is — 0.5…2, step 0.05; default 1.25
   - `systmsposefacefx_cycle_frames_9942` Length of one cycle (frames at 24 fps: 24 = one second) — 8…96, step 2; default 24
@@ -760,7 +760,7 @@ Settings (a column named by the key; empty keeps the default):
   - `systmsposevoicelipsync_articulation_style_9972` Style of the mouth — one of: natural, animated, cartoon; default natural
   - `systmsposevoicelipsync_mouth_exaggeration_9972` How much the mouth moves — 0.2…2.5, step 0.05; default 0.95
   - `systmsposevoicelipsync_engine_9972` Mouth shapes from — one of: wav2vec2_ipa_onnx, acoustic_formant; default wav2vec2_ipa_onnx
-  - `systmsposeambientface_preset_9960` Mood (how the face lives: blinks, glances, breathing, small head moves) — one of: natural_calm, attentive_listening, happy, nervous, fear, twitchy, angry_tense, sad_melancholic, … (11); default natural_calm
+  - `systmsposeambientface_preset_9960` Mood (how the face lives: blinks, glances, breathing, small head moves) — one of: natural_calm, attentive_listening, happy, nervous, fear, twitchy, angry_tense, sad_melancholic, suspicious, sleepy_bored, confident_smirk; default natural_calm
   - `systmsposeambientface_intensity_9960` How lively the face is — 0…2, step 0.05; default 1
   - `primitiveboolean_value_9966` Move the camera — yes / no; default false
   - `systmsposecameramotion_preset_9961` Camera movement — one of: floating_gimbal, handheld, handheld_intense, cinematic_push_in, cinematic_pull_out, dutch_sway, vertigo_dolly; default floating_gimbal
@@ -777,7 +777,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Describe a scene and what it sounds like; quickly you get a 5-second clip whose soundtrack is made together with the picture. The fastest way to try an idea.
 
-> Type a prompt and MiniMax H3 generates a short video **with a matching audio track** — no input image needed. Describe the scene, what happens over time, the camera move, and the sounds you want to hear. This bundle runs the 4-step turbo LoRA, which makes it roughly 4x faster than the plain 20-step path with no other change. Leave "Fast mode" on for classroom use; turn it off if you want the slower, higher-fidelity 20-step render. Size and length drive the cost far more than anything else — the time grows roughly with width x height x frames. 864x480 at 124 frames (about 5 s at 24 fps) is a good default; 1344x768 is the resolution the turbo LoRA was trained at and looks better, but takes noticeably longer. Frame count snaps to the model's own grid, so a nearby value may be used.
+> Type a prompt and MiniMax H3 generates a short video **with a matching audio track** — no input image needed. Describe the scene, what happens over time, the camera move, and the sounds you want to hear. This card runs the 4-step turbo LoRA, which makes it roughly 4x faster than the plain 20-step path with no other change. Leave "Fast mode" on for classroom use; turn it off if you want the slower, higher-fidelity 20-step render. Size and length drive the cost far more than anything else — the time grows roughly with width x height x frames. 864x480 at 124 frames (about 5 s at 24 fps) is a good default; 1344x768 is the resolution the turbo LoRA was trained at and looks better, but takes noticeably longer. Frame count snaps to the model's own grid, so a nearby value may be used.
 
 Prompting: [MiniMax H3 video prompt guide — MiniMax](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md) · [H3 prompt tips for ComfyUI — Comfy-Org](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-prompt-guide)
 Tip: Start with the overall style and opening framing, then describe what happens in order. Name camera moves with their speed ("slowly pulls out"), and describe sounds and music concretely — instruments, tempo — rather than moods.
@@ -930,7 +930,7 @@ Settings (a column named by the key; empty keeps the default):
 
 **Change a picture by asking** · model: **P-H3-Image — edit a picture** · makes **image** · experimental
 
-Upload a picture and say what to change: "make it night", "paint the door red". Say what must stay as it is, too: its prompt writer, which would do that for you, does not run on this machine yet.
+Upload a picture and say what to change: "make it night", "paint the door red". Say what must stay as it is, too, or switch on its prompt writer, which does that for you.
 
 > Pruna's P-H3-Image edits a picture from a request, run here as a LoRA on MiniMax H3. The model edits best from a brief that names what to change and what to keep ("Make it night; keep the people, the building and the framing"); a bare request can make it redraw the whole scene. It comes with a prompt upsampler (a Qwen3.5-9B writer) that looks at the picture and writes that brief. It is off by default and adds about a minute and a half when switched on. The result has the size of the picture you upload (up to 2048 × 2048). It takes 8 steps, without a negative prompt.
 
@@ -1258,7 +1258,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a small video that has sound; it redraws it at up to twice the size with new fine detail, keeping the original sound. Pick it to finish a quick draft — it invents detail, so it is not for exact restoration.
 
-> Enlarge a small video up to 2× with new, sharp detail. Upload a clip and LTX 2.5 re-renders every frame with Lightricks' Pixel Spatial Upscaler IC-LoRA (a generative 2× upscaler — it invents detail, it is not a deblur or restoration model), keeping the original motion and the original soundtrack (the sound is passed through the model's audio decoder, not regenerated, and the last fraction of a second — sound included — can be trimmed to fit LTX's frame grid). For heavy blur or compression damage, the SeedVR2 video cards are the faithful choice. Your clip must have a sound track — silent videos fail. "Output size" is the short side of the result (576 ≈ 1024×576 for a 16:9 clip). The model reads your video at half that size and rebuilds the detail, so raise it to 704 or 1088 for a bigger, sharper result — it gets slower. The prompt is optional: a short description of what's in the clip, or just the look you want, can help. You can also tick "Use a start image" and upload a sharp still of the first frame to anchor the result to it; leave it unticked to skip it. Only the start of your clip is used ("Clip length used", default 5 s). This is a fast single 8-step pass.
+> Enlarge a small video up to 2× with new, sharp detail. Upload a clip and LTX 2.5 re-renders every frame with Lightricks' Pixel Spatial Upscaler IC-LoRA (a generative 2× upscaler — it invents detail, it is not a deblur or restoration model), keeping the original motion and the original soundtrack (the sound is passed through the model's audio decoder, not regenerated, and the last fraction of a second — sound included — can be trimmed to fit LTX's frame grid). For heavy blur or compression damage, the SeedVR2 video cards are the faithful choice. Your clip must have a sound track — silent videos fail. "Output size" is the short side of the result (576 ≈ 1024×576 for a 16:9 clip). The model reads your video at half that size and rebuilds the detail, so raise it to 704 or 1088 for a bigger, sharper result — it gets slower. The prompt is optional: a short description of what's in the clip, or just the look you want, can help. You can also add a sharp still of the first frame as the start image, to anchor the result to it; leave that box empty to go without. Only the start of your clip is used ("Clip length used", default 5 s). This is a fast single 8-step pass.
 
 Prompting: [LTX IC-LoRA guide — Lightricks](https://docs.ltx.io/open-source-model/usage-guides/ic-lo-ra) · [LTX prompting guide](https://docs.ltx.io/open-source-model/usage-guides/prompting-guide)
 Tip: The prompt is optional: a short description of what's in the clip is enough — your video does the work.
@@ -1275,7 +1275,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Give it a video clip and get it back twice as wide and twice as tall, sharper, in one fast pass; the sound and the frame rate are kept.
 
-> Upscale a video exactly 2x with RelayVSR, built into ComfyUI since 0.45. A large Wan-based model paints reference latents for keyframes (one every 15 frames) in one sampling step, and a light "Flash" decoder carries them across every frame, so a clip is restored in one streaming pass. This is the 2x pair retrained by LightX2V for the step after H3 generation; the factor comes from the weights, not from a setting. On a 4-second 864x480 clip made by the H3 turbo card it returned 1728x960 in about 18 seconds, all 96 frames at 24 fps with the sound, using about 5 GB of graphics memory: denim seams, hair and the faces in the background came out clearly sharper than a plain enlargement. Only the part of the clip between "Start at" and "Length" is upscaled (5 seconds at most), so a long upload cannot exhaust the card. "Detail kept" sets how much of the detail the decoder adds over a plain bicubic enlargement is kept (1 = all of it). Square videos work since the comfy-kitchen fix of 2026-11-12 (Maintenance: Re-apply the comfy-kitchen fixes); before it they failed on this rig. Crop it to 16:9 or 9:16 first.
+> Upscale a video exactly 2x with RelayVSR, built into ComfyUI since 0.45. A large Wan-based model paints reference latents for keyframes (one every 15 frames) in one sampling step, and a light "Flash" decoder carries them across every frame, so a clip is restored in one streaming pass. This is the 2x pair retrained by LightX2V for the step after H3 generation; the factor comes from the weights, not from a setting. On a 4-second 864x480 clip made by the H3 turbo card it returned 1728x960 in about 18 seconds, all 96 frames at 24 fps with the sound, using about 5 GB of graphics memory: denim seams, hair and the faces in the background came out clearly sharper than a plain enlargement. Only the part of the clip between "Start at" and "Length" is upscaled (5 seconds at most), so a long upload cannot exhaust the card. "Detail kept" sets how much of the detail the decoder adds over a plain bicubic enlargement is kept (1 = all of it). It takes landscape, portrait and square videos.
 
 Columns: `seed` · `video` Video to enlarge (video, required)
 
@@ -1387,7 +1387,7 @@ Settings (a column named by the key; empty keeps the default):
 
 The same picture-from-words model with an add-on that sharpens small things — fingers, watch faces, fine print — in close-up shots. It takes about three times longer and can rearrange wide scenes, so use it for one subject seen up close.
 
-> The same Qwen Image 2.1 text-to-image model as the plain bundle, plus a community adapter that aims to clean up its weak spots - and, just as importantly, the sampling settings its author ships with it. Built to be compared. Run the plain "Qwen Image 2.1" bundle and this one with the SAME prompt and the SAME seed and look at the two side by side. Easier still: set "Fix strength" to 0 here, which keeps every other setting identical and shows you the same seed without the adapter. Two things differ from the plain bundle, and it is worth knowing which is which. The adapter itself changes composition noticeably - it tends toward a glossier, shallower-focus photograph. The settings (guidance raised from 1 to 3, a different sampler, and two model patches) are what sharpen detail and fix muddled small print like a watch dial. On the pictures tested here a good part of the improvement came from the settings rather than the adapter, which is exactly what "Fix strength 0" lets you check for yourself. Guidance above 1 is also why this bundle has a negative prompt at all. At the plain bundle's guidance of 1 a negative prompt does nothing, which is why it does not offer one. It is MUCH slower: about 46 s against the plain bundle's 14 s on this machine, a bit over 3x. That is arithmetic, not a fault - guidance above 1 makes the model run twice per step, and the seeds_2 sampler is a second-order solver that runs it twice again. Same VRAM (about 15 GB), since the adapter merges into the computation rather than sitting in memory. Licence note: Qwen Research License - research and evaluation only, no commercial use.
+> The same Qwen Image 2.1 text-to-image model as the plain card, plus a community adapter that aims to clean up its weak spots - and, just as importantly, the sampling settings its author ships with it. Built to be compared. Run the plain "Qwen Image 2.1" card and this one with the SAME prompt and the SAME seed and look at the two side by side. Easier still: set "Fix strength" to 0 here, which keeps every other setting identical and shows you the same seed without the adapter. Two things differ from the plain card, and it is worth knowing which is which. The adapter itself changes composition noticeably - it tends toward a glossier, shallower-focus photograph. The settings (guidance raised from 1 to 3, a different sampler, and two model patches) are what sharpen detail and fix muddled small print like a watch dial. On the pictures tested here a good part of the improvement came from the settings rather than the adapter, which is exactly what "Fix strength 0" lets you check for yourself. Guidance above 1 is also why this card has a negative prompt at all. At the plain card's guidance of 1 a negative prompt does nothing, which is why it does not offer one. It is MUCH slower: about 46 s against the plain card's 14 s on this machine, a bit over 3x. That is arithmetic, not a fault - guidance above 1 makes the model run twice per step, and the seeds_2 sampler is a second-order solver that runs it twice again. Same VRAM (about 15 GB), since the adapter merges into the computation rather than sitting in memory. Licence note: Qwen Research License - research and evaluation only, no commercial use.
 
 Prompting: [Qwen-Image-2.1 — official model card](https://huggingface.co/Qwen/Qwen-Image-2.1) · [Comfy-Org/Qwen-Image-2.1 — the models this bundle runs](https://huggingface.co/Comfy-Org/Qwen-Image-2.1) · [Qwen-Image-2.1-Fix - the adapter and its recommended settings](https://huggingface.co/e-n-v-y/Qwen-Image-2.1-Fix)
 Tip: Describe the scene in full sentences and put any words to be rendered in "quotes", saying where they appear.
@@ -1480,7 +1480,7 @@ Settings (a column named by the key; empty keeps the default):
 
 **Make a large, detailed picture** · model: **P-H3-Image — text to image** · makes **image** · experimental
 
-Describe the picture in detail and P-H3-Image paints it at 4 megapixels in 8 steps. Strong at photos, film looks, posters and short written words. Its prompt writer does not run on this machine yet, so write the full description yourself.
+Describe the picture in detail and P-H3-Image paints it at 4 megapixels in 8 steps. Strong at photos, film looks, posters and short written words. Write a full description, or switch on its prompt writer to make one from your idea.
 
 > Pruna's P-H3-Image: an image model made from MiniMax H3, the film model, run here as a LoRA on H3. It renders long, precise descriptions best: write the subject, the setting, the light, the lens and the look, and put any words to be written in quotes. It draws in 8 steps, without a negative prompt, at about 4 megapixels. It comes with a prompt upsampler (a Qwen3.5-9B writer) that turns a one-line request into such a description, for the aspect ratio you pick. It is off by default and adds about a minute when switched on. It loads the 20 GB H3 model and its text encoder, so the first picture after another card is slow.
 
@@ -1590,7 +1590,7 @@ Settings (a column named by the key; empty keeps the default):
   - `textgenerate_thinking_30_16` Thinking mode (recommended — more reliable rewrites) — yes / no; default true
   - `resolutionselector_aspect_ratio_49` Aspect ratio — one of: 1:1 (Square), 2:3 (Portrait Photo), 3:2 (Photo), 3:4 (Portrait Standard), 4:3 (Standard), 9:16 (Portrait Widescreen), 16:9 (Widescreen), 21:9 (Ultrawide); default 1:1 (Square)
   - `primitiveboolean_value_30_23` Use a style LoRA — yes / no; default true
-  - `loraloadermodelonly_lora_name_30_15` Style LoRA (its trigger words are added for you); default krea2_realism_lora.safetensors
+  - `loraloadermodelonly_lora_name_30_15` Style LoRA (its trigger words are added for you) — a LoRA file on that machine, by its name (the Batches tab lists them); default krea2_realism_lora.safetensors
   - `loraloadermodelonly_strength_model_30_15` Style LoRA strength — 0…5, step 0.01; default 1
 
 ### `image_moss_image_base_t2i`
@@ -1610,7 +1610,7 @@ Settings (a column named by the key; empty keeps the default):
   - `layout_24` Layout — optional boxes (use Compose layout)
   - `character_boxes_27` Boxes that are characters (numbers, e.g. 1, 3 — set by the composer)
   - `enhance_prompt_116` Improve my prompt with AI (slower: adds about a minute and a half) — yes / no; default false
-  - `lora_900` LoRA (optional: a product, character or style trained on MOSS-Image; type its trigger word in your prompt)
+  - `lora_900` LoRA (optional: a product, character or style trained on MOSS-Image; type its trigger word in your prompt) — a LoRA file on that machine, by its name (the Batches tab lists them)
   - `lora_strength_900` LoRA strength — 0…2, step 0.05; default 1
   - `aspect_ratio_19` Aspect ratio — one of: 1:1 (Square), 2:3 (Portrait Photo), 3:2 (Photo), 3:4 (Portrait Standard), 4:3 (Standard), 9:16 (Portrait Widescreen), 16:9 (Widescreen), 21:9 (Ultrawide); default 1:1 (Square)
   - `megapixels_19` Size in megapixels (1, 1.5 or 2 recommended) — 0.25…4, step 0.25; default 1
@@ -1635,7 +1635,7 @@ Settings (a column named by the key; empty keeps the default):
   - `layout_24` Layout — optional boxes (use Compose layout)
   - `character_boxes_27` Boxes that are characters (numbers, e.g. 1, 3 — set by the composer)
   - `enhance_prompt_116` Improve my prompt with AI (slower: adds about a minute and a half) — yes / no; default false
-  - `lora_900` LoRA (optional: a product, character or style trained on MOSS-Image Base, which also works here; type its tri…
+  - `lora_900` LoRA (optional: a product, character or style trained on MOSS-Image Base, which also works here; type its tri… — a LoRA file on that machine, by its name (the Batches tab lists them)
   - `lora_strength_900` LoRA strength — 0…2, step 0.05; default 1
   - `aspect_ratio_19` Aspect ratio — one of: 1:1 (Square), 2:3 (Portrait Photo), 3:2 (Photo), 3:4 (Portrait Standard), 4:3 (Standard), 9:16 (Portrait Widescreen), 16:9 (Widescreen), 21:9 (Ultrawide); default 1:1 (Square)
   - `megapixels_19` Size in megapixels (1, 1.5 or 2 recommended) — 0.25…4, step 0.25; default 1
@@ -1712,7 +1712,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a short clip and say in words what to change — a colour, an object, the sky — and the clip comes back with only that changed, the people, their moves and the scene left as they were. Keep clips to a few seconds; it takes several minutes.
 
-> Edit or restyle a short video by describing the change in words. Upload a clip and type an instruction — the Bernini-R model (Wan 2.2) regenerates the clip following your prompt while keeping its motion and timing. The original audio is carried through. • Pick an **edit type** to steer the model (Style / Motion, Action / Position, Content Propagation, or general Video Editing). • **Fast mode** (Turbo LoRA) is on by default — ~6 steps, quick and light. Turn it off for slower, higher-quality 40-step runs. • Only the first few seconds are processed (set the clip length) — keep clips short, video editing is heavy. * Use small resolutions then upscale : 480 x 832 px in portrait and 832x480 px in landscape. For editing guided by a reference image, use the "with reference" version instead.
+> Edit or restyle a short video by describing the change in words. Upload a clip and type an instruction — the Bernini-R model (Wan 2.2) regenerates the clip following your prompt while keeping its motion and timing. The original audio is carried through. • Pick an **edit type** to steer the model (Style / Motion, Action / Position, Content Propagation, or general Video Editing). • **Fast mode** (Turbo LoRA) is on by default — ~6 steps, quick and light. Turn it off for slower, higher-quality 40-step runs. • Only the first few seconds are processed (set the clip length) — keep clips short, video editing is heavy. • Use a small size and enlarge the result afterwards: 480 × 832 pixels in portrait, 832 × 480 in landscape. For editing guided by a reference image, use the "with reference" version instead.
 
 Prompting: [Bernini — official example edits](https://github.com/bytedance/Bernini/tree/main/assets/testcases)
 Tip: One clear instruction: say what changes and what must stay the same. Match the clip's shape — the video is centre-cropped to width × height.
@@ -1723,8 +1723,8 @@ Settings (a column named by the key; empty keeps the default):
   - `customcombo_choice_76_54` Edit type — one of: Video Editing, Video Editing (Content Propagation), Video Editing (Action / Position), Video Editing (Style / Motion); default Video Editing
   - `primitiveboolean_value_76_70` Fast mode (Turbo LoRA — faster, lower quality) — yes / no; default true
   - `video_slice_duration_109` Clip length (seconds) — 1…10, step 1; default 5
-  - `berniniconditioning_width_76_50` Width (Bernini Conditioning); default 832
-  - `berniniconditioning_height_76_50` Height (Bernini Conditioning); default 480
+  - `berniniconditioning_width_76_50` Width (pixels) — 320…1280, step 16; default 832
+  - `berniniconditioning_height_76_50` Height (pixels) — 320…1280, step 16; default 480
 
 ### `video_edit_bernini_r_video_editing_with_reference`
 
@@ -1743,8 +1743,8 @@ Settings (a column named by the key; empty keeps the default):
   - `primitiveboolean_value_76_70` Fast mode (Turbo LoRA — faster, lower quality) — yes / no; default true
   - `customcombo_choice_76_54` Edit type — one of: Video Editing with Reference, Ads / Content Insertion; default Video Editing with Reference
   - `video_slice_duration_109` Clip length (seconds) — 1…10, step 1; default 5
-  - `berniniconditioning_width_76_50` Width (Bernini Conditioning); default 832
-  - `berniniconditioning_height_76_50` Height (Bernini Conditioning); default 832
+  - `berniniconditioning_width_76_50` Width (pixels) — 320…1280, step 16; default 832
+  - `berniniconditioning_height_76_50` Height (pixels) — 320…1280, step 16; default 832
 
 ### `video_edit_minimax_h3_fun_controlnet_union`
 
@@ -1809,7 +1809,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a video of someone moving and describe a new character and place; only the body movements carry over, everything else is new, with a new soundtrack. Pick it for dance and character animation.
 
-> Make a new character perform the movements of the people in your video. Upload a source video with people in it (and, optionally, a start image): the body, hand and face poses of every frame are detected (DWPose) and drawn as a stick-figure guide, so LTX 2.5 generates a new video in which the characters move like the original — while their look, the setting and the lighting come from your prompt and start image. A freshly generated soundtrack is added (the original audio is not kept). Only the poses carry over — not the background, clothes or camera look — so this gives far more freedom than the depth or canny versions. The source needs clearly visible people; a clip with nobody in it gives the model no guide at all. The start image becomes the opening frame; a still of your new character in the first frame's pose works best. Untick "Use a start image" to let the prompt alone set the look — then no image is needed. "Enhance prompt with AI" lets a small Gemma model rewrite your prompt into a fuller description first. Lower "Control strength" to let the movements drift further from the source. Only the start of your clip is used ("Clip length used", default 5 s), at its own frame rate and aspect ratio. The video is rendered in two passes, a fast 8-step pass at the working resolution and then a 2× upscale pass, so a working resolution of 512 gives a 1024p result. Clip length and resolution drive the time.
+> Make a new character perform the movements of the people in your video. Upload a source video with people in it (and, optionally, a start image): the body, hand and face poses of every frame are detected (DWPose) and drawn as a stick-figure guide, so LTX 2.5 generates a new video in which the characters move like the original — while their look, the setting and the lighting come from your prompt and start image. A freshly generated soundtrack is added (the original audio is not kept). Only the poses carry over — not the background, clothes or camera look — so this gives far more freedom than the depth or canny versions. The source needs clearly visible people; a clip with nobody in it gives the model no guide at all. The start image becomes the opening frame; a still of your new character in the first frame's pose works best. Leave it empty to let the prompt alone set the look. "Enhance prompt with AI" lets a small Gemma model rewrite your prompt into a fuller description first. Lower "Control strength" to let the movements drift further from the source. Only the start of your clip is used ("Clip length used", default 5 s), at its own frame rate and aspect ratio. The video is rendered in two passes, a fast 8-step pass at the working resolution and then a 2× upscale pass, so a working resolution of 512 gives a 1024p result. Clip length and resolution drive the time.
 
 Prompting: [LTX union control (depth / canny / pose) — Lightricks](https://docs.ltx.io/open-source-model/feature-guides/structural-control/union-control) · [LTX prompting guide](https://docs.ltx.io/open-source-model/usage-guides/prompting-guide)
 Tip: Describe the look you want — style, materials, characters, lighting, sound — not the motion or the control map: the movement comes from your video.
@@ -1828,7 +1828,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Give it a clip of someone moving and a picture of a character in a place; an assistant writes the instructions for you and that character, in that place, follows the clip's movement loosely — the big gestures, not the exact steps. No prompt to write — but one of the slowest cards.
 
-> Restyle a video using a reference image, with the edit prompt written for you. Upload a clip and a reference image (a character, look, or setting to bring in) — a Gemma-4 vision model describes the video and the reference, then writes the Bernini-R edit instruction automatically. The result follows the general motion of your video (the big gestures, not step for step) while importing the character and setting from the reference image. • **No prompt to type** — the instruction is generated from your two inputs. To write the instruction yourself, use the plain "video editing with a reference image" version instead. • **Edit type**: pick how the reference is used. • **Fast mode** (Turbo LoRA) is on by default — ~6 steps. Turn it off for slower, higher-quality 40-step runs. * Keep resolution of input image and video low : model train on 832 x 832 px / 832 x 480 px / 480 x 832 px. Heavy (dual 14B Wan models + a vision model) — keep clips short.
+> Restyle a video using a reference image, with the edit prompt written for you. Upload a clip and a reference image (a character, look, or setting to bring in) — a Gemma-4 vision model describes the video and the reference, then writes the Bernini-R edit instruction automatically. The result follows the general motion of your video (the big gestures, not step for step) while importing the character and setting from the reference image. • **No prompt to type** — the instruction is generated from your two inputs. To write the instruction yourself, use the plain "video editing with a reference image" version instead. • **Edit type**: pick how the reference is used. • **Fast mode** (Turbo LoRA) is on by default — ~6 steps. Turn it off for slower, higher-quality 40-step runs. • Keep the size low: the model was trained at 832 × 832, 832 × 480 and 480 × 832 pixels. Heavy (dual 14B Wan models + a vision model) — keep clips short.
 
 Prompting: [Bernini — official example edits](https://github.com/bytedance/Bernini/tree/main/assets/testcases)
 Tip: One clear instruction: say what changes and what must stay the same. Match the clip's shape — the video is centre-cropped to width × height.
@@ -1840,8 +1840,8 @@ Settings (a column named by the key; empty keeps the default):
   - `customcombo_choice_117_54` Edit type — one of: Video Editing with Reference, Ads / Content Insertion; default Video Editing with Reference
   - `stringconcatenate_string_a_135` Instruction for the AI that writes the edit (it reads a description of your clip and of your picture); default You have a description of a video and of its movement, and …
   - `video_slice_duration_124` Clip length (seconds) — 1…10, step 1; default 5
-  - `berniniconditioning_width_117_50` Width (Bernini Conditioning); default 832
-  - `berniniconditioning_height_117_50` Height (Bernini Conditioning); default 832
+  - `berniniconditioning_width_117_50` Width (pixels) — 320…1280, step 16; default 832
+  - `berniniconditioning_height_117_50` Height (pixels) — 320…1280, step 16; default 832
 
 ### `video_edit_minimax_h3_fun_controlnet_canny`
 
@@ -1966,7 +1966,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a video and a restyled picture of its first frame (or just describe a look); it remakes the whole scene in that style while keeping where everything is and how it moves, with a new soundtrack. Pick it for landscapes, rooms and scenes with depth.
 
-> Restyle a video while keeping its motion and 3D layout. Upload a source video (and, optionally, a start image): a depth map is extracted from every frame (Video Depth Anything) and used as a guide, so LTX 2.5 generates a new video that moves like the original — in the style of your prompt and start image — with a freshly generated soundtrack (the original audio is not kept). The start image becomes the opening frame; a restyled still of your video's first frame works best. Untick "Use a start image" to let the prompt alone set the look — then no image is needed. "Enhance prompt with AI" lets a small Gemma model rewrite your prompt into a fuller description first. Lower "Control strength" to let the result drift further from the source's structure. Only the start of your clip is used ("Clip length used", default 5 s), at its own frame rate and aspect ratio. The video is rendered in two passes, a fast 8-step pass at the working resolution and then a 2× upscale pass, so a working resolution of 512 gives a 1024p result. Clip length and resolution drive the time.
+> Restyle a video while keeping its motion and 3D layout. Upload a source video (and, optionally, a start image): a depth map is extracted from every frame (Video Depth Anything) and used as a guide, so LTX 2.5 generates a new video that moves like the original — in the style of your prompt and start image — with a freshly generated soundtrack (the original audio is not kept). The start image becomes the opening frame; a restyled still of your video's first frame works best. Leave it empty to let the prompt alone set the look. "Enhance prompt with AI" lets a small Gemma model rewrite your prompt into a fuller description first. Lower "Control strength" to let the result drift further from the source's structure. Only the start of your clip is used ("Clip length used", default 5 s), at its own frame rate and aspect ratio. The video is rendered in two passes, a fast 8-step pass at the working resolution and then a 2× upscale pass, so a working resolution of 512 gives a 1024p result. Clip length and resolution drive the time.
 
 Prompting: [LTX union control (depth / canny / pose) — Lightricks](https://docs.ltx.io/open-source-model/feature-guides/structural-control/union-control) · [LTX prompting guide](https://docs.ltx.io/open-source-model/usage-guides/prompting-guide)
 Tip: Describe the look you want — style, materials, characters, lighting, sound — not the motion or the control map: the movement comes from your video.
@@ -1985,7 +1985,7 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a video and describe a new look; it remakes the video so every shape and outline lines up with the original, with a new soundtrack. Pick it for objects, buildings and products that must stay recognisable.
 
-> Restyle a video while keeping its outlines and motion. Upload a source video (and, optionally, a start image): the edges of every frame are traced (Canny edge detection) and used as a guide, so LTX 2.5 generates a new video whose shapes, silhouettes and details line up with the original — in the style of your prompt and start image — with a freshly generated soundtrack (the original audio is not kept). Edges hold on to more of the source's exact shapes and fine lines than the depth version, so this one suits restyles that must stay recognisable (faces, lettering, architecture); the depth version leaves the model more freedom over surfaces and textures. Busy, noisy footage produces busy edges — clean, well-lit shots work best. Strong, physical looks (claymation, toy figures) take hold best; soft painterly styles such as watercolor can stay close to the photographic source. The start image becomes the opening frame; a restyled still of your video's first frame works best. Untick "Use a start image" to let the prompt alone set the look — then no image is needed. "Enhance prompt with AI" lets a small Gemma model rewrite your prompt into a fuller description first. Lower "Control strength" to let the result drift further from the source's outlines. Only the start of your clip is used ("Clip length used", default 5 s), at its own frame rate and aspect ratio. The video is rendered in two passes, a fast 8-step pass at the working resolution and then a 2× upscale pass, so a working resolution of 512 gives a 1024p result. Clip length and resolution drive the time.
+> Restyle a video while keeping its outlines and motion. Upload a source video (and, optionally, a start image): the edges of every frame are traced (Canny edge detection) and used as a guide, so LTX 2.5 generates a new video whose shapes, silhouettes and details line up with the original — in the style of your prompt and start image — with a freshly generated soundtrack (the original audio is not kept). Edges hold on to more of the source's exact shapes and fine lines than the depth version, so this one suits restyles that must stay recognisable (faces, lettering, architecture); the depth version leaves the model more freedom over surfaces and textures. Busy, noisy footage produces busy edges — clean, well-lit shots work best. Strong, physical looks (claymation, toy figures) take hold best; soft painterly styles such as watercolor can stay close to the photographic source. The start image becomes the opening frame; a restyled still of your video's first frame works best. Leave it empty to let the prompt alone set the look. "Enhance prompt with AI" lets a small Gemma model rewrite your prompt into a fuller description first. Lower "Control strength" to let the result drift further from the source's outlines. Only the start of your clip is used ("Clip length used", default 5 s), at its own frame rate and aspect ratio. The video is rendered in two passes, a fast 8-step pass at the working resolution and then a 2× upscale pass, so a working resolution of 512 gives a 1024p result. Clip length and resolution drive the time.
 
 Prompting: [LTX union control (depth / canny / pose) — Lightricks](https://docs.ltx.io/open-source-model/feature-guides/structural-control/union-control) · [LTX prompting guide](https://docs.ltx.io/open-source-model/usage-guides/prompting-guide)
 Tip: Describe the look you want — style, materials, characters, lighting, sound — not the motion or the control map: the movement comes from your video.
@@ -2058,18 +2058,18 @@ Settings (a column named by the key; empty keeps the default):
 
 Upload a rough grey 3D animation plus one finished-looking picture of its first frame; it turns the animation into realistic footage with the same camera move, and adds sound. Pick it to preview a 3D scene as if it had been filmed.
 
-> Turn a rough 3D render into a photorealistic clip. Upload a rough 3D render as the source video and a reference image that sets the look; the render itself is the control the 3DREAL IC-LoRA reads (as in fal's own workflow for it), and the clip comes back photoreal with a matching audio track — keeping the render's motion, camera and layout, at the render's own frame rate. The graph adds the trigger word 3DREAL in front of the prompt, on both the typed and the AI-written path. The source is sliced to ~5 s. (Until 2026-11-04 this card fed a MoGe depth map of the render instead, and played a 30 fps render at 25 fps.) Two prompt boxes: with "Enhance prompt with AI" OFF, the "Prompt (used as-is)" box drives generation. With it ON, the "Prompt (AI-enhanced)" box is rewritten by an in-graph LLM using your reference image. The inactive box is greyed out.
+> Turn a rough 3D render into a photorealistic clip. Upload a rough 3D render as the source video and a reference image that sets the look; the render itself is the control the 3DREAL IC-LoRA reads (as in fal's own workflow for it), and the clip comes back photoreal with a matching audio track — keeping the render's motion, camera and layout, at the render's own frame rate. The graph adds the trigger word 3DREAL in front of the prompt, on both the typed and the AI-written path. The source is sliced to ~5 s. Two prompt boxes: with "Enhance prompt with AI" OFF, the "Prompt (used as-is)" box drives generation. With it ON, the "Prompt (AI-enhanced)" box is rewritten by an in-graph LLM using your reference image. The inactive box is greyed out.
 
 Prompting: [LTX IC-LoRA guide — Lightricks](https://docs.ltx.io/open-source-model/usage-guides/ic-lo-ra) · [LTX-2.3 prompt guide — Lightricks blog](https://ltx.io/blog/ltx-2-3-prompt-guide) · [3DREAL LoRA (fal) — trigger word and settings](https://huggingface.co/fal/LTX-2.3-3DREAL-LoRA)
 Tip: The trigger word 3DREAL is added for you: describe the photoreal look you want — materials, lighting, lens, atmosphere — and the sound; the layout and motion come from your render.
 
-Columns: `prompt` (Prompt (AI-enhanced)) · `seed` · `image` Reference image (look) (image, required) · `video` Source video (rough 3D render) (video, required)
+Columns: `prompt` (Prompt (used as-is)) · `seed` · `image` Reference image (look) (image, required) · `video` Source video (rough 3D render) (video, required)
 
 Settings (a column named by the key; empty keeps the default):
   - `primitiveboolean_value_129_212` Enhance prompt with AI — yes / no; default false
-  - `comfyswitchnode_on_false_129_211` Prompt (used as-is); default Make it photorealistic. A photorealistic, cinematic renderi…
-  - `primitiveint_value_129_113` Width; default 1280
-  - `primitiveint_value_129_98` Height; default 704
+  - `textgenerateltx2prompt_prompt_129_209` Prompt (AI-enhanced); default Make it photorealistic. A photorealistic, cinematic renderi…
+  - `primitiveint_value_129_113` Width (pixels) — 256…1920, step 32; default 1280
+  - `primitiveint_value_129_98` Height (pixels) — 256…1920, step 32; default 704
   - `video_slice_duration_692` Source clip length (seconds) — 1…10, step 1; default 5
 
 ### `video_edit_ltx2_5_stereograft_video_to_stereo`

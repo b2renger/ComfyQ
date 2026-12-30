@@ -10,10 +10,11 @@ const crypto = require('crypto');
 const express = require('express');
 const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js');
 const { buildMcpServer } = require('./tools');
-const { FORWARD_HEADER } = require('./network');
+const { FORWARD_HEADER, JOB_ID_HEADER } = require('./network');
 const { isAccessLocked, verifyAccessToken, loginWithAccessPassword } = require('../auth/authGate');
 
 const BODY_LIMIT = '64mb';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 // A bearer that proved to be the access password is remembered, as a hash of
 // itself and the stored password hash (a new password forgets it): bcrypt takes
@@ -102,6 +103,8 @@ function makeMcpRouter({ network, configManager }) {
             network,
             baseUrl: baseUrlOf(req, `localhost:${cfg.server?.port || 3000}`),
             forwarded: !!forwardedBy,
+            // The id the forwarding machine gave the booking (./network.js).
+            forwardedJobId: forwardedBy && UUID.test(req.headers[JOB_ID_HEADER] || '') ? req.headers[JOB_ID_HEADER] : null,
         });
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
         res.on('close', () => { transport.close().catch(() => {}); server.close().catch(() => {}); });

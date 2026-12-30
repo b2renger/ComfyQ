@@ -48,8 +48,9 @@ const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 function settingLine(s) {
     let v = '';
     if (Array.isArray(s.options) && s.options.length) {
-        const shown = s.options.slice(0, 8).map(o => one(o)).join(', ');
-        v = ` — one of: ${shown}${s.options.length > 8 ? `, … (${s.options.length})` : ''}`;
+        v = ` — one of: ${s.options.map(o => one(o)).join(', ')}`;
+    } else if (s.type === 'lora') {
+        v = ' — a LoRA file on that machine, by its name (the Batches tab lists them)';
     } else if (s.min != null || s.max != null) {
         v = ` — ${s.min ?? ''}…${s.max ?? ''}${s.step != null ? `, step ${s.step}` : ''}`;
     } else if (s.type === 'checkbox' || s.type === 'boolean') {
@@ -63,7 +64,7 @@ function cardBlock(card, about) {
     const out = [];
     out.push(`### \`${card.id}\``);
     out.push('');
-    const tags = [`makes **${card.produces || 'unknown'}**`];
+    const tags = [`makes ${card.makes.length ? card.makes.map(k => `**${k}**`).join(' and ') : '**unknown**'}`];
     if (card.experimental) tags.push('experimental');
     out.push(`**${one(card.title)}** · model: **${one(card.name) || '—'}** · ${tags.join(' · ')}`);
     out.push('');

@@ -1125,9 +1125,10 @@ const dependentJob = plan.jobs.find(j => j.deps.some(d => d.sourceItemIndex === 
 test('a job whose source is unfinished is not ready', () => {
     assert.ok(dependentJob, 'expected some job to consume anchor 1');
     const id = idByItem.get(dependentJob.itemIndex);
-    // Push every other schedulable job far into the future so only this one
-    // could possibly be returned — it must still be withheld.
+    // Push every other schedulable job behind somebody's booking, so only this
+    // one could possibly be returned — it must still be withheld.
     for (const j of queue.listBatch('BATCH1')) if (j.id !== id) queue.reorder(j.id, Date.now() + 3600_000);
+    queue.insert({ id: 'BOOKING', userId: 'lea', workflowId: 'w', scheduledAt: Date.now() + 1800_000 });
     assert.strictEqual(queue.findReady(Date.now()), null);
 });
 
@@ -1145,6 +1146,50 @@ test('completing the source makes the dependent runnable', () => {
     const ready = queue.findReady(Date.now());
     assert.ok(ready, 'the dependent stayed blocked after its source completed');
     assert.strictEqual(ready.id, idByItem.get(dependentJob.itemIndex));
+});
+
+test('a batch job does not wait for its estimated time, only for the bookings before it', () => {
+    const q = new JobQueue(path.join(tmp, 'early.db'));
+    const now = Date.now();
+    const job = q.insert({ userId: 'sb', workflowId: 'w', scheduledAt: now + 3600_000, batchId: 'E' });
+    const next = q.insert({ userId: 'sb', workflowId: 'w', scheduledAt: now + 3700_000, batchId: 'E' });
+    assert.strictEqual(q.findReady(now)?.id, job.id, 'the machine sat idle until the estimate');
+    const before = q.insert({ userId: 'lea', workflowId: 'w', scheduledAt: now + 1800_000 });
+    assert.strictEqual(q.findReady(now), null, 'it ran before a booking made for an earlier time');
+    assert.strictEqual(q.findReady(now + 1800_000)?.id, before.id);
+    q.transitionStatus(before.id, sm.STATES.CANCELLED);
+    const after = q.insert({ userId: 'lea', workflowId: 'w', scheduledAt: now + 3650_000 });
+    assert.strictEqual(q.findReady(now)?.id, job.id, 'a later booking held it');
+    q.transitionStatus(job.id, sm.STATES.CANCELLED);
+    assert.strictEqual(q.findReady(now), null, 'the second shot passed the booking between them');
+    q.transitionStatus(after.id, sm.STATES.CANCELLED);
+    assert.strictEqual(q.findReady(now)?.id, next.id);
+    q.transitionStatus(next.id, sm.STATES.CANCELLED);
+    q.insert({ userId: 'lea', workflowId: 'w', scheduledAt: now + 60_000 });
+    assert.strictEqual(q.findReady(now), null, 'a person\'s booking keeps its time');
+    q.close();
+});
+
+test('a restart puts the batch job that was running back in the queue, once', () => {
+    const file = path.join(tmp, 'restart.db');
+    const run = (q, id) => { for (const st of [sm.STATES.UPLOADING_INPUTS, sm.STATES.SUBMITTED, sm.STATES.EXECUTING]) q.transitionStatus(id, st); };
+    let q = new JobQueue(file);
+    const shot = q.insert({ userId: 'sb', workflowId: 'w', scheduledAt: 1, batchId: 'R' }).id;
+    const dep = q.insert({ userId: 'sb', workflowId: 'w', scheduledAt: 2, batchId: 'R',
+        deps: [{ paramKey: 'img', sourceJobId: shot, outputIndex: 0, kind: 'image' }] }).id;
+    const booking = q.insert({ userId: 'lea', workflowId: 'w', scheduledAt: 3 }).id;
+    run(q, shot); run(q, booking);
+    q.close();
+    q = new JobQueue(file); q.reconcileOnBoot();
+    assert.strictEqual(q.get(shot).status, sm.STATES.SCHEDULED, 'the shot failed, and all that uses it with it');
+    assert.strictEqual(q.get(booking).status, sm.STATES.FAILED, 'a person\'s job is theirs to book again');
+    assert.deepStrictEqual(q.failBlockedJobs(), []);
+    run(q, shot);
+    q.close();
+    q = new JobQueue(file); q.reconcileOnBoot();
+    assert.strictEqual(q.get(shot).status, sm.STATES.FAILED, 'a job that stops the machine twice is not tried a third time');
+    assert.ok(q.failBlockedJobs().includes(dep));
+    q.close();
 });
 
 test('the produced image is staged into ComfyUI/input and injected by name', () => {
@@ -1267,7 +1312,10 @@ test('one batch is one row, and running jobs are counted', () => {
     const b = rows[0];
     assert.strictEqual(b.total, 3);
     assert.strictEqual(b.running, 1, 'an in-flight job is counted nowhere');
-    assert.strictEqual(b.completed + b.failed + b.pending + b.running, b.total);
+    queue.transitionStatus(mid.id, sm.STATES.CANCELLED);
+    const c = queue.listBatches().find(x => x.batchId === 'B3');
+    assert.deepStrictEqual([c.failed, c.cancelled], [0, 1], 'a job somebody cancelled is counted as failed');
+    assert.strictEqual(c.completed + c.failed + c.cancelled + c.pending + c.running, c.total);
 });
 
 test('force cannot queue a job whose input was dropped', () => {

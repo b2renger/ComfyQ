@@ -8,6 +8,10 @@
 export const IMAGE_MAX_LONG = 2048;
 export const IMAGE_MAX_SHORT = 2048;
 
+// The largest file the server takes at all (UPLOAD_MAX_BYTES there): a longer
+// video is refused before it is sent, not after minutes of uploading.
+export const UPLOAD_MAX_BYTES = 150 * 1024 * 1024;
+
 // A card that declares nothing keeps the 1920×1080 box in either orientation:
 // raising the ceiling for the cards that ask for more must not change the size,
 // the time and the memory of every other card.

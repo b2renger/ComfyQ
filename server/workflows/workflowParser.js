@@ -51,6 +51,15 @@ function mediaFromValue(value) {
     return m ? MEDIA_BY_EXT[m[1].toLowerCase()] : undefined;
 }
 
+// The list the form shows for a sampler or a scheduler, with the graph's own value in it.
+// ★ It is a short common list, and a value outside it (lcm, res_multistep, beta57) was
+// replaced by the first one of the list at booking: a turbo model then ran on euler.
+function optionsFor(field, value) {
+    const list = COMMON_OPTIONS[field];
+    if (!list || typeof value !== 'string' || !value || list.includes(value)) return list;
+    return [value, ...list];
+}
+
 function isPrimitive(v) {
     return v === null || ['string', 'number', 'boolean'].includes(typeof v);
 }
@@ -148,7 +157,7 @@ function parseWorkflow(apiWorkflow) {
                 nodeTitle,
                 classType: nodeType,
                 default: value,
-                options: COMMON_OPTIONS[field],
+                options: optionsFor(field, value),
                 required: ['image', 'video', 'audio', 'mask', 'model3d'].includes(type),
                 order: order++
             });

@@ -56,7 +56,7 @@ const InstallCard = ({ status, headers, onToast, reload }) => {
     const comfy = status.comfy;
     const act = async (what) => {
         setBusy(what);
-        try { await call('POST', `/comfy/${what}`, headers, {}); await reload(); }
+        try { await call('POST', what === 'task' ? '/task/stop' : `/comfy/${what}`, headers, {}); await reload(); }
         catch (e) { onToast?.(e.message, 'err'); }
         finally { setBusy(null); }
     };
@@ -66,11 +66,11 @@ const InstallCard = ({ status, headers, onToast, reload }) => {
             <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
                 <h2 className="text-lg font-semibold flex items-center gap-2"><GraduationCap size={18} /> LoRA training <Badge variant="warning">experimental</Badge></h2>
                 <div className="flex gap-2">
-                    {comfy.running ? (
+                    {comfy.running || comfy.starting ? (
                         <Button variant="secondary" icon={Square} isLoading={busy === 'stop'} onClick={() => act('stop')}
                             disabled={!!status.task || status.runs.some(r => r.status === 'running')}>Stop the training ComfyUI</Button>
                     ) : (
-                        <Button icon={Play} isLoading={busy === 'start' || comfy.starting} onClick={() => act('start')}
+                        <Button icon={Play} isLoading={busy === 'start'} onClick={() => act('start')}
                             disabled={status.mode !== 'admin' || inst.problems.length > 0 || comfy.foreign}>Start the training ComfyUI</Button>
                     )}
                 </div>
@@ -87,12 +87,19 @@ const InstallCard = ({ status, headers, onToast, reload }) => {
                 {gpu && <Badge variant="default">GPU {(gpu.usedMb / 1024).toFixed(1)} / {(gpu.totalMb / 1024).toFixed(0)} GB in use</Badge>}
                 {status.mode !== 'admin' && <Badge variant="warning">serving students: training is off</Badge>}
             </div>
+            {comfy.error && <p className="text-sm text-danger">{comfy.error}</p>}
             {comfy.foreign && <p className="text-sm text-danger">Something that is not a training ComfyUI listens on port {comfy.port}; it is left alone.</p>}
             {inst.problems.map(p => <p key={p} className="text-sm text-danger flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5" />{p}</p>)}
             {inst.warnings.map(w => <p key={w} className="text-sm text-warning flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5" />{w}</p>)}
             {status.task && (
-                <p className="text-sm text-primary mt-2">Busy: {status.task.label} — {status.task.done} of {status.task.total}</p>
+                <p className="text-sm text-primary mt-2 flex items-center gap-2">
+                    {status.task.stopping ? 'Stopping' : 'Busy'}: {status.task.label}{status.task.kind !== 'start' && ` — ${status.task.done} of ${status.task.total}`}
+                    {status.task.kind !== 'start' && !status.task.stopping && (
+                        <Button size="sm" variant="danger" icon={Square} isLoading={busy === 'task'} onClick={() => act('task')}>Stop</Button>
+                    )}
+                </p>
             )}
+            {status.lastTask && <p className="text-sm text-danger mt-2">Not finished: {status.lastTask.label}. {status.lastTask.error}</p>}
         </Card>
     );
 };
@@ -175,25 +182,33 @@ const CaptionBox = ({ item, dataset, headers, onToast, onSaved }) => {
     );
 };
 
-const DatasetEditor = ({ name, presets, headers, onToast, busy }) => {
+const DatasetEditor = ({ name, presets, headers, onToast, busy, taskKind, onChanged }) => {
     const [ds, setDs] = useState(null);
     const [info, setInfo] = useState({ trigger: '', subjectClass: '' });
     const [regPreset, setRegPreset] = useState('moss');
     const [regPrompts, setRegPrompts] = useState('');
     const [adding, setAdding] = useState(false);
-    const load = useCallback(async () => {
-        try { const d = await call('GET', `/datasets/${name}`, headers); setDs(d); setInfo({ trigger: d.trigger, subjectClass: d.subjectClass }); }
-        catch (e) { onToast?.(e.message, 'err'); }
+    // `keepInfo`: what is being typed in the two fields at the top stays.
+    const load = useCallback(async (keepInfo = false) => {
+        try {
+            const d = await call('GET', `/datasets/${name}`, headers);
+            setDs(d);
+            if (!keepInfo) setInfo({ trigger: d.trigger, subjectClass: d.subjectClass });
+        } catch (e) { onToast?.(e.message, 'err'); }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [name]);
     useEffect(() => { load(); }, [load]);
+    // A task that ends may have made this dataset's regularisation pictures.
+    useEffect(() => { if (!taskKind) load(true); }, [taskKind, load]);
+    const changed = () => { load(true); onChanged(); };
     if (!ds) return <p className="text-sm text-muted">Loading…</p>;
     const saveInfo = async () => {
-        try { setDs(await call('PUT', `/datasets/${name}/info`, headers, info)); }
+        try { setDs(await call('PUT', `/datasets/${name}/info`, headers, info)); onChanged(); }
         catch (e) { onToast?.(e.message, 'err'); }
     };
     const remove = async (file) => {
-        try { await call('DELETE', `/datasets/${name}/items/${encodeURIComponent(file)}`, headers); load(); }
+        if (!window.confirm('Delete this picture and its caption from the dataset?')) return;
+        try { await call('DELETE', `/datasets/${name}/items/${encodeURIComponent(file)}`, headers); changed(); }
         catch (e) { onToast?.(e.message, 'err'); }
     };
     const upload = async (fileList) => {
@@ -206,7 +221,7 @@ const DatasetEditor = ({ name, presets, headers, onToast, busy }) => {
             const d = await res.json();
             if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
             onToast?.(`${d.added.length} picture(s) uploaded: write their captions`, 'ok');
-            load();
+            changed();
         } catch (e) { onToast?.(e.message, 'err'); }
     };
     const makeReg = async () => {
@@ -229,7 +244,7 @@ const DatasetEditor = ({ name, presets, headers, onToast, busy }) => {
                             <button type="button" title="Remove from the dataset" onClick={() => remove(i.file)}
                                 className="absolute top-1 right-1 bg-background/80 rounded p-1 text-danger"><Trash2 size={12} /></button>
                         </div>
-                        <CaptionBox item={i} dataset={ds} headers={headers} onToast={onToast} onSaved={load} />
+                        <CaptionBox item={i} dataset={ds} headers={headers} onToast={onToast} onSaved={() => load(true)} />
                     </div>
                 ))}
             </div>
@@ -246,7 +261,7 @@ const DatasetEditor = ({ name, presets, headers, onToast, busy }) => {
                     <input className="block w-full bg-background border border-border rounded-lg p-2 text-sm" value={info.subjectClass}
                         onChange={e => setInfo({ ...info, subjectClass: e.target.value })} onBlur={saveInfo} />
                 </label>
-                <Button variant="ghost" icon={RefreshCw} onClick={load}>Reload</Button>
+                <Button variant="ghost" icon={RefreshCw} onClick={() => load()}>Reload</Button>
             </div>
             {ds.checks.length > 0 && (
                 <div className="space-y-1">
@@ -264,7 +279,7 @@ const DatasetEditor = ({ name, presets, headers, onToast, busy }) => {
                     <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={e => { upload(e.target.files); e.target.value = ''; }} />
                 </label>
             </div>
-            {adding && <OutputPicker dataset={ds} headers={headers} onToast={onToast} onAdded={load} />}
+            {adding && <OutputPicker dataset={ds} headers={headers} onToast={onToast} onAdded={changed} />}
             {section('Subject pictures', subject, `Each caption is the trigger word, then the scene only: never the features the LoRA must learn, and not "${ds.subjectClass || 'what it is'}" either ("zkwatch, on a desk by a window"). With "a wristwatch" in every caption, "a wristwatch" alone turned into the watch; without it, it stayed a different watch (2026-11-27).`)}
             <div className="rounded-lg border border-border p-3 space-y-2">
                 <div className="text-sm font-medium flex items-center gap-2"><Wand2 size={14} /> Make regularisation pictures</div>
@@ -288,17 +303,11 @@ const DatasetEditor = ({ name, presets, headers, onToast, busy }) => {
     );
 };
 
-const DatasetsCard = ({ status, headers, onToast }) => {
-    const [list, setList] = useState([]);
+const DatasetsCard = ({ status, list, reload, headers, onToast }) => {
     const [open, setOpen] = useState(null);
     const [newName, setNewName] = useState('');
-    const load = useCallback(async () => {
-        try { setList((await call('GET', '/datasets', headers)).datasets); } catch (e) { onToast?.(e.message, 'err'); }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-    useEffect(() => { load(); }, [load, status.task?.kind]);
     const create = async () => {
-        try { await call('POST', '/datasets', headers, { name: newName.trim() }); setOpen(newName.trim()); setNewName(''); load(); }
+        try { await call('POST', '/datasets', headers, { name: newName.trim() }); setOpen(newName.trim()); setNewName(''); reload(); }
         catch (e) { onToast?.(e.message, 'err'); }
     };
     return (
@@ -316,17 +325,16 @@ const DatasetsCard = ({ status, headers, onToast }) => {
                     <Button size="sm" variant="secondary" disabled={!newName.trim() || status.mode !== 'admin'} onClick={create}>Create</Button>
                 </span>
             </div>
-            {open && <DatasetEditor key={open} name={open} presets={status.presets} headers={headers} onToast={onToast} busy={!!status.task || !status.comfy.running} />}
+            {open && <DatasetEditor key={open} name={open} presets={status.presets} headers={headers} onToast={onToast} busy={!!status.task || !status.comfy.running}
+                taskKind={status.task?.kind} onChanged={reload} />}
         </Card>
     );
 };
 
 // ---- runs ---------------------------------------------------------------------------------
 
-const NewRunCard = ({ status, headers, onToast, reload }) => {
-    const [datasets, setDatasets] = useState([]);
+const NewRunCard = ({ status, datasets, headers, onToast, reload }) => {
     const [form, setForm] = useState({ name: '', dataset: '', preset: 'moss', steps: '', learningRate: '', rank: 32, every: 250, randomFlip: false });
-    useEffect(() => { call('GET', '/datasets', headers).then(d => setDatasets(d.datasets)).catch(() => {}); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [status.runs.length]);
     const preset = status.presets.find(p => p.key === form.preset) || status.presets[0];
     const steps = Number(form.steps || preset?.defaults.steps);
     const [busy, setBusy] = useState(false);
@@ -334,7 +342,7 @@ const NewRunCard = ({ status, headers, onToast, reload }) => {
         setBusy(true);
         try {
             await call('POST', '/runs', headers, {
-                ...form, steps, learningRate: Number(form.learningRate || preset.defaults.learningRate), rank: Number(form.rank), every: Number(form.every),
+                ...form, steps, learningRate: form.learningRate.trim() || undefined, rank: Number(form.rank), every: Number(form.every),
             });
             onToast?.('Training started', 'ok');
             reload();
@@ -394,7 +402,7 @@ const NewRunCard = ({ status, headers, onToast, reload }) => {
     );
 };
 
-const EvalSheet = ({ sheet }) => (
+const EvalSheet = ({ sheet, live }) => (
     <div className="overflow-x-auto">
         <table className="text-xs border-separate border-spacing-1">
             <thead>
@@ -411,7 +419,7 @@ const EvalSheet = ({ sheet }) => (
                                     {typeof cell === 'string'
                                         ? <a href={api(`/eval-file?path=${encodeURIComponent(cell)}`)} target="_blank" rel="noreferrer"><img src={api(`/eval-file?path=${encodeURIComponent(cell)}`)} alt="" loading="lazy" className="w-32 h-32 object-cover rounded" /></a>
                                         : cell?.error ? <div className="w-32 text-danger">{cell.error}</div>
-                                            : <div className="w-32 h-32 rounded bg-surface animate-pulse" />}
+                                            : <div title={live ? 'being made' : 'not made'} className={`w-32 h-32 rounded bg-surface ${live ? 'animate-pulse' : ''}`} />}
                                 </td>
                             );
                         })}
@@ -491,7 +499,7 @@ const RunRow = ({ run, status, headers, onToast, reload }) => {
                         </div>
                     )
             )}
-            {run.eval && <EvalSheet sheet={run.eval} />}
+            {run.eval && <EvalSheet sheet={run.eval} live={status.task?.kind === 'evaluate' && !run.eval.endedAt} />}
             {(run.published || []).length > 0 && (
                 <p className="text-xs text-muted">Published: {run.published.map(p => p.file).join(', ')} — pick it in the card's LoRA menu and write the trigger word "{run.trigger}" in the prompt.</p>
             )}
@@ -513,14 +521,22 @@ const LoraTraining = ({ headers, onToast }) => {
         const t = setInterval(load, active ? 4000 : 15000);
         return () => clearInterval(t);
     }, [load, active]);
+    // One list for both cards: a dataset made in the first is there in the second.
+    const [datasets, setDatasets] = useState([]);
+    const loadDatasets = useCallback(async () => {
+        try { setDatasets((await call('GET', '/datasets', headers)).datasets); } catch (e) { onToast?.(e.message, 'err'); }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    const taskKind = status?.task?.kind;
+    useEffect(() => { loadDatasets(); }, [loadDatasets, taskKind]);
     const runs = useMemo(() => (status?.runs || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), [status]);
     if (error && !status) return <Card><p className="text-sm text-danger">Training panel unavailable: {error}</p></Card>;
     if (!status) return <Card><p className="text-sm text-muted">Loading the training panel…</p></Card>;
     return (
         <>
             <InstallCard status={status} headers={headers} onToast={onToast} reload={load} />
-            <DatasetsCard status={status} headers={headers} onToast={onToast} />
-            <NewRunCard status={status} headers={headers} onToast={onToast} reload={load} />
+            <DatasetsCard status={status} list={datasets} reload={loadDatasets} headers={headers} onToast={onToast} />
+            <NewRunCard status={status} datasets={datasets} headers={headers} onToast={onToast} reload={load} />
             <Card>
                 <h3 className="font-semibold mb-2">3. Runs, sheets and publishing</h3>
                 {runs.length === 0 ? <p className="text-sm text-muted">No run yet.</p> : (

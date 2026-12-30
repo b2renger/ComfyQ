@@ -15,7 +15,7 @@ node tools/model-provenance/harvest.cjs --check
 MODEL_AUDIT_CSV=tools/maintenance/model-audit/model-audit.csv \
   node tools/model-provenance/harvest.cjs --write
 
-# check every link still resolves, and drop the dead ones
+# check every link still resolves (exit 1 when one is dead), and drop the dead ones
 node tools/model-provenance/verify.cjs
 node tools/model-provenance/verify.cjs --fix
 
@@ -70,7 +70,7 @@ card would be sent to the TripoSplat repo.
 | `source` | a **page for a human**, when only the repo is known. |
 | `auto` | a node pack or pipeline fetches this itself. Never report it missing; never offer to download it. |
 | `note` | why it is like that, in a sentence someone can act on. |
-| `gated` | the direct link answered 401/403 from HuggingFace: a licence must be accepted and a token set. Set and cleared by `node tools/card-links/check.cjs --mark-gated`; `harvest.cjs` and `verify.cjs` leave it alone. The card labels that download "(login)". |
+| `gated` | HuggingFace says the repo of the direct link is gated: a licence must be accepted and a token set. Set and cleared by `node tools/card-links/check.cjs --mark-gated`; `harvest.cjs` and `verify.cjs` leave it alone. The card labels that download "(login)". |
 
 **Never invent a `url`.** A wrong direct link downloads the wrong weights
 silently. One constructed-by-analogy link in the first pass 404'd and was caught
@@ -81,11 +81,15 @@ only by `verify.cjs`; it is now `source`-only with a note saying so.
 `verify.cjs` HEAD-checks every link. The classification is the useful part:
 
 - **ok** — the file is there.
-- **gated (401/403)** — the *repo* exists and needs an accepted licence plus a
-  token. ★ It does **not** confirm the path: HuggingFace answers 401 for *any*
-  path inside a gated repo, so a wrong filename there looks exactly like a right
-  one. 12 links were in this state on 2026-11-05 (black-forest-labs FLUX.2 Klein
+- **gated** — HuggingFace refuses with `X-Error-Code: GatedRepo`: the *repo* exists
+  and needs an accepted licence plus a token. ★ It does **not** confirm the path:
+  *any* path inside a gated repo gets that answer, so a wrong filename there looks
+  exactly like a right one. 12 links were in this state on 2026-11-05 (black-forest-labs FLUX.2 Klein
   and FLUX.3 Klein, Lightricks LTX-2.5); the metas mark them `"gated": true`.
+- **norepo** — a 401 **without** that code: HuggingFace has no such repo, or it is
+  private. Until 2026-12-30 this counted as gated, and a card would have asked
+  people to accept the licence of a repo that was gone. `--fix` leaves it: find
+  where the repo went, and write the new link in `known-sources.json`.
 - **missing (404)** — wrong. `--fix` drops it and records it in
   `dead-links.json`, which `harvest.cjs` then refuses to re-add — otherwise the
   two tools fight, verify dropping a link and harvest restoring it from the same
@@ -93,7 +97,8 @@ only by `verify.cjs`; it is now `source`-only with a note saying so.
 - **limited (429)** — HuggingFace rate-limits partway through a full run (about
   180 links on 2026-11-05). The run backs off 30 s and retries those;
   still-limited links change nothing.
-- **error** — concludes nothing, so nothing is changed.
+- **error** — concludes nothing, so nothing is changed. When every link errors the
+  exit code is 2: the machine is not on the network.
 
 ★ **A note can be wrong, and a gated repo hides it.** The LTX deblur template
 points its pixel-spatial-upscaler adapter at `LTX-2.3-22b-IC-LoRA-Deblur`, which
@@ -108,14 +113,20 @@ Hand-curated gap-filling, read after the notes and the audit, plus the
 `_`-prefixed keys (and `_why` inside an entry) are documentation. Files whose
 origin genuinely is not recorded are **left out on purpose** so the harvest keeps
 reporting them, and they are named in `bundleCompleteness.test.js` so the gap is
-visible rather than forgotten. On 2026-11-05 none is left out: the harvest
+visible rather than forgotten. On 2026-12-30 none is left out: the harvest
 reports 0 unsourced.
+
+A file that does not parse stops the harvest before it writes anything: a comma too
+many used to read as "no corrections", and `--write` then undid them all.
 
 ## exclusive.cjs — what can be deleted
 
-Two questions, one engine (`server/workflows/modelUsage.js`, shared with the
-admin panel's **Maintenance → Prune unused models** card, so the command line and
-the UI can never disagree about what is unused):
+Two questions, one answer: the admin panel's **Maintenance → Prune unused models**
+card and this tool call the same function (`usageWithConfidence` in
+`server/workflows/modelConfidence.js`), for what is unused and for how sure that is.
+Only a file with no doubt is listed as *safe to delete*; the others come under *look
+first*, each with its reason, and none is safe when a folder or a workflow file could
+not be read:
 
 ```bash
 # what would deleting these bundles release, and what is shared with ones that stay?

@@ -164,7 +164,7 @@ stands in the room. The card now asks for panels tiled edge to edge and its stre
 
 The verdict for every card — what it was given, what came out, what was measured — is in
 [showcase-research/run-2026-11-04.md](showcase-research/run-2026-11-04.md); the inputs and
-captions are [library.suite.json](../tools/test-suite/library.suite.json).
+captions are [library.suite.csv](../tools/test-suite/library.suite.csv) (a JSON file until 2026-11-09).
 
 ---
 
@@ -378,18 +378,18 @@ their own input.
 - **Keep but explain:** the Pika H3 Flex cards are the best-looking H3 video at 2.5–5× the time — a choice to offer when quality matters, not the default; the MiniMax H3 still costs 29 GB for a picture Qwen 2.1 makes at 15 GB.
 - **Still emitting stray text strings** (node plumbing; real jobs drop them, so students never see them): both Bernini image cards and all three Bernini video cards (now the Edit-type index: "6", "8"), Stable Audio 3 Medium ("150", its duration), and LivePortrait (three tensor shapes). LivePortrait's example also carries VHS's first-frame PNG as a second picture beside its video.
 - **The three H3 Fun-ControlNet cards write a fixed 24 fps** and read the control clip frame for frame, so a 30 fps clip — what phones record — comes out 25% slower (measured on a 30 fps render: its cut at frame 113 lands at frame 114 of 24). The cards say so now; the fix is VHS_LoadVideo with `force_rate: 24`, which changes the cards' input key and their examples.
-- **Suite seeds are not used**: so that a re-run cannot be a cache hit, calibration gives every seed it finds a fresh value, whatever the suite asks for (which seeds it finds: *Seeds* in [the test suite's README](../tools/test-suite/README.md)). Two things follow: **a suite cannot pin a seed**, and **a hidden seed is not recorded** — the examples record the exposed seeds only, so a hidden seed that was given a fresh value (LTX 2.5's second noise seed, for one) is recorded nowhere. (In the 2026-11-04 run the two Gemma captioners were the exception: the rule then missed their `sampling_mode.seed`, so the suite's 0 ran; since 2026-11-05 it does not.)
+- ~~Suite seeds are not used~~ **Settled since:** a seed set in a suite is the seed that runs, a seed it does not set is drawn and recorded, and a seed hidden in the graph stays as it is (*Seeds* in [the test suite's README](../tools/test-suite/README.md)). In the runs of November 2026 every seed was drawn afresh, the hidden ones without a record, so those results cannot be made again exactly.
 - **Speed since ComfyUI 0.39** (same steps, different inputs, so a lead rather than a verdict): the H3 video-reference card runs at half its October speed per step, TripoSplat at 0.6×, the LTX IC-LoRA trio at 0.6–0.8×; LTX 2.5 t2v / i2v / FLF, FastH3, Qwen 2.1 and SeedVR2 are unchanged.
 
 ## Seeing the results
 
 The examples on the machine — **All jobs → user `examples`** in the student view, one per
 workflow, with its prompt, its parameters and its input files, and **See an example** on each
-card — are the **2026-11-04 showcase runs**, described in [the showcase run](#the-showcase-run-2026-11-04)
-and card by card in [showcase-research/run-2026-11-04.md](showcase-research/run-2026-11-04.md);
-on the example of the workflow being served, "Use these settings" refills the booking form with that run's recorded settings and input files, and every example offers **Download ingredients (.zip)**. Hidden seeds (inside the graph, not on the form) are not recorded, so a re-run can differ from the example. The per-card tables above describe the
-**2026-11-03 run**, whose examples those replaced; its configuration is
-`tools/test-suite/library.suite.json` as committed in `24e8251`, and the current
-[library.suite.json](../tools/test-suite/library.suite.json) is the showcase. The raw
+card — come from the **full run of 2026-12-11** (the cards added since, from their own first run). This page
+describes the runs of November 2026: [the showcase run](#the-showcase-run-2026-11-04), card by card in
+[showcase-research/run-2026-11-04.md](showcase-research/run-2026-11-04.md), and in the tables above the **2026-11-03 run**.
+On the example of the workflow being served, "Use these settings" refills the booking form with that run's recorded settings and input files, and every example offers **Download ingredients (.zip)**. The configuration of the 2026-11-03 run is
+`tools/test-suite/library.suite.json` as committed in `24e8251`; the current
+[library.suite.csv](../tools/test-suite/library.suite.csv) is the showcase. The raw
 measurements of the latest run are the published sweep report (Maintenance → *Run the whole
 library*, **Copy report**).

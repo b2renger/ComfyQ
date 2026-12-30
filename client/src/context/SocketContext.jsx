@@ -418,6 +418,14 @@ export const SocketProvider = ({ children, onAccessDenied }) => {
         socketRef.current?.emit('register_user', name);
     }, []);
 
+    // "Not you?": the name question comes back. The next person on a shared
+    // computer used to book, and delete, under the name typed before them.
+    const forgetUser = useCallback(() => {
+        forgetStoredUsername();
+        usernameRef.current = '';
+        setUsername('');
+    }, []);
+
     /**
      * Actions to interact with the scheduler
      */
@@ -498,10 +506,10 @@ export const SocketProvider = ({ children, onAccessDenied }) => {
     }), []);
 
     const value = useMemo(() => ({
-        connection, state, bookJob, deleteJob, cancelJob, reorderJob, username, registerUser,
+        connection, state, bookJob, deleteJob, cancelJob, reorderJob, username, registerUser, forgetUser,
         workflowsById, workflowChange, dismissWorkflowChange,
         paused, parkWarning, resumeSession, scopedWorkflowId,
-    }), [connection, state, bookJob, deleteJob, cancelJob, reorderJob, username, registerUser,
+    }), [connection, state, bookJob, deleteJob, cancelJob, reorderJob, username, registerUser, forgetUser,
         workflowsById, workflowChange, dismissWorkflowChange, paused, parkWarning, resumeSession, scopedWorkflowId]);
 
     return (

@@ -1,0 +1,284 @@
+'use strict';
+// The admin panel's checks, in the same browser and on the same server as the student
+// page's (check.cjs). Each was a fault someone could meet, found in the review of 2026-12-30.
+
+const fs = require('fs');
+const path = require('path');
+
+const T2I = 'image_flux3_klein_t2i', EDIT = 'image_edit_flux3_klein_image_edit', OTHER = 'utility_pid_image_upscale';
+const MINUTE = 60e3;
+
+module.exports = ({ check, server: theServer, open, shot, sleep, home }) => {
+    const panel = async (mode, tab, opts) => {
+        const server = theServer();
+        server.set({ mode, active: T2I, password: '', uploadDelay: 0, previewDelay: 0, calibrating: null, failCard: null, task: null, updates: null });
+        const p = await open('/admin', opts);
+        await p.until("document.querySelector('nav button')");
+        await go(p, tab);
+        return p;
+    };
+    const go = async (p, tab) => { await p.click('nav button', tab); await sleep(900); };
+    const asked = (p) => p.alerts.at(-1) || '';
+    /** Presses, and gives back the question the browser asked, if it did. */
+    const press = async (p, selector, text) => { p.alerts.length = 0; await p.click(selector, text); await sleep(600); return asked(p); };
+    const write = async (p, selector, text) => { const r = await p.rect(selector); await p.clickAt(r.x, r.y, 3); await p.type(text); await sleep(300); };
+    const find = async (p, id) => { await write(p, 'input[placeholder*="earch"]', id); };
+    const selected = (p) => p.ev("document.body.innerText.match(/Selected:\\s*(\\S+)/)?.[1] || ''");
+    const card = (id) => path.join(home(), 'workflows', id, `${id}.meta.json`);
+    /** Marks the field under a label of the open window, and gives its selector. */
+    const under = async (p, label) => { await p.ev(`(() => { const l = [...document.querySelectorAll('[role=dialog] label, .fixed label')].find(l => l.textContent.startsWith(${JSON.stringify(label)})); l.parentElement.querySelector('input').setAttribute('data-check', ''); })()`); return '[data-check]'; };
+    const edit = async (p, id) => { await find(p, id); await p.click('button[title^="Edit metadata"]'); await sleep(1500); };
+
+    return {
+        async adminClosing() {
+            const server = theServer();
+            const status = (jobs) => jobs.map(j => server.queue.get(j.id).status).join();
+            for (const id of [T2I, EDIT]) await server.lanes._open(id, { primary: id === T2I });
+            const book = (workflowId, n) => Array.from({ length: n }, (_, i) => server.job({ userId: 'ana', workflowId, scheduledAt: Date.now() + (30 + i) * MINUTE, prompt: 'booked' }));
+            const main = book(T2I, 3), side = book(EDIT, 1);
+            const p = await panel('student', 'Workflows'); await sleep(600);
+            check('Close lane says how many booked jobs it cancels, of that lane only', /3 booked jobs wait/.test(await press(p, 'button', 'Close lane')) && !/1 booked/.test(asked(p)), asked(p));
+            await shot(p, 'admin-running');
+            await find(p, OTHER); await p.click('h4'); await sleep(700);
+            check('a change of card says it too, of the lane it replaces', /3 booked jobs wait/.test(await press(p, 'button', 'Activate & start')) && !/1 booked/.test(asked(p)), asked(p));
+            check('and "no" keeps them', status([...main, ...side]) === 'scheduled,scheduled,scheduled,scheduled', status([...main, ...side]));
+            await server.lanes.close(T2I);
+            await p.until("[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Stop serving')", 20000);
+            check('so does Stop serving, on the last lane', /1 booked job waits/.test(await press(p, 'button', 'Stop serving')) && status(side) === 'scheduled', asked(p));
+            await p.close();
+            await server.lanes.closeAll();
+            server.queue.db.prepare('DELETE FROM jobs').run();
+        },
+
+        async adminPassword() {
+            const server = theServer();
+            const p = await panel('admin', 'Batches');
+            server.set({ password: 'atelier-2026-b' });
+            await p.send('Page.reload'); await sleep(1500);
+            check('without the password, the batch list says what it needs', await p.has('password is needed to see the batches'));
+            const box = 'input[placeholder="Admin password"]';
+            await p.click(box);
+            for (const letter of 'atelier-2026-b') { await p.type(letter); await sleep(200); }
+            await p.until("document.body.innerText.includes('Admin password verified')", 5000).catch(() => {});
+            check('a password typed at a normal speed is taken', await p.has('Admin password verified'), await p.ev("document.querySelector('input[placeholder=\"Admin password\"]').closest('.p-4, .p-6, div').parentElement.innerText.slice(0, 160)"));
+            await sleep(700);
+            check('and the batch cards open with it', !(await p.has('password is needed')) && !(await p.has('did not load')));
+            await go(p, 'Manage server');
+            await write(p, 'input[placeholder^="New admin password"]', 'another-one'); await p.click('button', 'Save'); await sleep(1200);
+            await press(p, 'button', 'Clean all outputs');
+            check('after a change of password the panel uses the new one', await p.ev(`document.querySelector(${JSON.stringify(box)}).value === 'another-one'`) && await p.has('Admin password verified'));
+            await p.escape();
+            await write(p, box, 'wrong'); await sleep(1200);
+            check('a wrong password is said to be wrong', await p.has('This is not the password'));
+            await p.close();
+            server.set({ password: '' });
+        },
+
+        async adminBatch() {
+            const server = theServer();
+            const p = await panel('admin', 'Batches');
+            const row = (id, image = '') => ({ uid: `u${id}`, cells: { id, workflow: image ? EDIT : T2I, prompt: 'a lamp', ...(image ? { image } : {}) } });
+            const load = async (rows) => { await p.ev(`localStorage.setItem('comfyq.batchEditor.draft', ${JSON.stringify(JSON.stringify({ name: 'poster', rows, suite: null, comments: ['# made by hand'] }))})`); await p.send('Page.reload'); await sleep(2200); };
+            const draft = () => p.ev("JSON.parse(localStorage.getItem('comfyq.batchEditor.draft'))");
+            await load([row('look'), row('look1'), row('edit', 'look')]);
+            await p.click('span', 'look1'); await sleep(300);
+            await p.click('input[aria-label="Id"], [class*="10rem"] input'); await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
+            await p.backspace(); await sleep(150); await p.type('2'); await p.tab(); await sleep(300);
+            const after = (await draft()).rows.map(r => r.cells);
+            check('renaming a row leaves the inputs of the others alone', after[1].id === 'look2' && after[2].image === 'look', after);
+            await shot(p, 'admin-batch');
+            await p.until("[...document.querySelectorAll('button')].some(b => /^Queue 3 jobs/.test(b.textContent.trim()) && !b.disabled)");
+            await press(p, 'button', 'Queue 3 jobs'); await sleep(800);
+            const queued = () => server.queue.listRecent(500).filter(j => j.batchId).length;
+            check('a batch is queued', queued() === 3, queued());
+            await press(p, 'button', 'Queue'); await sleep(500);
+            check('a second click asks before it queues it again', /second time/.test(asked(p)) && queued() === 3, `${queued()} jobs, asked "${asked(p)}"`);
+            await p.click('button', 'Import .csv'); await sleep(300);
+            check('Import asks before it replaces the rows', await p.has('Replace these rows with a file?'));
+            check('the comment rows are kept', (await draft()).comments?.[0] === '# made by hand');
+            // Two files, the first answer late.
+            const csv = (n) => { const f = path.join(home(), `act${n}.csv`); fs.writeFileSync(f, `id,workflow,prompt\nshot${n},${T2I},a lamp\n`); return f; };
+            const upload = 'input[type=file][accept*=".md"]';
+            server.set({ previewDelay: 1500 });
+            await p.files(upload, [csv(1)]);
+            server.set({ previewDelay: 0 });
+            await p.ev("[...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Remove').pop().click()"); await sleep(200);
+            await p.files(upload, [csv(2)]); await sleep(2200);
+            const folder = await p.ev("[...document.querySelectorAll('input')].map(i => i.value).filter(v => /^act\\d/.test(v)).join()");
+            check('the plan shown is the plan of the file shown', folder === 'act2', folder);
+            check('no script error', p.errors.length === 0, p.errors);
+            await p.close();
+            server.queue.db.prepare('DELETE FROM jobs').run();
+        },
+
+        async adminLibrary() {
+            const server = theServer();
+            const p = await panel('admin', 'Workflows');
+            await find(p, OTHER);
+            await p.ev("document.querySelector('h4 button')?.focus()"); await p.enter(); await sleep(700);
+            check('the keyboard picks a card', await selected(p) === OTHER, await selected(p));
+            check('and its buttons show when they are reached', await p.ev("(() => { const b = document.querySelector('button[title^=\"Edit metadata\"]'); b.focus(); return getComputedStyle(b.parentElement).opacity === '1'; })()"));
+            await p.click('button', 'Edit metadata'); await sleep(1500);
+            await p.click('button', 'Save metadata'); await sleep(1500);
+            check('after a save the same card is picked, under the same search', await selected(p) === OTHER && await p.ev(`document.querySelector('input[placeholder*="earch"]').value === ${JSON.stringify(OTHER)}`), await selected(p));
+            await go(p, 'Maintenance'); await go(p, 'Workflows');
+            check('and after a look at another tab', await selected(p) === OTHER, await selected(p));
+            server.state.log.length = 0;
+            await p.click('button', 'Activate & start'); await sleep(700);
+            check('the button serves the card picked', server.config().workflows.activeWorkflowId === OTHER, server.config().workflows.activeWorkflowId);
+            await p.close();
+        },
+
+        async adminUpload() {
+            const p = await panel('admin', 'Workflows');
+            const graph = path.join(home(), 'my_poster_card.json');
+            fs.copyFileSync(path.join(home(), 'workflows', T2I, `${T2I}.api.json`), graph);
+            await p.files('input[type=file][accept^=".json"]', [graph]); await sleep(1800);
+            await p.escape(); await sleep(500);
+            await find(p, 'my_poster_card');
+            check('an uploaded card is in the library, its editor closed unsaved', !(await p.has('No workflows match')) && await p.ev("document.querySelectorAll('button[title^=\"Edit metadata\"]').length === 1"));
+            await p.close();
+            theServer().registry.discover();
+        },
+
+        async adminEditor() {
+            const server = theServer();
+            const p = await panel('admin', 'Workflows');
+            const editing = "/Edit workflow/.test(document.body.innerText)";
+            await edit(p, OTHER);
+            await p.escape(); await sleep(400);
+            check('an unchanged card closes without a question', !(await p.ev(editing)) && !p.alerts.length);
+            await edit(p, OTHER);
+            await write(p, await under(p, 'Author'), 'ten minutes of work');
+            check('Escape asks before edits are lost', await (async () => { p.alerts.length = 0; await p.escape(); await sleep(400); return /Close without saving/.test(asked(p)) && await p.ev(editing); })());
+            await p.close();
+        },
+
+        async adminEditorFail() {
+            const server = theServer();
+            const p = await panel('admin', 'Workflows');
+            // One card is opened and closed; the card after it does not load.
+            await edit(p, OTHER); await p.escape(); await sleep(400);
+            const before = fs.readFileSync(card(EDIT), 'utf8');
+            server.set({ failCard: EDIT });
+            await edit(p, EDIT);
+            check('a card that does not load shows no other card\'s form', await p.has('the graph could not be read') && !(await p.has('Save metadata')));
+            await p.click('button', 'Save metadata').catch(() => {}); await sleep(600);
+            check('and nothing is written over it', fs.readFileSync(card(EDIT), 'utf8') === before);
+            await p.close(); server.set({ failCard: null });
+            fs.writeFileSync(card(EDIT), before); server.registry.discover();
+        },
+
+        async adminEditorSave() {
+            const server = theServer();
+            const p = await panel('admin', 'Workflows');
+            // An option more in a menu.
+            const menu = server.registry.list().find(e => !e.unavailable && e.effective.exposedParameters.some(q => q.type === 'select' && q.options?.length > 2)).id;
+            await edit(p, menu);
+            const at = await under(p, 'Options');
+            const value = `document.querySelector('${at}').value`;
+            const options = await p.ev(`(() => { const i = document.querySelector('${at}'); i.scrollIntoView({ block: 'center' }); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return i.value; })()`);
+            await p.type(', New one'); await sleep(200);
+            check('an option can be added with a comma', await p.ev(value) === `${options}, New one`, await p.ev(value));
+            // A save that is refused.
+            server.set({ password: 'set-meanwhile' });
+            await p.click('button', 'Save metadata'); await sleep(800);
+            const said = await p.ev("(() => { const e = [...document.querySelectorAll('.fixed *')].filter(e => /password required/.test(e.textContent)).pop(); if (!e) return 'nothing'; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === top || e.contains(top) || top?.contains(e) ? 'in sight' : 'out of sight'; })()");
+            check('a refused save is said where the button is', said === 'in sight', said);
+            await shot(p, 'admin-editor');
+            await p.close(); server.set({ password: '' });
+        },
+
+        async adminComfy() {
+            const server = theServer();
+            const p = await panel('admin', 'Manage ComfyUI');
+            server.set({ calibrating: T2I, log: [] });
+            for (const what of ['Restart ComfyUI', 'Stop ComfyUI']) {
+                const question = await press(p, 'button', what);
+                check(`${what} says what it would cut, and waits for a yes`, /being calibrated/.test(question) && !server.state.log.length, `asked "${question}", did ${server.state.log}`);
+            }
+            p.accept = true; await press(p, 'button', 'Restart ComfyUI');
+            check('with a yes it restarts', server.state.log.join() === 'restarted', server.state.log);
+            server.set({ calibrating: null, log: [] }); p.accept = false;
+            check('with nothing running it asks nothing', !(await press(p, 'button', 'Restart ComfyUI')) && server.state.log.join() === 'restarted');
+            await p.close();
+        },
+
+        async adminPacks() {
+            const p = await panel('admin', 'Manage ComfyUI');
+            const named = await p.ev("[...document.querySelectorAll('input:not([type=file]):not([type=hidden]), select, textarea')].filter(e => e.getClientRects().length && !e.labels?.length && !e.getAttribute('aria-label') && !e.title).map(e => e.placeholder || e.type)");
+            check('every field of the tab has a name', named.length === 0, named);
+            // A requirement that would replace torch.
+            await p.click('button', 'installed ·'); await sleep(300);
+            await p.click('button', 'pip'); await sleep(900);
+            check('a risky requirement shows the box that accepts it', await p.has('I accept that this replaces'));
+            await p.close();
+        },
+
+        async adminTraining() {
+            const server = theServer();
+            const p = await panel('admin', 'Training');
+            const menu = () => p.ev("[...document.querySelectorAll('select')].find(s => /pick…/.test(s.textContent)).textContent");
+            await write(p, 'input[placeholder="new dataset name"]', 'teapot'); await p.click('button', 'Create'); await sleep(900);
+            check('a dataset just made can be trained on', /teapot/.test(await menu()), await menu());
+            const dir = path.join(server.training.paths().datasetsDir, 'teapot');
+            const add = (name) => { fs.copyFileSync(path.join(home(), 'red.png'), path.join(dir, `${name}.png`)); fs.writeFileSync(path.join(dir, `${name}.txt`), 'a teapot'); };
+            add('one');
+            // The task the server ran for it ends.
+            server.set({ task: { kind: 'regularisation', label: 'pictures', done: 0, total: 1 } }); await p.until("/Busy: pictures/.test(document.body.innerText)", 20000);
+            add('reg_one'); server.set({ task: null }); await p.until("!/Busy: pictures/.test(document.body.innerText)", 8000); await sleep(600);
+            check('the pictures a task made appear when it ends', await p.has('Regularisation pictures (1)'));
+            check('and the menu counts them', /1 \+ 1/.test(await menu()), await menu());
+            await p.close();
+        },
+
+        async adminTrainingBin() {
+            const p = await panel('admin', 'Training');
+            const dir = path.join(theServer().training.paths().datasetsDir, 'kettle');
+            fs.mkdirSync(dir, { recursive: true });
+            for (const n of ['one', 'two']) { fs.copyFileSync(path.join(home(), 'red.png'), path.join(dir, `${n}.png`)); fs.writeFileSync(path.join(dir, `${n}.txt`), 'a kettle'); }
+            await p.send('Page.reload'); await sleep(1500); await go(p, 'Training');
+            await p.click('button', 'kettle'); await sleep(900);
+            const question = await press(p, 'button[title="Remove from the dataset"]');
+            check('the bin asks before it deletes a picture and its caption', /Delete this picture/.test(question) && fs.readdirSync(dir).filter(f => /\.png$/.test(f)).length === 2, question);
+            await p.close();
+        },
+
+        async adminUpdates() {
+            const pack = (folder) => ({ folder, isGit: true, behind: 0, dirty: 0 });
+            const packs = [pack('PackA'), pack('PackB'), { ...pack('PackC'), behind: null, error: 'no answer' }];
+            const p = await panel('admin', 'Workflows');
+            theServer().set({ updates: { available: true, comfy: { version: '0.49.3', branch: 'master' }, packs, scan: { status: 'done', done: 3, total: 3, packs, comfy: null, unreachable: 1, refused: 0 } } });
+            await go(p, 'Maintenance');
+            check('a pack whose server did not answer is not called up to date', await p.has('2 clones level') && await p.has('1 pack could not be reached'), await p.ev("document.body.innerText.match(/\\d+ clones? level[^\\n]*/)?.[0] || 'no such line'"));
+            await p.close(); theServer().set({ updates: null });
+        },
+
+        async adminNarrow() {
+            const p = await panel('admin', 'Workflows', { width: 390, height: 844 });
+            const wide = [];
+            for (const tab of ['Workflows', 'Batches', 'Training', 'Manage server', 'Manage ComfyUI', 'Maintenance']) {
+                await go(p, tab);
+                // A control past the edge of a card that hides what overflows makes no page wider.
+                wide.push(...await p.ev(`(() => { const out = [...document.querySelectorAll('button, select, input, textarea, a')].filter(e => {
+                    const r = e.getBoundingClientRect();
+                    if (!r.width || r.right <= 391) return false;
+                    for (let b = e.parentElement; b; b = b.parentElement) if (/auto|scroll/.test(getComputedStyle(b).overflowX) && b.scrollWidth > b.clientWidth && b !== document.documentElement && b !== document.body) return false;
+                    return true;
+                }).map(e => (e.textContent || e.placeholder || e.type).trim().slice(0, 30));
+                return [...out, ...(document.documentElement.scrollWidth > 390 ? ['the page'] : [])].map(t => '${tab}: ' + t); })()`));
+            }
+            check('on a phone, nothing to press is past the edge of the screen', !wide.length, wide);
+            await p.close();
+            const server = theServer();
+            await server.lanes._open(T2I, { primary: true });
+            const q = await panel('student', 'Workflows', { width: 390, height: 844 });
+            // Read in place: `rect` scrolls sideways to what it looks for.
+            const right = await q.ev("[...document.querySelectorAll('header button')].find(b => /kill all/.test(b.textContent)).getBoundingClientRect().right");
+            check('and the emergency stop is on it, with no sideways scroll', right > 0 && right <= 390, right);
+            await shot(q, 'admin-phone'); await q.close();
+            await server.lanes.closeAll();
+            server.set({ mode: 'student' });
+        },
+    };
+};

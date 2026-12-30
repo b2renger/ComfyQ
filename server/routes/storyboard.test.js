@@ -60,7 +60,7 @@ const check = (name, cond, extra = '') => {
     else { fails++; console.error('  FAIL ' + name + (extra ? '  ' + extra : '')); }
 };
 
-const srv = app.listen(0, async () => {
+const srv = app.listen(0, '127.0.0.1', async () => {
     const base = `http://127.0.0.1:${srv.address().port}`;
     const H = { 'X-Admin-Password': PW, 'Content-Type': 'application/json' };
     const md = fs.readFileSync(path.join(REPO, 'server', 'storyboard', 'fixtures', 'example.md'), 'utf8');
@@ -122,6 +122,54 @@ const srv = app.listen(0, async () => {
         check('the shot on the second lane was cancelled THERE', laneCancels.includes(onLane.id) && !mainCancels.includes(onLane.id),
             `lane ${JSON.stringify(laneCancels)} main ${JSON.stringify(mainCancels)}`);
         check('the shot on the main lane was cancelled on the main lane', mainCancels.includes(onMain.id));
+
+        console.log('\nStop & remove: nothing starts while the running shot is being cut');
+        const put = (id, over = {}) => queue.insert({ userId: 'sb', workflowId: 'w', scheduledAt: 1, batchLabel: id, batchId: id, ...over }).id;
+        const run = (id) => { for (const st of ['uploading-inputs', 'submitted', 'executing']) queue.transitionStatus(id, st); };
+        const stop = ['a', 'b', 'c'].map(() => put('STOP'));
+        run(stop[0]);
+        // Cutting takes ComfyUI a while; meanwhile the lane takes the next job, as it does.
+        const cutJob = runtime.executor.cutJob;
+        const started = [];
+        runtime.executor.cutJob = async (id) => {
+            await new Promise(ok => setTimeout(ok, 30));
+            const next = queue.listBatch('STOP').find(j => j.status === 'scheduled');
+            if (next) { run(next.id); started.push(next.id); }
+            return { stopped: true, outputs: [] };
+        };
+        r = await fetch(base + '/storyboard/batches/STOP', { method: 'DELETE', headers: H });
+        d = await r.json();
+        runtime.executor.cutJob = cutJob;
+        check('no shot was started', started.length === 0, `${started.length} started, then deleted while it rendered`);
+        check('all three are gone', r.status === 200 && d.removed === 3 && queue.listBatch('STOP').length === 0, JSON.stringify(d));
+
+        console.log('\na batch behind a later booking says when it starts');
+        for (const j of queue.listActive()) queue.transitionStatus(j.id, 'cancelled');
+        const warnings = async () => (await (await fetch(base + '/storyboard/preview', { method: 'POST', headers: H, body: JSON.stringify({ markdown: md, name: 'clean.md' }) })).json()).warnings;
+        check('nothing booked: no word of it', !(await warnings()).some(w => /waits for every booking/.test(w)));
+        const evening = queue.insert({ userId: 'lea', workflowId: 'w', scheduledAt: Date.now() + 3 * 3600_000 }).id;
+        check('a booking in three hours: the preview says so', (await warnings()).some(w => /waits for every booking already made: it starts about \w+ (at )?\d\d:\d\d/.test(w)), JSON.stringify((await warnings()).slice(0, 1)));
+        queue.transitionStatus(evening, 'cancelled');
+
+        console.log('\nretrying an old batch');
+        const old = [1000, 1001, 1002].map(t => put('OLD', { scheduledAt: t }));
+        queue.transitionStatus(old[0], 'failed', { payload: { errorReason: 'boom' } });
+        queue.transitionStatus(old[1], 'failed', { payload: { errorReason: 'boom' } });
+        queue.transitionStatus(old[2], 'cancelled');
+        const waiting = queue.insert({ userId: 'lea', workflowId: 'w', scheduledAt: Date.now() - 1000 }).id;
+        const retry = (q = '') => fetch(base + `/storyboard/batches/OLD/retry${q}`, { method: 'POST', headers: H });
+        openLanes = [{ name: 'Main', primary: true }, { name: 'Extra one', primary: false }];
+        r = await retry();
+        check('it needs the whole machine, as a new one does', r.status === 409 && queue.get(old[0]).status === 'failed', String(r.status));
+        openLanes = [];
+        d = await (await retry()).json();
+        const at = (id) => queue.get(id).scheduledAt;
+        check('the failed shots go back, not the cancelled one', d.retried === 2 && queue.get(old[2]).status === 'cancelled', JSON.stringify(d));
+        check('behind the student who is waiting, in their order', at(old[0]) > at(waiting) && at(old[1]) > at(old[0]), [at(waiting), at(old[0]), at(old[1])].join(' '));
+        check('the student is next', queue.findReady(Date.now())?.id === waiting);
+        d = await (await retry('?includeCancelled=1')).json();
+        check('"all that is left" takes the cancelled one too', d.retried === 1 && queue.get(old[2]).status === 'scheduled', JSON.stringify(d));
+        for (const j of queue.listActive()) queue.transitionStatus(j.id, 'cancelled');
 
         console.log('\nfrom admin mode, a batch does not restart the server over a running sweep');
         const executor = runtime.executor;

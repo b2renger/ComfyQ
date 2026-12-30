@@ -26,6 +26,10 @@ const { resolveDestination } = require('./modelDestination');
 //     gated (FLUX.2, LTX-2.5) and answer 401 without one
 
 const PART_SUFFIX = '.part';
+// Beside the .part: what it is the beginning of ({ url, etag, total }). It was known by its
+// destination only, so a wrong link cancelled half way and then the right one under the same
+// name gave one file made of both, of the right size, installed as a model.
+const NOTE_SUFFIX = '.part.json';
 const HEADROOM_BYTES = 2 * 1024 ** 3;   // never fill the disk to the last byte
 
 /**
@@ -75,15 +79,17 @@ class ModelDownloader {
      * `dir` is optional and only needed when the link and the declared type
      * together cannot say where the file belongs.
      */
-    enqueue({ name, url, type, dir }) {
+    enqueue({ name, url, type, dir, note }) {
         const cfg = this._config() || {};
         const comfyRoot = cfg.comfy_ui?.root_path || '';
         if (!comfyRoot) return { ok: false, error: 'ComfyUI root path is not configured' };
         if (!/^https:\/\//i.test(String(url || ''))) {
             return { ok: false, error: 'only https downloads are accepted' };
         }
+        // The address of the file's PAGE, which is what one copies from the browser's bar.
+        if (isHuggingFace(url)) url = String(url).replace('/blob/', '/resolve/');
 
-        const target = resolveDestination({ comfyRoot, url, type, file: name, dir });
+        const target = resolveDestination({ comfyRoot, url, type, file: name, dir, note });
         if (!target.abs) {
             return { ok: false, error: `cannot place this file: ${target.why}`, needsDir: !target.dir };
         }
@@ -140,8 +146,10 @@ class ModelDownloader {
             return { ok: false, error: 'that download is still running' };
         }
         if (job?.abs) {
-            try { fs.unlinkSync(job.abs + PART_SUFFIX); }
-            catch (e) { if (e.code !== 'ENOENT') return { ok: false, error: `could not delete the partial file: ${e.message}` }; }
+            for (const suffix of [PART_SUFFIX, NOTE_SUFFIX]) {
+                try { fs.unlinkSync(job.abs + suffix); }
+                catch (e) { if (e.code !== 'ENOENT') return { ok: false, error: `could not delete the partial file: ${e.message}` }; }
+            }
         }
         this._jobs.delete(k);
         this._emit();
@@ -158,6 +166,17 @@ class ModelDownloader {
             .finally(() => { this._running = null; this._pump(); });
     }
 
+    /** The .part becomes the model. Never over a file that appeared there meanwhile. */
+    _install(key, job, size) {
+        if (fs.existsSync(job.abs)) {
+            this._set(key, { status: 'failed', received: size, error: `${job.name} appeared in models/${job.dir} meanwhile: it was left alone, and so was this copy` });
+            return;
+        }
+        fs.renameSync(job.abs + PART_SUFFIX, job.abs);
+        try { fs.unlinkSync(job.abs + NOTE_SUFFIX); } catch { /* none */ }
+        this._set(key, { status: 'done', received: size, total: size });
+    }
+
     async _run(key) {
         const job = this._jobs.get(key);
         if (!job || job.status === 'cancelled') return;
@@ -166,7 +185,11 @@ class ModelDownloader {
 
         // Resume whatever a previous attempt managed.
         let from = 0;
-        try { from = fs.statSync(part).size; } catch { /* nothing yet */ }
+        let note = {};
+        try {
+            note = JSON.parse(fs.readFileSync(job.abs + NOTE_SUFFIX, 'utf8'));
+            if (note.url === job.url) from = fs.statSync(part).size;
+        } catch { /* nothing yet, or nobody knows of what */ }
 
         const headers = {};
         const token = this._config()?.comfy_ui?.hf_token;
@@ -176,7 +199,6 @@ class ModelDownloader {
         // handed someone's HF credential. Parsed, so only huggingface.co and its
         // subdomains get it.
         if (token && isHuggingFace(job.url)) headers.Authorization = `Bearer ${token}`;
-        if (from > 0) headers.Range = `bytes=${from}-`;
 
         const ctl = new AbortController();
         this._aborts.set(key, ctl);
@@ -184,7 +206,14 @@ class ModelDownloader {
 
         let res;
         try {
-            res = await fetch(job.url, { headers, redirect: 'follow', signal: ctl.signal });
+            const get = (at) => fetch(job.url, { headers: at > 0 ? { ...headers, Range: `bytes=${at}-` } : headers, redirect: 'follow', signal: ctl.signal });
+            res = await get(from);
+            // The same link can hold another file than it did: then from the start.
+            if (from > 0 && !continues(res, from, note)) {
+                await res.body?.cancel();
+                from = 0;
+                res = await get(0);
+            }
         } catch (e) {
             this._aborts.delete(key);
             if (ctl.signal.aborted) { this._set(key, { status: 'cancelled' }); return; }
@@ -193,6 +222,16 @@ class ModelDownloader {
 
         if (res.status === 401 || res.status === 403) {
             this._aborts.delete(key);
+            // HuggingFace says GatedRepo when a licence is what is missing. It answers a
+            // repository that does not exist with a bare 401 (seen 2026-12-30).
+            if (res.status === 401 && res.headers.get('x-error-code') !== 'GatedRepo') {
+                this._set(key, {
+                    status: 'failed',
+                    error: 'the server refused this link and does not say that it is gated: the repository was renamed, removed or made private'
+                        + (headers.Authorization ? ', or the access token under Manage ComfyUI is no longer valid' : ''),
+                });
+                return;
+            }
             this._set(key, {
                 status: 'failed',
                 error: 'this repository is gated — accept its licence on HuggingFace and set an access token'
@@ -201,15 +240,21 @@ class ModelDownloader {
             return;
         }
         if (res.status === 416) {
-            // The range is past the end: the .part is already the whole file.
+            // The range is past the end: the .part is already the whole file (continues()).
             this._aborts.delete(key);
-            fs.renameSync(part, job.abs);
-            this._set(key, { status: 'done', received: from, total: from });
+            this._install(key, job, from);
             return;
         }
         if (!res.ok) {
             this._aborts.delete(key);
             this._set(key, { status: 'failed', error: `the server answered ${res.status}` });
+            return;
+        }
+        // A page, not a file: a login, an error with a 200, or the link of the file's page.
+        if (/^text\/html/i.test(res.headers.get('content-type') || '')) {
+            this._aborts.delete(key);
+            await res.body?.cancel();
+            this._set(key, { status: 'failed', error: 'this link answers with a web page, not with a file: copy the link of the file itself' });
             return;
         }
         // A server that ignores Range restarts the file; do not append to it.
@@ -235,6 +280,7 @@ class ModelDownloader {
             }
         }
 
+        fs.writeFileSync(job.abs + NOTE_SUFFIX, JSON.stringify({ url: job.url, etag: res.headers.get('etag'), total }));
         const out = fs.createWriteStream(part, { flags: resuming ? 'a' : 'w' });
         let received = from, lastEmit = 0;
         const body = Readable.fromWeb(res.body);
@@ -266,13 +312,21 @@ class ModelDownloader {
         if (total && onDisk !== total) {
             this._set(key, {
                 status: 'failed', received: onDisk,
-                error: `incomplete: got ${gb(onDisk)} GB of ${gb(total)} GB — press retry to resume`,
+                error: `incomplete: got ${gb(onDisk)} GB of ${gb(total)} GB. Press Resume to fetch the rest`,
             });
             return;
         }
-        fs.renameSync(part, job.abs);
-        this._set(key, { status: 'done', received: onDisk, total: onDisk });
+        this._install(key, job, onDisk);
     }
+}
+
+/** Does this answer carry on the file whose first `from` bytes are here? */
+function continues(res, from, note) {
+    const total = Number((res.headers.get('content-range') || '').split('/')[1]) || null;
+    if (res.status === 416) return total === from;                 // nothing left to send
+    if (res.status !== 206) return true;                           // the whole file, or a refusal
+    const etag = res.headers.get('etag');
+    return etag && note.etag ? etag === note.etag : !!total && total === note.total;
 }
 
 const gb = (b) => (Number(b || 0) / 1024 ** 3).toFixed(2);

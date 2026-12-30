@@ -3,7 +3,7 @@
   "id": "image_p_h3_image_edit",
   "name": "P-H3-Image — edit a picture",
   "title": "Change a picture by asking",
-  "summary": "Upload a picture and say what to change: \"make it night\", \"paint the door red\". Say what must stay as it is, too: its prompt writer, which would do that for you, does not run on this machine yet.",
+  "summary": "Upload a picture and say what to change: \"make it night\", \"paint the door red\". Say what must stay as it is, too, or switch on its prompt writer, which does that for you.",
   "description": "Pruna's P-H3-Image edits a picture from a request, run here as a LoRA on MiniMax H3.\n\nThe model edits best from a brief that names what to change and what to keep (\"Make it night; keep the people, the building and the framing\"); a bare request can make it redraw the whole scene.\n\nIt comes with a prompt upsampler (a Qwen3.5-9B writer) that looks at the picture and writes that brief. It is off by default and adds about a minute and a half when switched on.\n\nThe result has the size of the picture you upload (up to 2048 × 2048). It takes 8 steps, without a negative prompt.",
   "category": "image-edit",
   "experimental": true,
@@ -71,7 +71,8 @@
       "label": "Picture to edit",
       "default": "",
       "required": true,
-      "order": 0
+      "order": 0,
+      "maxInputEdge": 2048
     },
     {
       "key": "request_24",

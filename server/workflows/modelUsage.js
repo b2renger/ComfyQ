@@ -56,7 +56,8 @@ function isGenericBasename(name) {
     const lower = String(name || '').toLowerCase();
     if (GENERIC_BASENAMES.has(lower)) return true;
     // strip the extension, then one precision tag: model.fp16.safetensors
-    const stem = lower.replace(/\.[^.]+$/, '').replace(PRECISION_TAG, '');
+    // and the part number of a model cut in pieces: model-00001-of-00004.safetensors
+    const stem = lower.replace(/\.[^.]+$/, '').replace(PRECISION_TAG, '').replace(/-\d+-of-\d+$/, '');
     return GENERIC_STEMS.has(stem);
 }
 
@@ -73,8 +74,10 @@ const rawBasename = (v) => String(v || '').split('\\').join('/').split('/').pop(
 const basename = (v) => rawBasename(v).toLowerCase();
 
 const readJson = (f) => {
-    try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; }
+    try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
 };
+// The last part of a path, for a value that names a folder ("Qwen/Qwen3-VL-4B").
+const folderKey = (v) => `dir:${basename(v)}`;
 
 // ★ A filename-shaped string is not proof a file is LOADED. The LTX 2.5
 // templates mention `ltx-2.3-22b-dev.safetensors` eighteen times — every one of
@@ -128,10 +131,17 @@ const isLoader = (nodeType) => {
 //   widgets_values_named       UI named values, authoritative when present
 //   properties.models[].name   what the frontend recorded the node as needing
 //   extra.prompt               a whole API graph embedded in a UI template
-function refsInGraph(graph, into = new Map(), embedded = false) {
+//
+// `folders`: the model folders on this disk. A widget may name one instead of a file (a
+// loader of whole HuggingFace repos): kept under `dir:<folder>`, for the files inside.
+function refsInGraph(graph, into = new Map(), embedded = false, folders = null) {
     const note = (v, nodeType) => {
-        if (typeof v !== 'string' || !WEIGHT_RX.test(v)) return;
-        const name = basename(v);
+        // rgthree's Power Lora Loader keeps each row as an object: { on, lora, strength }.
+        if (v && typeof v === 'object') { for (const x of Object.values(v)) note(x, nodeType); return; }
+        if (typeof v !== 'string') return;
+        const isFile = WEIGHT_RX.test(v);
+        if (!isFile && !(v.length < 200 && folders?.has(folderKey(v)))) return;
+        const name = isFile ? basename(v) : folderKey(v);
         if (!into.has(name)) into.set(name, []);
         // `raw` keeps the spelling the graph used, so a file that is missing can
         // be reported the way the workflow asks for it rather than folded.
@@ -145,7 +155,8 @@ function refsInGraph(graph, into = new Map(), embedded = false) {
         if (!n || typeof n !== 'object') continue;
         const nodeType = n.type || n.class_type || '';
 
-        for (const v of Object.values(n.inputs || {})) note(v, nodeType);
+        // (A UI graph lists its sockets there: names, not values.)
+        if (!Array.isArray(n.inputs)) for (const v of Object.values(n.inputs || {})) note(v, nodeType);
         if (Array.isArray(n.widgets_values)) {
             for (const v of n.widgets_values) note(v, nodeType);
         } else if (n.widgets_values && typeof n.widgets_values === 'object') {
@@ -156,13 +167,13 @@ function refsInGraph(graph, into = new Map(), embedded = false) {
         }
         for (const m of (n.properties?.models || [])) note(m?.name, nodeType);
 
-        if (Array.isArray(n.nodes)) refsInGraph({ nodes: n.nodes }, into, embedded);
+        if (Array.isArray(n.nodes)) refsInGraph({ nodes: n.nodes }, into, embedded, folders);
     }
-    for (const d of graph.definitions?.subgraphs || []) refsInGraph(d, into, embedded);
+    for (const d of graph.definitions?.subgraphs || []) refsInGraph(d, into, embedded, folders);
     // An exported UI template can carry the whole API graph under extra.prompt.
     // It is a real graph in a file already being read, so it counts.
     if (graph.extra?.prompt && typeof graph.extra.prompt === 'object') {
-        refsInGraph(graph.extra.prompt, into, true);
+        refsInGraph(graph.extra.prompt, into, true, folders);
     }
     return into;
 }
@@ -198,14 +209,26 @@ function laneWorkflowDirs(repoRoot) {
     return out;
 }
 
-function walkJson(dir, out = []) {
+// A folder, or a link to one. A workflow folder kept elsewhere and linked here was skipped,
+// and nothing said so.
+function isFolder(e, p) {
+    if (!e.isSymbolicLink()) return e.isDirectory();
+    try { return fs.statSync(p).isDirectory(); } catch { return false; }
+}
+
+function walkJson(dir, out = [], seen = new Set()) {
     let entries = [];
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+    try {
+        const real = fs.realpathSync(dir);
+        if (seen.has(real)) return out;     // a link that leads back up
+        seen.add(real);
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch { return out; }
     for (const e of entries) {
         const p = path.join(dir, e.name);
-        if (e.isDirectory()) {
+        if (isFolder(e, p)) {
             if (SKIP_JSON_DIRS.has(e.name.toLowerCase())) continue;
-            walkJson(p, out);
+            walkJson(p, out, seen);
         } else if (e.name.endsWith('.json')) out.push(p);
     }
     return out;
@@ -506,6 +529,15 @@ function buildModelUsage({
         const key = name.toLowerCase();
         if (!index.has(key)) index.set(key, { ...hit, name });
     }
+    // The folders inside models/, for the workflows that name a folder and not a file.
+    const foldersOf = (rel) => String(rel || '').split('/').slice(1, -1)
+        .filter(s => !SHARED_MODEL_DIRS.has(s.toLowerCase())).map(folderKey);
+    const folders = new Set();
+    for (const hit of index.values()) for (const r of [hit.rel, ...(hit.others || [])]) foldersOf(r).forEach(k => folders.add(k));
+    // Workflow files that could not be read. What they use is not known, and until
+    // 2026-12-30 nothing said that they had been passed over.
+    const unreadable = [];
+    const readGraph = (p) => { const g = readJson(p); if (!g) unreadable.push(p); return g; };
     const ignore = new Set(ignoreBundles);
 
     // Every bundle-shaped folder, including the ones being ignored: their files
@@ -560,13 +592,13 @@ function buildModelUsage({
         } catch { continue; }
         for (const name of entries) {
             const p = path.join(workflowsDir, id, name);
-            const g = readJson(p);
+            const g = readGraph(p);
             if (!g) continue;
             fileCount++;
             // What EXECUTES is the api.json; everything else in the folder is a
             // graph a human can open, which is a weaker but real claim.
             const executes = name === `${id}.api.json`;
-            for (const [refName, refs] of refsInGraph(g)) {
+            for (const [refName, refs] of refsInGraph(g, undefined, false, folders)) {
                 noteSites(refName, refs);
                 add(executes ? usedBy : templateOnly, refName, id);
             }
@@ -616,10 +648,10 @@ function buildModelUsage({
         if (!dir || !fs.existsSync(dir)) continue;
         dirs.push(dir);
         for (const p of walkJson(dir)) {
-            const g = readJson(p);
+            const g = readGraph(p);
             if (!g) continue;
             fileCount++;
-            for (const [name, refs] of refsInGraph(g)) {
+            for (const [name, refs] of refsInGraph(g, undefined, false, folders)) {
                 noteSites(name, refs);
                 add(external, name, p);
             }
@@ -635,7 +667,7 @@ function buildModelUsage({
         for (const p of walkJson(dir)) {
             const g = readJson(p);
             if (!g) continue;
-            for (const [name, refs] of refsInGraph(g)) {
+            for (const [name, refs] of refsInGraph(g, undefined, false, folders)) {
                 if (refs.some(r => r.loader !== false)) add(excluded, name, p);
             }
         }
@@ -694,10 +726,13 @@ function buildModelUsage({
         // `key` is the folded name every map is keyed by; `hit.name` is how the
         // file is actually spelled on disk, which is what a person should see.
         const name = key;
-        const used = [...(usedBy.get(name) || [])];
-        const tpl = [...(templateOnly.get(name) || [])].sort();
-        const ext = [...(external.get(name) || [])].sort();
         const rels = [hit.rel, ...(hit.others || [])];
+        // By its own name, or by the folder it is in.
+        const keys = [name, ...rels.flatMap(foldersOf)];
+        const from = (map) => [...new Set(keys.flatMap(k => [...(map.get(k) || [])]))];
+        const used = from(usedBy);
+        const tpl = from(templateOnly).sort();
+        const ext = from(external).sort();
         const drops = [
             ...filters.filter(f => dropdownOffers(f, name, rels)).map(f => f.bundle),
             ...(formNames.get(name) || []),
@@ -783,7 +818,7 @@ function buildModelUsage({
             observedHow: observed ? observed.how : null,
             external: ext,
             // Named by a workflow in a folder the admin switched off.
-            excludedBy: [...(excluded.get(name) || [])].sort(),
+            excludedBy: from(excluded).sort(),
             nodeTypes,
             textOnly,
             observedLastAt: observed ? (observed.lastAt || observed.at) : null,
@@ -804,7 +839,7 @@ function buildModelUsage({
     // Anything a loader asks for and cannot find now shows up here.
     const missing = [];
     for (const [name, byType] of sites) {
-        if (index.has(name)) continue;
+        if (index.has(name) || folders.has(name)) continue;
         const nodeTypes = [...byType].sort((a, b) => b[1] - a[1])
             .map(([type, n]) => ({ type, count: n, loader: isLoader(type) }));
         // A note naming a file it has no copy of is not a problem.
@@ -835,6 +870,7 @@ function buildModelUsage({
             bundles: bundleIds.length,
             files: fileCount,
             dirs,
+            unreadable,
             // Read, but switched off: they protect nothing.
             offDirs,
             // The configured entries as RESOLVED, so a report can say which

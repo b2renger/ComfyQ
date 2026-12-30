@@ -114,4 +114,12 @@ check(`a clipspace [input] picture stays an image (${annotated} in the library; 
     annotated > 0 && annotatedMissed.length === 0);
 check(`no frontend-only widget is offered as a parameter (${frontendShown.slice(0, 3).join(', ')})`, frontendShown.length === 0);
 
+// ★ A turbo workflow on `lcm` was booked with `euler`: the form's list did not have it.
+{
+    const { parameters: p } = parseWorkflow({ 1: { class_type: 'KSampler', inputs: { sampler_name: 'lcm', scheduler: 'karras' } } });
+    const of = (f) => p.find(x => x.field === f);
+    check("the graph's own sampler is in the list, first", of('sampler_name').options[0] === 'lcm' && of('sampler_name').options.includes('euler'));
+    check('a value already in the list does not come twice', of('scheduler').options.filter(o => o === 'karras').length === 1 && of('scheduler').options[0] === 'normal');
+}
+
 console.log(`\nworkflowParser: all ${pass} checks passed`);

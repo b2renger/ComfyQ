@@ -26,9 +26,18 @@ async function rejects(what, p, re) {
 const REPO = path.resolve(__dirname, '..', '..');
 const WORKFLOWS = path.join(REPO, 'workflows');
 
+// At most 2 s: a wait that never ends is a failure, not a hang.
+async function until(cond) {
+    for (let i = 0; i < 200; i++) { if (await cond()) return; await new Promise(r => setTimeout(r, 10)); }
+    assert.fail('waited 2 s for something that did not happen');
+}
+
 // ---- a fake machine: serving install + training install side by side --------------------
+const made = [];
+process.on('exit', () => made.forEach(d => { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* a file still open */ } }));
 function machine({ omniInServing = false, trainingVersion = '0.46.2' } = {}) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-training-'));
+    made.push(tmp);
     const serving = path.join(tmp, 'ComfyUI_windows_portable', 'ComfyUI');
     const train = path.join(tmp, 'ComfyUI_windows_training');
     for (const d of [path.join(serving, 'output', 'batch1'), path.join(serving, 'models', 'loras'), path.join(serving, 'custom_nodes'),
@@ -57,6 +66,9 @@ function fakeComfy(state) {
         const reply = (status, json) => ({ ok: status < 400, status, json: async () => json });
         if (u.port !== '8190') return reply(state.servingUp ? 200 : 503, {});            // the serving ComfyUI's /free
         if (!state.up) throw new Error('ECONNREFUSED');
+        if (state.slow && u.pathname !== '/system_stats') throw new Error('aborted');
+        if (u.pathname === '/prompt' && state.sending) await state.sending;
+        if (u.pathname === '/queue' && !opts.method) return reply(200, state.queue || { queue_running: [], queue_pending: [] });
         if (u.pathname === '/omni_lora/metrics') return state.omni ? reply(200, { runs: state.tracked || [] }) : reply(404, null);
         if (u.pathname === '/system_stats') return reply(200, { system: {} });
         if (u.pathname === '/prompt') {
@@ -75,17 +87,18 @@ function fakeComfy(state) {
     const proc = {
         pidsOnPort: async (port) => (port === 8190 && state.up ? [4242] : []),
         killPid: async (pid) => { state.killed = pid; state.up = false; return true; },
-        launchDetached: async (o) => { state.launched = o; return { pid: 777 }; },
+        pidAlive: () => !state.crashed,
+        launchDetached: async (o) => { state.launches = (state.launches || 0) + 1; await state.launching; state.launched = o; return { pid: 777 }; },
     };
     return { fetch, proc, calls };
 }
 
-function service(m, state, mode = 'admin') {
+function service(m, state, mode = 'admin', blocker = undefined, opts = {}) {
     const { fetch, proc, calls } = fakeComfy(state);
     const svc = new TrainingService({
         config: () => ({ comfy_ui: { root_path: m.serving, output_dir: path.join(m.serving, 'output'), api_port: 8188 } }),
-        mode: () => mode, dataDir: m.dataDir, workflowsDir: WORKFLOWS, fetch, proc,
-        gpu: async () => ({ usedMb: 2000, totalMb: 32607 }), pollMs: 5, promptPollMs: 1,
+        mode: () => mode, blocker, dataDir: m.dataDir, workflowsDir: WORKFLOWS, fetch, proc,
+        gpu: async () => ({ usedMb: state.usedMb ?? 2000, totalMb: 32607 }), pollMs: 5, promptPollMs: 1, startPollMs: 5, ...opts,
     });
     return { svc, calls };
 }
@@ -145,12 +158,42 @@ function service(m, state, mode = 'admin') {
         ok('start: launches the training python on 127.0.0.1:8190 from the training root',
             state.launched.exe.includes('ComfyUI_windows_training') && state.launched.args.join(' ').includes('--listen 127.0.0.1 --port 8190') && state.launched.cwd === m.train && s.starting);
         ok('start: no Sage or fast flags', !state.launched.args.some(a => /sage|--fast/.test(a)));
+        ok('starting: serving is refused', /is starting/.test(await svc.servingBlocker()));
         state.up = true; state.omni = true;
+        await until(async () => !(await svc.status()).comfy.starting);
         ok('running: serving is refused', /training ComfyUI is running/.test(await svc.servingBlocker()));
         const st = await svc.status();
         ok('status: running, not foreign', st.comfy.running && !st.comfy.foreign);
         await svc.stop();
         eq('stop: the training ComfyUI\'s PID is killed', state.killed, 4242);
+        state.launched = null;
+        await svc.start();
+        ok('start right after a stop: launches again (it answered "starting" and did nothing)', !!state.launched);
+        state.killed = null;
+        await svc.stop();
+        eq('stop while it boots, before it holds its port: its process is ended', state.killed, 777);
+        ok('...and it is not "starting" any more', !(await svc.status()).comfy.starting);
+
+        state.launches = 0;
+        await Promise.all([svc.start(), svc.start()]);
+        eq('two clicks on Start launch one ComfyUI', state.launches, 1);
+        await svc.stop();
+
+        let go; state.launching = new Promise(r => { go = r; });
+        state.killed = null;
+        const slow = svc.start();
+        await until(async () => state.launches === 2);
+        await svc.stop();
+        go(); await slow; state.launching = null;
+        eq('stopped while it was being launched: the process is ended when there is one', state.killed, 777);
+        ok('...and nothing is starting', !(await svc.status()).comfy.starting);
+
+        state.crashed = true;
+        await svc.start();
+        await until(async () => !(await svc.status()).comfy.starting);
+        ok('a ComfyUI that dies at start: said with its log, not "starting" for 3 minutes', /stopped while it was starting.*comfyui-8190\.err\.log/.test((await svc.status()).comfy.error));
+        eq('...and serving is allowed again', await svc.servingBlocker(), null);
+        state.crashed = false;
 
         const foreign = { up: true, omni: false };
         const f = service(m, foreign).svc;
@@ -160,6 +203,13 @@ function service(m, state, mode = 'admin') {
         ok('a foreign process does not block serving', (await f.servingBlocker()) === null);
 
         await rejects('start: refused while serving', service(m, { up: false }, 'student').svc.start(), /admin mode/);
+
+        // ★ A sweep refuses beside a training run; a training run started beside a sweep.
+        const taken = service(m, { up: true, omni: true }, 'admin', () => 'A library sweep is running.').svc;
+        await rejects('start: refused while a sweep, an update or a calibration has the card', taken.start(), /library sweep is running/);
+        await rejects('a run: the same', taken.startRun({ name: 'zk', dataset: 'zk', preset: 'krea2', steps: 500 }), /library sweep is running/);
+        await rejects('pictures: the same', taken.makeRegularisation('zk', { preset: 'krea2', prompts: ['a'] }), /library sweep is running/);
+        await rejects('an evaluation: the same', taken.evaluate('zk'), /library sweep is running/);
     }
 
     // ---- datasets
@@ -191,10 +241,13 @@ function service(m, state, mode = 'admin') {
     // ---- a run that goes NaN
     await rejects('run: a bad name', svc.startRun({ name: 'Bad Name', dataset: 'zkwatch', preset: 'moss' }), /run name/);
     await rejects('run: steps out of range', svc.startRun({ name: 'wm', dataset: 'zkwatch', preset: 'moss', steps: 20 }), /Steps/);
+    await rejects('run: a learning rate that is not a number is refused, not replaced', svc.startRun({ name: 'wm', dataset: 'zkwatch', preset: 'moss', learningRate: null }), /Learning rate/);
+    await rejects('run: a learning rate typed in words', svc.startRun({ name: 'wm', dataset: 'zkwatch', preset: 'moss', learningRate: 'fast' }), /Learning rate/);
     await rejects('run: copies too rare', svc.startRun({ name: 'wm', dataset: 'zkwatch', preset: 'moss', every: 5000 }), /copy every/);
     fs.writeFileSync(path.join(m.train, 'ComfyUI', 'models', 'loras', 'taken_step_00250.safetensors'), '');
     await rejects('run: a name whose files exist is refused', svc.startRun({ name: 'taken', dataset: 'zkwatch', preset: 'moss' }), /already exist/);
-    const run = await svc.startRun({ name: 'wm2', dataset: 'zkwatch', preset: 'moss', steps: 1500, learningRate: 2e-4 });
+    const run = await svc.startRun({ name: 'wm2', dataset: 'zkwatch', preset: 'moss', steps: 1500, learningRate: '0,0002' });
+    eq('run: a learning rate typed with a comma is the one used', run.learningRate, 2e-4);
     eq('run: sent and running', [run.status, run.promptId, state.lastPrompt[6].inputs.learning_rate, state.lastPrompt[4].inputs.dataset_path], ['running', 'p1', 2e-4, path.join(m.train, 'datasets', 'zkwatch')]);
     ok('run: both ComfyUIs were asked to free their models first', calls.some(c => c.port === '8188' && c.path === '/free') && calls.some(c => c.port === '8190' && c.path === '/free'));
     ok('run in progress: serving is refused', /training run is in progress/.test(await svc.servingBlocker()));
@@ -239,9 +292,97 @@ function service(m, state, mode = 'admin') {
 
     // ---- a run the ComfyUI lost
     const r2 = await svc.startRun({ name: 'wk', dataset: 'zkwatch', preset: 'krea2' });
+    // ★ One answer that comes late declared the run lost, and it stayed so to its end.
+    clearTimeout(svc._timer); svc._schedulePoll = () => {};       // polled by hand from here
+    state.slow = true;
+    for (let i = 0; i < 5; i++) await svc._poll();
+    eq('a training ComfyUI too busy to answer is not a lost run', svc._run(r2.id).status, 'running');
+    state.slow = false;
+    await svc._poll();
     state.up = false;
+    await svc._poll(); await svc._poll();
+    eq('gone for two polls: not yet', svc._run(r2.id).status, 'running');
     await svc._poll();
     eq('lost: the training ComfyUI vanished mid-run', svc._run(r2.id).status, 'lost');
+
+    // ---- a task always ends (2026-12-30): it held the machine "busy" until ComfyQ restarted
+    const PRINTS = { preset: 'moss', prompts: ['a wristwatch', 'a clock'] };
+    const ended = async (s) => { await until(() => !s.svc.task); return (await s.svc.status()).lastTask; };
+    {
+        const s = { state: { up: true, omni: true, queue: { queue_running: [[1, 'p1']], queue_pending: [] } } };
+        Object.assign(s, service(m, s.state, 'admin', undefined, { lostMs: 40 }));
+        await s.svc.makeRegularisation('zkwatch', PRINTS);
+        await until(() => s.state.prompts === 1);
+        ok('while it runs, everything else that wants the card is told', /busy/.test(s.svc.busyNow()));
+        await new Promise(r => setTimeout(r, 80));
+        ok('a picture that is still in the queue is waited for', !!s.svc.task);
+        s.state.up = false;
+        ok('the training ComfyUI dies: the task ends, and says why', /ComfyUI stopped/.test((await ended(s)).error));
+        eq('...and the machine is free again', await s.svc.servingBlocker(), null);
+
+        s.state.up = true; s.state.queue = null; s.state.prompts = 0;
+        await s.svc.makeRegularisation('zkwatch', PRINTS);
+        ok('restarted by hand, it knows nothing of the picture: the task ends too', /no longer knows/.test((await ended(s)).error));
+
+        s.state.queue = { queue_running: [[1, 'p1']], queue_pending: [] }; s.state.prompts = 0;
+        await s.svc.makeRegularisation('zkwatch', PRINTS);
+        await until(() => s.state.prompts === 1);
+        s.svc.stopTask();
+        ok('it can be stopped', /Stopped by the admin/.test((await ended(s)).error));
+        ok('...and the picture is taken out of ComfyUI', s.calls.some(c => c.path === '/interrupt' && c.body?.prompt_id === 'p1'));
+        await rejects('stop with nothing running', (async () => s.svc.stopTask())(), /Nothing to stop/);
+
+        // The reason was kept where nobody could read it, and the last sheet was already gone.
+        const before = s.svc._run(after.id).eval;
+        s.state.usedMb = 30000;
+        await s.svc.evaluate(after.id, { prompts: ['a'], steps: [500] });
+        ok('a full card is said in the panel', /GB free and this needs/.test((await ended(s)).error));
+        eq('...and the last sheet is still there', s.svc._run(after.id).eval, before);
+        s.state.usedMb = 2000; s.state.prompts = 0;
+        await s.svc.evaluate(after.id, { prompts: ['a'], steps: [500] });
+        await until(() => s.state.prompts === 1);
+        s.state.up = false;
+        await ended(s);
+        ok('a sheet cut half way is closed: its empty cells do not wait any more', !!s.svc._run(after.id).eval.endedAt);
+        s.state.up = true;
+    }
+
+    // ---- two clicks on Start training
+    {
+        const s = { state: { up: true, omni: true } };
+        Object.assign(s, service(m, s.state));
+        clearTimeout(s.svc._timer); s.svc._schedulePoll = () => {};
+        let go; s.state.sending = new Promise(r => { go = r; });
+        const two = Promise.allSettled(['one', 'two'].map(name => s.svc.startRun({ name, dataset: 'zkwatch', preset: 'moss' })));
+        await new Promise(r => setTimeout(r, 60)); go();
+        const [a, b] = await two;
+        ok('two starts at once send one run, and the other is told', a.status === 'fulfilled' && b.status === 'rejected' && /busy/.test(b.reason.message) && s.state.prompts === 1);
+        ok('...and that one is in the list', s.svc._runs().some(r => r.name === 'one' && r.status === 'running'));
+        s.svc._updateRun(s.svc._runs().find(r => r.name === 'one').id, { status: 'done' });
+
+        s.state.sending = Promise.reject(new Error('aborted')); s.state.sending.catch(() => {});
+        await rejects('a start that gets no answer says so', s.svc.startRun({ name: 'three', dataset: 'zkwatch', preset: 'moss' }), /no answer/);
+        eq('...it is failed, not "queued" for ever', s.svc._runs().find(r => r.name === 'three').status, 'failed');
+        s.state.sending = null;
+        ok('...and its name can be used again', (await s.svc.startRun({ name: 'three', dataset: 'zkwatch', preset: 'moss' })).status === 'running');
+        eq('...once in the list', s.svc._runs().filter(r => r.name === 'three').length, 1);
+
+        // 200 steps with a copy every 250: the trainer's own last save is the only one
+        s.svc._updateRun(s.svc._runs().find(r => r.name === 'three').id, { status: 'done', steps: 200 });
+        fs.writeFileSync(path.join(lora, 'three.safetensors'), 'last');
+        eq('the last save of a finished run is a copy like the others', s.svc.checkpoints(s.svc._runs().find(r => r.name === 'three')), [{ step: 200, file: 'three.safetensors', trusted: true }]);
+    }
+
+    // ---- one caption for each picture
+    {
+        svc.createDataset('names', { trigger: 'zkn' });
+        const put = (originalName, role) => svc.addUpload('names', { buffer: Buffer.from('x'), originalName, role, caption: `zkn ${originalName}` }).added[0];
+        eq('photo.png beside photo.jpg gets a name of its own', [put('photo.jpg'), put('photo.png')], ['photo.jpg', 'photo_2.png']);
+        eq('...so both keep their caption', svc.getDataset('names').items.map(i => i.caption), ['zkn photo.jpg', 'zkn photo.png']);
+        eq('a subject picture called Reg-01 stays a subject picture', [put('Reg-01.png'), put('reg.png'), put('Reg.png')], ['01.png', 'picture.png', 'picture_2.png']);
+        eq('...and a regularisation one is named once', put('reg_x.png', 'regularisation'), 'reg_x.png');
+        eq('roles', svc.listDatasets().find(d => d.name === 'names'), { name: 'names', subject: 5, regularisation: 1, trigger: 'zkn', subjectClass: '' });
+    }
 
     console.log(`trainingService: ${pass} checks passed`);
 })().catch(e => { console.error(e); process.exit(1); });

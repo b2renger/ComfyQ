@@ -4,7 +4,7 @@
   "name": "LTX 2.3 3DReal — rough 3D render to photoreal (render-guided + audio)",
   "title": "Turn a rough 3D render photoreal",
   "summary": "Upload a rough grey 3D animation plus one finished-looking picture of its first frame; it turns the animation into realistic footage with the same camera move, and adds sound. Pick it to preview a 3D scene as if it had been filmed.",
-  "description": "Turn a rough 3D render into a photorealistic clip. Upload a rough 3D render as the source video and a reference image that sets the look; the render itself is the control the 3DREAL IC-LoRA reads (as in fal's own workflow for it), and the clip comes back photoreal with a matching audio track — keeping the render's motion, camera and layout, at the render's own frame rate. The graph adds the trigger word 3DREAL in front of the prompt, on both the typed and the AI-written path. The source is sliced to ~5 s. (Until 2026-11-04 this card fed a MoGe depth map of the render instead, and played a 30 fps render at 25 fps.)\n\nTwo prompt boxes: with \"Enhance prompt with AI\" OFF, the \"Prompt (used as-is)\" box drives generation. With it ON, the \"Prompt (AI-enhanced)\" box is rewritten by an in-graph LLM using your reference image. The inactive box is greyed out.",
+  "description": "Turn a rough 3D render into a photorealistic clip. Upload a rough 3D render as the source video and a reference image that sets the look; the render itself is the control the 3DREAL IC-LoRA reads (as in fal's own workflow for it), and the clip comes back photoreal with a matching audio track — keeping the render's motion, camera and layout, at the render's own frame rate. The graph adds the trigger word 3DREAL in front of the prompt, on both the typed and the AI-written path. The source is sliced to ~5 s.\n\nTwo prompt boxes: with \"Enhance prompt with AI\" OFF, the \"Prompt (used as-is)\" box drives generation. With it ON, the \"Prompt (AI-enhanced)\" box is rewritten by an in-graph LLM using your reference image. The inactive box is greyed out.",
   "category": "video-edit",
   "tags": [
     "ltx",
@@ -131,20 +131,26 @@
       "nodeId": "129:113",
       "field": "value",
       "type": "number",
-      "label": "Width",
+      "label": "Width (pixels)",
       "default": 1280,
       "required": false,
-      "order": 5
+      "order": 5,
+      "min": 256,
+      "max": 1920,
+      "step": 32
     },
     {
       "key": "primitiveint_value_129_98",
       "nodeId": "129:98",
       "field": "value",
       "type": "number",
-      "label": "Height",
+      "label": "Height (pixels)",
       "default": 704,
       "required": false,
-      "order": 6
+      "order": 6,
+      "min": 256,
+      "max": 1920,
+      "step": 32
     },
     {
       "key": "video_slice_duration_692",

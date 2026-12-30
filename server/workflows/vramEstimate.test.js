@@ -147,5 +147,49 @@ check('a node-pack path says which pack it belongs to',
 check('models/ wins over a node pack holding the same filename',
     near(estimateWorkflowVram(switched(false), root).weightsGb, (900 + 400 + 100) / 1024));
 
+// 12. ★ What the graph cannot name. A card whose graph names one small file of six read
+//     "1 model on disk" with 25 GB missing, and the first job failed.
+{
+    const { invalidateModelIndex } = require('./vramEstimate');
+    const graph = switched(false);
+    const card = { requirements: { models: [
+        { file: 'base.safetensors' },                                  // named by the graph as well
+        { file: 'blip3d/BLIP-3D' }, { file: 'by_the_pack.safetensors' },
+        { file: 'pack/fetches-it', auto: true }, { file: 'menu_other.safetensors' },
+    ] }, exposedParameters: [{ key: 'model', type: 'select', options: ['base.safetensors', 'menu_other.safetensors'] }] };
+    let v = estimateWorkflowVram(graph, root, card);
+    check('a folder and a weight the graph does not name are missing when they are not there',
+        v.unresolved.includes('blip3d/BLIP-3D') && v.unresolved.includes('by_the_pack.safetensors'));
+    check('...what a node pack fetches by itself is not', !v.unresolved.some(n => /fetches/.test(n)));
+    check('...and the other choice of a menu is missing for that choice only',
+        v.unresolvedInactive.includes('menu_other.safetensors') && !v.unresolved.includes('menu_other.safetensors'));
+    const put = (rel) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), Buffer.alloc(1024 * 1024)); };
+    put('models/blip3d/BLIP-3D/shape/model.safetensors'); put('models/other/by_the_pack.safetensors');
+    invalidateModelIndex();
+    v = estimateWorkflowVram(graph, root, card);
+    check('once there they are counted, the folder too',
+        v.unresolved.length === 0 && v.components.some(c => c.name === 'blip3d/BLIP-3D') && v.components.some(c => c.name === 'by_the_pack.safetensors'));
+    const none = estimateWorkflowVram({ 1: { class_type: 'SaveImage', inputs: {} } }, root, { requirements: { models: [{ file: 'x/y' }] } });
+    check('a card that names its models only in its own list is known', none.known && none.unresolved.join() === 'x/y');
+    const pack = estimateWorkflowVram({ 1: { class_type: 'SaveImage', inputs: { model: 'seedvr.safetensors' } } }, root, { requirements: { models: [{ file: 'seedvr.safetensors', auto: true }] } });
+    check('a weight the graph names and the pack fetches is not missing either', pack.unresolved.length === 0);
+}
+
+// 13. ★ A measured figure is the figure of the graph it was measured on.
+{
+    const { graphHash } = require('./vramEstimate');
+    const { WorkflowRegistry } = require('./workflowRegistry');
+    const id = 'audio_ace_music_v1_flash', from = path.join(__dirname, '..', '..', 'workflows', id), to = path.join(root, 'wf', id);
+    fs.mkdirSync(to, { recursive: true });
+    for (const f of ['api', 'meta']) fs.copyFileSync(path.join(from, `${id}.${f}.json`), path.join(to, `${id}.${f}.json`));
+    const api = JSON.parse(fs.readFileSync(path.join(to, `${id}.api.json`), 'utf8'));
+    const says = (vramGraph) => {
+        fs.writeFileSync(path.join(to, `${id}.runtime.json`), JSON.stringify({ workflowId: id, estimatedDurationSec: 10, vramPeakGb: 5, vramGraph }));
+        return new WorkflowRegistry(path.join(root, 'wf')).get(id).summary.calibration.graphChanged;
+    };
+    check('a card changed after its measurement says so', says('0123456789ab') === true);
+    check('...one that was not, or was measured before this was noted, does not', says(graphHash(api)) === false && says(undefined) === false);
+}
+
 fs.rmSync(root, { recursive: true, force: true });
 console.log(`vramEstimate: all ${ok.length} checks passed`);

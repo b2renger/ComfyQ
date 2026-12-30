@@ -7,11 +7,11 @@
 // config.federation.enabled.
 //
 // Delivery is belt-and-suspenders for flaky Wi-Fi / multi-AP LANs: every tick we
-// send to (a) the multicast group on each interface, (b) each interface's
-// directed broadcast (e.g. 10.10.16.255), and (c) the limited broadcast
-// 255.255.255.255. Multicast alone is unreliable across consumer APs and on
-// multi-homed machines; directed broadcast is what makes same-subnet peers
-// actually see each other.
+// send to (a) the multicast group, once, by the interface the system picks,
+// (b) each interface's directed broadcast (e.g. 10.10.16.255), and (c) the limited
+// broadcast 255.255.255.255. Multicast alone is unreliable across consumer APs and
+// on multi-homed machines; directed broadcast is what makes same-subnet peers
+// actually see each other, on every interface.
 
 const os = require('os');
 const dgram = require('dgram');

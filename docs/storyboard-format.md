@@ -221,7 +221,7 @@ filesystem, without opening ComfyQ.
 
 ## Using it
 
-**In the app:** open **/admin** → the **Storyboard batch** card. Drop the `.md`,
+**In the app:** open **/admin** → the **Batches** tab → **Upload a batch, and its progress**. Drop the `.md`,
 read the plan it shows you (shot count, the three phases, how many model loads
 it will cost, estimated GPU time, and any warnings or errors), then click
 **Queue**.
@@ -268,7 +268,7 @@ Parse and plan, create nothing. Send either a multipart `file` field or a JSON
 body `{ markdown }`.
 
 ```bash
-curl -F file=@batch-skill/examples/linear-the-lamplighter.md \
+curl -F file=@server/storyboard/fixtures/example.md \
      -H "X-Admin-Password: $PW" \
      http://localhost:3000/storyboard/preview
 ```
@@ -279,12 +279,12 @@ Abridged — the response also carries `serving`, `outputFolder`, `outputDir`,
 
 ```jsonc
 {
-  "name": "linear-the-lamplighter.md",
+  "name": "example.md",
   "phases": [ { "phase": 0, "label": "images", "count": 22 },
               { "phase": 1, "label": "videos", "count": 11 },
               { "phase": 2, "label": "audio",  "count": 9  } ],
   "totalJobs": 42,
-  "totalEstimatedSec": 1316,
+  "totalEstimatedSec": 1322,
   "warnings": [ /* 11 × "\"Reference image 1\" (IDLE): A3 is used for BOTH \"Source image\" and \"Reference image\" …" */ ],
   "errors": [],
   "jobs": [ /* every job, in run order, with its resolved params and deps */ ]
@@ -303,7 +303,7 @@ nothing drains the queue in admin mode. Extra body fields:
 | `label` | the filename | shown against the batch |
 | `folder` | the filename | output folder under ComfyUI's output dir |
 | `user_id` | `storyboard` | the jobs' owner |
-| `spacing` | `estimated` | `estimated` gives each job its workflow's estimated duration on the timeline; `asap` packs them 1 s apart so a dedicated machine runs them back to back |
+| `spacing` | `estimated` | how the jobs are drawn on the timeline: `estimated` gives each its workflow's estimated duration, `asap` packs them 1 s apart. Both run back to back |
 | `force` | `false` | queue the items that *did* plan even though others failed |
 
 If any shot cannot be read or planned the whole batch is **refused** (HTTP 422,
@@ -393,9 +393,9 @@ row per chained input:
 Two protections exist because a batch's *completed* images are still live
 inputs for its pending videos:
 
-* the admin "Clear history" sweep skips a completed job that an unfinished job
-  still depends on — otherwise tidying the gallery mid-run would destroy the
-  rest of the batch;
+* **Clear job history** and **Clean all outputs** in the admin panel skip a
+  completed job that an unfinished job still depends on — otherwise tidying up
+  mid-run would destroy the rest of the batch;
 * deleting such a job from the app is refused with a message naming how many
   jobs still need it.
 
@@ -429,15 +429,13 @@ Run the checks with `npm run test:storyboard` (no ComfyUI needed).
   idle machine starts its *first* workflow, and the main lane then loads each
   workflow in turn as the batch reaches it. A batch is refused beside an extra
   lane, and an extra lane beside an unfinished batch.
-* **Stopping a batch.** Use **Stop & remove** on the batch in the Storyboard
-  batch card (or `DELETE /storyboard/batches/:id`). Its jobs belong to the
+* **Stopping a batch.** Use **Stop & remove** on the batch in the **Batches**
+  tab (or `DELETE /storyboard/batches/:id`). Its jobs belong to the
   `storyboard` user, so the ✕ on a single shot's card in the student page asks
   for the admin password, and is refused when none is set. Pass `user_id` when
   queueing to attribute the batch to a real student instead.
 * **`(ref A2, A1)` maps onto image inputs in the workflow's parameter order**,
   which an admin can change in the workflow editor. Re-check a multi-ref
   storyboard after reordering a bundle's parameters.
-* **Timeline slots use each workflow's *warm* estimate.** A batch that finishes
-  faster than estimated leaves small idle gaps; on a dedicated machine, choose
-  **Timeline → Back to back (dedicated machine)** on the card (`spacing:
-  "asap"` on the API) to run back to back.
+* **Timeline slots use each workflow's *warm* estimate.** They are only a drawing:
+  each shot starts as soon as the one before it ends.

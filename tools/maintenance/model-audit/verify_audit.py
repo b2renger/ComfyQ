@@ -3,20 +3,24 @@ r"""Sanity-check model-audit.csv against the scan data and against disk.
 Run it after build_csv.py, or any time before you prune.
 Reads only; changes nothing.
 """
-import json, io, os, csv, re, sys
+import json, io, os, re, sys, time
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 from comfyq_paths import models_root
+from sheet import read_sheet
+import rescan
 
 # From ComfyQ's config rather than a hardcoded folder name on one disk image.
 MODELS = models_root()
 
 inv = json.load(io.open(os.path.join(HERE, 'inventory.json'), encoding='utf-8'))
-rows = list(csv.DictReader(io.open(os.path.join(HERE, 'model-audit.csv'),
-                                   encoding='utf-8-sig'), delimiter=';'))
+try:
+    rows, _fields = read_sheet(os.path.join(HERE, 'model-audit.csv'))
+except (OSError, ValueError) as exc:
+    sys.exit('Cannot read model-audit.csv: ' + str(exc))
 fail = []
 
 
@@ -28,14 +32,34 @@ def check(cond, msg):
 
 print('THE SHEET')
 check(len(rows) == len(inv['units']),
-      str(len(rows)) + ' rows == ' + str(len(inv['units'])) + ' models on disk')
+      str(len(rows)) + ' rows == ' + str(len(inv['units'])) + ' models in the scan')
 check(inv['workflows_parsed'] > 0,
       str(inv['workflows_parsed']) + ' workflows cross-referenced')
-check(not any('a_tester' in d for d in inv['workflow_dirs']),
-      'no collection points at the retired Downloads staging folder')
-check(all(os.path.splitdrive(d)[0].upper() == os.path.splitdrive(HERE)[0].upper()
-          for d in inv['workflow_dirs']),
-      'every collection scanned lives on this drive')
+
+
+def some(names):
+    return '' if not names else '  -> ' + '; '.join(names[:3]) + (' ...' if len(names) > 3 else '')
+
+
+# What only an unread workflow loads is UNUSED in the sheet, so each of these is a failure.
+unread = [os.path.basename(b[0]) for b in inv.get('workflows_unreadable') or []]
+check(not unread, 'every workflow could be read' + some(unread))
+gone = inv.get('workflow_dirs_missing') or []
+check(not gone, 'every folder under "Folders scanned for workflows" is there' + some(gone))
+elsewhere = [d for d in inv['workflow_dirs']
+             if os.path.splitdrive(d)[0].upper() != os.path.splitdrive(HERE)[0].upper()]
+if elsewhere:
+    print('  NOTE on another drive, so not on a clone of this one' + some(elsewhere))
+
+print('')
+print('SINCE THE SCAN  (if one fails: Rebuild the model audit, then look again)')
+scanned = os.path.getmtime(os.path.join(HERE, 'inventory.json'))
+newer = sorted({os.path.basename(p) for _b, _l, p in rescan.iter_workflow_files()
+                if os.path.getmtime(p) > scanned})
+check(not newer, 'no workflow was added or changed' + some(newer))
+now = {u['relpath'] for u in rescan.build_units()}
+then = {u['relpath'] for u in inv['units']}
+check(not now - then, 'no model was added' + some(sorted(now - then)))
 
 print('')
 print('PATHS  (prune-models.ps1 joins relpath against <ComfyUI>\\)')
@@ -104,7 +128,6 @@ print('JUNK THE SHEET CANNOT SEE')
 # Partial downloads are not weight files, so no audit row ever covers them --
 # they just sit there. Chrome leaves .crdownload, huggingface_hub leaves
 # .incomplete under .cache. An abandoned one is pure reclaimable space.
-import time
 PARTIAL = ('.crdownload', '.incomplete', '.part', '.tmp', '.download')
 junk, jb = [], 0
 for root, _d, files in os.walk(MODELS):

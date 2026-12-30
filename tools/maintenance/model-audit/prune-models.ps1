@@ -222,8 +222,24 @@ if (-not $selected) {
 #   LOADED        a workflow names it in a loader widget
 #   PICKABLE      a ComfyQ dropdown offers it to students (built from disk)
 #   AUTO-DOWNLOAD a custom node fetches it by name at runtime
+# And the workflows as they are NOW: the sheet is as old as its last rebuild, and a
+# card added since loads files it still calls UNUSED (2026-12-30: 19 GB of one).
+$named = @{}
+$wfDir = if ($repoRoot) { Join-Path $repoRoot 'workflows' } else { $null }
+if ($wfDir -and (Test-Path $wfDir)) {
+    foreach ($f in @(Get-ChildItem -LiteralPath $wfDir -Directory | Where-Object { $_.Name -notlike '_*' } |
+            ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Filter '*.json' -File } | Where-Object { $_.Name -notlike '*.runtime.json' })) {
+        $text = [System.IO.File]::ReadAllText($f.FullName)
+        foreach ($r in $selected) {
+            if ($r.name -and $text.IndexOf($r.name, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                if (-not $named.ContainsKey($r.name)) { $named[$r.name] = @() }
+                if ($named[$r.name] -notcontains $f.Directory.Name) { $named[$r.name] += $f.Directory.Name }
+            }
+        }
+    }
+}
 $inUse = $selected | Where-Object {
-    $_.status -and @('LOADED', 'PICKABLE', 'AUTO-DOWNLOAD') -contains $_.status
+    ($_.status -and @('LOADED', 'PICKABLE', 'AUTO-DOWNLOAD') -contains $_.status) -or ($_.name -and $named.ContainsKey($_.name))
 }
 if ($inUse -and -not $AllowInUse) {
     Write-Host ""
@@ -231,7 +247,8 @@ if ($inUse -and -not $AllowInUse) {
     Write-Host "  BLOCKED: $($inUse.Count) selected row(s) are still in use." -ForegroundColor Red
     Write-Host ("=" * 78) -ForegroundColor Red
     $inUse | Sort-Object { [double]$_.gb } -Descending | Select-Object -First 20 | ForEach-Object {
-        $who = if ($_.used_by) { $_.used_by } else { 'custom node' }
+        $now = if ($_.name) { $named[$_.name] } else { $null }
+        $who = if ($now) { ($now -join ', ') + ' (named in its files today)' } elseif ($_.used_by) { $_.used_by } else { 'custom node' }
         "  {0,8} GB  {1,-14} {2}" -f $_.gb, $_.status, $_.name
         "            used by: $who"
     }

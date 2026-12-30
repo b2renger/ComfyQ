@@ -5,19 +5,19 @@ const { spawn } = require('child_process');
 const os = require('os');
 const multer = require('multer');
 const { setAdminPassword, checkAdminPassword, adminPasswordVerdict, setAccessPassword, requester, tooMany } = require('../auth/authGate');
-const { defaultConfig } = require('../config/configManager');
+const { defaultConfig, writeAtomic, PROJECT_ROOT } = require('../config/configManager');
+const { lanAddresses } = require('../federation/systemInfo');
 const { WorkflowMeta } = require('../config/schemas');
 const { validateApiWorkflow } = require('../workflows/workflowValidator');
 const { parseWorkflow } = require('../workflows/workflowParser');
 const { listModelFiles, withoutExcluded, prettyModelLabel } = require('../workflows/modelOptions');
-const { buildModelUsage } = require('../workflows/modelUsage');
 const { listInstalledPacks, missingNodePacks, readRequirements, refreshCachedObjectInfo } = require('../workflows/nodePacks');
 const { renderSweepReport } = require('../benchmark/sweepReport');
-const { sweepBlocksRestart, SWEEP_RUNNING_MESSAGE } = require('./sweepGuard');
+const { maintenanceBlocker, restartBlocker } = require('../maintenance/busy');
 const { readServeError } = require('../config/servingFlags');
 const { revealPath } = require('../maintenance/revealPath');
 const {
-    scoreDeletable, auditRedownload, invalidateReferenceNames,
+    usageWithConfidence, auditRedownload, invalidateReferenceNames,
 } = require('../workflows/modelConfidence');
 const { invalidatePackCode, bundleModelNames, recordRemovedWorkflow } = require('../workflows/modelUsage');
 const { invalidateAccessLog } = require('../workflows/modelAccessLog');
@@ -25,7 +25,7 @@ const { LibrarySweep } = require('../benchmark/librarySweep');
 const { loadSuite, validateSuite, suitePath } = require('../benchmark/suitePlan');
 const jobCleanup = require('../storage/jobCleanup');
 const { stagedCopiesOf, bundleTemplateFingerprint, removeStagedCopies } = require('../workflows/stagedCopies');
-const { scanSetup, cleanOffList } = require('../workflows/scanFolders');
+const { cleanOffList } = require('../workflows/scanFolders');
 const { invalidateModelIndex, buildModelIndex } = require('../workflows/vramEstimate');
 const { KNOWN_DIRS: KNOWN_MODEL_DIRS } = require('../models/modelDestination');
 const {
@@ -37,22 +37,16 @@ const sm = require('../queue/jobStateMachine');
 const { ComfyRestClient } = require('../workers/comfyRestClient');
 const { getComboOptions } = require('../workers/nodeSchema');
 
+// Where the cards are, whatever way config.json writes it: the registry's own rule (resolvePaths).
+const bundlesDir = (cfg) => path.resolve(PROJECT_ROOT, cfg.workflows.dir);
+
 function sanitizeId(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/^_+|_+$/g, '');
 }
 
 // Build http://<lan-ip>:<port> URLs for every non-internal IPv4 — shown to the
 // admin so they can hand the network-bound ComfyUI URL to people on the LAN.
-function lanUrls(port) {
-    const urls = [];
-    const ifs = os.networkInterfaces();
-    for (const name of Object.keys(ifs)) {
-        for (const i of ifs[name] || []) {
-            if (i.family === 'IPv4' && !i.internal) urls.push(`http://${i.address}:${port}`);
-        }
-    }
-    return urls;
-}
+const lanUrls = (port) => lanAddresses().map(a => `http://${a}:${port}`);
 
 // Opens the persistent JobQueue on demand for admin-mode operations (where
 // the student-mode runtime.queue isn't wired up). Caller is responsible for
@@ -338,38 +332,13 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     // them would be inviting someone to delete a model that is needed.
     function usageReport() {
         const { config } = configManager.load();
-        const comfyRoot = config.comfy_ui?.root_path || '';
-        const workflowsDir = registry.dir || path.resolve(__dirname, '../../workflows');
-        // Which folders count, and which the admin switched off — one resolver,
-        // shared with tools/model-provenance/exclusive.cjs. See scanFolders.js.
-        const setup = scanSetup(config, { repoRoot: path.resolve(__dirname, '../..'), workflowsDir });
-        const configured = setup.configured;
-        const report = buildModelUsage({ comfyRoot, workflowsDir, ...setup.usageOpts });
-        report.folders = setup.folders;
-        // Say what the verdict rests on: a folder of workflows nobody told us
-        // about makes its models look unused.
-        //
-        // ★ The resolution and the existence check both live in
-        // buildModelUsage, which is the only place both this route and the CLI
-        // share. Checking here with fs.existsSync on the raw entry was wrong
-        // for a relative one: it resolved against the server's cwd, so a
-        // relative folder scanned nothing while reporting itself present.
-        report.scanned.missingDirs = report.scanned.configured
-            .filter(c => configured.includes(c.entry) && !c.found)
-            .map(c => (c.entry === c.resolved ? c.entry : `${c.entry} (looked in ${c.resolved})`));
-        report.comfyRoot = comfyRoot;
-        report.scanDirs = configured;
-        // How sure we are about each "unused" verdict, with the reasons behind
-        // it. Scored after the scan because it needs the whole picture: what
-        // else is on disk, what a loader wants and cannot find, and which
-        // folders the scan was unable to read.
-        scoreDeletable(report, {
-            comfyRoot,
+        const report = usageWithConfidence(config, {
             repoRoot: path.resolve(__dirname, '../..'),
+            workflowsDir: registry.dir || path.resolve(__dirname, '../../workflows'),
         });
         const t = report.totals || {};
         console.log(`[Maint] usage scan: ${report.scanned.bundles} bundles, ${report.scanned.files} workflow files · folders `
-            + setup.folders.map(f => `${f.on ? 'on' : 'OFF'}:${f.kind === 'custom' ? f.entry : f.key}`).join(', ')
+            + report.folders.map(f => `${f.on ? 'on' : 'OFF'}:${f.kind === 'custom' ? f.entry : f.key}`).join(', ')
             + ` · ${t.all} model files, ${t.unused} unused (${t.unusedGb} GB): confident ${t.confident}, worth-a-look ${t.unsure}, suspicious ${t.suspicious}`
             + ` · released by removed workflows ${report.models.filter(m => m.unused && (m.releasedBy || []).length).length}`
             + ` · blind: ${(report.scanned.blind || []).join('; ') || 'no'}`);
@@ -424,9 +393,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     router.post('/models/download', adminGate, express.json(), (req, res) => {
         const dl = runtime?.downloader;
         if (!dl) return res.status(503).json({ error: 'the downloader is not available' });
-        const { name, url, type, dir } = req.body || {};
+        const { name, url, type, dir, note } = req.body || {};
         if (!url) return res.status(400).json({ error: 'a url is required' });
-        const out = dl.enqueue({ name, url, type, dir });
+        const out = dl.enqueue({ name, url, type, dir, note });
         if (!out.ok) return res.status(out.needsDir ? 409 : 400).json(out);
         res.json(out);
     });
@@ -625,12 +594,12 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
 
     // ---- Run the whole library once, and write down what happened ---------
     // The one button that answers "does every workflow still work, and which
-    // models does the library actually open". ~2½–3 h for the 80-bundle library here.
+    // models does the library actually open". 3 to 4 h for the 115 cards here (RTX 5090).
     router.get('/library-sweep', (req, res) => {
         const sw = runtime?.sweep;
         if (!sw) return res.json({ available: false });
         // The full id list too, so the card can offer to run only what a cut-short
-        // sweep never reached — which is the normal case at 2½–3 hours per run.
+        // sweep never reached — which is the normal case at several hours per run.
         const bundles = registry.list({ includeUnavailable: false, includeHidden: true })
             .filter(e => e.apiWorkflow).map(e => e.id);
         // ★ Only the library that exists NOW. A report still listing workflows
@@ -666,6 +635,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         // The sweep fills the card as a training run does: one at a time.
         const trainingRefusal = runtime?.training ? await runtime.training.servingBlocker() : null;
         if (trainingRefusal) return res.status(409).json({ error: trainingRefusal, code: 'training' });
+        // Nor while ComfyUI is being updated or repaired: the runs would not be of one install.
+        const busy = maintenanceBlocker(runtime, 'sweep');
+        if (busy) return res.status(409).json({ error: busy });
         const out = await sw.start({ ids: Array.isArray(req.body?.ids) ? req.body.ids : undefined, suite });
         res.status(out.ok ? 200 : 409).json(out);
     });
@@ -698,10 +670,12 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     // The sweep as plain text, for pasting back into a chat. Generated here
     // rather than in the browser so it carries the machine context and can
     // cross-reference the prune list — the two things that make it actionable.
-    router.get('/library-sweep/report.txt', (req, res) => {
+    // ★ Behind the password, like the scan below: both read every workflow and every
+    // node pack in one go, and anyone on the network could stall the machine with them.
+    router.get('/library-sweep/report.txt', adminGate, (req, res) => {
         const sw = runtime?.sweep;
         if (!sw) return res.status(503).type('text/plain').send('the sweep is not available');
-        // While a sweep is in flight, render what it has so far — a 2½–3 hour run
+        // While a sweep is in flight, render what it has so far — a run of hours
         // should be readable at bundle 30. Once it has finished, the file on disk is
         // the better answer: it is the MERGE of this run over the previous one, so
         // re-running a single bundle to check a fix corrects one line of the report
@@ -715,11 +689,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         let unused = null;
         try { unused = usageReport().models.filter(x => x.unused); } catch { /* optional */ }
         const text = renderSweepReport(report, { unused });
-        res.type('text/plain; charset=utf-8');
-        if (req.query.download) {
-            res.setHeader('Content-Disposition', `attachment; filename="comfyq-library-sweep.txt"`);
-        }
-        res.send(text);
+        res.type('text/plain; charset=utf-8').send(text);
     });
 
     // ---- Maintenance: the scripts, runnable from here ---------------------
@@ -790,7 +760,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         res.status(out.ok ? 200 : 400).json(out);
     });
 
-    router.get('/models/usage', (req, res) => {
+    router.get('/models/usage', adminGate, (req, res) => {
         try {
             // Rescan means rescan: without this the pack-code and reference scans
             // answered from a ten-minute cache, so a workflow deleted a minute ago
@@ -984,9 +954,19 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         }
     });
 
+    // Stop and Restart cut whatever runs on this ComfyUI: a sweep, a calibration, or an
+    // update or a repair of the install under it. Refused with the reason, unless `?force=1`:
+    // the panel asks first (review of 2026-12-30). The training ComfyUI is another process.
+    const refuseCut = (req, res) => {
+        const running = req.query.force !== '1' && maintenanceBlocker(runtime, 'training');
+        if (running) res.status(409).json({ error: running, code: 'running' });
+        return !!running;
+    };
+
     router.post('/comfyui/stop', adminGate, async (req, res) => {
         const backend = runtime?.comfyBackend;
         if (!backend) return res.status(409).json({ error: 'No admin-mode ComfyUI backend to stop.' });
+        if (refuseCut(req, res)) return;
         try {
             const s = await backend.stopBackend();
             res.json({ ok: true, ...s });
@@ -998,6 +978,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     router.post('/comfyui/restart', adminGate, async (req, res) => {
         const backend = runtime?.comfyBackend;
         if (!backend) return res.status(409).json({ error: 'ComfyUI backend restart is admin-mode only — in student mode ComfyUI runs for the active workflow.' });
+        if (refuseCut(req, res)) return;
         try {
             const s = await backend.restartBackend();
             res.json({ ok: true, ...s, urls: s.running ? lanUrls(s.port) : [] });
@@ -1332,10 +1313,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 return;
             }
             // From admin mode this restarts the server, which would kill a
-            // library sweep mid-bundle and lose its results.
-            if (sweepBlocksRestart(runtime)) {
-                return res.status(409).json({ error: SWEEP_RUNNING_MESSAGE });
-            }
+            // library sweep mid-bundle, or a ComfyUI update half way.
+            const busy = restartBlocker(runtime);
+            if (busy) return res.status(409).json({ error: busy });
             configManager.update(c => {
                 c.workflows.activeWorkflowId = workflowId;
                 c.mode = 'student';
@@ -1378,7 +1358,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             if (s.unavailable) continue;
             fit[s.id] = lanes.fit(s.id);
         }
-        res.json({ available: true, lanes: lanes.list(), card: { vramGb: cardGb, usedGb }, fit, restarts: comfyRestarts() });
+        // `waiting`: the booked jobs a close would cancel, so the panel can say so first.
+        const waiting = (id) => runtime.queue?.waitingFor?.(id) || 0;
+        res.json({ available: true, lanes: lanes.list().map(l => ({ ...l, waiting: waiting(l.workflowId) })), batchJobs: runtime.queue?.openBatchJobs?.() || 0, card: { vramGb: cardGb, usedGb }, fit, restarts: comfyRestarts() });
     });
 
     // How often ComfyUI has been (re)started, and why — the history the
@@ -1440,6 +1422,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             let filesDeleted = 0;
             let jobsCleared = 0;
             let skippedInFlight = 0;
+            let keptForWaiting = 0;
             const errors = [];
             const jobs = queue.list({ limit: 100000 });
             for (const job of jobs) {
@@ -1448,6 +1431,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 // Don't yank files out from under a currently-running job — its
                 // output collector is about to need them. Only act on terminal jobs.
                 if (sm.isInFlight(job.status)) { skippedInFlight++; continue; }
+                // Nor a result another job waits for: the rest of the batch failed, and
+                // a retry too, since its source reads "completed" (review of 2026-12-30).
+                if (queue.neededBy(job.id).length) { keptForWaiting++; continue; }
                 for (const o of outputs) {
                     try {
                         const abs = findOutputFile(o, cfg.comfy_ui);
@@ -1461,8 +1447,8 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             }
             // If we opened our own queue handle, close it.
             if (!runtime?.queue && queue._closeAdHoc) queue._closeAdHoc();
-            console.log(`[Admin] cleanup-outputs: ${filesDeleted} file(s) deleted, ${jobsCleared} job(s) cleared, ${skippedInFlight} in-flight skipped, ${errors.length} error(s)`);
-            res.json({ ok: true, filesDeleted, jobsCleared, skippedInFlight, errors });
+            console.log(`[Admin] cleanup-outputs: ${filesDeleted} file(s) deleted, ${jobsCleared} job(s) cleared, ${skippedInFlight} in-flight skipped, ${keptForWaiting} kept for waiting jobs, ${errors.length} error(s)`);
+            res.json({ ok: true, filesDeleted, jobsCleared, skippedInFlight, keptForWaiting, errors });
         } catch (e) {
             console.error('[Admin] cleanup-outputs err:', e);
             res.status(500).json({ error: e.message });
@@ -1499,6 +1485,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     });
 
     router.post('/reset-to-admin', adminGate, async (req, res) => {
+        // It restarts the server too. (The emergency stop never asks.)
+        const busy = restartBlocker(runtime);
+        if (busy) return res.status(409).json({ error: busy });
         // Close the lanes first: a lane on its own ComfyUI is stopped (its VRAM
         // comes back), the install's ComfyUI stays up with its models unloaded
         // — so admin mode attaches to it instead of cold-starting one. Before,
@@ -1512,9 +1501,10 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     });
 
     router.post('/restart-server', adminGate, (req, res) => {
-        // A restart kills a library sweep mid-bundle and loses its report
-        // (sweepGuard.js), like every other restart route (review of 2026-12-24).
-        if (sweepBlocksRestart(runtime)) return res.status(409).json({ error: SWEEP_RUNNING_MESSAGE });
+        // A restart kills a library sweep mid-bundle and loses its report, and cuts
+        // an update in half (maintenance/busy.js), like every other restart route.
+        const busy = restartBlocker(runtime);
+        if (busy) return res.status(409).json({ error: busy });
         res.json({ ok: true });
         // Neutral: a machine that was serving comes back serving. Use
         // "Reset to admin" to actually stop.
@@ -1600,16 +1590,14 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             const id = sanitizeId(req.body.id || baseName);
             if (!id) return res.status(400).json({ error: 'cannot derive workflow id from filename' });
 
-            const dir = path.resolve(cfg.workflows.dir.startsWith('.')
-                ? path.resolve(__dirname, '../..', cfg.workflows.dir)
-                : cfg.workflows.dir, id);
+            const dir = path.join(bundlesDir(cfg), id);
             if (fs.existsSync(dir) && !req.body.force) {
                 return res.status(409).json({ error: `workflow folder already exists: ${id}`, hint: 'pass force=true to overwrite' });
             }
             fs.mkdirSync(dir, { recursive: true });
 
             const apiFilename = `${id}.api.json`;
-            fs.writeFileSync(path.join(dir, apiFilename), JSON.stringify(json, null, 2), 'utf8');
+            writeAtomic(path.join(dir, apiFilename), JSON.stringify(json, null, 2));
 
             const parsed = parseWorkflow(json);
             const meta = WorkflowMeta.parse({
@@ -1628,7 +1616,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 exposedParameters: parsed.parameters,
                 warmupParams: {}
             });
-            fs.writeFileSync(path.join(dir, `${id}.meta.json`), JSON.stringify(meta, null, 2), 'utf8');
+            writeAtomic(path.join(dir, `${id}.meta.json`), JSON.stringify(meta, null, 2));
             registry.discover();
             res.json({ ok: true, id, parameterCount: parsed.parameters.length });
         } catch (e) { res.status(400).json({ error: e.message }); }
@@ -1770,9 +1758,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                     error: 'cannot delete the active workflow; activate another workflow first'
                 });
             }
-            const baseDir = cfg.workflows.dir.startsWith('.')
-                ? path.resolve(__dirname, '../..', cfg.workflows.dir)
-                : cfg.workflows.dir;
+            const baseDir = bundlesDir(cfg);
             const folder = path.resolve(baseDir, id);
             if (!folder.startsWith(path.resolve(baseDir))) {
                 return res.status(400).json({ error: 'path traversal rejected' });
@@ -1848,9 +1834,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 return res.status(400).json({ error: 'invalid workflow id' });
             }
             const cfg = configManager.load().config;
-            const baseDir = cfg.workflows.dir.startsWith('.')
-                ? path.resolve(__dirname, '../..', cfg.workflows.dir)
-                : cfg.workflows.dir;
+            const baseDir = bundlesDir(cfg);
             const folder = path.resolve(baseDir, id);
             const apiPath = path.join(folder, `${id}.api.json`);
             if (!fs.existsSync(apiPath)) return res.status(404).json({ error: 'workflow not found' });
@@ -1880,7 +1864,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 apiFormat: true,
                 workflowFile: `${id}.api.json`
             });
-            fs.writeFileSync(path.join(folder, `${id}.meta.json`), JSON.stringify(meta, null, 2), 'utf8');
+            writeAtomic(path.join(folder, `${id}.meta.json`), JSON.stringify(meta, null, 2));
             registry.discover();
             res.json({ ok: true, id });
         } catch (e) { res.status(400).json({ error: e.message }); }
@@ -1923,7 +1907,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             if (!check.success) {
                 return res.status(409).json({ error: `meta.json would be invalid: ${check.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ')}` });
             }
-            fs.writeFileSync(metaPath, JSON.stringify(next, null, 2) + '\n', 'utf8');
+            writeAtomic(metaPath, JSON.stringify(next, null, 2) + '\n');
             registry.discover();
             console.log(`[Admin] workflow ${id}: ${experimental ? 'marked experimental' : 'validated (experimental flag cleared)'}`);
             res.json({ ok: true, id, experimental });

@@ -120,6 +120,14 @@ const srv = app.listen(0, '127.0.0.1', async () => {
         check('a picture larger than an upload may be is refused at preview', d.errors.some(e => /^Row 2: "huge.png": Image is too large \(3000×2000\)/.test(e)), JSON.stringify(d.errors));
         check('errors carry row and column', d.errors.some(e => /^Row 3, image: /.test(e)), JSON.stringify(d.errors));
         check('a refused table has a summary', /Nothing is queued/.test(d.summary || ''), d.summary);
+        ({ status, d } = await post('/storyboard/preview', form(`workflow,prompt,image\n${EDIT},x,file:huge.png\n`)));
+        check('and it counts what the pictures check found', /^1 problem\. Nothing is queued/.test(d.summary || ''), d.summary);
+        const many = `workflow,prompt\n${Array.from({ length: 501 }, (_, i) => `${T2I},door ${i}`).join('\n')}\n`;
+        ({ status, d } = await post('/storyboard/preview', form(many)));
+        check('a table of 501 jobs is refused at preview', status === 200 && d.errors.some(e => /makes 501 jobs, and a batch holds at most 500/.test(e)), JSON.stringify(d.errors));
+        const french = Buffer.from('workflow;prompt\ncaf\u00e9;x\n', 'latin1');
+        ({ status, d } = await post('/storyboard/preview', form(french)));
+        check('a table saved in the Windows alphabet keeps its accents', /no workflow named "caf\u00e9"/.test(d.errors?.[0] || ''), JSON.stringify(d.errors));
 
         ({ status, d } = await post('/storyboard/queue', form(`workflow,prompt,image\n${EDIT},x,\n`)));
         check('queue refuses a table with an error', status === 422 && /Row 2, image/.test(d.errors[0]), `${status} ${JSON.stringify(d)}`);

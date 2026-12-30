@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -169,8 +170,11 @@ function activeNodes(graph) {
  *
  * @param {object} graph      the bundle's api.json
  * @param {string} comfyRoot  ComfyUI install root (for <root>/models)
+ * @param {object} [card]     the bundle's meta: the models it declares, for what no graph
+ *                            can name (a folder a node builds its path to, a weight a pack
+ *                            opens by itself, the other choice of a menu)
  * @returns {{
- *   known: boolean,          false when the graph names no model file at all
+ *   known: boolean,          false when neither names a model file at all
  *   weightsGb: number,       sum over the active path
  *   largestGb: number,       biggest single model — the floor ComfyUI cannot avoid
  *   components: Array<{name, gb, kind, rel}>,   rel is relative to the install root
@@ -180,7 +184,7 @@ function activeNodes(graph) {
  *   prunedGb: number         what branch-awareness removed (diagnostic)
  * }}
  */
-function estimateWorkflowVram(graph, comfyRoot) {
+function estimateWorkflowVram(graph, comfyRoot, card = null) {
     const index = buildModelIndex(comfyRoot);
     const namesIn = (ids) => {
         const out = new Set();
@@ -198,12 +202,15 @@ function estimateWorkflowVram(graph, comfyRoot) {
     const every = namesIn(Object.keys(graph));
 
     const gb = (bytes) => bytes / 1024 ** 3;
+    const last = (v) => String(v || '').split(/[\\/]/).pop();
+    // What a node pack fetches by itself on its first run is not missing: the panel lists it as such.
+    const fetched = new Set((card?.requirements?.models || []).filter(m => m?.auto).map(m => last(m.file)));
     const components = [];
     const unresolved = [];
     let weights = 0;
     for (const name of active) {
         const hit = index.get(name);
-        if (!hit) { unresolved.push(name); continue; }
+        if (!hit) { if (!fetched.has(name)) unresolved.push(name); continue; }
         weights += gb(hit.size);
         components.push({ name, gb: +gb(hit.size).toFixed(2), kind: hit.kind, rel: hit.rel });
     }
@@ -218,11 +225,28 @@ function estimateWorkflowVram(graph, comfyRoot) {
         // Missing, but only reachable through a switch the defaults leave the
         // other way: the workflow runs today and breaks the moment a student
         // flips that toggle. Reported apart so it cannot read as "ready".
-        else unresolvedInactive.push(name);
+        else if (!fetched.has(name)) unresolvedInactive.push(name);
     }
 
+    // ★ A card whose graph names one small file of six read "1 model on disk" with 25 GB
+    // missing (BLIP-3D), and the first student's job failed.
+    const choices = new Set((card?.exposedParameters || []).flatMap(p => p.options || [])
+        .filter(o => typeof o === 'string' && WEIGHT_RX.test(o)).map(last));
+    const declared = new Map((card?.requirements?.models || []).filter(m => m?.file && !m.auto).map(m => [last(m.file), m.file]));
+    for (const c of choices) if (!declared.has(c)) declared.set(c, c);
+    for (const [name, file] of declared) {
+        if (every.has(name)) continue;
+        const hit = WEIGHT_RX.test(name) ? index.get(name) : modelFolder(comfyRoot, file);
+        const label = WEIGHT_RX.test(name) ? name : file;
+        if (choices.has(name)) { if (hit) pruned += gb(hit.size); else unresolvedInactive.push(label); continue; }
+        if (!hit) { unresolved.push(label); continue; }
+        weights += gb(hit.size);
+        components.push({ name: label, gb: +gb(hit.size).toFixed(2), kind: hit.kind, rel: hit.rel });
+    }
+    components.sort((a, b) => b.gb - a.gb);
+
     return {
-        known: every.size > 0,
+        known: every.size + declared.size > 0,
         weightsGb: +weights.toFixed(2),
         largestGb: components.length ? components[0].gb : 0,
         components,
@@ -232,8 +256,24 @@ function estimateWorkflowVram(graph, comfyRoot) {
     };
 }
 
+// A model that is a folder (a HuggingFace repo as it stands): its size, or null when it
+// is not there or holds nothing.
+function modelFolder(comfyRoot, file) {
+    const rel = `models/${String(file).split('\\').join('/')}`;
+    let size = 0;
+    try {
+        for (const e of fs.readdirSync(path.join(comfyRoot, rel), { withFileTypes: true, recursive: true })) {
+            if (e.isFile() && WEIGHT_RX.test(e.name)) size += fs.statSync(path.join(e.parentPath, e.name)).size;
+        }
+    } catch { return null; }
+    return size ? { size, kind: 'model', rel } : null;
+}
+
+// Which graph a measurement was made on (benchmarkService.keepHighestVram).
+const graphHash = (graph) => crypto.createHash('sha1').update(JSON.stringify(graph || {})).digest('hex').slice(0, 12);
+
 // Drop the TTL cache. The prune route calls this so its "re-derive before
 // deleting" promise is not answered from a thirty-second-old snapshot.
 function invalidateModelIndex() { _index = { root: null, at: 0, byName: null }; }
 
-module.exports = { estimateWorkflowVram, buildModelIndex, invalidateModelIndex, activeNodes, WEIGHT_RX };
+module.exports = { graphHash, estimateWorkflowVram, buildModelIndex, invalidateModelIndex, activeNodes, WEIGHT_RX };

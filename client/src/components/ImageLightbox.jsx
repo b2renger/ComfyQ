@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Download, User, Clock, Sparkles, RotateCw, Wand2, Box, Copy, Check, Package, Maximize2, Globe, Image as ImageIcon, Layers } from 'lucide-react';
+import { AlertTriangle, Download, User, Clock, Sparkles, RotateCw, Wand2, Box, Copy, Check, Package, Maximize2, Globe, Image as ImageIcon, Layers } from 'lucide-react';
 import Modal from './ui/Modal';
 import Button from './ui/Button';
+import Badge from './ui/Badge';
 import { copyToClipboard } from '../utils/clipboard';
 import ModelViewer from './ui/ModelViewer';
 import SplatViewer from './ui/SplatViewer';
@@ -17,7 +18,7 @@ import { liveParamMap, labelMapFromExposed } from '../utils/paramLabels';
 import { isSeedParam } from '../utils/seedParam';
 import { cardLabel } from '../utils/cardLabel';
 import { specialityLabel } from '../utils/specialities';
-import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText } from '../utils/jobDisplay';
+import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, failureText, statusBadgeVariant } from '../utils/jobDisplay';
 
 const downloadFile = (filename) => {
     if (!filename) return;
@@ -105,6 +106,8 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     // the ?workflow= one, else the primary — not the machine's main workflow.
     // Otherwise the .zip below is the portable, cross-workflow path.
     const canReuse = !!onReuse && !!activeWorkflowId && job.workflow_id === activeWorkflowId;
+    // Nothing to show or download, but everything to book it again.
+    const noResult = job.status === 'failed' || job.status === 'cancelled';
 
     // The wire job carries every output the executor collected. A TripoSplat
     // job ships a Gaussian splat (.spz) + an extracted mesh (.glb) + a .ply
@@ -140,7 +143,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     const isMultiImage = !is3D && !isAud && !isVid && imageOutputs.length > 1;
     const galleryImages = imageOutputs.map(o => ({ filename: o.filename, label: deriveViewLabel(o.filename) }));
     // The plain <img> branch below (one image, no 3D/audio/video/text result).
-    const isSingleImage = !is3D && !isAud && !isVid && !isMultiImage && isImage(job.result_filename);
+    const isSingleImage = !noResult && !is3D && !isAud && !isVid && !isMultiImage && isImage(job.result_filename);
     const isLayerJob = isMultiImage && workflowsById?.[jobWorkflowId]?.resultViewer === 'layers';
 
     // Text-output jobs (Gemma describe / captioning) have no media file — the
@@ -201,7 +204,15 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                         </div>
                     )}
                     <div className="aspect-square bg-black rounded-xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center">
-                        {is3D ? (
+                        {noResult ? (
+                            <div className="flex flex-col items-center gap-3 p-6 text-center">
+                                <AlertTriangle size={36} className="text-danger/70" />
+                                <p className="text-sm font-semibold text-white">{job.status === 'failed' ? 'This job failed' : 'This job was cancelled'}</p>
+                                {job.error_reason && failureText(job.error_reason) !== 'Cancelled.' && (
+                                    <p className="text-xs text-white/70 max-w-sm break-words">{failureText(job.error_reason)}</p>
+                                )}
+                            </div>
+                        ) : is3D ? (
                             activeView === 'splat' && splatOutput ? (
                                 <SplatViewer url={getImageUrl(splatOutput.filename)} />
                             ) : (
@@ -280,10 +291,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <span className="text-[10px] uppercase tracking-widest text-muted font-bold">Status</span>
-                            <div className="flex items-center space-x-2">
-                                <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                                <span className="text-xs font-semibold text-success uppercase">Completed</span>
-                            </div>
+                            <Badge variant={statusBadgeVariant(job.status)}>{job.status}</Badge>
                         </div>
 
                         {/* An example from the library's test suite says what it is
@@ -449,7 +457,8 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                                 className="w-full"
                                 icon={RotateCw}
                                 onClick={() => { onReuse(job); onClose(); }}
-                                title="Open the booking dialog pre-filled with this job's prompt and parameters (this tab books this workflow)"
+                                disabled={!!state.bookings_closed}
+                                title={state.bookings_closed || "Open the booking dialog pre-filled with this job's prompt and parameters (this tab books this workflow)"}
                             >
                                 Use these settings
                             </Button>
@@ -463,7 +472,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                         >
                             Download ingredients (.zip)
                         </Button>
-                        {is3D ? (
+                        {noResult ? null : is3D ? (
                             <div className="space-y-2">
                                 <label className="text-[10px] text-muted uppercase font-bold tracking-wider">Export</label>
                                 {spzFile && (

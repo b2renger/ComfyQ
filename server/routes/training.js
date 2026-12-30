@@ -21,6 +21,7 @@ function makeRouter({ training, adminGate }) {
     router.get('/status', handle(() => training.status()));
     router.post('/comfy/start', adminGate, handle(() => training.start()));
     router.post('/comfy/stop', adminGate, handle(() => training.stop()));
+    router.post('/task/stop', adminGate, handle(() => training.stopTask()));
 
     router.get('/datasets', handle(() => ({ datasets: training.listDatasets() })));
     router.post('/datasets', adminGate, json, handle(req => training.createDataset(req.body?.name, req.body || {})));

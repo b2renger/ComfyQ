@@ -18,7 +18,8 @@ node convert.mjs <scratch dir> <graph>.json [more.json ...]
   `<scratch dir>/<id>_template.api.json`. Nothing is written into a bundle.
 - Always give a **scratch folder**, never a bundle folder: a `_report.json` is
   written there too.
-- Exit code is 1 if any graph failed. Also read `_report.json`: a warning
+- Exit code is 1 if any graph failed, also when it holds a node this ComfyUI does
+  not know (its node pack is missing). Also read `_report.json`: a warning
   starting `[ExecutableNodeDTO.resolveOutput] No input types match` means a
   bypassed node sat in a live path and ComfyUI dropped the link, so the
   converted graph is missing an input.

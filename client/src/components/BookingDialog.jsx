@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Modal from './ui/Modal';
+import ConfirmDialog from './ui/ConfirmDialog';
 import Button from './ui/Button';
 import { Sparkles, Clock, AlertTriangle, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import { useSocket } from '../context/SocketContext';
 import { SERVER_URL, getInputUrl } from '../utils/api';
 import { accessHeaders } from '../utils/access';
-import DynamicParamFields, { isSeedParam, randomSeed, isMediaNeeded, clampToBounds } from './DynamicParamFields';
+import DynamicParamFields, { isSeedParam, randomSeed, isMediaNeeded, isParamDisabled, clampToBounds } from './DynamicParamFields';
 import WorkflowInfoCard from './WorkflowInfoCard';
 import { acquireIdleHold } from '../utils/idleHold';
 import { cardLabel } from '../utils/cardLabel';
@@ -138,11 +139,41 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     const [uploadError, setUploadError] = useState(''); // server-side upload rejection (too big / HEIC)
     const [recallNote, setRecallNote] = useState('');   // a reused file that is no longer on the machine
     const submitting = useRef(false);                   // one booking per click
+    const [confirmDrop, setConfirmDrop] = useState(false); // closing would lose what was entered
     // A few-second look at the guide (face dots over the portrait) before booking,
     // for cards whose meta declares one (POST /preview/guide).
     const [guide, setGuide] = useState({ loading: false, url: null, error: '', seconds: null });
     // A drafted text field (Gemma's layer lines on the Ming-Image card, POST /preview/text).
     const [draft, setDraft] = useState({ loading: false, error: '' });
+
+    // One controller per opening. Closing the form aborts it: an upload under way
+    // stops, nothing is booked after Cancel, and an answer that comes late cannot
+    // touch the form of a later opening.
+    const opening = useRef(new AbortController());
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const ac = new AbortController();
+        opening.current = ac;
+        submitting.current = false;
+        setIsUploading(false);
+        setConfirmDrop(false);
+        return () => ac.abort();
+    }, [isOpen]);
+
+    // The guide and the draft belong to the pictures they were made from: another
+    // picture, card or opening clears them, and drops an answer still on its way.
+    const previewRun = useRef(0);
+    const clearPreviews = () => {
+        previewRun.current += 1;
+        setGuide({ loading: false, url: null, error: '', seconds: null });
+        setDraft({ loading: false, error: '' });
+    };
+
+    // What the form held when it was filled, to tell whether closing loses anything.
+    const filledWith = useRef('');
+    const mediaTouched = useRef(false);
+    const mediaFilesRef = useRef(mediaFiles);
+    mediaFilesRef.current = mediaFiles;
 
     // Preview URLs we created, revoked when replaced / on close, so a recalled
     // 200 MB video isn't held in memory for the rest of the session.
@@ -199,6 +230,9 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         const recalledPreviews = {};
         Object.entries(recalledM).forEach(([k, fn]) => { recalledPreviews[k] = getInputUrl(fn); });
         revokePreviews();
+        clearPreviews();
+        filledWith.current = JSON.stringify(next);
+        mediaTouched.current = false;
         setFormParams(next);
         setRecalledMedia(recalledM);
         setMediaFiles({});
@@ -282,16 +316,37 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
 
         if (isCollision || isUploading || submitting.current) return;
         submitting.current = true;
+        const mine = opening.current;
         try {
-            await submitBooking();
+            await submitBooking(mine.signal);
         } finally {
-            submitting.current = false;
+            if (opening.current === mine) submitting.current = false;
         }
     };
 
+    // Closing asks first when something was typed or added: a click beside the
+    // window used to drop a painted mask and a long prompt without a word.
+    const requestClose = () => {
+        const touched = mediaTouched.current
+            || (filledFor.current !== null && JSON.stringify(formParams) !== filledWith.current);
+        if (touched) setConfirmDrop(true);
+        else onClose();
+    };
+
+    // Uploaded once: the booking reuses these instead of sending them again. Only
+    // the files the form still holds: one replaced or removed during the upload
+    // must not come back.
+    const keepUploaded = (uploaded) => {
+        const kept = Object.keys(uploaded).filter(k => mediaFilesRef.current[k] === mediaFiles[k]);
+        if (kept.length === 0) return;
+        setRecalledMedia(prev => ({ ...prev, ...Object.fromEntries(kept.map(k => [k, uploaded[k]])) }));
+        setMediaFiles(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => !kept.includes(k))));
+    };
+
     // Upload what the form holds that the machine does not have yet.
-    // -> { [paramKey]: comfyFilename } or null (the error is already shown).
-    const uploadMediaFiles = async () => {
+    // -> { [paramKey]: comfyFilename } or null (the error is already shown, or
+    //    the form was closed meanwhile).
+    const uploadMediaFiles = async (signal) => {
         const uploadedFilenames = {};
         for (const [key, file] of Object.entries(mediaFiles)) {
             const formData = new FormData();
@@ -303,6 +358,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                     method: 'POST',
                     headers: accessHeaders(),   // no-op unless the machine is locked
                     body: formData,
+                    signal,
                 });
                 // The server caps image size/dimensions and rejects HEIC; surface
                 // its message instead of submitting a job with a missing input.
@@ -314,6 +370,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                 const data = await response.json();
                 uploadedFilenames[key] = data.filename;
             } catch (error) {
+                if (signal.aborted) return null;
                 console.error(`Upload failed for ${key}:`, error);
                 setUploadError(`${fieldLabel}: upload failed — check your connection and try again.`);
                 return null;
@@ -331,16 +388,26 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             .map(([key, v]) => v.label || key);
     };
 
+    // The texts a card says it needs, left empty: it would run, and make nothing in
+    // particular. Said here as a missing picture is, before anything is uploaded.
+    const missingTextLabels = () => Object.entries(paramMap || {})
+        .filter(([key, v]) => ['textarea', 'text'].includes(v.type) && v.required === true
+            && !isParamDisabled(v, formParams) && !String(formParams[key] ?? '').trim())
+        .map(([key, v]) => v.label || key);
+
     const previewGuide = async () => {
         if (guide.loading || isUploading) return;
         const missing = missingMediaLabels();
         if (missing.length > 0) { setGuide({ loading: false, url: null, error: `Add first: ${missing.join(' · ')}`, seconds: null }); return; }
+        clearPreviews();
+        const run = previewRun.current;
+        const late = () => previewRun.current !== run;
         setGuide({ loading: true, url: null, error: '', seconds: null });
         setUploadError('');
-        const uploaded = await uploadMediaFiles();
+        const uploaded = await uploadMediaFiles(opening.current.signal);
+        if (uploaded) keepUploaded(uploaded);
+        if (late()) return;
         if (!uploaded) { setGuide({ loading: false, url: null, error: '', seconds: null }); return; }
-        // Uploaded once: the booking reuses these instead of sending them again.
-        if (Object.keys(uploaded).length) { setRecalledMedia(prev => ({ ...prev, ...uploaded })); setMediaFiles({}); }
         const params = { ...formParams, ...recalledMedia, ...uploaded };
         try {
             const r = await fetch(`${SERVER_URL}/preview/guide`, {
@@ -349,9 +416,11 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                 body: JSON.stringify({ workflowId, paramValues: params }),
             });
             const data = await r.json().catch(() => ({}));
+            if (late()) return;
             if (!r.ok || !data.url) { setGuide({ loading: false, url: null, error: data.error || 'The preview did not come back.', seconds: null }); return; }
             setGuide({ loading: false, url: `${SERVER_URL}${data.url}`, error: '', seconds: data.seconds ?? null });
         } catch {
+            if (late()) return;
             setGuide({ loading: false, url: null, error: 'The preview failed: check your connection.', seconds: null });
         }
     };
@@ -361,11 +430,15 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         if (!td || draft.loading || isUploading) return;
         const missing = missingMediaLabels();
         if (missing.length > 0) { setDraft({ loading: false, error: `Add first: ${missing.join(' · ')}` }); return; }
+        clearPreviews();
+        const run = previewRun.current;
+        const late = () => previewRun.current !== run;
         setDraft({ loading: true, error: '' });
         setUploadError('');
-        const uploaded = await uploadMediaFiles();
+        const uploaded = await uploadMediaFiles(opening.current.signal);
+        if (uploaded) keepUploaded(uploaded);
+        if (late()) return;
         if (!uploaded) { setDraft({ loading: false, error: '' }); return; }
-        if (Object.keys(uploaded).length) { setRecalledMedia(prev => ({ ...prev, ...uploaded })); setMediaFiles({}); }
         const params = { ...formParams, ...recalledMedia, ...uploaded };
         try {
             const r = await fetch(`${SERVER_URL}/preview/text`, {
@@ -374,28 +447,31 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                 body: JSON.stringify({ workflowId, paramValues: params }),
             });
             const data = await r.json().catch(() => ({}));
+            if (late()) return;
             if (!r.ok || !data.text) { setDraft({ loading: false, error: data.error || 'The draft did not come back.' }); return; }
             setFormParams(prev => ({ ...prev, [data.fillParam || td.fillParam]: data.text }));
             setDraft({ loading: false, error: '' });
         } catch {
+            if (late()) return;
             setDraft({ loading: false, error: 'The draft failed: check your connection.' });
         }
     };
 
-    const submitBooking = async () => {
+    const submitBooking = async (signal) => {
 
         // Check for the media uploads this booking needs (optional ones only
-        // while their toggle switches them on) and say which are missing —
-        // returning silently leaves the Start button looking broken.
-        const missingMedia = missingMediaLabels();
-        if (missingMedia.length > 0) {
-            setUploadError(`Please add: ${missingMedia.join(' · ')}`);
+        // while their toggle switches them on) and its texts, and say which are
+        // missing — returning silently leaves the Start button looking broken.
+        const missing = [...missingMediaLabels(), ...missingTextLabels()];
+        if (missing.length > 0) {
+            setUploadError(`Please add: ${missing.join(' · ')}`);
             return;
         }
 
         setIsUploading(true);
         setUploadError('');
-        const uploadedFilenames = await uploadMediaFiles();
+        const uploadedFilenames = await uploadMediaFiles(signal);
+        if (signal.aborted) return;      // Cancel was pressed: nothing is booked
         if (!uploadedFilenames) { setIsUploading(false); return; }
 
         // Prepare final params. recalledMedia carries comfy filenames reused
@@ -420,12 +496,13 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             // workflow when this is absent (single-lane machines).
             workflowId: workflowId || undefined,
         });
+        // Closed between the request and the answer: the form on screen, if there
+        // is one, belongs to another opening.
+        if (signal.aborted) return;
         setIsUploading(false);
         if (result && result.ok === false) {
             setUploadError(result.error || 'The booking did not go through. Please try again.');
-            // Files already uploaded are reused on retry instead of sent twice.
-            setRecalledMedia(prev => ({ ...prev, ...uploadedFilenames }));
-            setMediaFiles({});
+            keepUploaded(uploadedFilenames);
             return;
         }
         onClose();
@@ -443,6 +520,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     };
 
     const handleMediaRemove = (paramKey) => () => {
+        mediaTouched.current = true;
+        clearPreviews();
         setMediaFiles(prev => {
             const newFiles = { ...prev };
             delete newFiles[paramKey];
@@ -469,6 +548,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         if (!file) return;
         setUploadError('');
         setRecallNote('');
+        mediaTouched.current = true;
+        clearPreviews();
         setMediaFiles(prev => ({ ...prev, [paramKey]: file }));
         // A fresh upload supersedes any recalled (reused) asset for this key.
         setRecalledMedia(prev => {
@@ -509,6 +590,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     );
 
     const handleTimeChange = (e) => {
+        if (!e.target.value) return;    // Backspace empties the field: keep the time chosen
         const [hours, minutes] = e.target.value.split(':').map(Number);
         const newDate = new Date(scheduledTime);
         newDate.setHours(hours);
@@ -523,7 +605,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         : '';
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Book Generation Slot" maxWidth="max-w-2xl">
+        <>
+        <Modal isOpen={isOpen} onClose={requestClose} title="Book Generation Slot" maxWidth="max-w-2xl">
             <form onSubmit={handleSubmit} className="space-y-6">
                 {wfInfo?.id && (wfInfo.description || wfInfo.name) && (
                     <WorkflowInfoCard wf={wfInfo} compact />
@@ -583,6 +666,10 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                                         <AlertTriangle size={14} />
                                         This time slot is already taken. Please choose another one.
                                     </div>
+                                ) : scheduledTime <= Date.now() ? (
+                                    <p className="text-[11px] text-muted ml-1">
+                                        That time is now or already past: it will run as soon as possible.
+                                    </p>
                                 ) : (
                                     <p className="text-[10px] text-muted uppercase tracking-wider font-semibold ml-1">
                                         Slot is available
@@ -597,7 +684,6 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                     </div>
                 </div>
 
-                {/* Dynamic Fields Rendering */}
                 {/* Dynamic Fields Rendering */}
                 {renderDynamicFields()}
 
@@ -636,7 +722,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                 )}
 
                 <div className="pt-2 flex justify-end space-x-3">
-                    <Button variant="ghost" onClick={onClose} type="button">
+                    <Button variant="ghost" onClick={requestClose} type="button">
                         Cancel
                     </Button>
                     <Button
@@ -650,6 +736,16 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                 </div>
             </form>
         </Modal>
+        <ConfirmDialog
+            isOpen={isOpen && confirmDrop}
+            title={isUploading ? 'Stop this booking?' : 'Drop what you entered?'}
+            message="The text, the pictures and the settings of this form will be lost."
+            confirmLabel={isUploading ? 'Stop and close' : 'Drop them'}
+            cancelLabel="Keep the form"
+            onConfirm={onClose}
+            onClose={() => setConfirmDrop(false)}
+        />
+        </>
     );
 };
 

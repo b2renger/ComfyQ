@@ -1,7 +1,8 @@
 const express = require('express');
 const { estimateWorkflowVram } = require('../workflows/vramEstimate');
 
-function makeRouter({ registry, configManager, benchmarkService, adminGate }) {
+// `blocker`: what else has the card or the install now, as a sentence (admin mode).
+function makeRouter({ registry, configManager, benchmarkService, adminGate, blocker = async () => null }) {
     const router = express.Router();
 
     router.get('/', (req, res) => {
@@ -24,9 +25,10 @@ function makeRouter({ registry, configManager, benchmarkService, adminGate }) {
             const comfyRoot = cfg.comfy_ui?.root_path;
             const workflows = summaries.map(s => {
                 if (s.unavailable) return s;
-                const graph = registry.get(s.id)?.apiWorkflow;
+                const entry = registry.get(s.id);
+                const graph = entry?.apiWorkflow;
                 if (!graph) return s;
-                try { return { ...s, vram: estimateWorkflowVram(graph, comfyRoot) }; }
+                try { return { ...s, vram: estimateWorkflowVram(graph, comfyRoot, entry.effective) }; }
                 catch { return s; }   // never let an estimate break the library
             });
             res.json({
@@ -38,15 +40,6 @@ function makeRouter({ registry, configManager, benchmarkService, adminGate }) {
                 gpu: { name: cfg.instance?.gpu || null, vramGb: cfg.instance?.vramGb || null }
             });
         } catch (e) { res.status(500).json({ error: e.message }); }
-    });
-
-    router.get('/refresh', (req, res) => {
-        registry.discover();
-        res.json({ ok: true });
-    });
-    router.post('/refresh', (req, res) => {
-        registry.discover();
-        res.json({ ok: true });
     });
 
     router.get('/:id', (req, res) => {
@@ -70,6 +63,8 @@ function makeRouter({ registry, configManager, benchmarkService, adminGate }) {
 
     router.post('/:id/calibrate', adminGate, async (req, res) => {
         try {
+            const busy = await blocker();
+            if (busy) return res.status(409).json({ error: busy });
             const runtime = await benchmarkService.calibrate(req.params.id);
             res.json({ ok: true, runtime });
         } catch (e) { res.status(500).json({ error: e.message }); }

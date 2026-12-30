@@ -7,11 +7,11 @@ are left alone: rewriting those would edit documentation, not what runs.
 A ComfyQ bundle is edited as a unit. <id>.api.json is what actually executes
 and <id>_template.json is what opens in the ComfyUI editor; changing one alone
 leaves the bundle disagreeing with itself, which is a genuinely confusing bug
-to chase later.
+to chase later. So nothing is written unless every file of it can be.
 
-Every file is copied to <file>.bak before its first modification, and the
-rewrite is byte-faithful apart from the changed values (verified: these files
-round-trip exactly through json with indent=2, ensure_ascii=False).
+Every file is copied beside itself before it is changed (<file>.bak, then .bak2,
+.bak3: a second swap must not overwrite the original), and the rewrite is
+byte-faithful apart from the changed values, line endings included.
 
     python swap_model.py <workflow-id> <old-name> <new-name>       # dry run
     python swap_model.py <workflow-id> <old-name> <new-name> --go  # write
@@ -52,11 +52,7 @@ def _dump(doc, style=None):
     return json.dumps(doc, **(style or _STYLES[0]))
 
 
-def _edit_node(node, nid, want_node, where, slot, old_lower, new_value, hits):
-    if not isinstance(node, dict):
-        return
-    if str(nid) != str(want_node):
-        return
+def _edit_node(node, where, slot, old_lower, new_value, hits):
     val = node.get(where)
     if isinstance(val, list):
         if isinstance(slot, int) and 0 <= slot < len(val):
@@ -67,34 +63,6 @@ def _edit_node(node, nid, want_node, where, slot, old_lower, new_value, hits):
         if slot in val and scan_links.basename(str(val[slot])) == old_lower:
             val[slot] = new_value
             hits.append(1)
-
-
-def _walk_apply(obj, want_node, where, slot, old_lower, new_value, hits,
-                counter=None):
-    if counter is None:
-        counter = [0]
-    if isinstance(obj, dict):
-        if 'widgets_values' in obj or ('class_type' in obj and 'inputs' in obj):
-            counter[0] += 1
-            nid = obj.get('id', obj.get('ID', counter[0]))
-            _edit_node(obj, nid, want_node, where, slot, old_lower, new_value, hits)
-        for k, v in obj.items():
-            if k == 'nodes' and isinstance(v, list):
-                for n in v:
-                    if isinstance(n, dict):
-                        counter[0] += 1
-                        nid = n.get('id', n.get('ID', counter[0]))
-                        _edit_node(n, nid, want_node, where, slot, old_lower,
-                                   new_value, hits)
-                        _walk_apply(n, want_node, where, slot, old_lower,
-                                    new_value, hits, counter)
-            else:
-                _walk_apply(v, want_node, where, slot, old_lower, new_value,
-                            hits, counter)
-    elif isinstance(obj, list):
-        for v in obj:
-            _walk_apply(v, want_node, where, slot, old_lower, new_value, hits,
-                        counter)
 
 
 def plan(links, workflow_id, old_name, new_name, new_value):
@@ -114,10 +82,18 @@ def plan(links, workflow_id, old_name, new_name, new_value):
             'sites': len(entry['sites'])}, None
 
 
+def _free_backup(path):
+    n = 1
+    while os.path.exists(path + '.bak' + ('' if n == 1 else str(n))):
+        n += 1
+    return path + '.bak' + ('' if n == 1 else str(n))
+
+
 def apply(p, write=False):
     """Perform the plan. Returns a per-file report."""
     wf = p['workflow']
     report = []
+    ready = []          # (rec, path, text) -- written together, once all are known good
     for relfile, sites in sorted(p['per_file'].items()):
         path = os.path.join(wf['dir'], relfile.replace('/', os.sep))
         rec = {'file': relfile, 'path': path, 'changed': 0, 'expected': len(sites),
@@ -126,7 +102,10 @@ def apply(p, write=False):
             rec['note'] = 'file missing'
             report.append(rec)
             continue
-        raw = io.open(path, encoding='utf-8').read()
+        with io.open(path, encoding='utf-8', newline='') as f:
+            raw = f.read()
+        crlf = '\r\n' in raw
+        raw = raw.replace('\r\n', '\n')
         try:
             doc = json.loads(raw)
         except Exception as exc:
@@ -138,9 +117,11 @@ def apply(p, write=False):
         style, faithful = detect_style(raw, json.loads(raw))
 
         hits = []
+        nodes = [node for _id, node in scan_links.iter_nodes(doc)]
         for s in sites:
-            _walk_apply(doc, s['node'], s['where'], s['slot'], p['old'],
-                        p['new_value'], hits)
+            if s['at'] < len(nodes):
+                _edit_node(nodes[s['at']], s['where'], s['slot'], p['old'],
+                           p['new_value'], hits)
         rec['changed'] = len(hits)
 
         if rec['changed'] != rec['expected']:
@@ -185,26 +166,45 @@ def apply(p, write=False):
                                'keeps arrays inline, which json cannot reproduce '
                                '(content is identical)')
 
-        if write and rec['changed']:
-            bak = path + '.bak'
+        if rec['changed']:
+            ready.append((rec, path, out.replace('\n', '\r\n') if crlf else out))
+        report.append(rec)
+
+    whole = all(r['changed'] == r['expected'] for r in report)
+    if write and not whole:
+        for rec, _path, _text in ready:
+            rec['changed'] = 0
+            rec['note'] = 'NOT written: another file of this workflow could not be changed with it'
+    elif write:
+        for rec, path, text in ready:
+            bak = _free_backup(path)
             shutil.copyfile(path, bak)
             rec['backup'] = os.path.basename(bak)
             tmp = path + '.tmp'
-            io.open(tmp, 'w', encoding='utf-8').write(out)
+            with io.open(tmp, 'w', encoding='utf-8', newline='') as f:
+                f.write(text)
             os.replace(tmp, path)
-        report.append(rec)
+
+    # The card's own sheet is not edited: a required model there carries the address it
+    # is downloaded from. But a default or a choice in it is what students get.
+    for relfile in wf.get('files', []):
+        path = os.path.join(wf['dir'], relfile.replace('/', os.sep))
+        if relfile.endswith('.meta.json') and os.path.exists(path):
+            with io.open(path, encoding='utf-8-sig') as f:
+                if p['old'] in f.read().lower():
+                    report.append({'file': relfile, 'path': path, 'changed': 0, 'expected': 0, 'backup': '',
+                                   'note': 'still names ' + p['old'] + ' (required models, choices or default): '
+                                           'change it there by hand, the default is what a booking uses'})
     return report
-
-
-def load_links():
-    return json.load(io.open(os.path.join(HERE, 'links.json'), encoding='utf-8'))
 
 
 def main(argv):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    if len(argv) < 3:
+    names = [a for a in argv if a != '--go']
+    if len(names) != 3 or any(a.startswith('-') for a in names):
         print(__doc__)
         return 2
+    argv = names + (['--go'] if '--go' in argv else [])
     wid, old, new = argv[0], argv[1], argv[2]
     write = '--go' in argv
 
@@ -217,7 +217,7 @@ def main(argv):
     import variants
     new_value = variants.value_for(target)
 
-    links = load_links()
+    links = scan_links.build(HERE, inv['models_root'], units)     # as the files are now
     p, err = plan(links, wid, old, new, new_value)
     if err:
         print(err)
@@ -228,7 +228,8 @@ def main(argv):
     print('  ' + str(p['sites']) + ' site(s) across '
           + str(len(p['per_file'])) + ' file(s)')
     print('')
-    for rec in apply(p, write=write):
+    report = apply(p, write=write)
+    for rec in report:
         flag = 'ok ' if rec['changed'] == rec['expected'] else 'SKIP'
         print('  [' + flag + '] ' + rec['file']
               + '   ' + str(rec['changed']) + '/' + str(rec['expected']) + ' site(s)'
@@ -238,7 +239,7 @@ def main(argv):
     if not write:
         print('')
         print('  nothing written -- add --go to apply')
-    return 0
+    return 0 if all(r['changed'] == r['expected'] for r in report) else 1
 
 
 if __name__ == '__main__':

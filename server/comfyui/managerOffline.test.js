@@ -7,7 +7,9 @@ const { setManagerOffline, managerConfigPath } = require('./managerOffline');
 
 let pass = 0;
 const ok = (what, cond) => { assert.ok(cond, what); pass++; };
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-mgr-'));
+const made = [];
+const tmp = () => { made.push(fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-mgr-'))); return made.at(-1); };
+process.on('exit', () => made.forEach(d => fs.rmSync(d, { recursive: true, force: true })));
 
 // No config yet (a fresh lane user dir): one is created.
 let d = tmp();

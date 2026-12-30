@@ -77,7 +77,9 @@
         "type": "lora",
         "file": "open_h3_regenerate_2k_bf16.safetensors",
         "url": "https://huggingface.co/1038lab/Open-H3-Regenerate-2K/resolve/main/lora/open_h3_regenerate_2k_bf16.safetensors",
-        "source": "https://huggingface.co/1038lab/Open-H3-Regenerate-2K"
+        "source": "https://huggingface.co/1038lab/Open-H3-Regenerate-2K",
+        "auto": true,
+        "note": "In models/loras/minmax/, 8.2 GB: the node pack fetches it there on the first run."
       },
       {
         "type": "other",

@@ -3,8 +3,7 @@
 //   <id>.api.json              ComfyUI API-format workflow (REQUIRED, validated)
 //   <id>.meta.json             WorkflowMeta (REQUIRED for v2)
 //   <id>.config.meta.json      Per-deployment overrides (OPTIONAL; read if present.
-//                              Only PUT /workflows/:id/config-meta writes it, and no
-//                              UI calls that route — the admin UI writes
+//                              Nothing writes one any more: the admin UI writes
 //                              <id>.meta.json directly)
 //   <id>.runtime.json          BenchmarkService output (OPTIONAL, written at calibration)
 //   <id>_template.json         Editable ComfyUI UI graph (never parsed here; the
@@ -20,6 +19,8 @@ const path = require('path');
 const { WorkflowMeta, WorkflowConfigMeta } = require('../config/schemas');
 const { validateApiWorkflow } = require('./workflowValidator');
 const { AddedDates } = require('./addedDates');
+const { graphHash } = require('./vramEstimate');
+const { writeAtomic } = require('../config/configManager');
 
 class WorkflowRegistry {
     constructor(workflowsDir) {
@@ -210,6 +211,8 @@ class WorkflowRegistry {
                     // static estimate, and is the ONLY figure for a pipeline
                     // whose models aren't named as files in the graph.
                     vramPeakGb: runtime.vramPeakGb || null,
+                    // The card's graph was changed after that: the figure may be too low.
+                    graphChanged: !!runtime.vramGraph && runtime.vramGraph !== graphHash(apiJson),
                     vramResidentGb: runtime.vramResidentGb || null
                 } : null,
                 parameterCount: merged.exposedParameters.filter(p => p.enabled !== false).length,
@@ -298,7 +301,7 @@ class WorkflowRegistry {
     writeRuntime(id, runtime) {
         const paths = this._bundlePaths(id);
         if (!fs.existsSync(paths.folder)) throw new Error(`Workflow folder missing: ${id}`);
-        fs.writeFileSync(paths.runtimePath, JSON.stringify(runtime, null, 2), 'utf8');
+        writeAtomic(paths.runtimePath, JSON.stringify(runtime, null, 2));
         this.cache.delete(id);
         this.mtimes.delete(id);
     }

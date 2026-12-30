@@ -135,6 +135,9 @@ class JobQueue {
     // ComfyUI outlives ComfyQ, so such a job's prompt may still be queued or
     // running there: its ids stay in staleBootPrompts for the boot to cancel, or
     // it would hold the GPU for a job nobody is waiting for.
+    // ★ A batch's job goes back in the queue instead, once: everything that uses its
+    // result would fail with it, and a batch runs for hours with nobody watching. A
+    // second restart during the same job fails it, in case that job is the cause.
     reconcileOnBoot() {
         const inflight = [
             sm.STATES.UPLOADING_INPUTS,
@@ -143,10 +146,13 @@ class JobQueue {
             sm.STATES.COLLECTING_OUTPUTS
         ];
         const placeholders = inflight.map(() => '?').join(',');
-        const rows = this.db.prepare(`SELECT id, status, prompt_id FROM jobs WHERE status IN (${placeholders})`).all(...inflight);
+        const rows = this.db.prepare(`SELECT id, status, prompt_id, batch_id FROM jobs WHERE status IN (${placeholders})`).all(...inflight);
         this.staleBootPrompts = rows.map(r => r.prompt_id).filter(Boolean);
+        const again = [];
+        const restarted = this.db.prepare(`SELECT 1 FROM job_events WHERE job_id = ? AND payload LIKE '%"server-restart"%' LIMIT 1`);
         const tx = this.db.transaction(() => {
             for (const r of rows) {
+                if (r.batch_id && !restarted.get(r.id)) { this.requeue(r.id, 'server-restart'); again.push(r.id); continue; }
                 this.db.prepare(
                     `UPDATE jobs SET status=?, finished_at=?, error_reason=?, error_phase=? WHERE id=?`
                 ).run(sm.STATES.FAILED, Date.now(), 'server-restart', r.status, r.id);
@@ -157,7 +163,7 @@ class JobQueue {
         });
         tx();
         if (rows.length > 0) {
-            console.log(`[Queue] Reconciled ${rows.length} in-flight job(s) → failed: server-restart`);
+            console.log(`[Queue] ${rows.length} job(s) were running at the restart: ${rows.length - again.length} failed (server-restart), ${again.length} of a batch back in the queue`);
             this._emit();
         }
         return rows.length;
@@ -261,6 +267,9 @@ class JobQueue {
     // `batch` says what a lane does with batch jobs, which name their own workflow
     // whatever the lane serves: 'include' also takes them, 'exclude' leaves them to
     // the lane that does. A batch runs one job at a time, in order, on one ComfyUI.
+    // ★ A batch's times are estimates, for the timeline: its next job is ready as soon
+    // as no student's earlier booking is left. Waiting for the estimate kept the machine
+    // idle with bookings closed whenever a job ended early (review of 2026-12-30).
     findReady(now = Date.now(), workflowIds = null, { batch = null } = {}) {
         const ids = Array.isArray(workflowIds) ? workflowIds.filter(Boolean) : null;
         if (ids && ids.length === 0) return null;
@@ -270,7 +279,12 @@ class JobQueue {
         if (batch === 'exclude') laneFilter += ' AND j.batch_id IS NULL';
         const r = this.db.prepare(`
             SELECT j.* FROM jobs j
-            WHERE j.status = ? AND j.scheduled_at <= ?
+            WHERE j.status = ?
+              AND (j.scheduled_at <= ? OR (j.batch_id IS NOT NULL AND NOT EXISTS (
+                  SELECT 1 FROM jobs e
+                  WHERE e.batch_id IS NULL AND e.status NOT IN ('failed', 'cancelled', 'completed')
+                    AND e.scheduled_at < j.scheduled_at
+              )))
               ${laneFilter}
               AND NOT EXISTS (
                   SELECT 1 FROM job_deps d
@@ -283,11 +297,14 @@ class JobQueue {
     }
 
     /** A batch still has work to do: no extra lane may open beside it. */
-    hasOpenBatch() {
+    hasOpenBatch() { return this.openBatchJobs() > 0; }
+
+    /** How many jobs of a batch wait or run. */
+    openBatchJobs() {
         const done = [sm.STATES.COMPLETED, sm.STATES.FAILED, sm.STATES.CANCELLED];
-        return !!this.db.prepare(`
-            SELECT 1 FROM jobs WHERE batch_id IS NOT NULL AND status NOT IN (?,?,?) LIMIT 1
-        `).get(...done);
+        return this.db.prepare(`
+            SELECT COUNT(*) AS n FROM jobs WHERE batch_id IS NOT NULL AND status NOT IN (?,?,?)
+        `).get(...done).n;
     }
 
     // Cancel the waiting jobs nobody will run: each lane claims only its own
@@ -303,6 +320,13 @@ class JobQueue {
         return rows.map(r => this.transitionStatus(r.id, sm.STATES.CANCELLED, {
             payload: { errorReason: reason, errorPhase: 'pre-submit' }, now,
         }));
+    }
+
+    /** The jobs cancelUnserved would cancel if this workflow stopped being served. */
+    waitingFor(workflowId) {
+        return this.db.prepare(`
+            SELECT COUNT(*) AS n FROM jobs WHERE status = ? AND batch_id IS NULL AND workflow_id = ?
+        `).get(sm.STATES.SCHEDULED, workflowId).n;
     }
 
     // Fail any scheduled job whose chained input can never arrive — its source
@@ -372,13 +396,14 @@ class JobQueue {
     }
 
     // Latest start time on the timeline across everything not yet finished.
-    // 0 when the queue is idle.
-    latestActiveStart() {
+    // 0 when the queue is idle. `exceptBatch`: leave that batch's own jobs out.
+    latestActiveStart({ exceptBatch = null } = {}) {
         const r = this.db.prepare(
             `SELECT MAX(scheduled_at) AS t FROM jobs
              WHERE status NOT IN ('failed', 'cancelled', 'completed')
-               AND typeof(scheduled_at) IN ('integer', 'real')`
-        ).get();
+               AND typeof(scheduled_at) IN ('integer', 'real')
+               AND batch_id IS NOT ?`
+        ).get(exceptBatch ?? '');
         return r?.t || 0;
     }
 
@@ -394,15 +419,17 @@ class JobQueue {
     // waiting job. ★ Checked in the same UPDATE, so a cancel that lands first is
     // not undone by a retry (the Sage recovery passes the in-flight states only:
     // review of 2026-12-23). Returns null when the job was not put back.
-    requeue(jobId, reason = 'retry', { from = REQUEUE_FROM } = {}) {
+    // `scheduledAt`: a new place on the timeline; the one it had, when not given.
+    requeue(jobId, reason = 'retry', { from = REQUEUE_FROM, scheduledAt = null } = {}) {
         const job = this.get(jobId);
         if (!job || !from.includes(job.status)) return null;
         const now = Date.now();
         const info = this.db.prepare(
             `UPDATE jobs SET status=?, started_at=NULL, finished_at=NULL,
-                             error_reason=NULL, error_phase=NULL, prompt_id=NULL, progress='{}'
+                             error_reason=NULL, error_phase=NULL, prompt_id=NULL, progress='{}',
+                             scheduled_at=COALESCE(?, scheduled_at)
              WHERE id=? AND status=?`
-        ).run(sm.STATES.SCHEDULED, jobId, job.status);
+        ).run(sm.STATES.SCHEDULED, scheduledAt, jobId, job.status);
         if (info.changes === 0) return null;
         this.db.prepare(
             `INSERT INTO job_events (job_id, ts, from_status, to_status, payload) VALUES (?,?,?,?,?)`
@@ -426,7 +453,8 @@ class JobQueue {
             SELECT batch_id AS batchId, MAX(batch_label) AS batchLabel,
                    COUNT(*) AS total, MIN(created_at) AS createdAt,
                    SUM(status = 'completed') AS completed,
-                   SUM(status IN ('failed', 'cancelled')) AS failed,
+                   SUM(status = 'failed') AS failed,
+                   SUM(status = 'cancelled') AS cancelled,
                    SUM(status = 'scheduled') AS pending,
                    SUM(status NOT IN ('completed', 'failed', 'cancelled', 'scheduled')) AS running
             FROM jobs WHERE batch_id IS NOT NULL

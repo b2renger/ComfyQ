@@ -113,6 +113,7 @@ console.log('\nreading the state of the install');
 const install = repo('ComfyUI', {
     'comfyui_version.py': '__version__ = "0.39.1"\n',
     'custom_nodes/.keep': '',
+    'requirements.txt': 'comfyui-frontend-package==1.53.10\ntorch\ntorchvision\neinops\n# a comment\n\nnumpy>=1.25.0\n',
 });
 git(install, 'tag', 'v0.38.0');
 git(install, 'tag', 'v0.39.1');
@@ -121,8 +122,7 @@ git(install, 'tag', 'v0.39.1');
 const UPD = path.join(TMP, 'update');
 fs.mkdirSync(UPD, { recursive: true });
 fs.writeFileSync(path.join(UPD, 'update.py'), '# stands in for the vendor updater\n');
-fs.writeFileSync(path.join(UPD, 'current_requirements.txt'),
-    'comfyui-frontend-package==1.53.10\ntorch\ntorchvision\neinops\n# a comment\n\nnumpy>=1.25.0\n');
+fs.copyFileSync(path.join(install, 'requirements.txt'), path.join(UPD, 'current_requirements.txt'));
 const u = updaterFor(install);
 let st = u.comfyState();
 ok('the version comes from what ComfyUI says about itself', st.version === '0.39.1');
@@ -320,6 +320,21 @@ console.log('\nrefusing to update ComfyUI over work it would stash');
     ok('a pinned numpy range is named as risky', reqs.risky.some(l => l.startsWith('numpy')));
     ok('an ordinary dependency is not', !reqs.risky.includes('einops'));
 
+    ok('the list was installed by the last update: nothing is left', reqs.pending === false);
+    // ★ update.py runs pip itself, swallows its failure and exits 0. Its copy of the list
+    // is then the OLD one, and that is what Run pip installed.
+    fs.writeFileSync(path.join(UPD, 'current_requirements.txt'), 'torch\n');
+    ok('a list the updater could not install is seen', u.comfyRequirements().pending === true && u.comfyRequirements().lines.length === 5);
+    {
+        const d = new Updater({ config: () => ({ comfy_ui: { root_path: install, python_executable: process.execPath } }) });
+        const pips = [];
+        d._spawn = async (cmd, args) => { if (args.includes('pip')) pips.push(args[args.length - 1]); return 0; };
+        await d.updateComfyDeps({ acceptRisky: true });
+        for (let i = 0; i < 100 && d.inFlight(); i++) await new Promise(r => setTimeout(r, 10));
+        ok('Run pip installs the list ComfyUI asks for now', pips.join() === path.join(install, 'requirements.txt'));
+        ok('...and the updater is told, as by its own pip', u.comfyRequirements().pending === false);
+    }
+
     const refused = await u.updateComfyDeps();
     ok('pip is refused until the risk is accepted explicitly', refused.ok === false);
     ok('the refusal names torch', /torch/.test(refused.error));
@@ -497,6 +512,132 @@ console.log('\nrefusing to update ComfyUI over work it would stash');
     // must not hide it.
     const long = await kitchenRun([...Array(60).fill('noise'), '1 applied, 1 already in place, 0 missing, 0 FAILED'], 0);
     ok('the tally is found at the end of a long log', long.run.kitchenApplied === true);
+
+    // -----------------------------------------------------------------------
+    console.log('\n★ an update that failed half way, and the retry (2026-12-30)');
+    {
+        const box = path.join(TMP, 'retry');
+        const origin = repo('retry-origin', { 'comfyui_version.py': '__version__ = "1.0.0"\n', 'requirements.txt': 'einops\n' });
+        git(origin, 'tag', 'v1.0.0');
+        fs.mkdirSync(path.join(box, 'update'), { recursive: true });
+        const root = path.join(box, 'ComfyUI');
+        execFileSync('git', ['clone', '-q', origin, root], { windowsHide: true });
+        fs.writeFileSync(path.join(box, 'update', 'update.py'), '');
+        fs.copyFileSync(path.join(root, 'requirements.txt'), path.join(box, 'update', 'current_requirements.txt'));
+        fs.writeFileSync(path.join(origin, 'comfyui_version.py'), '__version__ = "1.1.0"\n');
+        git(origin, 'commit', '-aqm', 'v1.1.0'); git(origin, 'tag', 'v1.1.0');
+        const rcfg = () => ({ comfy_ui: { root_path: root, python_executable: process.execPath } });
+        const upd = (opts = {}) => new Updater({ config: rcfg, ...opts });
+        // `vendor` stands in for update.py; the fix script and git are told apart by their arguments
+        const drive = async (u3, vendor, tally = '0 applied, 2 already in place, 0 missing, 0 FAILED') => {
+            const did = []; const realSpawn = Updater.prototype._spawn;
+            u3._spawn = async (cmd, args, o) => {
+                if (cmd === 'git') return realSpawn.call(u3, cmd, args, o);
+                if (/fix_comfy_kitchen/.test(args.join(' '))) { did.push('kitchen'); o.run.output.push(tally); return 0; }
+                did.push('update'); return vendor();
+            };
+            const r = await u3.updateComfy(); if (!r.ok) throw new Error(r.error);
+            for (let i = 0; i < 200 && u3.inFlight(); i++) await new Promise(res => setTimeout(res, 10));
+            return did;
+        };
+        const move = () => { git(root, 'fetch', '-q', '--tags', '--force', 'origin'); git(root, 'checkout', '-q', 'v1.1.0'); };
+        const u3 = upd();
+        await u3.checkAll(); for (let i = 0; i < 200 && u3.scan().status === 'running'; i++) await new Promise(r => setTimeout(r, 20));
+        ok('the check offers the release', u3.scan().comfy.updateAvailable === true);
+        const did = await drive(u3, () => { move(); return 1; });
+        ok('it moved, then failed: a restart is needed', u3.status().status === 'failed' && u3.status().needsRestart === true);
+        ok('the kitchen fixes are re-applied then too: its pip may have run', did.join() === 'update,kitchen');
+        await drive(u3, () => 0);
+        ok('the retry finds the code in place, and still says that ComfyUI must be restarted',
+            u3.status().status === 'done' && u3.status().needsRestart === true && /1\.0\.0 → 1\.1\.0/.test(u3.status().verdict)
+            && !/Nothing needs restarting/.test(u3.status().verdict));
+        ok('the check shown beside it no longer offers what was just installed', u3.scan().comfy.updateAvailable === false
+            && /Already on the newest release/.test(u3.scan().comfy.verdict));
+        await drive(u3, () => 0);
+        ok('a third run has nothing to do, and says so', u3.status().needsRestart === false && /Nothing needs restarting/.test(u3.status().verdict));
+        await drive(u3, () => 0, '1 applied, 1 already in place, 0 missing, 0 FAILED');
+        ok('unless a kitchen fix was written: the sentence and the flag agree', u3.status().needsRestart === true
+            && !/Nothing needs restarting/.test(u3.status().verdict) && /must be restarted/.test(u3.status().verdict));
+        // The same after ComfyQ itself was cut: the note says where it began.
+        const rdata = path.join(box, 'data');
+        const first = upd({ dataDir: rdata });
+        first._begin('comfyui', 'ComfyUI', 'updating', { before: { label: '1.0.0', head: 'aaa1111' } });
+        const later = upd({ dataDir: rdata });
+        await drive(later, () => 0);
+        ok('cut by a restart of ComfyQ, then run again: the same', later.status().needsRestart === true && /1\.0\.0 → 1\.1\.0/.test(later.status().verdict));
+        fs.writeFileSync(path.join(box, 'update', 'current_requirements.txt'), 'old\n');
+        await drive(u3, () => 0);
+        ok('a pip that failed inside the updater is not passed over as "updated"', /could not all be installed/.test(u3.status().verdict));
+        // A release tag moved upstream: git refuses to replace ours, and the card said "could not reach".
+        fs.writeFileSync(path.join(origin, 'x.txt'), 'x'); git(origin, 'add', '-A'); git(origin, 'commit', '-qm', 'again'); git(origin, 'tag', '-f', 'v1.1.0');
+        const chk2 = await u3.checkComfy();
+        ok('a release tag that moved upstream is not a remote out of reach', chk2.fetched === true && chk2.updateAvailable === true);
+    }
+    {
+        // A pack left on one commit: git pull has no branch there.
+        const po = repo('pinned-origin', { '__init__.py': '' });
+        const pin = path.join(install, 'custom_nodes', 'pack-pinned');
+        execFileSync('git', ['clone', '-q', po, pin], { windowsHide: true });
+        git(pin, 'checkout', '-q', '--detach');
+        fs.writeFileSync(path.join(po, 'new.py'), ''); git(po, 'add', '-A'); git(po, 'commit', '-qm', 'two');
+        const row = (await updaterFor(install).packStates({ fetch: true, only: 'pack-pinned' })).packs[0];
+        ok('a pack that stands on one commit is not offered an update that cannot work', row.behind === 1 && /one commit rather than on a branch/.test(row.blocked || ''));
+        git(pin, 'checkout', '-q', 'main');
+        const pu2 = updaterFor(install);
+        pu2._scan = { status: 'done', packs: (await pu2.packStates({ only: 'pack-pinned' })).packs, withUpdates: 1 };
+        ok('(it is one behind)', pu2.scan().packs[0].behind === 1);
+        await pu2.updatePack('pack-pinned');
+        for (let i = 0; i < 200 && pu2.inFlight(); i++) await new Promise(res => setTimeout(res, 20));
+        ok('after its update the list no longer says "1 behind"', pu2.status().moved === true && pu2.scan().packs[0].behind === 0 && pu2.scan().withUpdates === 0);
+    }
+
+    // -----------------------------------------------------------------------
+    console.log('\n★ an update cut by a restart is told at the next start (2026-12-30)');
+    const dataDir = path.join(TMP, 'data');
+    const note = path.join(dataDir, '.update-in-flight.json');
+    const cut = new Updater({ config: () => ({ comfy_ui: { root_path: install } }), dataDir });
+    ok('nothing to tell on an ordinary start', cut.status() === null);
+    cut._begin('comfyui', 'ComfyUI', 'updating', { before: { label: '0.43.2', head: 'aaa1111' } });
+    ok('while it runs, a note is on disk', JSON.parse(fs.readFileSync(note, 'utf8')).label === 'ComfyUI');
+    ok('and it says it is in flight, for the routes that restart ComfyQ', cut.inFlight() === 'ComfyUI');
+    // ... ComfyQ is killed here. The next one:
+    const next = new Updater({ config: () => ({ comfy_ui: { root_path: install } }), dataDir });
+    ok('the next start shows it as a failed run, with where it came from',
+        next.status()?.status === 'failed' && /stopped while ComfyUI was being updated/.test(next.status().error)
+        && next.status().error.includes('0.43.2'));
+    ok('it is not taken for one that is running', next.inFlight() === null && next._busy() === null);
+    ok('dismissing it removes the note', next.forget().ok && !fs.existsSync(note));
+    ok('a run that ends removes it too', await (async () => {
+        const u2 = new Updater({ config: () => ({ comfy_ui: { root_path: install, python_executable: process.execPath } }), dataDir });
+        u2._spawn = async () => 1;
+        const r = await u2.updateComfy({ acceptStash: true });
+        const during = r.ok && fs.existsSync(note);
+        for (let i = 0; i < 100 && u2.inFlight(); i++) await new Promise(res => setTimeout(res, 20));
+        await new Promise(res => setTimeout(res, 20));
+        return during && !fs.existsSync(note) && /ComfyUI is still at/.test(u2.status().error);
+    })());
+    const held = new Updater({ config: () => ({ comfy_ui: { root_path: install } }), blocker: () => 'A library sweep is running' });
+    ok('it does not start under a sweep, and says what is in the way',
+        (await held.updateComfy({ acceptStash: true })).error === 'A library sweep is running');
+
+    // -----------------------------------------------------------------------
+    console.log('\n★ a time limit and Stop end what the program started too');
+    // git fetch waits on a child of its own. Killing git alone left that child, and
+    // the run "ended" only when it did. Here: git, running an alias that waits 12 s.
+    const slow = repo('slow');
+    git(slow, 'config', 'alias.wait', `!"${process.execPath.replace(/\\/g, '/')}" -e "setTimeout(()=>{},12000)"`);
+    const t0 = Date.now();
+    const timedOut = { output: [] };
+    await updaterFor(slow)._spawn('git', ['-C', slow, 'wait'], { cwd: slow, timeout: 1500, run: timedOut });
+    ok(`a 1.5 s limit ends it in ${((Date.now() - t0) / 1000).toFixed(1)} s, not in 12`, Date.now() - t0 < 8000);
+    const claimed = updaterFor(slow);
+    claimed._claim = 'some-pack';
+    const t1 = Date.now();
+    const fetching = claimed._spawnQuiet('git', ['-C', slow, 'wait'], { cwd: slow, timeout: 60000, log: [] });
+    await new Promise(res => setTimeout(res, 700));
+    ok('Stop reaches the fetch before a pack\'s update, which is not a run yet', claimed.stop().ok === true);
+    await fetching;
+    ok('and it ends at once', Date.now() - t1 < 8000);
 
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch { /* Windows holds git handles briefly */ }
     console.log(`\n${pass} checks passed\n`);

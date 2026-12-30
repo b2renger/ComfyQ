@@ -32,9 +32,11 @@
  *
  * Usage: node seed_examples.cjs [--dry] [--only a,b] [--replace] [--speciality <key>]
  *
- *  --replace  first delete the `examples` jobs of every bundle about to be
- *             seeded, so a re-run REPLACES that bundle's example instead of
- *             adding a second one. Only the job rows go: their inputs stay staged
+ *  --replace  delete the `examples` jobs of every bundle that gets a new one, in
+ *             the same step that writes the new ones, so a re-run REPLACES that
+ *             bundle's example instead of adding a second one. A bundle that gets
+ *             none (its run failed, or its result is not on the disk) keeps the
+ *             example it had. Only the job rows go: their inputs stay staged
  *             (another example may share one) and their outputs stay on disk.
  *             The showcase never deletes a speciality's examples.
  *  --speciality <key>  seed the examples of a field of study instead of the
@@ -42,22 +44,19 @@
  *             read from server/data/specialities/<key>/ (run-suite --data-dir), a
  *             card's second and third runs included. They sit BESIDE the card's
  *             showcase example, marked created_by "speciality:<key>". With
- *             --replace, the speciality's earlier examples go first (all of them:
- *             an example does not record which run made it, so --only cannot
- *             narrow a replace here, and the two are refused together).
+ *             --replace, a card's earlier examples for that speciality go together
+ *             (an example does not record which run made it, so --only cannot
+ *             narrow a replace here, and the two are refused together), and so do
+ *             those of a card its suite no longer has.
  */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const REPO = path.resolve(__dirname, '..', '..');
+const { localConfig, REPO } = require(path.join(__dirname, 'localConfig.cjs'));
 const Database = require(path.join(REPO, 'server', 'node_modules', 'better-sqlite3'));
 const { classify } = require(path.join(REPO, 'server', 'media', 'mediaTypes'));
-const DB = path.join(REPO, 'server', 'data', 'comfyq.sqlite');
-const cfg = JSON.parse(fs.readFileSync(path.join(REPO, 'config.json'), 'utf8'));
-const COMFY = cfg.comfy_ui.root_path;
-const OUT = cfg.comfy_ui.output_dir || path.join(COMFY, 'output');
-const INP = path.join(COMFY, 'input');
+const { followRows } = require(path.join(REPO, 'server', 'benchmark', 'reportPaths'));
 // It writes into the queue by default, so an option it does not know (a typo,
 // --help) stops it before anything is touched.
 {
@@ -77,6 +76,9 @@ const INP = path.join(COMFY, 'input');
     }
 }
 const DRY = process.argv.includes('--dry');
+let local;
+try { local = localConfig(); } catch (e) { console.error(`${e.message}. Nothing was written.`); process.exit(1); }
+const { input: INP, db: DB } = local;
 const USER = 'examples';
 // `--only a,b,c` seeds just those bundles. Seeding INSERTS rather than
 // replaces, so when a few bundles are added to an existing showcase, re-running
@@ -101,7 +103,8 @@ const latest = SPECIALITY
     : path.join(REPO, 'server', 'data', 'library-sweep-latest.json');
 if (!fs.existsSync(latest)) { console.error('no published sweep at ' + latest); process.exit(1); }
 const pub = JSON.parse(fs.readFileSync(latest, 'utf8'));
-const rows = pub.results || pub.rows || [];
+// The files where they are now: the report may have been made under another drive letter.
+const rows = followRows(pub.results || pub.rows || [], local.cfg.comfy_ui);
 console.log('sweep       %s  (%d bundles, finished %s)', path.basename(latest), rows.length, pub.finishedAt || '?');
 
 // Captions are read from the suite FILE at seeding time, not only from the run
@@ -165,8 +168,10 @@ function stage(src) {
     return name;
 }
 
-const db = DRY ? null : new Database(DB);
-const insert = db && db.prepare(
+// A dry run reads it too, to say what would be replaced.
+const db = fs.existsSync(DB) ? new Database(DB, { readonly: DRY }) : null;
+if (!db && !DRY) { console.error(`there is no job history at ${DB} yet: start ComfyQ once and serve a workflow. Nothing was written.`); process.exit(1); }
+const insert = !DRY && db.prepare(
     'INSERT INTO jobs (id,user_id,workflow_id,workflow_version,status,scheduled_at,'
     + 'started_at,finished_at,prompt_id,prompt,param_values,input_files,outputs,progress,'
     + 'current_node,error_reason,error_phase,created_by,created_at,batch_label) '
@@ -192,31 +197,18 @@ const hiddenOf = (id) => {
 };
 const cutBeyondRepair = (r) => (r.ingredients || []).filter(ing => ing.truncated && wholeOf(r, ing) === null);
 
-// Replace rather than add: drop the example of every bundle this run seeds,
-// decided BEFORE inserting so a bundle whose new row fails is not left empty
-// for nothing -- it keeps its old example. A row with a value cut beyond repair
-// is not seeded, so its old example stays too.
 // A speciality seeds every run of its suite, a card's variants included: each
 // one is an example made for that field.
 const seedsRow = (r) => (SPECIALITY || !r.variantOf) && (!ONLY || ONLY.has(r.id));
-const seeding = rows.filter(r => seedsRow(r) && r.ok && (r.outputs || []).length
-    && !cutBeyondRepair(r).length).map(r => r.id);
-if (REPLACE && seeding.length && !DRY) {
-    if (SPECIALITY) {
-        replaced += db.prepare('DELETE FROM jobs WHERE user_id = ? AND created_by = ?').run(USER, CREATED_BY).changes;
-    } else {
-        // ★ The showcase only: a card's speciality examples sit beside it and are
-        // replaced by their own --speciality run, never by this one.
-        const del = db.prepare("DELETE FROM jobs WHERE user_id = ? AND workflow_id = ? AND (created_by IS NULL OR created_by NOT LIKE 'speciality:%')");
-        for (const id of seeding) replaced += del.run(USER, id).changes;
-    }
-}
+const cardOf = (r) => r.variantOf || r.id;
+// Every new example is made here first; the database is touched once, at the end.
+const fresh = [];
 for (const r of rows) {
     if (!seedsRow(r)) continue;    // a showcase variant is a test-only run: it never becomes an example
     if (!r.ok) { failedRow++; skipped.push(r.id + (r.skipped ? ' (a test-suite input was missing)' : ' (the sweep run failed)')); continue; }
     const cut = cutBeyondRepair(r);
     if (cut.length) {
-        skipped.push(`${r.id} (the report cut ${cut.map(i => `${i.key} at ${String(i.value || '').length} of ${i.truncated} characters`).join(', ')}; its old example is kept)`);
+        skipped.push(`${r.id} (the report cut ${cut.map(i => `${i.key} at ${String(i.value || '').length} of ${i.truncated} characters`).join(', ')})`);
         continue;
     }
 
@@ -277,24 +269,44 @@ for (const r of rows) {
     const steps = r.steps || 1;
     const caption = captionFor(r);
     if (caption && r.suite?.note && caption !== r.suite.note) captionsChanged.push(r.id);
-    if (!DRY) {
-        insert.run({
-            id: crypto.randomUUID(), user_id: USER, workflow_id: r.variantOf || r.id,
-            created_by: CREATED_BY,
-            at, fin, prompt,
-            param_values: JSON.stringify(params),
-            outputs: JSON.stringify(outputs),
-            progress: JSON.stringify({ stepsDone: steps, stepsTotal: steps }),
-            // What this example shows — the test suite's note for the run, so a
-            // student opening it learns what to look at (shown in the lightbox
-            // and on the card's "See an example").
-            caption,
-        });
-    }
+    fresh.push({
+        id: crypto.randomUUID(), user_id: USER, workflow_id: r.variantOf || r.id,
+        created_by: CREATED_BY,
+        at, fin, prompt,
+        param_values: JSON.stringify(params),
+        outputs: JSON.stringify(outputs),
+        progress: JSON.stringify({ stepsDone: steps, stepsTotal: steps }),
+        // What this example shows — the test suite's note for the run, so a
+        // student opening it learns what to look at (shown in the lightbox
+        // and on the card's "See an example").
+        caption,
+    });
     made++;
 }
 
-if (REPLACE) console.log('replaced    %d earlier example job(s)', replaced);
+// ★ Replace, then write, in one step. The earlier examples used to be deleted first,
+// for every row that looked seedable; a row whose result was not on the disk then
+// lost its example and got none, and a speciality lost them all while the run said
+// "its old example is kept". After a change of drive letter that was every one.
+const newCards = new Set(fresh.map(f => f.workflow_id));
+const inReport = new Set(rows.filter(seedsRow).map(cardOf));
+let keptOld = 0;
+if (db) {
+    // ★ The showcase never touches a card's speciality examples: they sit beside it
+    // and are replaced by their own --speciality run.
+    const mine = db.prepare('SELECT id, workflow_id, created_by FROM jobs WHERE user_id = ?').all(USER)
+        .filter(j => (SPECIALITY ? j.created_by === CREATED_BY : !String(j.created_by || '').startsWith('speciality:')));
+    const old = !REPLACE ? [] : mine.filter(j => newCards.has(j.workflow_id) || (SPECIALITY && !inReport.has(j.workflow_id)));
+    replaced = old.length;
+    if (REPLACE) keptOld = mine.filter(j => inReport.has(j.workflow_id) && !newCards.has(j.workflow_id)).length;
+    if (!DRY) {
+        const del = db.prepare('DELETE FROM jobs WHERE id = ?');
+        db.transaction(() => { for (const j of old) del.run(j.id); for (const f of fresh) insert.run(f); })();
+    }
+}
+
+if (REPLACE) console.log('replaced    %d earlier example job(s)%s', replaced, DRY ? ' would go' : '');
+if (keptOld) console.log('kept        %d earlier example job(s) of cards that got no new one', keptOld);
 if (captionsChanged.length) {
     console.log('captions    %d corrected in the suite file since their run: %s',
         captionsChanged.length, captionsChanged.join(', '));

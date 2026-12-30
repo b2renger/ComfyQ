@@ -20,8 +20,10 @@ REM the same way model-audit\AUDIT.bat does it. Without node, the same two
 REM layouts beside the checkout are tried here.
 set "PYEXE="
 for /f "usebackq delims=" %%P in (`node "%~dp0python-path.js" 2^>nul`) do set "PYEXE=%%P"
-if not defined PYEXE if exist "%~dp0..\..\..\ComfyUI_windows_portable_nvidia\ComfyUI_windows_portable\python_embeded\python.exe" set "PYEXE=%~dp0..\..\..\ComfyUI_windows_portable_nvidia\ComfyUI_windows_portable\python_embeded\python.exe"
-if not defined PYEXE set "PYEXE=%~dp0..\..\..\ComfyUI_windows_portable\python_embeded\python.exe"
+REM "Not there", not "not found": under a folder with an accent this window reads
+REM node's answer in another alphabet, and the wrong path used to stop the fallback.
+if not exist "%PYEXE%" if exist "%~dp0..\..\..\ComfyUI_windows_portable_nvidia\ComfyUI_windows_portable\python_embeded\python.exe" set "PYEXE=%~dp0..\..\..\ComfyUI_windows_portable_nvidia\ComfyUI_windows_portable\python_embeded\python.exe"
+if not exist "%PYEXE%" set "PYEXE=%~dp0..\..\..\ComfyUI_windows_portable\python_embeded\python.exe"
 if not exist "%PYEXE%" (
   echo.
   echo   ERROR: ComfyUI's embedded Python was not found.
@@ -32,5 +34,7 @@ if not exist "%PYEXE%" (
   exit /b 2
 )
 "%PYEXE%" -X utf8 "%~dp0repair_all.py" %*
+set "RC=%ERRORLEVEL%"
 echo.
 pause
+exit /b %RC%

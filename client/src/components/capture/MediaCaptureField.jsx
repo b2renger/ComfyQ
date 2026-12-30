@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Upload, X, Image as ImageIcon, Video as VideoIcon, Music, Box, Loader2, AlertTriangle, RotateCw } from 'lucide-react';
 import { resizeImageFile } from '../../utils/imageResize';
-import { uploadBox } from './uploadBox';
+import { uploadBox, UPLOAD_MAX_BYTES } from './uploadBox';
 
 // Image bounding box: 1920×1080 in EITHER orientation (long edge ≤ 1920, short
 // edge ≤ 1080) by default, up to the 2048×2048 the server accepts. A per-parameter `maxInputEdge`
@@ -56,14 +56,24 @@ const MediaCaptureField = ({
     // single-edge behavior), never larger than the 2048×2048 box the server
     // accepts; otherwise the 1920×1080 box.
     const { maxLong, maxShort } = uploadBox(maxInputEdge);
-    const acceptPrefix = `${type}/`;
+    // ComfyUI reads the sound of a video file too, so an audio field takes one.
+    const acceptPrefixes = isAudio ? ['audio/', 'video/'] : [`${type}/`];
     const acceptAttr = isModel3d ? MODEL3D_EXTS.join(',') : `${type}/*`;
 
     const handleFile = async (file) => {
         if (!file) return;
         setError('');
         if (isModel3d && !hasModel3dExt(file.name)) {
-            setError(`That isn’t a 3D model file. Use one of ${MODEL3D_EXTS.join(', ')}.`);
+            setError(`“${file.name}” isn’t a 3D model file. Use one of ${MODEL3D_EXTS.join(', ')}.`);
+            return;
+        }
+        // A browser that does not know the type says '': the server decides then.
+        if (!isModel3d && file.type && !acceptPrefixes.some(p => file.type.startsWith(p))) {
+            setError(`“${file.name}” isn’t ${isImage ? 'a picture. Use a JPEG or a PNG' : isVideo ? 'a video. Use an MP4' : 'a sound file. Use an MP3 or a WAV'}.`);
+            return;
+        }
+        if (!isImage && file.size > UPLOAD_MAX_BYTES) {
+            setError(`“${file.name}” is ${Math.round(file.size / 1024 / 1024)} MB, and a machine takes files up to ${UPLOAD_MAX_BYTES / 1024 / 1024} MB. Cut it shorter, or export it smaller.`);
             return;
         }
         setPickedName(file.name || '');
@@ -91,8 +101,7 @@ const MediaCaptureField = ({
     // Drag-and-drop on the dashed border container. dragenter/over must
     // preventDefault so the browser doesn't navigate to the file. We track
     // dragActive on enter/leave so the border can highlight while a file is
-    // hovering. Drop filters by MIME prefix (image/* or video/*) so dropping
-    // a PDF on an image field does nothing rather than uploading garbage.
+    // hovering. handleFile says so when the file is of another kind.
     const handleDragEnter = (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -113,19 +122,7 @@ const MediaCaptureField = ({
         e.stopPropagation();
         setDragActive(false);
         if (processing || preview) return;
-        const file = e.dataTransfer?.files?.[0];
-        if (!file) return;
-        if (isModel3d) {
-            // Extension, not MIME: see MODEL3D_EXTS.
-            if (!hasModel3dExt(file.name)) {
-                console.warn(`[MediaCaptureField] ignored dropped file ${file.name} (expected a 3D model)`);
-                return;
-            }
-        } else if (file.type && !file.type.startsWith(acceptPrefix)) {
-            console.warn(`[MediaCaptureField] ignored dropped file of type ${file.type} (expected ${acceptPrefix}*)`);
-            return;
-        }
-        handleFile(file);
+        handleFile(e.dataTransfer?.files?.[0]);
     };
 
     return (
@@ -210,7 +207,7 @@ const MediaCaptureField = ({
                             ) : (
                                 <img src={preview} alt="Preview" className="w-full h-full object-cover" />
                             )}
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/preview:opacity-100 transition-opacity flex items-center justify-center">
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/preview:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center">
                                 <button
                                     type="button"
                                     onClick={() => { setError(''); onRemove(); }}
@@ -224,7 +221,7 @@ const MediaCaptureField = ({
                     )
                 ) : (
                     <label
-                        className={`group flex flex-col items-center justify-center gap-2 py-6 px-2 rounded-lg border border-border bg-background/30 cursor-pointer hover:border-primary/40 hover:bg-surface/60 transition-colors ${processing ? 'opacity-50 pointer-events-none' : ''}`}
+                        className={`group relative flex flex-col items-center justify-center gap-2 py-6 px-2 rounded-lg border border-border bg-background/30 cursor-pointer focus-within:ring-2 focus-within:ring-primary hover:border-primary/40 hover:bg-surface/60 transition-colors ${processing ? 'opacity-50 pointer-events-none' : ''}`}
                     >
                         <div className="p-2 rounded-full bg-surface border border-border group-hover:border-primary/30 group-hover:scale-105 transition-all">
                             {processing
@@ -242,7 +239,8 @@ const MediaCaptureField = ({
                         <input
                             ref={fileInputRef}
                             type="file"
-                            className="hidden"
+                            className="sr-only"
+                            aria-label={`${label}: upload ${noun}`}
                             accept={acceptAttr}
                             onChange={(e) => handleFile(e.target.files?.[0])}
                         />

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn, execFileSync } = require('child_process');
+const { endTree, whenEnded } = require('./childTree');
 const { listInstalledPacks, readRequirements, invalidateNodePacks } = require('../workflows/nodePacks');
 
 // Update ComfyUI, and update one node pack at a time, from the admin panel.
@@ -40,6 +41,8 @@ const { listInstalledPacks, readRequirements, invalidateNodePacks } = require('.
 // restart is the operator's call because the machine may be mid-class.
 
 const GIT_TIMEOUT_MS = 3 * 60 * 1000;
+// In server/data while an update runs (see _readNote).
+const NOTE_NAME = '.update-in-flight.json';
 // What ComfyQ is waiting for from ComfyUI (see comfyWaiting).
 const WAITING_FILE = path.resolve(__dirname, '..', '..', 'tools', 'maintenance', 'comfyui-waiting.json');
 const UPDATE_TIMEOUT_MS = 15 * 60 * 1000;
@@ -49,7 +52,7 @@ const PIP_TIMEOUT_MS = 30 * 60 * 1000;
 const KITCHEN_FIX = path.resolve(__dirname, '..', '..', 'tools', 'maintenance', 'fix_comfy_kitchen.py');
 const KITCHEN_FIX_TIMEOUT_MS = 2 * 60 * 1000;
 const kitchenNote = (run) => (run.kitchenFixes === 'failed'
-    ? ' ⚠ The comfy-kitchen fixes could NOT be re-applied (read the output above): until they are,'
+    ? ' ⚠ The comfy-kitchen fixes could NOT be re-applied (read the output below): until they are,'
         + ' the Qwen 3.5 prompt improvers and RelayVSR on square videos fail. Maintenance → Re-apply the'
         + ' comfy-kitchen fixes says why.'
     : '');
@@ -87,7 +90,7 @@ function newestTag(tags) {
  * Pulled out of the run so it can be tested without a git repo: this wording IS
  * the feature (see the header), so it is pinned by a test rather than trusted.
  */
-function comfyVerdict({ before, after, moved }) {
+function comfyVerdict({ before, after, moved, restart = false }) {
     if (moved) {
         return {
             moved,
@@ -98,7 +101,8 @@ function comfyVerdict({ before, after, moved }) {
         moved,
         text: `Nothing moved — still ${after}, which is already the newest tagged release. `
             + 'The updater ran correctly; there was simply no newer release to take. Development '
-            + 'continues past it, but an untagged commit is not a release. Nothing needs restarting.',
+            + 'continues past it, but an untagged commit is not a release. '
+            + (restart ? 'A comfy-kitchen fix was written again: ComfyUI must be restarted before it runs it.' : 'Nothing needs restarting.'),
     };
 }
 
@@ -120,12 +124,12 @@ function where(s) {
 function comfyStoppedVerdict({ before, after, moved }) {
     if (moved) {
         return `Stopped part-way: ComfyUI is now at ${where(after)} (was ${where(before)}), which may be `
-            + 'an untagged commit rather than a release. Read the output above before running anything — '
+            + 'an untagged commit rather than a release. Read the output below before running anything — '
             + 'the updater may already have stashed local edits. ComfyUI must be restarted before it runs '
             + 'this code; running Update ComfyUI again should finish the move to the newest release.';
     }
     return `Stopped before anything moved — ComfyUI is still at ${where(after)}. The updater may already `
-        + 'have stashed local edits; read the output above.';
+        + 'have stashed local edits; read the output below.';
 }
 
 class Updater {
@@ -133,16 +137,58 @@ class Updater {
      * @param {object} opts
      * @param {() => object} opts.config  read fresh, so an edited path is honoured
      * @param {() => string} [opts.mode]  'admin' | 'student'
+     * @param {() => string|null} [opts.blocker]  what else a restart would cut, or changes the install (busy.js)
+     * @param {string} [opts.dataDir]  where the note of an update in flight is kept
      */
-    constructor({ config, mode = () => 'admin', waitingFile = WAITING_FILE }) {
+    constructor({ config, mode = () => 'admin', waitingFile = WAITING_FILE, blocker = () => null, dataDir = null }) {
         this._config = config;
         this._mode = mode;
+        this._blocker = blocker;
+        this._noteFile = dataDir ? path.join(dataDir, NOTE_NAME) : null;
         this._waitingFile = waitingFile;
         this._run = null;       // the one update in flight, or the last finished
         this._child = null;
         this._scan = null;      // the last "what has updates?" sweep
         this._claim = null;     // a pack being fetched just before its update begins
+        this._quiet = null;     // the child of a fetch that is not a run
         this._localCache = null;
+        this._comfyFrom = null; // where an update of ComfyUI that did not finish had begun
+        this._readNote();
+    }
+
+    // ★ An update lives in this process and is cut with it: a restart, a crash, the
+    // window closed. The install can then stand on an untagged commit with local
+    // edits stashed, and nothing said so at the next start. So a note is on disk for
+    // as long as one runs; a note still there at boot IS the interruption, and is
+    // shown as the last run until it is dismissed or an update finishes.
+    _readNote() {
+        let note = null;
+        try { note = JSON.parse(fs.readFileSync(this._noteFile, 'utf8')); } catch { return; }
+        if (!note?.label) return;
+        const was = note.before?.label || note.before?.head;
+        if (note.key === 'comfyui') this._comfyFrom = note.before || null;
+        this._begin(note.key, note.label, null, { startedAt: note.startedAt, before: note.before || null, status: 'failed' });
+        this._run.error = `ComfyQ stopped while ${note.label} was being updated (started ${note.startedAt}`
+            + `${was ? `, from ${was}` : ''}), so the update may be half done and local edits may be stashed. `
+            + 'Run the same update again before serving: it carries on from where the install stands.';
+    }
+
+    _dropNote() {
+        if (this._noteFile) { try { fs.unlinkSync(this._noteFile); } catch { /* none */ } }
+    }
+
+    _writeNote(run) {
+        if (!this._noteFile) return;
+        try {
+            fs.mkdirSync(path.dirname(this._noteFile), { recursive: true });
+            fs.writeFileSync(this._noteFile, JSON.stringify({ key: run.key, label: run.label, startedAt: run.startedAt, before: run.before }));
+        } catch (e) { console.warn(`[Updater] could not note the update in flight: ${e.message}`); }
+    }
+
+    /** What is being updated right now, or null (busy.js asks before a restart). */
+    inFlight() {
+        if (this._run?.status === 'running') return this._run.label;
+        return this._claim;
     }
 
     _now() { return Date.now(); }
@@ -315,7 +361,7 @@ class Updater {
      * question that was unanswerable this morning, and it costs one fetch and
      * changes nothing.
      */
-    async checkComfy() {
+    async checkComfy({ fetch: doFetch = true } = {}) {
         const st = this.comfyState();
         if (!st.present) return { ok: false, error: 'no ComfyUI install is configured' };
         if (!st.isGit) {
@@ -333,8 +379,9 @@ class Updater {
             };
         }
         const log = [];
-        const code = await this._spawnQuiet('git', ['-C', st.root, 'fetch', '--tags', 'origin'],
-            { cwd: st.root, timeout: GIT_TIMEOUT_MS, log });
+        // --force: a release tag moved upstream makes a plain fetch fail, which read as "no network".
+        const code = doFetch ? await this._spawnQuiet('git', ['-C', st.root, 'fetch', '--tags', '--force', 'origin'],
+            { cwd: st.root, timeout: GIT_TIMEOUT_MS, log }) : 0;
         const after = this.comfyState();
         const fetched = code === 0;
         const available = fetched && !!after.newestLocalTag && after.onNewestLocalTag === false
@@ -366,6 +413,19 @@ class Updater {
                     : ` Whether ${w.what} has been released is unknown: its commit is not in this checkout.`;
         }
         return { ok: true, ...after, fetched, updateAvailable: available, verdict, waiting, output: log.slice(-60) };
+    }
+
+    /** The last check, after an update: it went on offering what had just been installed. */
+    async _refreshScan(run) {
+        const scan = this._scan;
+        if (scan?.status !== 'done') return;
+        try {
+            if (run.key === 'comfyui') { scan.comfy = await this.checkComfy({ fetch: false }); return; }
+            const row = (await this.packStates({ only: run.label })).packs?.[0];
+            const i = scan.packs.findIndex(p => p.name === run.label);
+            if (row && i > -1) scan.packs[i] = { ...row, fetched: true };
+            scan.withUpdates = scan.packs.filter(p => (p.behind || 0) > 0).length;
+        } catch { /* the check can be run again */ }
     }
 
     /**
@@ -437,8 +497,12 @@ class Updater {
         }
 
         const was = st.version || st.describe || st.head || 'unknown';
-        const run = this._begin('comfyui', 'ComfyUI', `updating from ${was}`);
-        run.before = { version: st.version, describe: st.describe, head: st.head, label: was };
+        // ★ The retry of an update that was cut or failed half way counts from where THAT one
+        // began. It found the commit in place and said "Nothing needs restarting", with a
+        // ComfyUI still running the old code.
+        const run = this._begin('comfyui', 'ComfyUI', `updating from ${was}`,
+            { before: this._comfyFrom || { version: st.version, describe: st.describe, head: st.head, label: was } });
+        this._comfyFrom = run.before;
 
         (async () => {
             const dir = this._updateDir();
@@ -460,53 +524,70 @@ class Updater {
                     run.output.push(`could not replace update.py: ${e.message}`);
                 }
             }
+            // Whatever became of it: the updater runs pip itself, and pip replaces comfy-kitchen.
+            await this._reapplyKitchenFixes(py, run);
             const now = this.comfyState();
             const is = now.version || now.describe || now.head || 'unknown';
             run.after = { version: now.version, describe: now.describe, head: now.head, label: is };
+            run.moved = run.before.head !== run.after.head;
+            run.needsRestart = run.moved || !!run.kitchenApplied;
+            run.requirements = this.comfyRequirements();
+            if (run.moved) invalidateNodePacks();
+            else this._comfyFrom = null;
+            await this._refreshScan(run);
             run.step = null;
             // Stopped by the admin: the killed updater exits non-zero, and that
             // is a cancel, not a failure with a cause to report — but it may
             // already have moved the install, so say where it landed.
             if (run.stopping) {
                 run.status = 'cancelled';
-                run.moved = run.before.head !== run.after.head;
-                run.needsRestart = run.moved;
-                run.verdict = comfyStoppedVerdict({ before: run.before, after: run.after, moved: run.moved });
-                run.requirements = this.comfyRequirements();
-                if (run.moved) invalidateNodePacks();
+                run.verdict = comfyStoppedVerdict({ before: run.before, after: run.after, moved: run.moved }) + kitchenNote(run);
                 return;
             }
             if (code !== 0) {
+                // It may have failed after it moved the install (it checks out master
+                // first): the same question as a stop, and the same answer.
                 run.status = 'failed';
-                run.error = `the updater exited with code ${code} — read its output above before retrying`;
+                run.error = `the updater exited with code ${code} — read its output below before retrying. `
+                    + (run.moved ? `It had already moved ComfyUI from ${where(run.before)} to ${where(run.after)}, which may be `
+                        + 'an untagged commit rather than a release.' : `ComfyUI is still at ${where(run.after)}.`) + kitchenNote(run);
                 return;
             }
-            await this._reapplyKitchenFixes(py, run);
+            this._comfyFrom = null;
             run.status = 'done';
             // ★ Decided on the COMMIT, not the version string. master can move
             // without the version changing, and a release can be re-tagged —
             // the sha is what actually decides what runs.
-            run.moved = run.before.head !== run.after.head;
-            run.needsRestart = run.moved || !!run.kitchenApplied;
-            run.verdict = comfyVerdict({ before: was, after: is, moved: run.moved }).text + kitchenNote(run);
-            run.requirements = this.comfyRequirements();
+            run.verdict = comfyVerdict({ before: run.before.label || was, after: is, moved: run.moved, restart: run.needsRestart }).text
+                + (run.requirements.pending ? ' ⚠ Its Python packages could not all be installed: the updater runs pip itself and '
+                    + 'does not say when that fails (read the output below). Press Run pip before serving.' : '')
+                + kitchenNote(run);
             invalidateNodePacks();
-        })().catch(e => { run.status = 'failed'; run.error = e.message; });
+        })().catch(e => { run.status = 'failed'; run.error = e.message; }).finally(() => this._dropNote());
 
         return { ok: true };
     }
 
-    /** The portable's pinned dependency list, with the lines that would hurt named. */
+    /**
+     * ComfyUI's own dependency list, with the lines that would hurt named.
+     *
+     * ★ update.py runs `pip install -r` on it by itself whenever it differs from
+     * `current_requirements.txt`, the copy it keeps of the last list it installed, and
+     * swallows a failure (exit 0). So the two being different IS that failure, and the list
+     * to install is ComfyUI's, not the copy: that one is the old list.
+     */
     comfyRequirements() {
         const dir = this._updateDir();
-        if (!dir || !fs.existsSync(path.join(dir, 'current_requirements.txt'))) {
-            return { exists: false, lines: [], risky: [] };
-        }
-        return readRequirements(dir, 'current_requirements.txt');
+        const own = this._root() && path.join(this._root(), 'requirements.txt');
+        const read = (f) => { try { return fs.readFileSync(f); } catch { return null; } };
+        const list = dir && fs.existsSync(dir) && own ? read(own) : null;
+        if (!list) return { exists: false, lines: [], risky: [], pending: false };
+        const last = read(path.join(dir, 'current_requirements.txt'));
+        return { ...readRequirements(this._root()), pending: !last || !last.equals(list) };
     }
 
     /**
-     * pip against the portable's pinned list. Explicit, acknowledged, separate.
+     * pip against ComfyUI's own list, for when the updater's pip failed. Explicit, acknowledged.
      *
      * ⚠ This is the step that can take the whole rig out: on this install that
      * list asks for bare torch, which is pinned to 2.8.0+cu128 for Pixal3D and
@@ -516,37 +597,43 @@ class Updater {
         const busy = this._busy();
         if (busy) return busy;
         const reqs = this.comfyRequirements();
-        if (!reqs.exists) return { ok: false, error: 'there is no current_requirements.txt beside this install' };
+        if (!reqs.exists) return { ok: false, error: 'this ComfyUI has no requirements.txt, or no update folder beside it' };
         if (reqs.risky.length && !acceptRisky) {
             return {
                 ok: false,
                 error: 'this list replaces packages the whole install shares: ' + reqs.risky.join(', ')
-                    + '. torch here is deliberately held at 2.8.0+cu128 for the Pixal3D and TRELLIS2 '
-                    + 'packs. Say so explicitly to go ahead.',
+                    + '. torch here is deliberately held at 2.8.0+cu128 for some 3D cards and node packs '
+                    + '(BLIP-3D, H3 Splat, Pixal3D, TRELLIS2). Say so explicitly to go ahead.',
                 risky: reqs.risky,
             };
         }
         const py = this._python();
         if (!py) return { ok: false, error: "ComfyUI's python could not be found" };
         const run = this._begin('comfyui-deps', "ComfyUI's dependencies",
-            'pip install -r current_requirements.txt');
+            'pip install -r requirements.txt');
         run.requirements = reqs;
+        const list = path.join(this._root(), 'requirements.txt');
         (async () => {
             const code = await this._spawn(py,
-                ['-s', '-m', 'pip', 'install', '-r', path.join(this._updateDir(), 'current_requirements.txt')],
+                ['-s', '-m', 'pip', 'install', '-r', list],
                 { cwd: this._updateDir(), timeout: PIP_TIMEOUT_MS, run });
-            if (run.stopping) { run.status = 'cancelled'; run.step = null; run.needsRestart = true; return; }
-            if (code === 0) await this._reapplyKitchenFixes(py, run);
-            run.status = code === 0 ? 'done' : 'failed';
-            run.step = null;
+            // What the vendor's updater does after its own pip: the next one then knows.
+            if (code === 0) fs.copyFileSync(list, path.join(this._updateDir(), 'current_requirements.txt'));
+            await this._reapplyKitchenFixes(py, run);
             run.needsRestart = true;
-            if (code !== 0) run.error = `pip exited with code ${code}`;
+            if (run.stopping) {
+                run.status = 'cancelled';
+                run.verdict = `Stopped part-way: some packages may be installed and others not. Press Run pip again before serving.${kitchenNote(run)}`;
+                return;
+            }
+            run.status = code === 0 ? 'done' : 'failed';
+            if (code !== 0) run.error = `pip exited with code ${code}.${kitchenNote(run)}`;
             else {
                 run.verdict = 'Dependencies installed. Restart ComfyUI, then render one heavy bundle '
                     + 'before trusting the rig — this step can move torch, and the failure that causes '
                     + 'is silent.' + kitchenNote(run);
             }
-        })().catch(e => { run.status = 'failed'; run.error = e.message; });
+        })().catch(e => { run.status = 'failed'; run.error = e.message; }).finally(() => this._dropNote());
         return { ok: true };
     }
 
@@ -629,6 +716,11 @@ class Updater {
                     + `${row.dirty.length > 4 ? `, +${row.dirty.length - 4} more` : ''}) — commit or stash `
                     + 'them first. This is a working copy, and a pull must not decide that for you.';
             }
+            // `git pull` has no branch to follow there, and always failed.
+            if (!row.blocked && row.branch === 'HEAD') {
+                row.blocked = 'it stands on one commit rather than on a branch, so there is nothing to pull onto. '
+                    + 'Check its branch out by hand first, if it was not left there on purpose.';
+            }
             out.push(row);
         }
         return { ok: true, packs: out };
@@ -701,20 +793,22 @@ class Updater {
         // that window, and the two runs overwrote each other's status and
         // Stop could only reach the last child.
         this._claim = folder;
+        this._claimStopped = false;
         let before;
         try {
             before = await this.packStates({ fetch: true, only: folder });
         } finally {
             this._claim = null;
         }
+        if (this._claimStopped) return { ok: false, error: `Stopped before ${folder} was updated: nothing moved.` };
         const row = before.ok ? before.packs[0] : null;
         if (row?.blocked) return { ok: false, error: row.blocked };
         if (row && row.behind === 0) {
             return { ok: true, upToDate: true, verdict: `${folder} is already up to date, at ${row.head}.` };
         }
 
-        const run = this._begin(`pack:${folder}`, folder, 'git pull --ff-only');
-        run.before = { head: row?.head, subject: row?.subject };
+        const run = this._begin(`pack:${folder}`, folder, 'git pull --ff-only',
+            { before: { head: row?.head, subject: row?.subject } });
         run.incoming = row?.incoming || [];
         const reqBefore = readRequirements(dir);
 
@@ -727,6 +821,7 @@ class Updater {
                 head: this._gitSync(dir, ['rev-parse', '--short', 'HEAD']),
                 subject: this._gitSync(dir, ['log', '-1', '--format=%s']),
             };
+            await this._refreshScan(run);
             run.step = null;
             // A killed pull may still have moved HEAD: say where it is now, and
             // drop the cached list either way.
@@ -737,7 +832,7 @@ class Updater {
                 if (!run.after.head) {
                     // Unknown is not "did not move" — and restarting is the safe side.
                     run.verdict = `Stopped part-way, and where ${folder} now stands could not be read. `
-                        + 'Read the output above and check the folder before restarting ComfyUI.';
+                        + 'Read the output below and check the folder before restarting ComfyUI.';
                     invalidateNodePacks();
                     this._localCache = null;
                     return;
@@ -750,7 +845,7 @@ class Updater {
                 }
                 run.verdict = run.moved
                     ? `Stopped part-way: ${folder} is now at ${run.after.head} (was ${run.before.head}). `
-                        + 'Read the output above. ComfyUI must be restarted before it loads the new code.'
+                        + 'Read the output below. ComfyUI must be restarted before it loads the new code.'
                         + (run.requirementsChanged
                             ? ' Its requirements.txt changed — read it before running pip.'
                             : '')
@@ -764,7 +859,7 @@ class Updater {
                 // a timeout), and asserting it sent people looking for the
                 // wrong thing. Say what is known.
                 run.status = 'failed';
-                run.error = `git pull --ff-only failed (exit ${code}) — read its output above. `
+                run.error = `git pull --ff-only failed (exit ${code}) — read its output below. `
                     + (run.before.head && run.before.head === run.after.head
                         ? `The pack is still at ${run.after.head}. ` : '')
                     + 'A diverged history is never merged here; that one is for a person to resolve.';
@@ -785,7 +880,7 @@ class Updater {
                 : `${folder} did not move; it was already at ${run.after.head}.`;
             invalidateNodePacks();
             this._localCache = null;
-        })().catch(e => { run.status = 'failed'; run.error = e.message; });
+        })().catch(e => { run.status = 'failed'; run.error = e.message; }).finally(() => this._dropNote());
 
         return { ok: true };
     }
@@ -809,24 +904,30 @@ class Updater {
                     + 'first.',
             };
         }
-        return null;
+        const held = this._blocker();
+        return held ? { ok: false, error: held } : null;
     }
 
-    _begin(key, label, step) {
+    _begin(key, label, step, over = {}) {
         this._run = {
             key, label, step, status: 'running', stopping: false,
             startedAt: new Date().toISOString(),
             output: [], error: null, verdict: null,
             before: null, after: null, incoming: [], moved: false,
             needsRestart: false, requirements: null, requirementsChanged: false,
+            ...over,
         };
+        if (this._run.status === 'running') this._writeNote(this._run);
         return this._run;
     }
 
     stop() {
         const run = this._run;
+        // The fetch before a pack's update is not a run yet, but Update answers
+        // "being checked against its remote" meanwhile, so Stop must reach it.
+        if (this._claim) { this._claimStopped = true; endTree(this._quiet); return { ok: true }; }
         if (!run || run.status !== 'running') return { ok: false, error: 'nothing is running' };
-        try { this._child?.kill(); } catch { /* already gone */ }
+        endTree(this._child);
         // ★ The status stays 'running' until the child has really exited: the
         // run's own block then reads where the install landed and sets
         // 'cancelled' together with that. Flipping it here made the panel stop
@@ -840,6 +941,7 @@ class Updater {
     forget() {
         if (this._run && this._run.status === 'running') return { ok: false, error: 'it is still running' };
         this._run = null;
+        this._dropNote();
         return { ok: true };
     }
 
@@ -932,10 +1034,10 @@ class Updater {
                 run.output.push(`could not start ${cmd}: ${e.message}`);
                 return resolve(1);
             }
-            if (keepChild) this._child = child;
+            if (keepChild) this._child = child; else this._quiet = child;
             const timer = setTimeout(() => {
                 run.output.push(`timed out after ${Math.round(timeout / 60000)} min`);
-                try { child.kill(); } catch { /* already gone */ }
+                endTree(child);
             }, timeout);
             const feed = (buf) => {
                 for (const line of buf.toString('utf8').split(/\r?\n/)) {
@@ -956,10 +1058,10 @@ class Updater {
                 release();
                 resolve(1);
             });
-            child.on('close', (code) => {
+            whenEnded(child, (code) => {
                 clearTimeout(timer);
                 release();
-                resolve(code == null ? 1 : code);
+                resolve(code);
             });
         });
     }

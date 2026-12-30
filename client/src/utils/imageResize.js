@@ -22,10 +22,12 @@ export class ImageProcessError extends Error {
     constructor(code, message) {
         super(message);
         this.name = 'ImageProcessError';
-        this.code = code; // 'UNSUPPORTED_HEIC' | 'DECODE_FAILED' | 'ENCODE_FAILED'
+        this.code = code; // 'UNSUPPORTED_HEIC' | 'UNSUPPORTED_SVG' | 'DECODE_FAILED' | 'ENCODE_FAILED'
     }
 }
 
+// Pillow, which ComfyUI opens pictures with, reads no SVG: the job would fail.
+const SVG_MSG = 'SVG drawings aren’t supported here. Export yours as a PNG and add that.';
 const HEIC_RX = /\.(heic|heif)$/i;
 function isHeic(file) {
     return /image\/(heic|heif)/i.test(file.type || '') || HEIC_RX.test(file.name || '');
@@ -41,6 +43,7 @@ const HEIC_MSG = 'HEIC/HEIF images aren’t supported. On iPhone, take a new pho
 // ImageProcessError on HEIC or a hard decode/encode failure.
 export async function resizeImageFile(file, maxLong, { maxShort = null, quality = 0.92 } = {}) {
     if (!file || typeof file !== 'object') return file;
+    if (file.type === 'image/svg+xml' || /\.svgz?$/i.test(file.name || '')) throw new ImageProcessError('UNSUPPORTED_SVG', SVG_MSG);
     if (!file.type || !file.type.startsWith('image/')) return file; // not an image; caller decides
     if (isHeic(file)) throw new ImageProcessError('UNSUPPORTED_HEIC', HEIC_MSG);
     if (!maxLong || !Number.isFinite(maxLong) || maxLong <= 0) return file;

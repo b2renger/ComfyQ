@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, RefreshCw, X, Trash2, AlertTriangle, CheckCircle2, KeyRound } from 'lucide-react';
+import { Download, RefreshCw, X, Trash2, RotateCw, AlertTriangle, CheckCircle2, KeyRound } from 'lucide-react';
 import Card from '../ui/Card';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
@@ -15,7 +15,7 @@ import { SERVER_URL } from '../../utils/api';
  * showDirectoryPicker — the only web API that could choose a folder — needs a
  * secure context, which plain HTTP on the LAN is not.
  *
- * A `.part` file is renamed only once the byte count matches, so an interrupted
+ * A `.part` file is renamed only once the byte count the server announced matches, so an interrupted
  * download can never be mistaken for an installed model. That matters twice
  * over here: a half file would read as INSTALLED to the prune tool, which would
  * then call it unused.
@@ -50,17 +50,19 @@ const ModelDownloads = ({ headers, onToast, hasHfToken = false, pollMs = 1500 })
         return () => clearInterval(t);
     }, [load, polling, pollMs]);
 
-    const act = async (what, key) => {
+    // `what` empty is the download itself: Resume sends the same one again, and the server
+    // carries on from what has arrived.
+    const act = async (what, key, body = { key }) => {
         setBusy(key);
         try {
-            const res = await fetch(`${SERVER_URL}/admin/models/download/${what}`, {
-                method: 'POST', headers, body: JSON.stringify({ key }),
+            const res = await fetch(`${SERVER_URL}/admin/models/download${what && `/${what}`}`, {
+                method: 'POST', headers, body: JSON.stringify(body),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
             await load();
         } catch (e) {
-            onToast?.(`Could not ${what}: ${e.message}`, 'err');
+            onToast?.(`Could not ${what || 'resume'}: ${e.message}`, 'err');
         } finally {
             setBusy(null);
         }
@@ -126,7 +128,15 @@ const ModelDownloads = ({ headers, onToast, hasHfToken = false, pollMs = 1500 })
                                             className="text-muted hover:text-danger flex-shrink-0">
                                             <X size={14} />
                                         </button>
-                                    ) : (
+                                    ) : (<>
+                                        {r.status !== 'done' && (
+                                            <button type="button" title={r.received ? 'Go on from what has arrived' : 'Ask for it again'}
+                                                disabled={busy === r.key}
+                                                onClick={() => act('', r.key, { name: r.name, url: r.url, dir: r.dir })}
+                                                className="inline-flex items-center gap-1 text-primary hover:underline flex-shrink-0">
+                                                <RotateCw size={12} /> {r.received ? 'Resume' : 'Try again'}
+                                            </button>
+                                        )}
                                         <button type="button" title={r.status === 'done' ? 'Remove this row' : 'Remove this row and its partial file'}
                                             disabled={busy === r.key}
                                             onClick={() => {
@@ -136,7 +146,7 @@ const ModelDownloads = ({ headers, onToast, hasHfToken = false, pollMs = 1500 })
                                             className="text-muted hover:text-danger flex-shrink-0">
                                             <Trash2 size={13} />
                                         </button>
-                                    )}
+                                    </>)}
                                 </div>
                                 {pct !== null && ['downloading', 'cancelled'].includes(r.status) && (
                                     <div className="mt-1.5 h-1 rounded-full bg-background overflow-hidden">

@@ -13,6 +13,14 @@
 // Python and the fetch are stubbed: what is under test is the runner's own
 // bookkeeping, and it needs neither ComfyUI nor an interpreter.
 const assert = require('assert');
+const { EventEmitter } = require('events');
+const { PassThrough } = require('stream');
+
+// One check below feeds a step's output by hand. Before the runner is loaded: it keeps `spawn`.
+const cp = require('child_process');
+const realSpawn = cp.spawn;
+let fake = null;
+cp.spawn = (...a) => fake || realSpawn(...a);
 
 const { ScriptRunner, TASKS } = require('./scriptRunner');
 
@@ -91,6 +99,36 @@ const tick = () => new Promise(r => setTimeout(r, 10));
     await tick();
     check('a step that exits non-zero on its own is reported as failed',
         r3.status().status === 'failed' && /exited with code 2/.test(r3.status().error));
+
+    // 5. a task that writes into the install does not run under a class or an update
+    const guarded = (opts) => Object.assign(new ScriptRunner({ config: () => ({}), ...opts }), { _python: () => 'py.exe', _python_step: () => Promise.resolve(0) });
+    const serving = guarded({ mode: () => 'student' });
+    check('★ a repair is refused while students are served', /serving students/.test((await serving.start('install-repair')).error || ''));
+    check('...but the audit can still be verified', (await serving.start('audit-verify')).ok === true);
+    const held = guarded({ blocker: () => 'ComfyUI is being updated' });
+    check('★ a repair is refused while ComfyUI is being updated', (await held.start('install-repair')).error === 'ComfyUI is being updated');
+    check('...and says it is a task that writes, for the routes that ask', await (async () => {
+        const r = guarded({}); await r.start('install-repair'); return r.status().mutating === true;
+    })());
+
+    // 6. what the scripts print reaches the page whole
+    fake = Object.assign(new EventEmitter(), { stdout: new PassThrough(), stderr: new PassThrough(), pid: 0 });
+    const said = runner();
+    await said.start('audit-verify');
+    const text = Buffer.from('  OK   mod\u00e8les pr\u00e9sents\n  FAIL last line');
+    fake.stdout.write(text.subarray(0, 11));      // in the middle of the "\u00e8"
+    await tick();
+    fake.stdout.end(text.subarray(11)); fake.stderr.end();
+    await tick();
+    fake.emit('exit', 0); fake.emit('close', 0);
+    await tick();
+    fake = null;
+    check('\u2605 a line that arrives in two pieces is one line, its accents whole',
+        said.status().output.some(l => /OK   mod\u00e8les pr\u00e9sents$/.test(l)) && said.status().output.some(l => /FAIL last line$/.test(l)));
+
+    // The node report needs ComfyUI running; the sheet does not.
+    const rebuild = TASKS.find(t => t.key === 'audit-rebuild').steps.map(s => s.script);
+    check('\u2605 the step that can stop without ComfyUI comes after the sheet', rebuild.indexOf('model-audit/rescan_nodes.py') > rebuild.indexOf('model-audit/build_csv.py'));
 
     // Every python step names a script that is really in tools/maintenance: a
     // typo would otherwise surface only when an admin presses the button.

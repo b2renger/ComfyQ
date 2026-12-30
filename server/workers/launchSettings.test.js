@@ -3,6 +3,7 @@
 // Run with:  node server/workers/launchSettings.test.js
 
 const assert = require('assert');
+const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { runningLaunch, launchDrift, reserveVramGb, DEFAULT_RESERVE_VRAM_GB } = require('./launchSettings');
@@ -14,8 +15,12 @@ async function test(name, fn) {
     catch (e) { console.error(`  FAIL ${name}\n       ${e.message}`); fails++; }
 }
 
-// The rig's own argv on 2026-11-05, as /system_stats reported it.
-const ROOT = 'J:\\ComfyUI_windows_portable_nvidia\\ComfyUI_windows_portable\\ComfyUI';
+// The flags of the rig's own argv on 2026-11-05, as /system_stats reported them.
+// A folder of this test's own: the worker makes <root>\input when it is built, so a real
+// install's path here would write into that install (or fail where the drive does not exist).
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-launch-'));
+process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
+const ROOT = path.join(TMP, 'ComfyUI');
 const argv = (...extra) => [`${ROOT}\\main.py`, '--listen', '0.0.0.0', '--port', '8188',
     '--disable-auto-launch', '--windows-standalone-build', ...extra];
 const want = (o = {}) => ({ use_sage_attention: false, fp16_accumulation: true, bindHost: '0.0.0.0', rootPath: ROOT, ...o });

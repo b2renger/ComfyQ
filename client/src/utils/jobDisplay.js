@@ -100,6 +100,31 @@ export function failureText(reason) {
     return FAILURE_TEXT[key] || String(reason);
 }
 
+// What the cross of a job does, and the question asked first. A running job is
+// stopped, a waiting one leaves the queue, a finished one is deleted with its
+// files: each is said for what it is, wherever the cross is.
+export function jobAction(job, isMine) {
+    const base = { jobId: job.id, userId: job.user_id, isMine };
+    if (job.status === 'processing') return {
+        ...base, kind: 'cancel', title: 'Cancel running job?',
+        message: isMine
+            ? 'This will interrupt ComfyUI for your job. The job will be marked as cancelled.'
+            : `Cancel ${job.user_id}'s running job? ComfyUI will be interrupted.`,
+    };
+    if (job.status === 'scheduled') return {
+        ...base, kind: 'delete', title: 'Cancel scheduled job?',
+        message: isMine
+            ? 'Remove this scheduled job from the timeline?'
+            : `Remove ${job.user_id}'s scheduled job from the timeline?`,
+    };
+    return {
+        ...base, kind: 'delete', title: 'Delete this result?',
+        message: isMine
+            ? 'Delete this job record and its output file from disk? This cannot be undone.'
+            : `Delete ${job.user_id}'s job record and output file from disk? This cannot be undone.`,
+    };
+}
+
 // Badge colour for a job's wire status (scheduled / processing / completed /
 // failed / cancelled). A failed job must not share the scheduled colour, or a
 // student reads it as still waiting. Use it wherever a job's status is drawn as

@@ -46,13 +46,18 @@ def psnr(a, b):
     import numpy as np
     d = (a.astype(np.float64) - b.astype(np.float64)) ** 2
     mse = d.mean()
-    return float('inf') if mse == 0 else 10 * np.log10((255.0 ** 2) / mse)
+    top = 65535.0 if a.dtype.kind in 'iu' and a.dtype.itemsize > 1 else 255.0
+    return float('inf') if mse == 0 else 10 * np.log10((top ** 2) / mse)
 
 
 def load_image(path):
     import numpy as np
     from PIL import Image
     with Image.open(path) as im:
+        # A 16-bit height map: as RGB every value over 255 becomes 255, and two
+        # different maps came out the same.
+        if im.mode[0] in 'IF':
+            return np.asarray(im)
         return np.asarray(im.convert('RGBA' if 'A' in im.getbands() else 'RGB'))
 
 
