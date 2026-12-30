@@ -18,10 +18,10 @@
  *             earlier results then come from THAT folder's last report, so in
  *             an empty folder only from bundles in this run. It still
  *             calibrates: the runtime.json (timings and VRAM peak) of every
- *             bundle it runs is rewritten, except runs marked keepRuntime. To
- *             leave no trace, discard those changes afterwards (git checkout
- *             the bundles' .runtime.json files; see the README) or mark the
- *             suite's runs keepRuntime
+ *             bundle it runs is rewritten. Runs marked keepRuntime leave the
+ *             timings; their VRAM peak can still go up. To leave no trace,
+ *             discard those changes afterwards (git checkout the bundles'
+ *             .runtime.json files; see the README)
  *
  * It runs the SAME sweep the admin panel's "Run the whole library" card runs — one bundle
  * at a time through AdminCalibrator, so each workflow's `disabledPerfFlags` are

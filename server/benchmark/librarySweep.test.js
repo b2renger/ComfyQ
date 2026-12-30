@@ -553,6 +553,52 @@ console.log('\na kept run keeps the calibration the card has WHEN it runs');
     sweep.clear();
 }
 
+console.log('\na kept run that needs more graphics memory raises that figure, and only that one');
+{
+    // ★ Seven cards needed 0.5 to 5.7 GB more in a kept run than their calibration
+    // said, and the sweep put the low figure back. "Serve alongside" goes by it.
+    const { keepHighestVram } = require('./benchmarkService');
+    const graph = { 1: { class_type: 'KSampler' } }, otherGraph = { 1: { class_type: 'Other' } };
+    const card = (rt) => ({ schemaVersion: 1, estimatedDurationSec: 231, coldDurationSec: 284, vramResidentGb: 0.03, source: 'benchmark', ...rt });
+    // One kept run on a card calibrated as `before`, measuring `peak` on `g`.
+    const after = async (before, peak, g = graph) => {
+        let live = before;
+        const e = { ...entry('mem'), runtime: before };
+        const registry = { list: () => [e], get: () => ({ ...e, runtime: live }), writeRuntime: (id, rt) => { live = rt; }, removeRuntime: () => { live = null; } };
+        const calibrator = { calibrate: async () => {
+            const rt = keepHighestVram({ estimatedDurationSec: 805, coldDurationSec: 860, vramPeakGb: peak, vramResidentGb: 9, source: 'benchmark' }, live, g);
+            registry.writeRuntime('mem', rt);
+            return rt;
+        } };
+        const sweep = new LibrarySweep({ registry, calibrator: () => calibrator,
+            config: () => ({ comfy_ui: { root_path: root, output_dir: outDir } }), mode: () => 'admin', dataDir });
+        await sweep.start({ suite: { name: 't', runs: [{ workflow: 'mem', id: 'mem@big', variant: 'big', stage: 'S', params: {}, keepRuntime: true }] } });
+        for (let i = 0; i < 100 && sweep.status().state === 'running'; i++) await new Promise(res => setTimeout(res, 20));
+        const row = sweep.status().results[0];
+        sweep.clear();
+        return { live, row };
+    };
+    const withoutMemory = ({ vramPeakGb, vramGraph, ...rest }) => JSON.stringify(rest);
+
+    let r = await after(card({ vramPeakGb: 19.93 }), 25.65);
+    ok('★ the memory figure goes up to what the run needed', r.live.vramPeakGb === 25.65);
+    ok('...the timings and the rest stay the card\'s', withoutMemory(r.live) === withoutMemory(card({})));
+    ok('...and the row says both', /timings kept/.test(r.row.runtimeKept) && /from 19\.93 to 25\.65 GB/.test(r.row.runtimeKept));
+
+    r = await after(card({ vramPeakGb: 19.93 }), 12);
+    ok('a run that needed less changes nothing', JSON.stringify(r.live) === JSON.stringify(card({ vramPeakGb: 19.93 })));
+    ok('...and the row does not speak of memory', !/memory/.test(r.row.runtimeKept));
+
+    r = await after(card({ vramPeakGb: 12.32, source: 'manual' }), 13.31);
+    ok('a hand-measured card keeps its timings and takes the memory too',
+        r.live.vramPeakGb === 13.31 && r.live.estimatedDurationSec === 231 && r.live.source === 'manual');
+
+    const old = keepHighestVram(card({ vramPeakGb: 20 }), null, otherGraph);
+    r = await after(old, 22);
+    ok('a figure raised on a changed graph is marked as that graph\'s, so the next calibration keeps it',
+        r.live.vramPeakGb === 22 && keepHighestVram({ vramPeakGb: 18 }, r.live, graph).vramPeakGb === 22);
+}
+
 console.log('\na sweep that may not start leaves the last report alone');
 {
     // ★ Started while a card's gauge was running, it was accepted, and every bundle

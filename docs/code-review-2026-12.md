@@ -36,9 +36,9 @@ plus the checking and fixing. Reviews run one at a time.
 | 3 | HTTP routes, auth, uploads, media | `server/routes/`, `server/auth/`, `server/media/`, `server/index.js` | done 2026-12-24 (14 findings: 13 fixed, the last on 2026-12-30, 1 accepted; 2 questions for the owner) |
 | 4 | Destructive maintenance tools | `tools/maintenance/` (wipe, seed, prune, publish, repair) | 4a, the tools that delete, move or publish, and the updater: done 2026-12-30 (12 findings and 9 small ones). 4b, the repair and audit scripts: done 2026-12-30 (18 findings, all fixed) |
 | 5 | Batches and storyboards | `server/batch/`, `server/storyboard/` | done 2026-12-30 (18 findings: 17 fixed, 1 in part) |
-| 6 | Calibration, the library sweep and the test suite | `server/benchmark/`, `tools/test-suite/` | done 2026-12-30 (11 findings: 10 fixed, 1 for the owner) |
+| 6 | Calibration, the library sweep and the test suite | `server/benchmark/`, `tools/test-suite/` | done 2026-12-30 (11 findings, all fixed; one after the owner's answer) |
 | 7 | Workflow registry, parameters, config | `server/workflows/`, `server/config/`, the texts of the 115 cards | done 2026-12-30 (10 findings, all fixed; twenty cards corrected) |
-| 8 | Updater, models, training | `server/maintenance/`, `server/models/`, `server/training/` | done 2026-12-30 (17 findings, all fixed; 1 question for the owner) |
+| 8 | Updater, models, training | `server/maintenance/`, `server/models/`, `server/training/` | done 2026-12-30 (17 findings, all fixed; 1 question, answered) |
 | 9 | Federation and the Discovery app | `server/federation/` (beacon, snapshot), `desktop/` | done 2026-12-30 (25 findings: 22 fixed, 1 in the guide, 2 for the owner) |
 | 10 | Client: the booking form and its inputs | `client/src/components/` (BookingDialog, DynamicParamFields, capture/, composers), `client/src/utils/`, `context/`, `hooks/` | done 2026-12-30 (21 findings, all fixed) |
 | 11 | Client: the admin panel and pages | `client/src/pages/`, `client/src/components/admin/`, the rest of `components/` | done 2026-12-30 (17 findings, all fixed) |
@@ -335,7 +335,7 @@ One blind reviewer (read-only, 13 min, 190k tokens) on `server/benchmark/`, `too
 | # | Finding | State |
 |---|---|---|
 | 1 | ★ *Run every workflow* pressed while a card's gauge was running was accepted. Every bundle then failed as "another calibration is running", over the rows of the last good sweep. | fixed: refused before anything is written |
-| 2 | ★ A run marked `keepRuntime` puts the card's old figures back, the VRAM peak too, even when it has just measured a higher one. Seven cards needed over 0.5 GB more in a later run than their calibration says (SCAIL-2 character replacement: 22.27 against 19.81). | **for the owner**: "leaves no trace" is what the suite's README promises |
+| 2 | ★ A run marked `keepRuntime` puts the card's old figures back, the VRAM peak too, even when it has just measured a higher one. Seven cards needed over 0.5 GB more in a later run than their calibration says (SCAIL-2 character replacement: 22.27 against 19.81). | fixed the same day, on the owner's answer: the memory figure goes up, the timings stay (`raiseVram`). The seven cards now carry the highest figure a recorded run measured on the graph they have today |
 | 3 | A card's variant wrote its prepared input over the one of the card's main run, so the report showed the wrong input. | fixed: a file for each run |
 | 4 | A result nobody could measure (no Python, a time-out) was listed as good. | fixed: flagged `unmeasured` |
 | 5 | ★ A card calibrated while another lane worked was given the other one's memory too, and the highest figure is the one kept. | fixed: refused at the start; if the other begins later, only what this run itself holds is counted |
@@ -410,8 +410,9 @@ their documents. It ran its probes on invented repositories, stand-in programs a
 
 Every fix of the server has a check that fails on the code the reviewer read. The pages were built, and looked at with invented data.
 
-**For the owner:** a node pack's pip may run while the machine serves a class, into the Python that class is using. The update of
-ComfyUI refuses that; the packs do not.
+**The owner's answer (2026-12-30):** a node pack's pip could run while the machine served a class, into the Python that class was
+using. It is now refused, as an update of ComfyUI is, and both buttons are off. A pack can still be cloned then: nothing loads it
+before a restart.
 
 **Not done:** no real update, pip, training or download was run with the new code. The training install is not on this drive.
 

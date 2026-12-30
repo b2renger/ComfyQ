@@ -64,7 +64,7 @@ const VramChip = ({ vram, gpu, fit, servedHere, measured, graphChanged }) => {
         const tone = servedHere ? 'text-success' : fit ? (fit.ok ? 'text-success' : 'text-danger') : '';
         return (
             <span className={`flex items-center gap-1 ${tone}`}
-                title={`Measured on this GPU during calibration: ${measured} GB at peak.`
+                title={`The most graphics memory it used when we measured it: ${measured} GB.`
                     + (graphChanged ? '\nThe workflow was changed after that. Calibrate it again: it may need more now.' : '')
                     + (vram?.known && vram.weightsGb > measured ? ` The models on disk add up to ${vram.weightsGb} GB — the run never holds all of it at once.` : '')}>
                 <MemoryStick size={12} />{measured} GB measured{graphChanged ? ', before a change' : ''}

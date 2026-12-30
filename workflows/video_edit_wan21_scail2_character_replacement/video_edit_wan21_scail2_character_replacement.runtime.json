@@ -9,9 +9,10 @@
   "steps": 40,
   "durationMs": 222435,
   "gpu": "NVIDIA GeForce RTX 5090 : cudaMallocAsync",
-  "vramPeakGb": 19.81,
+  "vramPeakGb": 22.27,
   "vramTorchPeakGb": 5.54,
   "vramResidentGb": 0.38,
   "vramCardPeakGb": 22.06,
-  "source": "benchmark"
+  "source": "benchmark",
+  "vramGraph": "ccf57a7dfcfe"
 }

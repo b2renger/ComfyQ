@@ -6,7 +6,7 @@ const { readAccessLog, invalidateAccessLog, namesOpenedBetween } = require('../w
 const { flagsFromArgv } = require('../workers/perfFlags');
 const { classify } = require('../media/mediaTypes');
 const { parseMediaSpec, kindForParam, assetFile, MEDIA_TYPES } = require('./suitePlan');
-const { isSeedParam } = require('./benchmarkService');
+const { isSeedParam, raiseVram } = require('./benchmarkService');
 const { followRows } = require('./reportPaths');
 
 // Run every workflow in the library once, and write down what happened.
@@ -548,8 +548,10 @@ class LibrarySweep {
                 rec.steps = runtime?.steps ?? null;
                 rec.gpu = runtime?.gpu ?? null;
                 if (prevRuntime) {
-                    this.registry.writeRuntime(entry.id, prevRuntime);
-                    rec.runtimeKept = prevRuntime.source === 'manual' ? 'manual timings restored' : "the card's timings kept: this run is not its default job";
+                    const kept = raiseVram(prevRuntime, runtime);
+                    this.registry.writeRuntime(entry.id, kept);
+                    rec.runtimeKept = (prevRuntime.source === 'manual' ? 'manual timings restored' : "the card's timings kept: this run is not its default job")
+                        + (kept === prevRuntime ? '' : `; its graphics memory figure went up from ${prevRuntime.vramPeakGb ?? 'nothing'} to ${kept.vramPeakGb} GB`);
                 } else if (dropRuntime && typeof this.registry.removeRuntime === 'function') {
                     this.registry.removeRuntime(entry.id);
                     rec.runtimeKept = "the card had no calibration before this run, so this run's timing was not kept";

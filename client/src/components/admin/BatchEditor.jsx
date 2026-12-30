@@ -295,7 +295,7 @@ const RowItem = ({ row, index, count, rows, cards, cardById, cardId, assets, pro
                                 <textarea rows={2} className={`${fieldCls(problemAt('caption'))} resize-y`} value={c.caption || ''} onChange={e => set('caption', e.target.value)} />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-xs text-muted" title="Leave this card's timings as they are">Keep timings</label>
+                                <label className="text-xs text-muted" title="Leave this card's timings as they are. Its graphics memory figure still goes up if this run needs more.">Keep timings</label>
                                 <select className={fieldCls(problemAt('keepRuntime'))} value={/^(yes|true|1|x|oui)$/i.test(c.keepRuntime || '') ? 'yes' : ''}
                                     onChange={e => set('keepRuntime', e.target.value || undefined)}>
                                     <option value="">no</option>

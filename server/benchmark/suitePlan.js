@@ -21,7 +21,7 @@ const path = require('path');
 //   { "name": "...", "description": "...",
 //     "stages": [ { "name": "Text to image", "runs": [
 //         { "workflow": "<bundle id>", "note": "why this input",
-//           "keepRuntime": false,               // restore runtime.json afterwards
+//           "keepRuntime": false,               // keep the card's timings (its VRAM peak can still go up)
 //           "params": {
 //             "<param key>": "a literal value",
 //             "<media key>": "asset:<file in the assets dir>",

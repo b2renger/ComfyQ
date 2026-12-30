@@ -25,7 +25,7 @@ side by side on a **blind judging page** so the owner can decide which card earn
 
 Every card runs at its own defaults except the input, the prompt (the same content, written
 the way that card's guide asks), a fixed seed and, for FastH3, the 16:9 shape the others use.
-The suite never writes `runtime.json` (`keepRuntime` on every row).
+The suite never changes a card's timings (`keepRuntime` on every row); a card's `vramPeakGb` goes up if a run needs more.
 
 ## Running it
 

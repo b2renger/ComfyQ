@@ -160,7 +160,7 @@ loads it into the editor, **Save to the test suite** writes it back after checki
 - one row is one run; its `id` is its card, or `card@variant` for a second run of the card (a
   comparison, an option), which keeps the card's timings and is never made an example;
 - `stage` names the group a row starts (it carries down to the rows below), `caption` is what
-  the example says about its result, `keepRuntime` (yes) leaves the card's timings alone;
+  the example says about its result, `keepRuntime` (yes) leaves the card's timings alone (its graphics memory figure still goes up if the run needs more);
 - an input the row does not name gets an asset picked by the calibrator; `empty` leaves it empty.
 
 A suite runs through the library sweep (every card is timed), not through the queue. To make its

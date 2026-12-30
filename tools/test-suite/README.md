@@ -63,10 +63,11 @@ run whose input comes from a bundle outside this run is skipped (or given its
 beside the report.
 
 It still calibrates: the `runtime.json` (timings and VRAM peak) of every bundle
-it runs is rewritten, except runs marked `keepRuntime`. To leave no trace, discard those
-changes afterwards (`git checkout -- "workflows/*/*.runtime.json"`, which also
-discards any other uncommitted `runtime.json` change) or mark the suite's runs
-`keepRuntime`.
+it runs is rewritten. A run marked `keepRuntime` leaves the timings as they were, but if
+it needs more graphics memory than the card's figure, that figure (`vramPeakGb`) goes
+up. To leave no trace, discard those changes afterwards
+(`git checkout -- "workflows/*/*.runtime.json"`, which also discards any other
+uncommitted `runtime.json` change).
 
 Since 2026-11-04 ComfyUI outlives the process that started it, so the ComfyUI
 a suite starts is left running at the end and the next ComfyQ adopts it. A suite
@@ -115,9 +116,9 @@ the edits, the other views, the 3D model and the video made FROM it.
   `#2` for its second output): the row it names must be above it, because a suite
   runs in the order written. The library suite does not chain, so each of its runs
   stands alone; a speciality is a chain on purpose.
-- **Rows are `card@topic`**, so one card can appear twice, and **every row keeps
-  `runtime.json`** (`keepRuntime`, checked by `suitePlan.test.js`): the library suite
-  owns calibration.
+- **Rows are `card@topic`**, so one card can appear twice, and **every row keeps the
+  card's timings** (`keepRuntime`, checked by `suitePlan.test.js`): the library suite
+  owns calibration. Only the graphics memory figure can go up.
 - **Every row needs a caption**, written after looking at its result
   (`suitePlan.test.js` fails until then): each run becomes an example.
 - **Run each into its own report**, never the library's:

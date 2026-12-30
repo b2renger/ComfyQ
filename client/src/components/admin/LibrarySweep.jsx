@@ -247,7 +247,7 @@ const LibrarySweep = ({ headers, onToast, mode, pollMs = 4000, refreshKey = 0 })
                     This occupies the GPU for roughly {confirming === 'suite' ? '6 hours' : '3 to 4 hours'} (RTX 5090),
                     recalibrates every bundle's timing and VRAM figures{confirming === 'suite' && <> —
                     except in the comparison runs and those marked <code>keepRuntime</code>,
-                    whose figures are kept</>}, and writes sample outputs into
+                    whose timings are kept and whose VRAM figure can only go up</>}, and writes sample outputs into
                     ComfyUI's output folder. It can be stopped between workflows. Hand-measured timings
                     (<code>source: manual</code>) are put back afterwards.
                     {confirming === 'suite' && <> The test suite feeds each workflow the prompts and inputs in{' '}

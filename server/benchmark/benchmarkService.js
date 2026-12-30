@@ -740,4 +740,13 @@ function keepHighestVram(runtime, prev, apiWorkflow) {
     return out;
 }
 
-module.exports = { BenchmarkService, isSeedParam, keepHighestVram };
+// A run whose timing is not the card's (a comparison, an option, a hand-measured
+// card) still says how much memory the card can need. `kept` is the calibration
+// put back after it, `run` what the run just wrote: the memory figure goes up to
+// the run's, with the graph it was measured on, and nothing else changes.
+function raiseVram(kept, run) {
+    if (!(run?.vramPeakGb > (kept.vramPeakGb || 0))) return kept;
+    return { ...kept, vramPeakGb: run.vramPeakGb, vramGraph: run.vramGraph };
+}
+
+module.exports = { BenchmarkService, isSeedParam, keepHighestVram, raiseVram };

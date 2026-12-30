@@ -330,7 +330,7 @@ const entry = { id: 'edit', effective: { exposedParameters: [
         ] }] }));
         const suite = loadSuite(f);
         assert.deepStrictEqual(suite.runs.map(r => r.id), ['a', 'a@fast-off']);
-        assert.strictEqual(suite.runs[1].keepRuntime, true, 'a variant never writes runtime.json');
+        assert.strictEqual(suite.runs[1].keepRuntime, true, 'a variant never changes the card\'s timings');
         const reg = { get: () => ({ effective: { exposedParameters: [] } }) };
         assert.deepStrictEqual(validateSuite(suite, reg).errors, [], 'a variant is not a duplicate');
         const twice = { runs: [...suite.runs, { ...suite.runs[1] }] };
