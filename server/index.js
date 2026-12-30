@@ -205,7 +205,7 @@ async function main() {
         console.warn('[ComfyQ] system-info detection failed:', e.message);
     }
 
-    const registry = new WorkflowRegistry(config.workflows.dir);
+    const registry = new WorkflowRegistry(config.workflows.dir, { gpu: sysInfo?.gpu });
     registry.discover();
     console.log(`[ComfyQ] registry: ${registry.summaries({ includeUnavailable: false }).length} usable workflow(s)`);
 

@@ -4,6 +4,20 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-31 a: Each graphics card keeps its own times
+
+The owner, 00:14: "on the runtime data, the issue is that we have only one calibration for one card, we should be able to store and to consult several times per card for several gpus". The account for a person: [the task's page](docs/reports/2026-12-31-times.html).
+
+- **One file for each graphics card**, `<id>.<gpu>.runtime.json` ([runtimes.js](server/workflows/runtimes.js)), in place of the one `<id>.runtime.json` that every calibration wrote over. Not one file with a list in it: machines calibrate apart and meet in git, where two of them editing the same tracked file stop each other's `git pull`. The ending stays `.runtime.json` because the model audit, the prune script and the README's `git checkout` go by it. A plain `<id>.runtime.json` is still read, as the figures of the graphics card it names.
+- **What a machine goes by**: the time of its own graphics card, or the newest there is; the memory is the highest of them all on today's graph. ★ Its own memory figure alone would have lowered what lane admission rests on: one card reads 22.6 GB on the 5090 and 27.1 on the PRO 6000. Every reader (timeline, batches, lanes, MCP, Discovery) goes through the registry, so none of them changed.
+- **The admin's card lists every graphics card**, this machine's first, with its time and memory; a machine without a figure says *not measured on this machine*.
+- ★ **The sweep of 30 December had written the PRO 6000's times over the 5090's on 62 cards.** 56 came back from git; the six others belong to an older graph and stay out (LTX 2.5 deblur, the MiniMax H3 loop restyle, and four LTX 2.5 face cards). Checked for the 116 cards: no memory figure moved on any machine, the PRO 6000 reads what it read, and a 5090 goes back to its own time on 50.
+- ★ **Times taken on different inputs are not comparable**, so 84 records carry `otherInputs` (*on other test files*): all 82 of the 5090's on cards that take a file, measured before the standard test files existed, and two of the PRO 6000's. The meta of the commit that first held each record was compared with today's. `3d_pixal3d_multi_views` at 64 s and 164 is two inputs, not two graphics cards. A calibration on a 5090 takes the mark away.
+- **Two writes would have broken in silence**, and are tested: a kept run on a graphics card with no figures put back another's record and left its own time as the calibration (the fault of 2026-12-02 again); and the gauge compared its peak with another graphics card's. ★ A third came with the first version of this change: a kept run that needed more memory wrote it into another graphics card's file. It now keeps it in its own, without a time (*memory only*).
+- **Stem Fission is no longer `source: manual`**: only its peak was read by hand (the note says so), and a sweep leaves a card timed by hand without a time on every other graphics card.
+
+**Not done:** no calibration on a real second graphics card: nothing here has a 4090 or an A6000 figure until one of those machines runs a sweep and commits it. Two graphics cards in one computer: the times are filed under the one ComfyUI used, while the pages go by the one with the most memory.
+
 ## 2026-12-30 f: Stem Fission splits a song into four; a set of test files that comes with the repository; each result keeps its name
 
 The owner's words: 18:11 "a standardized set of assets that you can generate and could be committed", 20:05 and 20:20 "meta stem fission in comfyQ", "if we need a nodepack do it and publish it publicly". The account for a person: [the late evening's report](docs/reports/2026-12-30-late.html).

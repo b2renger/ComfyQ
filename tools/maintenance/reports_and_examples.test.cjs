@@ -80,7 +80,9 @@ const kept = (id) => examples().some(e => e.id === id);
     check('★ --write alone is refused: it would look back 6 h and publish what it sees', r.code === 1 && fs.readFileSync(report, 'utf8') === was, r.out);
     r = await m.run('recover_sweep.cjs', '--since', '2026-12-01T00:00', '--write');
     check('★ nothing found is not published as an empty report', r.code === 1 && fs.readFileSync(report, 'utf8') === was, r.out);
-    m.put(path.join(m.repo, 'workflows', 'a', 'a.runtime.json'), JSON.stringify({ calibratedAt: '2026-12-02T10:00:00Z', durationMs: 60000 }));
+    // Two graphics cards' figures: the sweep is the one that wrote the newest.
+    m.put(path.join(m.repo, 'workflows', 'a', 'a.rtx-4090.runtime.json'), JSON.stringify({ gpu: 'RTX 4090', calibratedAt: '2026-11-02T10:00:00Z', durationMs: 90000 }));
+    m.put(path.join(m.repo, 'workflows', 'a', 'a.rtx-5090.runtime.json'), JSON.stringify({ gpu: 'RTX 5090', calibratedAt: '2026-12-02T10:00:00Z', durationMs: 60000 }));
     r = await m.run('recover_sweep.cjs', '--since', '2026-12-01T00:00', '--write');
     const now = fs.existsSync(report) && JSON.parse(fs.readFileSync(report, 'utf8')).results;
     check('★ what it found replaces its row, and the published rows it did not find stay', r.code === 0 && now.length === 2

@@ -77,7 +77,7 @@ const positional = args.filter((a, i) => !a.startsWith('--') && !['--only', '--f
 const suiteArg = positional[0] || 'library';
 
 const { config } = configManager.load();
-const registry = new WorkflowRegistry(path.resolve(REPO, config.workflows.dir));
+const registry = new WorkflowRegistry(path.resolve(REPO, config.workflows.dir), { gpu: config.instance?.gpu });
 registry.discover();
 const suite = loadSuite(suiteArg, registry);
 const check = validateSuite(suite, registry);

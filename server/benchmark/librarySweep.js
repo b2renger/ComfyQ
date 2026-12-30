@@ -7,6 +7,7 @@ const { flagsFromArgv } = require('../workers/perfFlags');
 const { classify } = require('../media/mediaTypes');
 const { parseMediaSpec, kindForParam, assetFile, MEDIA_TYPES } = require('./suitePlan');
 const { isSeedParam, raiseVram } = require('./benchmarkService');
+const { recordFor } = require('../workflows/runtimes');
 const { followRows } = require('./reportPaths');
 
 // Run every workflow in the library once, and write down what happened.
@@ -478,13 +479,13 @@ class LibrarySweep {
             // on a card with NO calibration removes the one it wrote: on 2026-12-02 the
             // new Unlimited-SVG card's @photo variant (146 s) became its calibration,
             // because the plan's snapshot had no runtime to put back.
-            let runtimeBefore = entry.runtime || null;
+            // ★ Every graphics card's record: which one this run replaces is known only
+            // after it, from the graphics card it says it ran on.
+            let before = entry.runtimes || [];
             try {
                 const live = typeof this.registry.get === 'function' ? this.registry.get(entry.id) : null;
-                if (live && 'runtime' in live) runtimeBefore = live.runtime || null;
+                if (live && 'runtimes' in live) before = live.runtimes || [];
             } catch { /* the plan's copy */ }
-            const prevRuntime = runtimeBefore && (runtimeBefore.source === 'manual' || run?.keepRuntime) ? runtimeBefore : null;
-            const dropRuntime = !runtimeBefore && !!run?.keepRuntime;
 
             const rec = {
                 id: run?.id || entry.id,
@@ -547,14 +548,24 @@ class LibrarySweep {
                 rec.vramPeakGb = runtime?.vramLastPeakGb ?? runtime?.vramPeakGb ?? null;
                 rec.steps = runtime?.steps ?? null;
                 rec.gpu = runtime?.gpu ?? null;
-                if (prevRuntime) {
-                    const kept = raiseVram(prevRuntime, runtime);
-                    this.registry.writeRuntime(entry.id, kept);
-                    rec.runtimeKept = (prevRuntime.source === 'manual' ? 'manual timings restored' : "the card's timings kept: this run is not its default job")
-                        + (kept === prevRuntime ? '' : `; its graphics memory figure went up from ${prevRuntime.vramPeakGb ?? 'nothing'} to ${kept.vramPeakGb} GB`);
-                } else if (dropRuntime && typeof this.registry.removeRuntime === 'function') {
-                    this.registry.removeRuntime(entry.id);
-                    rec.runtimeKept = "the card had no calibration before this run, so this run's timing was not kept";
+                const own = recordFor(before, runtime?.gpu);
+                const timed = !!own?.estimatedDurationSec;
+                const byHand = timed ? own.source === 'manual' : before.some(r => r.source === 'manual');
+                if (byHand || run?.keepRuntime) {
+                    // With no record of this graphics card's there is none to put back. What
+                    // the run needed still counts, when it is more than the card is known to
+                    // need: it stays, without a time, in this graphics card's file.
+                    const highest = Math.max(0, ...before.map(r => r.vramPeakGb || 0));
+                    const base = own || { schemaVersion: 1, calibratedAt: runtime?.calibratedAt, gpu: runtime?.gpu, vramPeakGb: highest };
+                    const kept = raiseVram(base, runtime);
+                    if (own || (before.length && kept !== base)) this.registry.writeRuntime(entry.id, kept);
+                    else this.registry.removeRuntime(entry.id, runtime?.gpu);
+                    rec.runtimeKept = (timed
+                        ? (byHand ? 'manual timings restored' : "the card's timings kept: this run is not its default job")
+                        : byHand && !run?.keepRuntime
+                            ? "the card is timed by hand on another graphics card, so this run's timing was not kept: press Calibrate on the card to measure it here"
+                            : "the card had no calibration before this run on this graphics card, so this run's timing was not kept")
+                        + (kept === base || !before.length ? '' : `; its graphics memory figure went up from ${base.vramPeakGb || 'nothing'} to ${kept.vramPeakGb} GB`);
                 }
             } catch (e) {
                 rec.error = e.missingInput ? `skipped — ${e.message}` : e.message;

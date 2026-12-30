@@ -62,5 +62,16 @@ A card you add yourself can name a file too: set `meta.warmupParams.<key>` to `"
 ## Calibration can be run from the admin panel
 The per-workflow **gauge** button works in admin mode too: it uses the ComfyUI that admin mode starts at boot (or starts one if none is running, e.g. with `comfy_ui.autoStart: false`), and that instance is reused for later calibrations and left running so activating a workflow afterwards attaches instantly. It does **one real run** (with all model VRAM freed first) and splits it at the first sampler step into **model-load** time and **generation** time — reporting a first-run figure (incl. load) and the recurring generation figure the timeline uses. The run gets a fresh random seed so it never returns ComfyUI's cached result (an identical re-submission would finish in ~1s and report a bogus duration). If the ComfyUI paths aren't set yet, you'll get `Configure the ComfyUI paths … before calibrating`. *(In student mode the calibration runs on the served workflow's own ComfyUI (the main lane's, for a workflow that is not being served): jobs that come due while it runs wait for it to finish instead of failing. It is refused while a job is already running there. It is also refused when the ComfyUI it would run on was started with a performance flag the workflow lists in `disabledPerfFlags` — for example the SeedVR2 7B int8 upscaler while fp16 accumulation is on. Calibrate that workflow from admin mode, which relaunches ComfyUI without the flag, or open a lane for it with **Serve alongside**.)*
 
+## `git pull` refuses because of a `runtime.json`
+This machine calibrated some cards, and nobody committed the figures. Since 31 December 2026 each graphics card has its own file (`<id>.rtx-5090.runtime.json`), so this happens once, on the pull that brings the change, or between two machines with the same graphics card. To keep this machine's figures, in PowerShell, from the ComfyQ folder:
+
+```
+git diff --name-only -- "workflows/*/*.runtime.json" | ForEach-Object { Copy-Item $_ ($_ -replace '\.runtime\.json$', '.kept.runtime.json') }
+git checkout -- "workflows/*/*.runtime.json"
+git pull
+```
+
+ComfyQ reads the `.kept.` files as this graphics card's figures. To share them, give them their real names first: `node server/workflows/bundleCompleteness.test.js` lists them. To drop the figures instead, run the last two lines alone and calibrate again. Avoid `git stash pop` here: it puts this machine's figures into another graphics card's file.
+
 ## "This graphics card has 96 GB and this ComfyUI may fill it"
 On a graphics card larger than 32 GB, ComfyUI keeps more models loaded than the same job needs, and the memory figure would be too high for a smaller machine. In admin mode the gauge takes care of it: it restarts ComfyUI with the room of a 32 GB card, and the next launch gives it the whole card back. You see this message when ComfyQ may not restart it: while serving, or when ComfyUI was started outside ComfyQ. Stop serving, close that ComfyUI, and press the gauge in admin mode. If ComfyUI is working on a job started from its own page, the gauge asks you to wait for it.

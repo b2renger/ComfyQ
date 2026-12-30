@@ -32,11 +32,12 @@ workflows/
     ├── image_flux2_klein_9b_t2i.api.json         the workflow ComfyQ runs (API format, REQUIRED)
     ├── image_flux2_klein_9b_t2i.meta.json        the metadata: card text, exposed fields (REQUIRED)
     ├── image_flux2_klein_9b_t2i_template.json    the editable ComfyUI graph (REQUIRED — Open in ComfyUI and the prune scan read it)
-    ├── image_flux2_klein_9b_t2i.runtime.json     measured timing + VRAM, written by calibration (committed)
+    ├── image_flux2_klein_9b_t2i.rtx-5090.runtime.json   measured timing + VRAM, one file for each graphics card,
+    │                                             written by calibration (committed)
     └── image_flux2_klein_9b_t2i.config.meta.json (optional, per-deployment overrides — no bundle ships one)
 ```
 
-All of these files are tracked by git, so they travel with the repo. The admin panel writes `meta.json` itself — **Edit metadata**, **Validate** (which clears the `experimental` flag) and **Add workflow** — and calibration rewrites `runtime.json`. Both are committed files, so a rig where someone edited or calibrated a workflow has local changes, and a later `git pull` may refuse to overwrite them until they are committed or discarded. `config.meta.json` is read if present, to override a field's label, default, order or visibility, or to hide the workflow, but nothing in the admin panel writes it.
+All of these files are tracked by git, so they travel with the repo. The admin panel writes `meta.json` itself — **Edit metadata**, **Validate** (which clears the `experimental` flag) and **Add workflow** — and calibration writes the `runtime.json` of this machine's graphics card. Both are committed files, so a rig where someone edited or calibrated a workflow has local changes, and a later `git pull` may refuse to overwrite them until they are committed or discarded. Two machines with different graphics cards never write the same `runtime.json`; commit it on the machine that made it, and every other one can read it after a pull. `config.meta.json` is read if present, to override a field's label, default, order or visibility, or to hide the workflow, but nothing in the admin panel writes it.
 
 The schema of a `meta.json`, with a comment on each field: [server/config/schemas.js](../server/config/schemas.js).
 

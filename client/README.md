@@ -79,5 +79,5 @@ The server decides the mode when it boots, and `mode` in `config.json` does not 
 ## Notes for client development
 
 - Live updates flow through `SocketContext` — don't poll the API for queue/job state, subscribe to socket events.
-- Timeline collision detection runs on the client off `estimatedDurationSec` from `runtime.json` (server keeps that file warm via calibration runs).
+- Timeline collision detection runs on the client off `estimatedDurationSec`, which the server takes from the `runtime.json` of this machine's graphics card (written by calibration).
 - All paths inside the bundle assume `/` as base. The client is served by Vite, which proxies the backend routes to the Express server on `:3000`; Express does not serve the client build.

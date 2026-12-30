@@ -246,6 +246,16 @@ test('every key a meta refers to names one of its own exposed parameters', () =>
         + dangling.join('\n       '));
 });
 
+// A git stash popped over the rename of 2026-12-31 puts one graphics card's figures
+// into the file of another, and committing that would lose the other's.
+test('each runtime.json is named for the graphics card it was measured on', () => {
+    const { runtimeFiles, runtimeName } = require('./runtimes');
+    const wrong = ids.flatMap(id => runtimeFiles(path.join(WORKFLOWS, id), id)
+        .map(f => [path.basename(f), runtimeName(id, JSON.parse(fs.readFileSync(f, 'utf8')).gpu)])
+        .filter(([is, should]) => is !== should).map(([is, should]) => `${is} should be ${should}`));
+    assert.deepStrictEqual(wrong, [], wrong.join('\n       '));
+});
+
 // ★ A calibration warmup must run the card's DEFAULT job: runtime.json is what
 // the timeline books, and a warmup cheaper than the default rewrites it the next
 // time anyone presses Calibrate or runs a plain library sweep. That is how the

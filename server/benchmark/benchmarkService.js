@@ -3,12 +3,14 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { graphHash } = require('../workflows/vramEstimate');
+const { recordFor } = require('../workflows/runtimes');
 const { effectiveComfyConfig, flagsFromArgv, blockingFlags, PERF_FLAG_LABELS } = require('../workers/perfFlags');
 const { assetFile, STANDARD_DIR } = require('./suitePlan');
 const { runningLaunch, cardGb, gaugeReserveGb } = require('../workers/launchSettings');
 
 // BenchmarkService — runs each workflow's `warmupParams` once and writes a
-// sidecar `<id>.runtime.json` with measured wall-time + samples-per-sec.
+// sidecar `<id>.<gpu>.runtime.json` with measured wall-time + samples-per-sec, one
+// for each graphics card.
 // Triggered by the admin's "Calibrate" button and by the library sweep.
 //
 // v2 design: a benchmark is just a normal job submitted via the worker, so
@@ -511,7 +513,7 @@ class BenchmarkService {
         }
     }
 
-    // Run the workflow ONCE for real and write <id>.runtime.json. The single run
+    // Run the workflow ONCE for real and write this graphics card's runtime.json. The run
     // is split at the first sampler step into:
     //   • model load  (start → first step): the per-switch one-time cost
     //   • generation  (first step → end):   the recurring cost a warm worker pays
@@ -694,6 +696,8 @@ class BenchmarkService {
                 console.warn(`[Benchmark] could not capture GPU info: ${e.message}`);
             }
 
+            gpu = gpu || this.registry.gpu || null;
+
             const picked = entry.effective.exposedParameters.filter(p => this.lastRun.media[p.key]?.picked)
                 .map(p => ({ input: p.label || p.key, file: this.lastRun.media[p.key].picked }));
             const runtime = keepHighestVram({
@@ -721,7 +725,7 @@ class BenchmarkService {
                 // measure two different jobs. The file's name only, since this is committed.
                 ...(picked.length ? { pickedInputs: picked } : {}),
                 source: 'benchmark'
-            }, entry.runtime, entry.apiWorkflow);
+            }, recordFor(entry.runtimes, gpu), entry.apiWorkflow);
             this.registry.writeRuntime(workflowId, runtime);
             console.log(`[Benchmark] ${workflowId}: first run ${runtime.coldDurationSec}s = model-load ~${runtime.modelLoadSec}s + generation ~${runtime.estimatedDurationSec}s${gpu ? ` · ${gpu}` : ''}`);
             if (runtime.vramPeakGb) {
@@ -739,7 +743,8 @@ class BenchmarkService {
 // was already on the card: SeedVR2-3B measured 12.64 GB, then 8.31 GB on a later
 // run, and the lower figure admitted a pairing measured at 30.17 of 30 GB usable.
 // So the figure only goes up while the graph is the same; a changed graph starts
-// again. A runtime.json from before this has no hash and keeps its higher figure,
+// again. `prev` is the same graphics card's record: the registry takes the highest of
+// them all. A runtime.json from before this has no hash and keeps its higher figure,
 // which is the safe direction. vramLastPeakGb is what this run really measured.
 function keepHighestVram(runtime, prev, apiWorkflow) {
     const vramGraph = graphHash(apiWorkflow);

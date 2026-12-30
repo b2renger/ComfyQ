@@ -29,7 +29,8 @@ installed workflow is refused with the candidates listed — never guessed.
 
 Estimates are **warm sampling time at the bundle's calibrated resolution**, as
 calibrated on 2026-12-11. They change whenever a bundle is recalibrated: the
-source of truth is `workflows/<id>/<id>.runtime.json` → `estimatedDurationSec`,
+source of truth is `workflows/<id>/<id>.<graphics card>.runtime.json` → `estimatedDurationSec`
+(the machine's own graphics card, or the newest file when it has none),
 and the planner adds them up for the whole document as `totalEstimatedSec`
 (printed by the check in [checklist.md](checklist.md)). 1920×1080 is well
 above the calibrated resolution, so expect meaningfully longer — see below.

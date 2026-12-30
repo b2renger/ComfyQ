@@ -66,11 +66,12 @@ run whose input comes from a bundle outside this run is skipped (or given its
 beside the report.
 
 It still calibrates: the `runtime.json` (timings and VRAM peak) of every bundle
-it runs is rewritten. A run marked `keepRuntime` leaves the timings as they were, but if
+it runs is rewritten, the one of this machine's graphics card and no other. A run marked `keepRuntime` leaves the timings as they were, but if
 it needs more graphics memory than the card's figure, that figure (`vramPeakGb`) goes
 up. To leave no trace, discard those changes afterwards
 (`git checkout -- "workflows/*/*.runtime.json"`, which also discards any other
-uncommitted `runtime.json` change).
+uncommitted `runtime.json` change). On a graphics card the library was never measured
+on, the files are new and git leaves them: `git status --short workflows` lists them.
 
 Since 2026-11-04 ComfyUI outlives the process that started it, so the ComfyUI
 a suite starts is left running at the end and the next ComfyQ adopts it. A suite
@@ -90,8 +91,8 @@ test suite** (it sends `POST /admin/library-sweep/run {"suite": "library"}`,
 which needs the admin password if one is set).
 
 It runs through `AdminCalibrator`, one workflow at a time, so each workflow's
-`disabledPerfFlags` are masked and each run **is** a calibration: `runtime.json`
-gets the measured times and VRAM. On a graphics card larger than 32 GB, ComfyUI is held to
+`disabledPerfFlags` are masked and each run **is** a calibration: the `runtime.json`
+of this graphics card gets the measured times and VRAM. On a graphics card larger than 32 GB, ComfyUI is held to
 the memory of an RTX 5090 for the whole run ([why](../../docs/context/cards.md#calibration)). Suite settings are each card's defaults except
 prompts, inputs, and choices that leave the job's cost about the same: an aspect
 ratio, a width/height at about the same pixel count, a LoRA, colour-correction or

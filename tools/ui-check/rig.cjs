@@ -47,7 +47,7 @@ async function startServer(home) {
     // The cards are copied: the metadata editor writes into them.
     const cards = path.join(home, 'workflows');
     fs.cpSync(path.join(REPO, 'workflows'), cards, { recursive: true });
-    const registry = new WorkflowRegistry(cards);
+    const registry = new WorkflowRegistry(cards, { gpu: 'RTX 5090' });
     registry.discover();
 
     let config = {

@@ -204,7 +204,8 @@ git status --short                               # must print nothing
 ```
 
 - **Commit and push the recalibration from step 1 before imaging.** The test suite
-  rewrites a `runtime.json` in nearly every bundle, and all of them are tracked.
+  writes the `runtime.json` of this machine's graphics card in nearly every bundle,
+  and all of them are tracked.
   An image taken with those changes uncommitted carries them to every clone, and
   the next `git pull` there stops with "Your local changes would be overwritten".
 

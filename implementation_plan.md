@@ -210,7 +210,7 @@ workflows/<id>/
 ├── <id>.meta.json             WorkflowMeta (REQUIRED)
 ├── <id>_template.json         ComfyUI UI/litegraph graph for "Open in ComfyUI" (REQUIRED — enforced by
 │                              server/workflows/bundleCompleteness.test.js; generate with tools/api-to-ui)
-├── <id>.runtime.json          calibration output — COMMITTED with the bundle (OPTIONAL)
+├── <id>.<gpu>.runtime.json    calibration output, one for each graphics card — COMMITTED with the bundle (OPTIONAL)
 └── <id>.config.meta.json      per-deployment overrides, read if present (OPTIONAL). Nothing in the admin UI
                                writes it — only the unused PUT /workflows/:id/config-meta does. NOT ignored by
                                git, so do not commit one by accident

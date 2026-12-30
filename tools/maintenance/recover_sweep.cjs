@@ -7,7 +7,7 @@
  * whenever anyone edits a server file. If both are gone the run itself is still
  * recoverable, because it left three independent traces:
  *
- *   <id>.runtime.json          rewritten by every bundle that RAN, with its
+ *   <id>.<gpu>.runtime.json    rewritten by every bundle that RAN, with its
  *                              timings, VRAM and a calibratedAt stamp
  *   output/bench_<id>_*        the files it produced, named after the bundle
  *   comfyq_model_access.jsonl  every weight ComfyUI opened, with timestamps
@@ -38,6 +38,7 @@ const { localConfig, REPO } = require(path.join(__dirname, 'localConfig.cjs'));
 const { buildReport, publish } = require(path.join(__dirname, 'publish_partial_sweep.cjs'));
 const { LibrarySweep } = require(path.join(REPO, 'server', 'benchmark', 'librarySweep'));
 const { renderSweepReport } = require(path.join(REPO, 'server', 'benchmark', 'sweepReport.js'));
+const { readRuntimes } = require(path.join(REPO, 'server', 'workflows', 'runtimes.js'));
 
 const args = process.argv.slice(2);
 const sinceArg = (() => { const i = args.indexOf('--since'); return i >= 0 ? args[i + 1] : null; })();
@@ -65,12 +66,11 @@ const ran = [];
 const didNotRun = [];
 for (const d of fs.readdirSync(wfDir, { withFileTypes: true })) {
     if (!d.isDirectory() || d.name.startsWith('_')) continue;
-    const rtPath = path.join(wfDir, d.name, `${d.name}.runtime.json`);
     const metaPath = path.join(wfDir, d.name, `${d.name}.meta.json`);
     let meta = {};
     try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch { /* no meta */ }
-    let rt = null;
-    try { rt = JSON.parse(fs.readFileSync(rtPath, 'utf8')); } catch { /* never calibrated */ }
+    // The newest of its graphics cards' figures: the one this sweep wrote, if it did.
+    const rt = readRuntimes(path.join(wfDir, d.name), d.name).find(r => r.durationMs || r.coldDurationSec) || null;
     const at = rt?.calibratedAt ? Date.parse(rt.calibratedAt) : 0;
     if (rt && at >= since) ran.push({ id: d.name, meta, rt, endedMs: at });
     else didNotRun.push(d.name);

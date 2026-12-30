@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "calibratedAt": "2026-12-11T08:54:25.728Z",
+  "estimatedDurationSec": 23,
+  "warmDurationSec": 23,
+  "coldDurationSec": 36,
+  "modelLoadSec": 13,
+  "samplesPerSec": 1313.2113465242514,
+  "steps": 30000,
+  "durationMs": 35905,
+  "gpu": "NVIDIA GeForce RTX 5090 : cudaMallocAsync",
+  "vramPeakGb": 6.48,
+  "vramTorchPeakGb": 0.3,
+  "vramResidentGb": 0.02,
+  "vramCardPeakGb": 8.19,
+  "source": "benchmark",
+  "vramLastPeakGb": 6.47,
+  "vramGraph": "0e8f865ea40a",
+  "otherInputs": true
+}

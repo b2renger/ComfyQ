@@ -191,10 +191,25 @@ module.exports = ({ check, server: theServer, open, shot, sleep, home }) => {
 
         async adminGauge() {
             const server = theServer();
-            const { runtime } = server.registry.get(OTHER);
-            server.registry.writeRuntime(OTHER, { ...runtime, pickedInputs: [{ input: 'Picture', file: 'a-picked-file.png' }] });
-            const p = await panel('admin', 'Workflows', { width: 390, height: 844 });
+            const { runtimes } = server.registry.get(OTHER);
+            for (const r of runtimes) server.registry.removeRuntime(OTHER, r.gpu);
+            const measured = (gpu, sec, gb, more) => server.registry.writeRuntime(OTHER, { ...runtimes[0], gpu, estimatedDurationSec: sec, vramPeakGb: gb, otherInputs: false, ...more });
+            // Two graphics cards, neither this machine's (the rig is an RTX 5090).
+            measured('NVIDIA GeForce RTX 4090 : cudaMallocAsync', 93, 21.5, { calibratedAt: '2026-12-02T10:00:00Z', otherInputs: true });
+            measured('NVIDIA RTX A6000 : cudaMallocAsync', undefined, 24.5, { calibratedAt: '2026-12-01T10:00:00Z' });
+            let p = await panel('admin', 'Workflows', { width: 390, height: 844 });
+            const rows = () => p.ev("[...document.querySelectorAll('[aria-label=\"Measured on\"] li')].map(li => li.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')");
             await find(p, OTHER);
+            let said = await rows();
+            check('a card says what it measured on each graphics card, and on which test files', said === 'RTX 4090 93 s · 21.5 GB on other test files | RTX A6000 24.5 GB · memory only', said);
+            check('...and that this machine has no figure of its own', await p.has('~93s (not measured on this machine)'));
+            await shot(p, 'admin-measured-on');
+            await p.close();
+            measured('NVIDIA GeForce RTX 5090 : cudaMallocAsync', 77, 23, { calibratedAt: '2026-11-30T10:00:00Z', pickedInputs: [{ input: 'Picture', file: 'a-picked-file.png' }] });
+            p = await panel('admin', 'Workflows', { width: 390, height: 844 });
+            await find(p, OTHER);
+            said = await rows();
+            check('this machine\'s own figure comes first, and is the one its time is', said.startsWith('RTX 5090 (this machine) 77 s · 23 GB | RTX 4090') && await p.has('~77s') && !(await p.has('not measured on this machine')), said);
             check('a card that names no file says which one it was measured on', await p.has('measured on a-picked-file.png'));
             await find(p, T2I);
             check('and one that ComfyQ picked nothing for does not', !(await p.has('measured on')));
@@ -205,7 +220,8 @@ module.exports = ({ check, server: theServer, open, shot, sleep, home }) => {
             check('a long refusal stays long enough to be read, whole, on a phone too', seen === 'in sight', seen);
             await shot(p, 'admin-gauge');
             await p.close();
-            server.registry.writeRuntime(OTHER, runtime);
+            for (const { gpu } of server.registry.get(OTHER).runtimes) server.registry.removeRuntime(OTHER, gpu);
+            for (const r of runtimes) server.registry.writeRuntime(OTHER, r);
         },
 
         async adminComfy() {

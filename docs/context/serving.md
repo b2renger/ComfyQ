@@ -23,7 +23,7 @@ A lane is one workflow, its own ComfyUI and its own executor ([laneManager.js](.
 
 - Any lane can close while others serve. *Activate & serve* while serving is a live switch on the warm ComfyUI. Closing a lane stops its running job and cancels the jobs waiting for that workflow, with a reason the student sees (never a batch's job); so does a boot that cannot restore a lane. It also stops a calibration running on its ComfyUI.
 - During a live switch bookings are refused, and a switch that would not fit beside the extra lanes is refused before anything closes.
-- **What fits is decided on the measured VRAM peak alone** (`measuredVram`), never the static estimate, which is wrong by more than the slack on a 32 GB card. A card never calibrated, or beside a lane of unmeasured size, is refused unless forced. The first lane is always allowed. How the peak is measured: [cards.md](cards.md#calibration).
+- **What fits is decided on the measured VRAM peak alone** (`measuredVram`, the highest of all the graphics cards' figures), never the static estimate, which is wrong by more than the slack on a 32 GB card. A card never calibrated, or beside a lane of unmeasured size, is refused unless forced. The first lane is always allowed. How the peak is measured: [cards.md](cards.md#calibration).
 - Opening, closing, switching and the boot restore run one at a time (`LaneManager._serial`; a second *Activate & serve* during a switch is refused). A close during the restore counts the lanes still to restore as served, and *Stop serving* cancels the restore.
 - `server/lanes/lanes.integration.js` tests this on real ComfyUIs and is run by hand.
 

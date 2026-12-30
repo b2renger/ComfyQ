@@ -64,7 +64,7 @@ const VramChip = ({ vram, gpu, fit, servedHere, measured, graphChanged }) => {
         const tone = servedHere ? 'text-success' : fit ? (fit.ok ? 'text-success' : 'text-danger') : '';
         return (
             <span className={`flex items-center gap-1 ${tone}`}
-                title={`The most graphics memory it used when we measured it: ${measured} GB.`
+                title={`The most graphics memory it used when we measured it, on any graphics card: ${measured} GB.`
                     + (graphChanged ? '\nThe workflow was changed after that. Calibrate it again: it may need more now.' : '')
                     + (vram?.known && vram.weightsGb > measured ? ` The models on disk add up to ${vram.weightsGb} GB — the run never holds all of it at once.` : '')}>
                 <MemoryStick size={12} />{measured} GB measured{graphChanged ? ', before a change' : ''}
@@ -112,6 +112,29 @@ const VramChip = ({ vram, gpu, fit, servedHere, measured, graphChanged }) => {
         </span>
     );
 };
+
+/**
+ * What this card measured on each graphics card, this machine's first. The time the
+ * timeline goes by is the first row's; one measured on other test files, or before the
+ * card changed, is not the same job, so it says so where the numbers are compared.
+ */
+const MeasuredOn = ({ rows }) => (
+    <ul aria-label="Measured on" className="mt-2 space-y-0.5 text-xs text-muted">
+        {rows.map((r, i) => {
+            const but = [r.graphChanged && 'before the card changed', r.otherInputs && 'on other test files'].filter(Boolean);
+            return (
+                <li key={r.gpu || i} className="flex items-baseline gap-x-2 flex-wrap"
+                    title={`${r.calibratedAt ? `Measured ${new Date(r.calibratedAt).toLocaleString()}. ` : ''}${r.coldDurationSec ? `First run, with the models to load: ${r.coldDurationSec} s.` : ''}`}>
+                    <span className={`inline-flex items-center gap-1 ${r.here ? 'text-success/80 font-medium' : ''}`}>
+                        <Cpu size={12} className="self-center" />{r.gpu || 'Unknown graphics card'}{r.here ? ' (this machine)' : ''}
+                    </span>
+                    <span className="tabular-nums">{[r.durationSec && `${r.durationSec} s`, r.vramPeakGb && `${r.vramPeakGb} GB`, !r.durationSec && 'memory only'].filter(Boolean).join(' · ')}</span>
+                    {but.length > 0 && <span className="text-warning">{but.join(', ')}</span>}
+                </li>
+            );
+        })}
+    </ul>
+);
 
 /**
  * WorkflowSelector
@@ -567,7 +590,7 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                                     <span className="flex items-center gap-1" title={w.hasCalibration && w.calibration?.calibratedAt
                                         ? `Calibrated ${new Date(w.calibration.calibratedAt).toLocaleString()}${w.calibration.coldDurationSec ? ` · cold run ${w.calibration.coldDurationSec}s (model load ${w.calibration.modelLoadSec}s)` : ''}`
                                         : 'Not yet calibrated — estimate from meta.json'}>
-                                        <Clock size={12} />~{w.estimatedDurationSec}s {w.hasCalibration ? '' : '(uncalibrated)'}
+                                        <Clock size={12} />~{w.estimatedDurationSec}s {!w.hasCalibration ? '(uncalibrated)' : w.calibration?.here ? '' : '(not measured on this machine)'}
                                     </span>
                                     {(() => {
                                         const added = addedLabel(w);
@@ -582,12 +605,6 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                                         classes={nodePackGaps?.missingByBundle?.[w.id]}
                                         packs={nodePackGaps?.packs} source={nodePackGaps?.source} />
                                     <ModelReadiness vram={w.vram} models={w.models} headers={headers} />
-                                    {w.hasCalibration && w.calibration?.gpu && (
-                                        <span className="flex items-center gap-1 text-success/80"
-                                            title={`Time measured on this GPU. Move to a different GPU and re-calibrate for an accurate estimate.`}>
-                                            <Cpu size={12} />{w.calibration.gpu}
-                                        </span>
-                                    )}
                                     {w.calibration?.pickedInputs?.length > 0 && (
                                         <span className="flex items-center gap-1"
                                             title="This card does not say which file it is measured on, so ComfyQ took one from the assets folder. Its time and its memory are those of that file. To choose it, see “Calibration” in docs/troubleshooting.md.">
@@ -601,6 +618,7 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                                         </span>
                                     )}
                                 </div>
+                                {w.calibrations?.length > 0 && <MeasuredOn rows={w.calibrations} />}
                             </div>
                             {/* Primary per-card actions: open the editable graph in
                                 ComfyUI, and activate/serve the API version (what

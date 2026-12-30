@@ -137,7 +137,7 @@ global.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
         // PiD's progress bar counts tiles, so its automatic split under-reports the
         // warm time — its runtime.json says source:'manual' for that reason.
         const manual = { estimatedDurationSec: 18, source: 'manual' };
-        const entries = [entry('pid', { runtime: manual }), entry('normal', { runtime: { source: 'benchmark' } })];
+        const entries = [entry('pid', { runtimes: [manual] }), entry('normal', { runtimes: [{ source: 'benchmark' }] })];
         const calibrated = [];
         const calibrator = {
             calibrate: async (id) => {
@@ -528,7 +528,7 @@ console.log('\na kept run keeps the calibration the card has WHEN it runs');
     const fresh = entry('fresh');
     const registry = {
         list: () => [fresh],
-        get: (id) => (id === 'fresh' ? { ...fresh, runtime: runtimes.get(id) || null } : undefined),
+        get: (id) => (id === 'fresh' ? { ...fresh, runtimes: runtimes.has(id) ? [runtimes.get(id)] : [] } : undefined),
         writeRuntime: (id, rt) => runtimes.set(id, rt),
         removeRuntime: (id) => runtimes.delete(id),
     };
@@ -575,8 +575,8 @@ console.log('\na kept run that needs more graphics memory raises that figure, an
     // One kept run on a card calibrated as `before`, measuring `peak` on `g`.
     const after = async (before, peak, g = graph) => {
         let live = before;
-        const e = { ...entry('mem'), runtime: before };
-        const registry = { list: () => [e], get: () => ({ ...e, runtime: live }), writeRuntime: (id, rt) => { live = rt; }, removeRuntime: () => { live = null; } };
+        const e = { ...entry('mem'), runtimes: [before] };
+        const registry = { list: () => [e], get: () => ({ ...e, runtimes: live ? [live] : [] }), writeRuntime: (id, rt) => { live = rt; }, removeRuntime: () => { live = null; } };
         const calibrator = { calibrate: async () => {
             const rt = keepHighestVram({ estimatedDurationSec: 805, coldDurationSec: 860, vramPeakGb: peak, vramResidentGb: 9, source: 'benchmark' }, live, g);
             registry.writeRuntime('mem', rt);

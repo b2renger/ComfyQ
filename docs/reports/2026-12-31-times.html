@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-31: each graphics card keeps its own times</title>
+<meta name="date" content="2026-12-31">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, one task. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 00:14 to 00:36</p>
+<h1>Each graphics card keeps its own times</h1>
+<p>A calibration on one machine no longer replaces another's. Every card of the library lists what it measured on each graphics card, and each machine goes by its own time.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (0)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+<article id="done-list">
+<h3>The library shows one line for each graphics card</h3>
+<p>Time and memory, this machine's first. Before, a card held one measurement, and the last machine to calibrate replaced it for everybody.</p>
+<figure><img src="assets/2026-12-31/times-pro-6000.webp" alt="Two cards of the library on the RTX PRO 6000: each lists the PRO 6000, marked this machine, and the RTX 5090 below it, marked on other test files" width="1182" height="585"><figcaption>As the RTX PRO 6000 sees it. Pixal3D Multi-View says 164 s here and 64 s on the RTX 5090, but on other test files: two different jobs, not a faster graphics card. (The test page has no models, hence the red lines.)</figcaption></figure>
+<figure><img src="assets/2026-12-31/times-4090.webp" alt="The same two cards as an RTX 4090 sees them: the duration says not measured on this machine" width="1182" height="585"><figcaption>As an RTX 4090 sees it today: it goes by the newest time there is, and says that it is not its own.</figcaption></figure>
+</article>
+<article id="done-back">
+<h3>56 times of the RTX 5090 are back</h3>
+<p>The sweep of 30 December had written the PRO 6000's times over the 5090's on 62 cards. Git still had them. The six others belong to an older version of their card and stay out.</p>
+</article>
+<article id="done-memory">
+<h3>Serving two cards side by side is as careful as before</h3>
+<p>The memory figure a machine goes by is still the highest measured on any graphics card. None changed, for any of the 116 cards.</p>
+<p class="proof">Checked by: 32 new checks on two graphics cards, and seven faults put in on purpose, all caught; 107 page checks in a real browser, then the corrected page's own six again; every unit test. No graphics card was used.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<p>Nothing. You said yes to the commit at 00:43. The 5090 machines go back to their own times on 50 cards; those on other test files stay approximate until a 5090 runs the sweep.</p>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>Times from the other machines</h3>
+<p>There is no figure yet from an RTX 4090 or the RTX A6000, and the 5090's were taken on older test files.</p>
+<dl><dt>Done when</dt><dd>Each kind of machine has run the sweep once, and its new files are committed and pushed.</dd></dl>
+</article>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done"><li>No calibration on a real second graphics card: this machine has only the PRO 6000, and the other session is using it.</li></ul>
+<h3>Found</h3>
+<ul id="found">
+<li>The first version of this change could still write a memory figure into another graphics card's file, after a run at other settings. Found in review, corrected, and tested.</li>
+<li>84 times were taken on other files than today's standard ones. Each says so on the page.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">Files: <code>workflows/&lt;card&gt;/&lt;card&gt;.&lt;graphics card&gt;.runtime.json</code>. Committed and pushed to main on 31 December 2026, on your word.</p>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

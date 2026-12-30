@@ -5,7 +5,8 @@
 //   <id>.config.meta.json      Per-deployment overrides (OPTIONAL; read if present.
 //                              Nothing writes one any more: the admin UI writes
 //                              <id>.meta.json directly)
-//   <id>.runtime.json          BenchmarkService output (OPTIONAL, written at calibration)
+//   <id>.<gpu>.runtime.json    BenchmarkService output, one for each graphics card it was
+//                              measured on (OPTIONAL, written at calibration; runtimes.js)
 //   <id>_template.json         Editable ComfyUI UI graph (never parsed here; the
 //                              registry only degrades "Open in ComfyUI" without it,
 //                              but bundleCompleteness.test.js REQUIRES it)
@@ -20,11 +21,14 @@ const { WorkflowMeta, WorkflowConfigMeta } = require('../config/schemas');
 const { validateApiWorkflow } = require('./workflowValidator');
 const { AddedDates } = require('./addedDates');
 const { graphHash } = require('./vramEstimate');
+const { runtimeName, runtimeFiles, readRuntimes, recordFor, resolveRuntimes } = require('./runtimes');
 const { writeAtomic } = require('../config/configManager');
 
 class WorkflowRegistry {
-    constructor(workflowsDir) {
+    /** @param {object} [o]  `gpu`: this machine's graphics card, whose own figures come first */
+    constructor(workflowsDir, { gpu = '' } = {}) {
         this.dir = workflowsDir;
+        this.gpu = gpu || '';
         this.cache = new Map();   // id → entry
         this.mtimes = new Map();  // id → Map<file, mtimeMs>
         // When each bundle was added (git, else its file date): the admin
@@ -40,7 +44,6 @@ class WorkflowRegistry {
             apiPath: path.join(folder, `${id}.api.json`),
             metaPath: path.join(folder, `${id}.meta.json`),
             configMetaPath: path.join(folder, `${id}.config.meta.json`),
-            runtimePath: path.join(folder, `${id}.runtime.json`),
             // Original ComfyUI UI/litegraph export (subgraphs, groups, notes,
             // layout). Optional to the registry (without it "Open in ComfyUI"
             // falls back to download-and-drag), required of every bundle by
@@ -72,7 +75,7 @@ class WorkflowRegistry {
 
     _loadOne(id) {
         const paths = this._bundlePaths(id);
-        const currentMtimes = this._readMtimes(paths);
+        const currentMtimes = this._readMtimes({ ...paths, ...runtimeFiles(paths.folder, id) });
 
         const cached = this.cache.get(id);
         if (cached && this._mtimesEqual(currentMtimes, this.mtimes.get(id))) {
@@ -149,12 +152,9 @@ class WorkflowRegistry {
             }
         }
 
-        // runtime.json (optional)
-        let runtime = null;
-        if (fs.existsSync(paths.runtimePath)) {
-            try { runtime = JSON.parse(fs.readFileSync(paths.runtimePath, 'utf8')); }
-            catch (e) { /* ignore */ }
-        }
+        // What it measured, on each graphics card (optional)
+        const runtimes = readRuntimes(paths.folder, id);
+        const { runtime, here, vramPeakGb, graphChanged, rows } = resolveRuntimes(runtimes, this.gpu, graphHash(apiJson));
 
         // Merge meta + configMeta into effective parameters
         const merged = this._mergeMeta(meta, configMeta);
@@ -178,7 +178,9 @@ class WorkflowRegistry {
             reason: null,
             meta,
             configMeta,
+            // The figures this machine goes by, and every graphics card's.
             runtime,
+            runtimes,
             apiWorkflow: apiJson,
             apiPath,
             hasTemplate,
@@ -206,17 +208,22 @@ class WorkflowRegistry {
                     coldDurationSec: runtime.coldDurationSec,
                     modelLoadSec: runtime.modelLoadSec,
                     gpu: runtime.gpu || null,
+                    // False when this machine's graphics card has no time of its own.
+                    here,
                     calibratedAt: runtime.calibratedAt || null,
                     // Measured on the card during the calibration run. Beats the
                     // static estimate, and is the ONLY figure for a pipeline
-                    // whose models aren't named as files in the graph.
-                    vramPeakGb: runtime.vramPeakGb || null,
+                    // whose models aren't named as files in the graph. The highest
+                    // of every machine's (resolveRuntimes).
+                    vramPeakGb,
                     // The card's graph was changed after that: the figure may be too low.
-                    graphChanged: !!runtime.vramGraph && runtime.vramGraph !== graphHash(apiJson),
+                    graphChanged,
                     vramResidentGb: runtime.vramResidentGb || null,
                     // Inputs the card names no file for: which one the gauge took.
                     pickedInputs: runtime.pickedInputs || []
                 } : null,
+                // One row for each graphics card it was measured on.
+                calibrations: rows,
                 parameterCount: merged.exposedParameters.filter(p => p.enabled !== false).length,
                 hidden: merged.hidden === true,
                 experimental: meta.experimental === true,
@@ -300,19 +307,24 @@ class WorkflowRegistry {
             : { ...e.summary, added: this.added.get(e.id) });
     }
 
+    // Into the file of the graphics card the figures were made on: `runtime.gpu`,
+    // never this machine's setting, so putting a record back cannot move it.
     writeRuntime(id, runtime) {
-        const paths = this._bundlePaths(id);
-        if (!fs.existsSync(paths.folder)) throw new Error(`Workflow folder missing: ${id}`);
-        writeAtomic(paths.runtimePath, JSON.stringify(runtime, null, 2));
+        const { folder } = this._bundlePaths(id);
+        if (!fs.existsSync(folder)) throw new Error(`Workflow folder missing: ${id}`);
+        writeAtomic(path.join(folder, runtimeName(id, runtime.gpu)), JSON.stringify(runtime, null, 2));
         this.cache.delete(id);
         this.mtimes.delete(id);
     }
 
-    // A card back to "not calibrated": what a kept suite run leaves on a card that
-    // had no runtime.json before it (LibrarySweep).
-    removeRuntime(id) {
-        const paths = this._bundlePaths(id);
-        if (fs.existsSync(paths.runtimePath)) fs.unlinkSync(paths.runtimePath);
+    // A card back to "not calibrated" on one graphics card, the others' figures left
+    // alone: what a kept suite run leaves where there was none before it (LibrarySweep).
+    removeRuntime(id, gpu) {
+        for (const file of runtimeFiles(this._bundlePaths(id).folder, id)) {
+            let made = null;
+            try { made = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
+            if (recordFor([made], gpu)) fs.unlinkSync(file);
+        }
         this.cache.delete(id);
         this.mtimes.delete(id);
     }
