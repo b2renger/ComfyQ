@@ -22,7 +22,10 @@ import { SERVER_URL } from '../../utils/api';
  * python_embeded is shared by every lane and every rig imaged from this drive,
  * and a pack's requirements can quietly replace a package the rest depends on.
  */
-const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
+const NodePacks = ({ headers, onToast, mode, pollMs = 2000 }) => {
+    // The server refuses pip then: it changes the Python the class is using.
+    const serving = mode === 'student';
+    const servingTitle = 'Stop serving first: pip changes the Python that the running ComfyUI uses.';
     const [data, setData] = useState(null);
     const [busy, setBusy] = useState(null);
     const [showInstalled, setShowInstalled] = useState(false);
@@ -195,9 +198,9 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                                         // satisfied by the client on the user's behalf and the
                                         // interlock could never fire. Same shape as the allowLow bug.
                                         <Button variant="secondary"
-                                            disabled={busy === j.folder
+                                            disabled={serving || busy === j.folder
                                                 || (j.requirements.risky.length > 0 && !accepted[j.folder])}
-                                            title={j.requirements.risky.length > 0 && !accepted[j.folder]
+                                            title={serving ? servingTitle : j.requirements.risky.length > 0 && !accepted[j.folder]
                                                 ? 'Tick the box below first — these requirements replace packages the whole install shares.'
                                                 : undefined}
                                             onClick={() => post('pip', {
@@ -295,8 +298,8 @@ const NodePacks = ({ headers, onToast, pollMs = 2000 }) => {
                                 <Badge variant="warning" className="!px-1.5 !py-0">shared deps</Badge>
                             )}
                             {p.hasRequirements && (
-                                <button type="button" disabled={working || busy === p.name}
-                                    title="Install its requirements.txt: after an update that changed it, or when a pip failed. Asks first if it would replace a package the whole install shares."
+                                <button type="button" disabled={serving || working || busy === p.name}
+                                    title={serving ? servingTitle : 'Install its requirements.txt: after an update that changed it, or when a pip failed. Asks first if it would replace a package the whole install shares.'}
                                     onClick={() => post('pip', { folder: p.name }, p.name)}
                                     className="ml-auto text-primary hover:underline shrink-0 disabled:opacity-50">
                                     pip

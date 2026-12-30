@@ -262,6 +262,7 @@ async function main() {
     // ComfyUI-Manager's own interface.
     runtime.packs = new NodePackInstaller({
         config: () => configManager.load().config,
+        mode: () => configManager.load().config.mode,
         blocker: () => maintenanceBlocker(runtime, 'packs'),
     });
 

@@ -88,7 +88,7 @@ async function startServer(home) {
     const runtime = {
         queue, executor, training,
         get lanes() { return config.mode === 'student' && lanes.lanes.size ? lanes : null; },
-        packs: new NodePackInstaller({ config: () => config, comfyRoot: () => root, root: () => root }),
+        packs: new NodePackInstaller({ config: () => config, mode: () => config.mode, comfyRoot: () => root, root: () => root }),
         comfyBackend: {
             comfyStatus: () => comfy, gauging: () => state.calibrating,
             restartBackend: async () => { state.log.push('restarted'); return { ...comfy, restarted: true }; },

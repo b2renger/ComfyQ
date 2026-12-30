@@ -213,6 +213,12 @@ module.exports = ({ check, server: theServer, open, shot, sleep, home }) => {
             await p.click('button', 'pip'); await sleep(900);
             check('a risky requirement shows the box that accepts it', await p.has('I accept that this replaces'));
             await p.close();
+            // While a class is served, pip would change the Python it runs on.
+            const q = await panel('student', 'Manage ComfyUI');
+            await q.click('button', 'installed ·'); await sleep(300);
+            const pips = await q.ev("[...document.querySelectorAll('button')].filter(b => /^(Run )?pip$/.test(b.innerText.trim())).map(b => [b.innerText.trim(), b.disabled && /Stop serving first/.test(b.title)])");
+            check('while students are served, both pip buttons are off and say why', pips.length > 1 && pips.some(x => x[0] === 'Run pip') && pips.every(x => x[1]), JSON.stringify(pips));
+            await q.close();
         },
 
         async adminTraining() {

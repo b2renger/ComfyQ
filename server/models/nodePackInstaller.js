@@ -34,10 +34,12 @@ class NodePackInstaller {
     /**
      * @param {object} opts
      * @param {() => object} opts.config  read fresh, so an edited path is honoured
+     * @param {() => string} [opts.mode]  pip is refused while the machine serves
      * @param {() => string|null} [opts.blocker]  what else is changing the install (maintenance/busy.js)
      */
-    constructor({ config, blocker = () => null }) {
+    constructor({ config, mode = () => 'admin', blocker = () => null }) {
         this._config = config;
+        this._mode = mode;
         this._blocker = blocker;
         this._jobs = new Map();   // folder -> job
     }
@@ -185,6 +187,15 @@ class NodePackInstaller {
 
         const reqs = readRequirements(dest);
         if (!reqs.exists) return { ok: false, error: 'that pack has no requirements.txt' };
+        // ★ The clone may run during a class: nothing loads it before a restart.
+        // pip may not: it replaces files of the Python the running ComfyUI uses.
+        if (this._mode() !== 'admin') {
+            return {
+                ok: false,
+                error: 'This machine is serving students. pip changes the Python that the running ComfyUI uses, '
+                    + 'so run it from admin mode — Stop serving first.',
+            };
+        }
         // ★ One at a time: every pack's pip writes into the one python_embeded they share.
         const other = [...this._jobs.values()].find(j => j.status === 'pip' || (j === job && j.status === 'cloning'));
         if (other) return { ok: false, error: `${other.folder} is still being installed: wait for it to finish` };

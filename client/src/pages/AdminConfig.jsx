@@ -1791,7 +1791,7 @@ const AdminConfig = () => {
                     )}
                 </Card>
 
-                <NodePacks headers={adminHeaders()} onToast={showToast} />
+                <NodePacks headers={adminHeaders()} onToast={showToast} mode={config.mode} />
                 </>
             )}
 

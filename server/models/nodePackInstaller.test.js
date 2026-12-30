@@ -137,6 +137,29 @@ async function settle(inst, folder) {
     check('a pack that would replace torch is refused, and listed so that the box can be ticked',
         !asked.ok && asked.risky.includes('torch') && row?.requirements.risky.includes('torch') && row.pipRan === false);
 
+    // ★ pip writes into the Python the running ComfyUI uses: refused while the
+    // machine serves a class, as an update is. A clone waits for a restart anyway.
+    const classCalls = [];
+    let mode = 'student';
+    const inClass = new NodePackInstaller({ config: () => ({ comfy_ui: { root_path: comfy } }), mode: () => mode });
+    inClass._python = () => path.join(comfy, 'python.exe');
+    inClass._run = async (cmd, args, { job }) => {
+        classCalls.push(cmd);
+        if (args.includes('clone')) fs.mkdirSync(path.join(job.dest, '.git'), { recursive: true });
+        return 0;
+    };
+    for (const pack of ['PackA', 'PackRisky']) {
+        const r = await inClass.pipInstall(pack, true);
+        check(`★ pip for ${pack} is refused while the machine serves students, and says what to do`,
+            r.ok === false && /serving students/.test(r.error) && /Stop serving first/.test(r.error));
+    }
+    check('...without starting anything', classCalls.length === 0 && inClass.list().length === 0);
+    check('a pack can still be cloned then', (await inClass.install('https://github.com/someone/ComfyUI-InClass')).ok === true
+        && (await settle(inClass, 'ComfyUI-InClass')).status === 'cloned');
+    mode = 'admin';
+    check('...and pip runs again in admin mode', (await inClass.pipInstall('PackA', true)).ok === true);
+    await new Promise(r => setTimeout(r, 30));
+
     fs.rmSync(root, { recursive: true, force: true });
     console.log(`nodePackInstaller: all ${ok.length} checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
