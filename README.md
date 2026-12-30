@@ -36,8 +36,8 @@ A few words used everywhere:
 | | Needed | Good to know |
 |---|---|---|
 | **System** | Windows 10 or 11 | The code has paths for Linux, but we do not run or test it there. |
-| **Graphics card** | NVIDIA, **RTX 40 series, 50 series or RTX PRO** | Ours: two RTX 4090, two RTX 5090, one RTX PRO 6000, and an older RTX A6000. The library is measured on an RTX 5090. On the older ones (RTX 30 series, RTX A6000), the workflows that make 3D models do not run, and we have not measured the others. |
-| **Graphics memory (VRAM)** | **24 GB** for about half the library, **32 GB** for nearly all of it | See the table below. |
+| **Graphics card** | NVIDIA, **RTX 40 series, 50 series or RTX PRO** | Ours: two RTX 4090, two RTX 5090, one RTX PRO 6000, and an older RTX A6000. Nearly all the library is measured on an RTX 5090. On the older ones (RTX 30 series, RTX A6000), the workflows that make 3D models do not run, and we have not measured the others. |
+| **Graphics memory (VRAM)** | **24 GB** for about half the library, **32 GB** for all of it | See the table below. |
 | **Memory (RAM)** | Our machines have **128 GB** | We have not tried with less. The models (about 30 GB for a typical card) pass through it on their way to the graphics card. |
 | **Disk** | About **30 GB of models** for a typical card, about **1 TB** for all of them | An SSD: loading a model reads all of it. |
 | **ComfyUI** | The [Windows portable version](https://docs.comfy.org/installation/comfyui_portable_windows) (one folder, nothing to install) | Tested with 0.49.3. Some cards also need *node packs* (add-ons for ComfyUI); the admin panel lists what is missing and installs it. |
@@ -52,7 +52,7 @@ How many of the 115 cards fit, from the graphics memory each one used when we ra
 | 12 GB | 34 | sound, captions, most 3D, a few image cards |
 | 16 GB | 37 | the same, and a few more image cards |
 | 24 GB | 61 | most image generation and editing, almost all 3D |
-| 32 GB | 114 | all but *Turn a video into a left/right stereo pair*, which used 40 GB |
+| 32 GB | 115 | all of them |
 
 ComfyUI can move part of a model to normal memory when the graphics memory is too small, so some of the others may still run, more slowly. We have not measured that.
 

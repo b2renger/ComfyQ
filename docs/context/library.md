@@ -1,0 +1,47 @@
+# The library, as it is
+
+Read before adding, removing, replacing or judging a card, and before touching the examples. How a card is made: [cards.md](cards.md). A card's whole story: `grep` its id in [PROJECT-HISTORY.md](../../PROJECT-HISTORY.md), always before removing it or a model.
+
+The numbers of cards are in [CLAUDE.md](../../CLAUDE.md) and checked by `tools/doc-check`. The experimental ones are those whose meta says so.
+
+## Cards that need more than ComfyUI
+
+| Cards | Pack, and the commit | Good to know |
+|---|---|---|
+| The two Dust cards (`3d_dust_…`) | [comfyui-dust](https://github.com/b2renger/comfyui-dust), our fork, 4a6f839 | non-commercial. A model writes a program that the pack runs, confined, in `python_dust\` beside `python_embeded\`; the program is saved beside the model as `.txt` |
+| The two BLIP-3D cards | [ComfyUI-BLIP-3D](https://github.com/b2renger/ComfyUI-BLIP-3D), ours, 4db3283 | non-commercial. Shares ComfyUI-Trellis2's compiled modules |
+| `3d_h3splat_image_to_gaussian_splat` | [ComfyUI-H3-Splat](https://github.com/b2renger/ComfyUI-H3-Splat), our fork, af9cdf5 | about 43 minutes a job |
+| TRELLIS.2 and Pixal3D | ComfyUI-Trellis2 | [how it was installed](../machine-memory/pixal-trellis-portable-install.md) |
+| The six SYSTMS face cards (`video_ltx2_5_systms_…`) | [ComfyUI-SYSTMS-Pose](https://github.com/b2renger/ComfyUI-SYSTMS-Pose), our fork, a88ec1d; ComfyUI-Sapiens2 (kijai), 5090003 | Sapiens2's licence forbids biometric identification and impersonation: every card says so |
+| `video_ltx2_5_systms_face_keyframes` | also [ComfyUI-Face-Keyframes](https://github.com/b2renger/ComfyUI-Face-Keyframes), ours, 2c39b0e | |
+| `utility_unlimited_svg_image_to_svg` | ComfyUI-UnlimitedSVG (Nynxz), b33d9f0 | results are `.svg` |
+| KandinskySR | ComfyUI-FL-KandinskySR, 7c2d2d5 | its model is a folder of 9.8 GB |
+| `video_minimax_h3_t2v_2k` | ComfyUI-Open-H3-Regenerate-2K (1038lab), 5552c70 | fills a 5090 |
+| `video_edit_ltx2_5_stereograft_video_to_stereo` | ComfyUI-StereoGraft, f3a0df9 | *Depth strength* works in steps of 32 |
+
+Every other card runs on ComfyUI's own nodes. The adapter of the LTX 2.5 deblur card is Lightricks' *Pixel Spatial Upscaler* (no trigger word), not their Deblur LoRA. ComfyUI-QwenImage21-FunControlNet is installed and no card uses it since 2026-12-19.
+
+## Waiting for the owner
+
+- The cards flagged experimental, to try and validate. Their names: [card-names-proposal-2026-11-27.md](../card-names-proposal-2026-11-27.md).
+- *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render* does not replace the 2.3 card yet: more blockouts and first frames to test first.
+- Style transfer: the owner wants LTX 2.5 ReStyle kept, and 2.3 dropped in the end.
+- Ideogram 4.0's card stays until 4.6 is tested further.
+- Five cards still have an optional slot the gauge fills with a stand-in ([cards.md](cards.md#calibration)): the three LTX 2.5 IC-LoRA controls (canny, pose, union), the LTX 2.5 deblur, and FastH3 image to video.
+
+## Removed by the owner: do not bring back
+
+*Restyle a video from one frame · Wan 2.1 ID-V2V* (2026-12-11: it lost the graphics card in three full runs). MiniMax-H3-Image, text to image and edit, and MiniMax H3 text to image (2026-11-30: Qwen Image 2.1 and FLUX.3 Klein took their place).
+
+## The examples students see
+
+- One captioned example a card (user `examples`), from the last full run of the library: 2026-12-11, on ComfyUI 0.48.0, 140 of 140 clean. The cards added since have theirs from their own first run. Archives: `tools/test-suite/results/`.
+- **82 examples by speciality**, one suite per field the school teaches (scenography, interior, industrial, transportation, UX/UI, graphic and motion): `tools/test-suite/speciality-<key>.suite.csv`. ★ Their seeds are fixed, so they are the regression test of a ComfyUI update.
+- A release can change what a seed draws, at the same quality: 0.48 did, for FLUX.3 Klein, Ideogram 4.0, MOSS-Image, Pika H3, Bernini-R and Pixal3D. *Use these settings* on an older example then gives another picture.
+- ComfyUI's order of outputs can change with a release, which changes an example's thumbnail.
+- The owner's listening pass goes in [showcase-feedback-2026-11-09.md](../showcase-feedback-2026-11-09.md). The research behind the prompts: [showcase-research/](../showcase-research/README.md).
+- The files the examples and the calibrations start from are in the assets folder of the drive, not in git. On 2026-12-30 this drive lacked 13 of them, so the suite rows of seven cards are skipped on it, and five of those cards would be calibrated on a stand-in: `node tools/test-suite/run-suite.cjs library --check` lists them.
+
+## The admin library
+
+Sorted by model name, or by date added, with an "added in the last N days" filter. The date is the commit that added the card's meta ([addedDates.js](../../server/workflows/addedDates.js), `--no-renames`), else the file's date, shown with a *.

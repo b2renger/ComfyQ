@@ -13,7 +13,8 @@
 //   - every --flag given to one of our own scripts (`node tools/….cjs --flag`) is
 //     a flag that script reads;
 //   - the counts CLAUDE.md states for the library (bundles, experimental cards), and
-//     the library size README.md states.
+//     the library size README.md states;
+//   - CLAUDE.md, which every session loads whole, stays short.
 // Exit 0: all hold. 1: something does not. 2: a check could not run (loud, never "nothing found").
 'use strict';
 
@@ -114,6 +115,15 @@ function libraryCounts() {
         catch { problems.push({ file: path.relative(ROOT, meta), line: 1, kind: 'meta', text: 'not valid JSON' }); }
     }
     return { bundles, experimental };
+}
+
+// Every session loads CLAUDE.md whole. It was cut from 540 KB to 43 on 2026-11-06, with a
+// line that said "keep it small", and was 86 KB on 2026-12-30: so the limit is checked.
+const CORE_MAX_BYTES = 16 * 1024;
+function coreTooLong(text) {
+    const size = Buffer.byteLength(text);
+    return size <= CORE_MAX_BYTES ? null
+        : `is ${Math.round(size / 1024)} KB, over ${CORE_MAX_BYTES / 1024}: move the detail to a file of docs/context/, and what happened to PROJECT-HISTORY.md`;
 }
 
 // --- one doc -------------------------------------------------------------------
@@ -226,7 +236,7 @@ function checkDoc(rel, ctx) {
 // --- run -----------------------------------------------------------------------
 
 if (require.main !== module) {
-    module.exports = { checkDoc, routeShape, mountedRoutes, isDated };
+    module.exports = { checkDoc, coreTooLong, routeShape, mountedRoutes, isDated };
     return;
 }
 const checked = checkedCount;
@@ -241,10 +251,12 @@ for (const rel of docs) {
     catch (e) { cannot.push(`${rel}: ${e.message}`); }
 }
 
-// The counts CLAUDE.md states.
+// The counts CLAUDE.md states, and its size.
 try {
     const c = libraryCounts();
     const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+    const long = coreTooLong(claude);
+    if (long) problems.push({ file: 'CLAUDE.md', line: 1, kind: 'size', text: long });
     const said = /\*\*(\d+) bundles\*\* in `workflows\/`, \*\*(\d+) flagged experimental/.exec(claude);
     if (!said) cannot.push('CLAUDE.md no longer states "**N bundles** in `workflows/`, **N flagged experimental**": update this check');
     else {

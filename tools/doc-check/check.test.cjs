@@ -9,7 +9,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { checkDoc, routeShape, mountedRoutes } = require('./check.cjs');
+const { checkDoc, coreTooLong, routeShape, mountedRoutes } = require('./check.cjs');
 
 let fails = 0, passes = 0;
 const check = (name, cond, extra = '') => {
@@ -100,6 +100,10 @@ check('more than 100 routes are read', routes.length > 100, routes.length);
 check('they include routes of several routers, with their prefixes',
     r('POST', '/mcp') && r('GET', '/federation/self') && r('POST', '/admin/activate-workflow') && r('GET', '/workflows/:id/parameters') && r('POST', '/upload'),
     routes.slice(0, 5).map(x => `${x.method} ${x.path}`).join(', '));
+
+console.log('\nCLAUDE.md, which every session loads whole');
+check('16 KB is allowed', coreTooLong('x'.repeat(16 * 1024)) === null);
+check('one byte more is not, and bytes are counted, not letters', /over 16/.test(coreTooLong('x'.repeat(16 * 1024 + 1)) || '') && !!coreTooLong('é'.repeat(9 * 1024)));
 
 try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* temp */ }
 console.log(`\ndoc-check: ${fails ? `${fails} FAILED, ` : ''}${passes} checks passed`);

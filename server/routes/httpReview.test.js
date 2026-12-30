@@ -14,7 +14,11 @@ const express = require('express');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-http-review-'));
-process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* best effort */ } });
+// A path relative to the repository exists only on its own drive: with the repository on E:
+// and the temporary folder on C:, the made-up library goes in node_modules, which git ignores.
+const sameDrive = path.parse(REPO).root.toLowerCase() === path.parse(tmp).root.toLowerCase();
+const libHome = sameDrive ? tmp : fs.mkdtempSync(path.join(REPO, 'node_modules', '.comfyq-http-review-'));
+process.on('exit', () => { for (const d of new Set([tmp, libHome])) try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* best effort */ } });
 
 let fails = 0, passes = 0;
 const check = (name, cond, extra = '') => {
@@ -254,9 +258,10 @@ function gif(width, height, frames) {
         authGate._resetPasswordLimits?.();
         let sweepState = 'running';
         const restarts = [];
-        const wfDir = path.join(tmp, 'library', 'workflows');
+        const wfDir = path.join(libHome, 'library', 'workflows');
+        const outside = path.dirname(wfDir);
         fs.mkdirSync(wfDir, { recursive: true });
-        fs.writeFileSync(path.join(tmp, 'library', 'x.api.json'), '{}');   // a target OUTSIDE the library
+        fs.writeFileSync(path.join(outside, 'x.api.json'), '{}');   // a target OUTSIDE the library
         const stored = { mode: 'admin', comfy_ui: { root_path: tmp }, federation: {}, instance: {}, workflows: { dir: wfDir }, maintenance: {} };
         const cm2 = { load: () => ({ config: { ...stored, auth: { adminPasswordHash: '', accessPasswordHash: '' } } }), update: (fn) => fn(stored), resolvePaths: (c) => c, detectComfyPaths: () => null };
         const router = require('./admin').makeRouter({
@@ -272,7 +277,7 @@ function gif(width, height, frames) {
         // schema refuses would be a 400 there too, for the wrong reason).
         const realMeta = JSON.parse(fs.readFileSync(path.join(REPO, 'workflows', 'audio_ace_music_v1_flash', 'audio_ace_music_v1_flash.meta.json'), 'utf8'));
         let r = await fetch(`${baseOf(s)}/admin/workflows/..%2Fx/meta`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(realMeta) });
-        check('PUT /workflows/..%2Fx/meta is refused (it wrote outside the library)', r.status === 400 && !fs.existsSync(path.join(tmp, 'library', 'x.meta.json')), `${r.status} ${fs.existsSync(path.join(tmp, 'library', 'x.meta.json'))}`);
+        check('PUT /workflows/..%2Fx/meta is refused (it wrote outside the library)', r.status === 400 && !fs.existsSync(path.join(outside, 'x.meta.json')), `${r.status} ${fs.existsSync(path.join(outside, 'x.meta.json'))}`);
         // `workflows.dir: "workflows"`, without a leading dot, is a folder of the repository
         // too: the metadata editor looked for it under the folder node was started in.
         stored.workflows.dir = `server/../${path.relative(REPO, wfDir).replace(/\\/g, '/')}`;

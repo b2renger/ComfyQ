@@ -319,7 +319,9 @@
   "warmupParams": {
     "loadimage_image_2004": "asset:suite-inputs/painted_portrait.png",
     "loadimage_image_9981": "asset:suite-inputs/actor_expr_grimace.png",
-    "loadimage_image_9982": "asset:suite-inputs/actor_expr_surprise.png"
+    "loadimage_image_9982": "asset:suite-inputs/actor_expr_surprise.png",
+    "loadimage_image_9983": null,
+    "loadimage_image_9984": null
   },
   "guidePreview": {
     "node": "9943",

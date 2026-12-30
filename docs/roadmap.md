@@ -16,10 +16,11 @@ sweep on a 3090 before promising more. The 3D packs need a newer card, and they
 hold the torch pin, so they stay installed.
 
 **Node 26.** The master runs it since 2026-11-12; the other lab machines follow
-when they move to the new LTS. See [the Node note in CLAUDE.md](../CLAUDE.md).
+when they move to the new LTS. See [the Node note in the development guide](development.md#prerequisites).
 
 **Discovery release.** Done: v2.1.1 (2026-11-17) carries the scan order, the rename
-message and the Mac update link; v2.1.2 (2026-12-23) hides a machine running a batch.
+message and the Mac update link; v2.1.2 (2026-12-23) hides a machine running a batch; v2.2.0 (2026-12-30) moves to
+Electron 45 (macOS 13 at least) and carries the fixes of the review.
 
 **MCP server, the rest** ([mcp-plan.md](mcp-plan.md)). Built and live-tested on one
 machine on 2026-12-22, and used from Open WebUI through LlmOnLan on 2026-12-29 (one

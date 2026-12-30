@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-30, evening: Discovery 2.2.0 is out, and every card fits in 32 GB</title>
+<meta name="date" content="2026-12-30">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, the evening. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 15:21 to 15:53</p>
+<h1>Discovery 2.2.0 is out, and your four next steps are done</h1>
+<p>Measuring the five cards again showed two mistakes. One was mine, from yesterday evening: the stereo card does not need 40 GB but about 26, so all 115 cards fit on a 32 GB graphics card. The other is in ComfyQ: a card can be measured on the wrong picture without a word on the page.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (2)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-discovery">
+<h3>1. Discovery 2.2.0 is published</h3>
+<p>The installers for Windows, Mac and Linux are <a href="https://github.com/b2renger/ComfyQ/releases/tag/v2.2.0">on GitHub</a> since 15:25. A Discovery that is already installed is offered the update by itself. Macs need macOS 13.</p>
+<p class="proof">Checked by: the three builds finished, the release is public, and the three files the updater reads all say 2.2.0. The Mac and Linux versions have not been opened.</p>
+</article>
+
+<article id="done-repair">
+<h3>2. The ComfyUI install of this drive is repaired</h3>
+<p>Five menus of the TRELLIS2 pack work again. I had written that they belong to the TRELLIS2 <i>cards</i>: that was wrong. No ComfyQ card uses them. They matter to someone who builds a graph by hand in ComfyUI, who would have been refused with "value not in list".</p>
+<p class="proof">Checked by: the file before and after (five lines, nothing else), and ComfyUI restarted and used afterwards.</p>
+</article>
+
+<article id="done-cards">
+<h3>3. The five cards are measured again</h3>
+<p>This computer's graphics card has 96 GB, and ComfyUI fills the room it finds. The first card showed 45.5 GB here, against 29.7 on your RTX 5090, for the same work in the same time. ComfyQ goes by that figure to decide what a machine may serve, so I did not keep it. I held ComfyUI to the memory of a 5090 and measured again.</p>
+<div class="scroll"><table>
+<thead><tr><th>Card</th><th>Time, before</th><th>Time, now</th><th>Memory, before</th><th>Memory, now</th></tr></thead>
+<tbody>
+<tr><td>Animate a portrait from typed keyframes</td><td>48 s</td><td>47 s</td><td>29.7 GB</td><td>30.2 GB</td></tr>
+<tr><td>Make a portrait pull a face</td><td>49 s</td><td>44 s</td><td>29.8 GB</td><td>30.1 GB</td></tr>
+<tr><td>Make a portrait act like you, from a video</td><td>97 s</td><td>87 s</td><td>29.7 GB</td><td>30.2 GB</td></tr>
+<tr><td>Animate a portrait between expression pictures</td><td>48 s</td><td>46 s</td><td>30.0 GB</td><td>30.1 GB</td></tr>
+<tr><td>Repaint a loop, keep it seamless</td><td>170 s</td><td>157 s</td><td>24.1 GB</td><td>28.5 GB</td></tr>
+</tbody></table></div>
+<figure><img src="assets/2026-12-30/five-cards.webp" alt="Frames of four results: a painted portrait smiles, winks and copies an actor; a tunnel of neon frames" width="1289" height="834"><figcaption>What four of them made. From the top: typed keyframes, the big wink, the actor's face, and the neon loop, which ends where it starts. The fifth is in question 2, below.</figcaption></figure>
+<p class="proof">Checked by: the first card as a control (30.2 GB, against 29.7 on the real 5090), and every result opened.</p>
+</article>
+
+<article id="done-stereo">
+<h3>4. The stereo card needs about 26 GB, not 40</h3>
+<p><i>Turn a video into a left/right stereo pair</i> was measured on this card yesterday evening, with the same mistake. Held to 32 GB it does nearly the same work in the same 59 seconds. The README now says that <b>all 115 cards fit in 32 GB</b>.</p>
+<p>The 26 GB is not final. The card did not say which clip to measure it on, so ComfyQ took another one than yesterday: a grey tunnel in place of the dancer. The job is almost the same (as many frames, a picture 2 % smaller), so the figure may rise a little. The card now names the dancer, and a last measurement is in the list below.</p>
+<p class="proof">Checked by: both results opened (left and right side by side, and red/cyan), and the size and length of the two jobs compared.</p>
+</article>
+
+<article id="done-audit">
+<h3>5. The model audit is up to date</h3>
+<p>338 models, 1,619 GB. The old sheet stopped at 256 and 1,282 GB. Your one mark is kept, and nothing in use is marked for deletion. No card uses 14 of the models (81.5 GB), and eight abandoned downloads hold 5 GB more. I deleted nothing.</p>
+<p class="proof">Checked by: the audit's own twelve checks, a comparison of the two sheets, and the models that are folders, one by one.</p>
+</article>
+
+<article id="done-claude">
+<h3>6. CLAUDE.md is 13 times shorter</h3>
+<p>From 86 KB to under 7. Each session now reads what is true today, your decisions and the rules. The rest is in seven files of <code>docs/context/</code>, opened only when the work touches them: serving, jobs, cards, library, ComfyUI, pages, lessons. The history of versions has left it, and the old text is kept word for word in the project history.</p>
+<p>It had already been cut once, in November, and had doubled since. So the tests now fail if it passes 16 KB, and the night's run no longer writes its account in it.</p>
+<p class="proof">Checked by: every link, path, route and command in the new files, every name in them against the code, and a list of all the old file named that the new ones do not.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. Can you copy 13 test files from the other drive?</h3>
+<p>They are the example pictures, sounds and 3D models of seven cards. They were added to the <code>_assets</code> folder of another drive after this one was copied, so those seven cannot be tested here. Copy the whole <code>_assets</code> folder over this drive's one, and skip the files that are already there. The names are in the project history, entry 2026-12-30 d.</p>
+<dl><dt>Recommended</dt><dd>Yes, the next time both drives are on one computer.</dd><dt>If no answer</dt><dd>Those seven cards are skipped by the tests on this drive, and say so.</dd></dl>
+</article>
+<article id="q2">
+<h3>2. Shall ComfyQ itself prevent the wrong measurements I met today?</h3>
+<p>Today only a person who opens the result sees them. In the picture, the same card twice: above, measured on a screenshot, because its three pictures were missing; below, on the right ones. ComfyQ had saved the first as if nothing were wrong.</p>
+<figure><img src="assets/2026-12-30/morph-wrong-right.webp" alt="Two rows of the same portrait: above it only frowns, below it opens its mouth in surprise" width="1275" height="426"><figcaption>Asked for a grimace, then surprise. Above: the wrong pictures, a frown. Below: the right ones, and the mouth opens.</figcaption></figure>
+<p>Three small changes to the measuring: stop with a clear message when a file the card names is missing; show on the page which file was taken when the card names none, as happened to the stereo card; and hold ComfyUI to 32 GB by itself on a larger graphics card.</p>
+<dl><dt>Recommended</dt><dd>Yes to all three. Your A6000 and A6000 PRO would otherwise write figures that are too high whenever someone presses the gauge there.</dd><dt>If no answer</dt><dd>Nothing changes; the way to do it by hand is written in <code>docs/context/cards.md</code>.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>The new code on a real machine</h3>
+<dl><dt>Done when</dt><dd>One job is booked from another computer, one batch has run to its end, and closing a lane with booked jobs has asked its question.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>Your other ComfyQ machines still need this afternoon's update, for the flaw in Vite: close ComfyQ, <code>git pull</code>, <b>Start-ComfyQ.bat</b>. <a href="2026-12-30-afternoon.html#update">How</a>.</li>
+<li>Measure again, held to 32 GB, the three new cards measured on this computer: the stereo card on its own clip, TRELLIS.2 Turbo (10 GB) and Ideogram 4.6's repair card (19 GB). The figures of the last two may be too high, and neither card names the picture to measure it on: that comes first.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>The five cards were not measured again on a real RTX 5090: none is in this computer.</li>
+<li>The page checks did not run: no page and no server code changed.</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li>I rebuilt the three missing pictures of the expression card from the recipe in the history (three frames of <code>d6.mp4</code>) and put them in <code>_assets\suite-inputs</code>.</li>
+<li>The development guide still accepted any Node 22. Corrected: 22.12 or newer.</li>
+<li>The second ComfyUI, for training, is not on this drive. The notes said it was beside the first.</li>
+<li>Two of ComfyQ's own checks failed here, and ComfyQ itself was not at fault: one fails when the repository is on another drive than Windows, the other on any computer where the model audit has been run. Both are fixed, so <code>npm run test:storyboard</code> passes here.</li>
+<li>Nine more <code>bench_</code> clips are in ComfyUI's output folder, from these measurements.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">On the RTX PRO 6000, 15:23 to 15:41, ComfyUI 0.49.3. ComfyQ and ComfyUI are stopped and their settings are as they were. The afternoon before: <a href="2026-12-30-afternoon.html">the packages</a>.</p>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

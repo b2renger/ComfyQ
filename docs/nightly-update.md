@@ -112,7 +112,7 @@ Then the library rows of cards the release notes name, into another scratch fold
 
 ## 5. A card for each new local template
 
-Follow the promotion recipe in CLAUDE.md (Key implementation patterns, Experimental bundles) and the card rules under Conventions:
+Follow [the recipe for a new card](context/cards.md#the-recipe-for-a-new-card) and the rules on that page:
 
 1. Download the weights the template names; every model gets its source via `tools/model-provenance`.
 2. Convert with `tools/ui-to-api/convert.mjs`.
@@ -145,5 +145,5 @@ A card that needs a new param type, a viewer or any `server/`/`client/` change s
   - Its pictures and films go in `docs/reports/assets/<date>/`: a card's new result, a before and after of the regression, a screen that changed. They are published with the repository: our own test results only, nothing about a person; a picture under 500 KB, a film under 5 MB, at most 10 MB a report.
   - Look at the page once in a headless browser before the end: every picture and film loads.
   - The long account stays a dated PROJECT-HISTORY entry at the top (`## <date>: Nightly …`). It says what was found, what was updated, the comparison tallies per suite, what was looked at, what was built, what failed, and what waits for the owner.
-  - Update CLAUDE.md's "Current state" ComfyUI line if the version moved.
+  - If the version moved, change the number in CLAUDE.md (*Now*) and the versions in [context/comfyui.md](context/comfyui.md#now), and nothing more there: what the release changed goes in the PROJECT-HISTORY entry. A new card adds one to the counts in CLAUDE.md, and a line to [context/library.md](context/library.md#cards-that-need-more-than-comfyui) only if it needs a pack.
 - Nothing is committed.

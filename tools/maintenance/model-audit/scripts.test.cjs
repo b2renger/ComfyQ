@@ -51,8 +51,10 @@ try {
         console.log('\nswap_model.py');
         const audit = path.join(tmp, 'tools/maintenance/model-audit');
         fs.mkdirSync(audit, { recursive: true });
+        // Not this machine's own scans, which git ignores: the tests below look whether one is written.
+        const scans = ['inventory.json', 'links.json', 'nodes.json', 'object_info.json'];
         for (const [from, to] of [['..', path.dirname(audit)], ['.', audit]]) {
-            for (const f of fs.readdirSync(path.join(__dirname, from))) if (/\.(py|json)$/.test(f)) fs.copyFileSync(path.join(__dirname, from, f), path.join(to, f));
+            for (const f of fs.readdirSync(path.join(__dirname, from))) if (/\.(py|json)$/.test(f) && !scans.includes(f)) fs.copyFileSync(path.join(__dirname, from, f), path.join(to, f));
         }
         const node = (name) => ({ class_type: 'UNETLoader', inputs: { unet_name: name } });
         // The sites as the scan finds them, on the files as they were when `scan` was called.
