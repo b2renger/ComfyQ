@@ -18,7 +18,11 @@ Asked by the owner: *"blind reviews of the full comfyQ ecosystem and mcp. We nee
 
 A last reviewer read the code of the whole change (13,621 lines, without the tests, the documents and the cards) for serious regressions, and found none.
 
-**Not done:** nothing ran on a GPU or on a real ComfyUI; no real update, pip, download, repair, wipe or training; no two machines; no Mac, Linux, Firefox or Safari. While reviewing Discovery, one reviewer's probe asked the 1,270 built-in addresses for their status, once, and left 40 headless browsers open for some minutes; the reviewers after it were told to stay off the network. Another ran a test that listened on every network interface for a few seconds; that test now stays on 127.0.0.1.
+**Live run** (13:33 to 13:41, `E:\ComfyQ`, ComfyUI 0.49.3, RTX PRO 6000), before the push: `deps-check` ran `npm install` by itself; `image_edit_flux3_klein_image_edit` served from the panel (the restarted server took over the running ComfyUI); one job booked on the student page at the machine's network address, with an uploaded picture, 83 s with the model load, result correct; *Reset to admin* and *Stop ComfyUI* freed the memory.
+
+★ **Not covered by the review: `npm audit`.** Server: 1 critical, 12 high (multer, socket.io, ws, axios among them); client: 2 critical, 10 high (Vite, which serves the pages on the LAN, is one). The versions were not changed by this work. A question for the owner in [the report](docs/reports/2026-12-30.html).
+
+**Not done:** one card and one job only: no batch, calibration, sweep or two lanes on a GPU; no real update, download, repair, wipe or training; no two machines; no Mac, Linux, Firefox or Safari. While reviewing Discovery, one reviewer's probe asked the 1,270 built-in addresses for their status, once, and left 40 headless browsers open for some minutes; the reviewers after it were told to stay off the network. Another ran a test that listened on every network interface for a few seconds; that test now stays on 127.0.0.1.
 
 ## 2026-12-30 a: Three experimental cards: video to stereo, picture repair, a faster TRELLIS.2
 

@@ -9,9 +9,9 @@
 </head>
 <body>
 <header>
-<p class="when">ComfyQ, the night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 00:29 to 06:33</p>
+<p class="when">ComfyQ, the night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 00:29 to 06:33, and the live run at 13:29</p>
 <h1>The review of ComfyQ is finished, and it has a README for its users</h1>
-<p>Reviewers who did not know the code read ComfyQ, its MCP server and Discovery against the documents. Three areas had been read on 23 and 24 December (jobs, lanes, web routes); tonight was the rest. They found 189 faults; 183 are fixed, with checks that fail without the fixes, and the others are listed under Details. The README now says what ComfyQ is, how to use it and what it needs. Nothing is in <code>E:\ComfyQ</code> yet: that waits for you.</p>
+<p>Reviewers who did not know the code read ComfyQ, its MCP server and Discovery against the documents. Three areas had been read on 23 and 24 December (jobs, lanes, web routes); tonight was the rest. They found 189 faults; 183 are fixed, with checks that fail without the fixes, and the others are listed under Details. The README now says what ComfyQ is, how to use it and what it needs. It is in place in <code>E:\ComfyQ</code>, and one card was served and used on the graphics card.</p>
 <nav><a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
 </header>
 <main>
@@ -45,7 +45,7 @@
 <li>Serving a card could restart ComfyQ in the middle of a ComfyUI update, and a class then worked on what was left. Every action that restarts something now asks one shared list of what is running.</li>
 <li>A training that died left the machine "busy" until someone restarted ComfyQ.</li>
 <li>A <code>config.json</code> saved by Notepad could be taken for a broken one: ComfyQ started afresh, with no password.</li>
-<li><b>Preparing this drive for a clone would have deleted the showcase.</b> The report it goes by still names files on <code>J:</code>, and the drive is now <code>E:</code>: 121 of 121 were not found. <b>Do not run the clone wipe on this drive before this work is in place.</b></li>
+<li><b>Preparing this drive for a clone would have deleted the showcase.</b> The report it goes by still names files on <code>J:</code>, and the drive is now <code>E:</code>: 121 of 121 were not found. A machine that has not taken this version yet still has the fault.</li>
 </ul>
 </article>
 
@@ -60,16 +60,22 @@
 <p>No test had ever opened a page of ComfyQ. <code>npm run test:ui</code> now does: it opens the student page, the form and the admin panel in a real browser, then clicks and types as a person would, in under four minutes. It needs no graphics card.</p>
 <p class="proof">Checked by: <code>npm run test:ui</code>, 94 checks, all pass. Run on the code the reviewers read, 78 of them fail; 14 are true of both versions on purpose, and 2 could not be reached there. <code>npm run test:storyboard</code>, every unit test and the document checker, passes.</p>
 </article>
+
+<article id="done-live">
+<h3>It runs for real: one card, one job</h3>
+<p>After your yes, the work was put into <code>E:\ComfyQ</code> and ComfyQ was started there. <i>Edit a picture, slower but finer</i> was served from the admin panel, and one job was booked on the student page, at the network address of the machine, with a picture sent from the form. It took 83 seconds, the loading of the model included.</p>
+<figure><img src="assets/2026-12-30/live-run.webp" alt="A paper tree with pale orange leaves, and the same tree with blue leaves" width="816" height="400"><figcaption>Left, the picture sent. Right, the result of "change the leaves of the tree to deep cobalt blue".</figcaption></figure>
+<p class="proof">Checked by: the result opened from the student page; no fault of ComfyQ in the log; <b>Reset to admin</b> and <b>Stop ComfyUI</b> ended ComfyUI and gave the graphics memory back.</p>
+</article>
 </section>
 
 <section id="questions">
 <h2>To answer</h2>
 
 <article id="q1">
-<h3>1. Shall I put this work into <code>E:\ComfyQ</code>, commit it on <code>main</code> and push it?</h3>
-<p>ComfyQ is not running there and its files have not changed since the last commit. The work is 241 files. Each machine runs <code>npm install</code> once by itself at its next start.</p>
-<p>The <code>Readme.txt</code> at the root of the drive is out of date too. The new one says which Node.js to install, that <code>git pull</code> is enough, and where the guides are; the old one would be kept beside it.</p>
-<dl><dt>Recommended</dt><dd>Yes, in this order: copy and commit, start ComfyQ and serve one card, and push only after that. Nothing ran on a graphics card tonight, and the other machines take what is pushed.</dd><dt>If no answer</dt><dd>It stays apart. A copy that survives a restart: <code>C:\Users\ateliernum\Documents\ComfyQ-review-2026-12-30.patch</code>.</dd></dl>
+<h3>1. Shall I update the packages that have known security flaws?</h3>
+<p>The review did not look at this; <code>npm install</code> said it during the live run. In the server, <code>npm audit</code> names 12 packages with a serious flaw and one with a critical one. Some face the network: the one that receives uploads, the one behind the live connection, and Vite, which serves the pages. The versions are the ones ComfyQ already had.</p>
+<dl><dt>Recommended</dt><dd>Yes, in two steps: first the small updates, checked by the two test commands and one card served; then the three that are a big jump (Vite, zod, image-size), each on its own.</dd><dt>If no answer</dt><dd>The versions stay.</dd></dl>
 </article>
 
 <article id="q2">
@@ -100,9 +106,9 @@
 <section id="next">
 <h2>Next</h2>
 <article id="objective">
-<h3>The new code on a real machine, with its graphics card</h3>
-<p>Tonight's checks used stand-ins for ComfyUI. The parts that only a real one can show are still to be seen.</p>
-<dl><dt>Done when</dt><dd>One card is served and booked from another computer, one batch has run to its end, one card is calibrated, and closing a lane with booked jobs has asked its question.</dd></dl>
+<h3>The rest of the new code on a real machine</h3>
+<p>One card was served and one job ran. The other parts that only a real ComfyUI can show are still to be seen.</p>
+<dl><dt>Done when</dt><dd>One job is booked from another computer, one batch has run to its end, one card is calibrated, and closing a lane with booked jobs has asked its question.</dd></dl>
 </article>
 <h3>Then, in order</h3>
 <ol id="queue">
@@ -118,7 +124,7 @@
 <h2>Details</h2>
 <h3>Not done, and why</h3>
 <ul id="not-done">
-<li>No job, batch, calibration, sweep or training ran: the graphics card serves people, and I did not ask for it.</li>
+<li>One job ran on the graphics card, on one card. No batch, calibration, sweep or training did, nor two cards side by side.</li>
 <li>No real update, pip install or model download was run with the new code. Nor were the repairs, or the clone wipe.</li>
 <li>Not tried: booking between two real machines, a change of Wi-Fi or a sleep on a laptop, the Mac and Linux apps, Firefox, Safari, a pen, a screen reader, a file saved by Excel itself.</li>
 <li>Two older questions stay open, and neither blocks anything: a limit on how much one person can upload, and an attack through a web site that pretends to be the local machine (DNS rebinding).</li>
@@ -134,7 +140,7 @@
 <h3>The last look</h3>
 <p id="last-look">When everything was in, one more reviewer read the code of the whole change, 13,621 lines, only for something serious that these fixes might have broken. The tests, the documents and the texts of the cards were not part of it. They found nothing. They read and ran the unit tests; they did not open the pages, which <code>npm run test:ui</code> does. Of the 189 faults, six are not simply fixed: three wait for you (questions 2 and 4), one is fixed in part (a rare case in batch tables that fails when it runs, not in the preview), one is a sentence in the Discovery guide, and one is left to a person: when the audit tool swaps a model, the card's text still names the old one, and the tool now says so.</p>
 <h3>The run</h3>
-<p id="run">On the development computer, in a separate working copy. No graphics card, no ComfyUI, and ComfyQ was not started. Nothing committed. Every finding and what was done about it: <a href="../code-review-2026-12.md">code-review-2026-12.md</a>.</p>
+<p id="run">On the development computer: the review and its tests in a separate working copy, without a graphics card or ComfyUI; then the live run in <code>E:\ComfyQ</code>, on an RTX PRO 6000. ComfyQ was stopped after it, and its settings are as they were. Every finding and what was done about it: <a href="../code-review-2026-12.md">code-review-2026-12.md</a>.</p>
 </section>
 
 </main>
