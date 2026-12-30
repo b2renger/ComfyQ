@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-30, afternoon: your five answers are carried out</title>
+<meta name="date" content="2026-12-30">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, the afternoon. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 13:58 to 14:36</p>
+<h1>Your five answers are carried out, and the other machines need this update</h1>
+<p>The packages are updated and everything still works, on the graphics card too. One of the old ones let anyone on the network take over a ComfyQ machine, so please update each of them soon. A new Discovery is built and waits for your five minutes.</p>
+<nav><a href="#update">Update the machines</a> <a href="#done">Done</a> <a href="#questions">To answer (1)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="update">
+<h2>Update the other machines</h2>
+<article>
+<h3>On each ComfyQ machine, before its next class</h3>
+<p>Vite, the program that serves ComfyQ's pages, had a flaw published on 16 December: anyone on the same network could run their own programs on the machine while ComfyQ is open. It is corrected in the version ComfyQ now uses. A machine is safe once it has the new version and has been restarted.</p>
+<ol>
+<li>Close ComfyQ's black window.</li>
+<li>In the ComfyQ folder, run <code>git pull</code>.</li>
+<li>Double-click <b>Start-ComfyQ.bat</b>. It installs the new packages by itself, which takes a minute or two and needs the internet.</li>
+</ol>
+<p>If <code>git pull</code> stops with "Your local changes would be overwritten", tell me which files it names. If ComfyQ says that it does not support the Node of the machine, it also gives the command that installs the right one: Node 22 now has to be 22.12 or newer.</p>
+</article>
+</section>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-packages">
+<h3>1. The packages are updated, one step at a time</h3>
+<p>Four steps: the small updates, then Vite, zod and image-size, each on its own. After each one, all the tests ran, and <i>Edit a picture in seconds</i> was served for real: a picture sent from the student page, a job booked, the result opened. All four passed.</p>
+<p>The page and the shared tools now have no known flaw. The server has seven of medium gravity left, most of them in the part that makes zip files; correcting those is another big jump.</p>
+<p class="proof">Checked by: every unit test and every page check at each step (94, and 95 since); four jobs on the RTX PRO 6000, 17 to 22 seconds each; <code>npm audit</code>.</p>
+</article>
+
+<article id="done-discovery">
+<h3>2. Discovery is on a current Electron</h3>
+<p>Electron 45 replaces 42, which had no more security updates. Macs now need macOS 13; the guide sends macOS 12 to the present version. The change would have broken one thing without a word: the button that copies the student link would have said "copied" even when it had failed. It now waits for the answer.</p>
+<figure><img src="assets/2026-12-30/discovery-electron45.webp" alt="Discovery with ComfyQ's booking page open in a tab, one job booked" width="1000" height="702"><figcaption>The new Discovery, with ComfyQ's real booking page in a tab. The name was given, the form filled and the job booked inside it. The machine is a stand-in, without a graphics card.</figcaption></figure>
+<p class="proof">Checked by: 48 tests of the app, and the built Windows program itself: cards, a slow click, a second copy, the update check, and what a page may ask for (microphone and place are refused).</p>
+</article>
+
+<article id="done-pip">
+<h3>3. A node pack's Python requirements wait until the class is over</h3>
+<p>While students are served, both <b>pip</b> buttons are off and say why, and the server refuses it too. A pack can still be downloaded then: nothing loads it before a restart.</p>
+</article>
+
+<article id="done-memory">
+<h3>4. A run that needs more memory raises the card's figure</h3>
+<p>The time stays, because it is the one students book. The seven cards you were told about now carry the highest figure a recorded run needed. ComfyQ goes by it when you serve a second card beside the first.</p>
+<p>Two of the seven are now above what your two RTX 4090 have (24 GB): <i>Change one thing in a video</i>, which needed 25.65 GB with fast mode off (19.93 with it on, as the card opens), and <i>Move a video into a picture</i> with automatic prompts, 25.1 GB. You can still serve each of them there on its own. The first can no longer be served beside another card on those two machines.</p>
+</article>
+
+<article id="done-machines">
+<h3>5. The README names your machines</h3>
+<p>Two RTX 4090, two RTX 5090, one RTX A6000 and one RTX PRO 6000, with 128 GB of memory each. The guess of 64 GB is gone. With the new memory figures, 37 cards fit in 16 GB and 61 in 24 GB (38 and 63 before).</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. Shall I release the new Discovery, as version 2.2.0?</h3>
+<p>Try it first, for five minutes, on this computer, with ComfyQ running on <b>another</b> machine. The graphics card of this one is at work for LlmOnLan until tomorrow.</p>
+<ol>
+<li>Open <code>E:\ComfyQ\desktop\dist\ComfyQ Discovery Setup 2.1.3.exe</code>. Windows warns that it does not know the app: <b>More info</b>, then <b>Run anyway</b>.</li>
+<li>The machine appears. Click its card: its booking page opens in a tab. Book a job and open its result.</li>
+<li>Back on <b>Machines</b>, press the copy button of a card and paste somewhere: the student link should be there.</li>
+</ol>
+<p>The number 2.1.3 is for this trial only. It will update itself to 2.2.0.</p>
+<dl><dt>Recommended</dt><dd>Yes, if these three steps go well.</dd><dt>If no answer</dt><dd>2.1.2 stays the current one, without the fixes of the review.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>The rest of the new code on a real machine</h3>
+<dl><dt>Done when</dt><dd>One job is booked from another computer, one batch has run to its end, one card is calibrated, and closing a lane with booked jobs has asked its question.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>Run <b>Repair the ComfyUI install</b> on this drive: it corrects five menus of the TRELLIS2 cards. ComfyUI restarts after it.</li>
+<li>Calibrate again the five cards whose settings changed since they were measured.</li>
+<li>Rebuild the model audit: its sheet is behind the library.</li>
+<li>Shorten <code>CLAUDE.md</code>.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>Discovery's copy button was not pressed in the real app: it would have replaced what was on your clipboard. It is the third step of your trial.</li>
+<li>The Mac and Linux versions of Discovery are built by GitHub when it is released, and none has been opened. If one of the three fails to build, nobody is offered the release.</li>
+<li>No long test run has used the new memory rule yet, and no real pip was refused: both are checked by tests only.</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li>Six jobs of a person called <code>review-test</code> are in the history of this machine, five with a picture and one failed. They are mine, and yours to delete.</li>
+<li>Discovery itself still carries one known flaw of medium gravity, in the part that compares version numbers; no finished version of its updater corrects it yet. The tools that build the app have seven more, one of them serious. They are not in the app, and the correction of the serious one is less than a week old, so it waits.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">On the development computer, in a separate working copy, then in <code>E:\ComfyQ</code> for the four jobs. ComfyQ was stopped after them and its settings are as they were. The night before: <a href="2026-12-30.html">the review</a>.</p>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

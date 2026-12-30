@@ -12,7 +12,7 @@
 <p class="when">ComfyQ, the night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 00:29 to 06:33, and the live run at 13:29</p>
 <h1>The review of ComfyQ is finished, and it has a README for its users</h1>
 <p>Reviewers who did not know the code read ComfyQ, its MCP server and Discovery against the documents. Three areas had been read on 23 and 24 December (jobs, lanes, web routes); tonight was the rest. They found 189 faults; 183 are fixed, with checks that fail without the fixes, and the others are listed under Details. The README now says what ComfyQ is, how to use it and what it needs. It is in place in <code>E:\ComfyQ</code>, and one card was served and used on the graphics card.</p>
-<nav><a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+<nav><a href="#done">Done</a> <a href="#questions">Answered (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
 </header>
 <main>
 
@@ -70,36 +70,37 @@
 </section>
 
 <section id="questions">
-<h2>To answer</h2>
+<h2>Answered</h2>
+<p>What was done with the answers: <a href="2026-12-30-afternoon.html">the afternoon's page</a>.</p>
 
 <article id="q1">
 <h3>1. Shall I update the packages that have known security flaws?</h3>
 <p>The review did not look at this; <code>npm install</code> said it during the live run. In the server, <code>npm audit</code> names 12 packages with a serious flaw and one with a critical one. Some face the network: the one that receives uploads, the one behind the live connection, and Vite, which serves the pages. The versions are the ones ComfyQ already had.</p>
-<dl><dt>Recommended</dt><dd>Yes, in two steps: first the small updates, checked by the two test commands and one card served; then the three that are a big jump (Vite, zod, image-size), each on its own.</dd><dt>If no answer</dt><dd>The versions stay.</dd></dl>
+<dl><dt>Recommended</dt><dd>Yes, in two steps: first the small updates, checked by the two test commands and one card served; then the three that are a big jump (Vite, zod, image-size), each on its own.</dd><dt>Answer</dt><dd>Yes, 30 December. Done the same afternoon.</dd></dl>
 </article>
 
 <article id="q2">
 <h3>2. Shall I release a new Discovery, on a newer Electron?</h3>
 <p>Version 2.1.2, which people have, does not hold these fixes. Its Electron (42) has had no security updates since 20 October. Version 45 works here, but Macs would need macOS 13 instead of 12.</p>
-<dl><dt>Recommended</dt><dd>Yes, both in one release, after you have used it for five minutes on Windows.</dd><dt>If no answer</dt><dd>2.1.2 stays the current one.</dd></dl>
+<dl><dt>Recommended</dt><dd>Yes, both in one release, after you have used it for five minutes on Windows.</dd><dt>Answer</dt><dd>Yes, 30 December. The new version is built and waits for your five minutes.</dd></dl>
 </article>
 
 <article id="q3">
 <h3>3. Should a node pack's Python requirements be refused while students are served?</h3>
 <p>Today it is allowed. It replaces files of the Python that the running ComfyUI uses, and every card shares that Python.</p>
-<dl><dt>Recommended</dt><dd>Refuse it, as an update already is.</dd><dt>If no answer</dt><dd>It stays allowed.</dd></dl>
+<dl><dt>Recommended</dt><dd>Refuse it, as an update already is.</dd><dt>Answer</dt><dd>Yes, 30 December. It is refused now.</dd></dl>
 </article>
 
 <article id="q4">
 <h3>4. When a test run needs more graphics memory than the card's calibration says, should the card keep the higher figure?</h3>
 <p>Today such a run leaves no trace. Seven cards needed over half a gigabyte more than their figure (SCAIL-2 character replacement: 22.27 GB, against 19.81). ComfyQ uses that figure to decide whether two cards fit side by side.</p>
-<dl><dt>Recommended</dt><dd>Yes: the memory figure goes up, the timing stays.</dd><dt>If no answer</dt><dd>It stays as it is.</dd></dl>
+<dl><dt>Recommended</dt><dd>Yes: the memory figure goes up, the timing stays.</dd><dt>Answer</dt><dd>Yes, 30 December. Done, and the seven cards were raised.</dd></dl>
 </article>
 
 <article id="q5">
 <h3>5. How much memory (RAM) do the ComfyQ machines have?</h3>
 <p>The README says "We suggest 64 GB", and says that it was not measured.</p>
-<dl><dt>Recommended</dt><dd>Tell me the figure of each machine, and the README will name them.</dd><dt>If no answer</dt><dd>The sentence stays.</dd></dl>
+<dl><dt>Recommended</dt><dd>Tell me the figure of each machine, and the README will name them.</dd><dt>Answer</dt><dd>128 GB each: two RTX 4090, two RTX 5090, one RTX A6000 and this RTX PRO 6000. The README names them.</dd></dl>
 </article>
 </section>
 
@@ -115,7 +116,7 @@
 <li>Run <b>Repair the ComfyUI install</b> on this drive: it corrects five menus of the TRELLIS2 cards. ComfyUI restarts after it.</li>
 <li>Calibrate again the five cards whose settings changed since they were measured (the H3 loop restyle, and the four SYSTMS face cards).</li>
 <li>Rebuild the model audit: its sheet is behind the library.</li>
-<li>Release Discovery, if you say yes.</li>
+<li>Release Discovery, after your five minutes with it.</li>
 <li>Shorten <code>CLAUDE.md</code>: it says "keep it small" and is about 85 KB, read at the start of every session.</li>
 </ol>
 </section>

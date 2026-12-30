@@ -4,6 +4,21 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-30 c: The owner's five answers: packages, Discovery on Electron 45, pip, memory figures, the machines
+
+The five questions of [the night's report](docs/reports/2026-12-30.html), all answered yes. The account for a person: [the afternoon's report](docs/reports/2026-12-30-afternoon.html).
+
+- **Packages, one commit a step**, each with every unit test, every page check and one card served on the GPU (`image_edit_flux3_klein_distilled_image_edit`, 17 to 22 s a job): the fixes that fit the ranges; Vite 5.4.21 to 7.3.8; zod 3 to 4; image-size 1 to 2. Only versions at least a week old. `npm audit`: root and client 0, server 7 moderate (archiver 7 and uuid want a big jump).
+- ★ **Vite was the serious one** (GHSA-p4f5-76q4-ffq7, published 2026-12-16): anyone who reaches a Vite server open to the network can run code on that computer, and `npm run dev` opens it. A machine is safe once it has pulled and restarted ComfyQ.
+- ★ **zod 4 is not zod 3 with a new number.** `z.record` needs its key type; a `.default({})` on an object no longer fills the inner defaults (`.prefault({})` does); `z.any()` is a required key. Compared on the 115 cards, the configs and the MCP tools: only the wording of errors differs.
+- **Node 22 is accepted from 22.12 only**: Vite 7 does not start on an older one, and the start check let it through.
+- **A node pack's pip is refused while the machine serves** (`NodePackInstaller`, `mode`). A clone is still allowed: nothing loads it before a restart.
+- **A kept run raises the card's memory figure** (`raiseVram`, [benchmarkService.js](server/benchmark/benchmarkService.js)). Seven cards were raised from the recorded sweeps of November, only from runs whose graph is today's: `video_edit_bernini_r_video_editing` 19.93 to 25.65 (with fast mode off; that run was stopped by hand after the card filled, so it is a minimum), `video_edit_wan21_scail2_character_replacement` 19.81 to 22.27, `image_qwen_image_2_1_t2i` 15.33 to 17.69, `video_edit_bernini_r_video_editing_with_reference` 16.66 to 18.53, `video_edit_bernini_r_video_editing_ref_autoprompt` 23.74 to 25.1, `utility_pid_image_upscale` 12.32 to 13.31, `utility_video_frame_interpolation` 0.64 to 1.35. In these seven files `vramPeakGb` can be above `vramCardPeakGb`: they are not from the same run. On a 24 GB card the first can no longer open beside another lane; served alone, nothing changes (`_open` asks nobody for the main lane, `fitSwitch` says yes when no other lane is open). This does not reopen the decision of 2026-11-06 on the 12 cards of the git history.
+- **Discovery: Electron 45.8.2**, electron-builder 26.18.1, electron-updater 6.8.12; macOS 13 at least. ★ Since Electron 44 `clipboard.writeText` answers later, so the copy button had to wait for it. ★ A test build must not have a pre-release number: with `2.2.0-test.1` the updater looks for a "test" channel and says "No published versions".
+- The machines: two RTX 4090, two RTX 5090, one RTX A6000, one RTX PRO 6000, 128 GB of memory each.
+
+**Not done:** no sweep ran with the new memory rule and no real pip was refused (unit tests and page checks only); Discovery's copy button was not pressed in the real app (the clipboard held something of the owner's); its Mac and Linux builds are made by GitHub at the release.
+
 ## 2026-12-30 b: Second round of the review (areas 4 to 12, MCP again): 189 findings, a README for users, a test of the pages
 
 Asked by the owner: *"blind reviews of the full comfyQ ecosystem and mcp. We need something robust, check the code against the docs everything needs to be in synch. Review the readme facing users"*. Areas 1 to 3 had theirs on 23 and 24 December. One blind reviewer per area, one at a time, on a copy without the history or the review log. Each finding was checked in the code before a line changed. The tables: [docs/code-review-2026-12.md](docs/code-review-2026-12.md).

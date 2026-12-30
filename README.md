@@ -36,7 +36,7 @@ A few words used everywhere:
 | | Needed | Good to know |
 |---|---|---|
 | **System** | Windows 10 or 11 | The code has paths for Linux, but we do not run or test it there. |
-| **Graphics card** | NVIDIA, **RTX 40 series, 50 series or RTX PRO** | We run it on two RTX 4090, two RTX 5090, one RTX A6000 and one RTX PRO 6000. The library is measured on an RTX 5090. On an older one (RTX 30 series, RTX A6000), the workflows that make 3D models do not run, and the others are not tested. |
+| **Graphics card** | NVIDIA, **RTX 40 series, 50 series or RTX PRO** | Ours: two RTX 4090, two RTX 5090, one RTX PRO 6000, and an older RTX A6000. The library is measured on an RTX 5090. On the older ones (RTX 30 series, RTX A6000), the workflows that make 3D models do not run, and we have not measured the others. |
 | **Graphics memory (VRAM)** | **24 GB** for about half the library, **32 GB** for nearly all of it | See the table below. |
 | **Memory (RAM)** | Our machines have **128 GB** | We have not tried with less. The models (about 30 GB for a typical card) pass through it on their way to the graphics card. |
 | **Disk** | About **30 GB of models** for a typical card, about **1 TB** for all of them | An SSD: loading a model reads all of it. |
