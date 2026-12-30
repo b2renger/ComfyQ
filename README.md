@@ -41,7 +41,7 @@ A few words used everywhere:
 | **Memory (RAM)** | We suggest **64 GB** | Not measured. The models (about 30 GB for a typical card) pass through it on their way to the graphics card. |
 | **Disk** | About **30 GB of models** for a typical card, about **1 TB** for all of them | An SSD: loading a model reads all of it. |
 | **ComfyUI** | The [Windows portable version](https://docs.comfy.org/installation/comfyui_portable_windows) (one folder, nothing to install) | Tested with 0.49.3. Some cards also need *node packs* (add-ons for ComfyUI); the admin panel lists what is missing and installs it. |
-| **Node.js** | **26 LTS** (24 and 22 LTS also work) | Not the odd-numbered releases (23, 25). |
+| **Node.js** | **26 LTS** (24 LTS also works, and 22 LTS from 22.12) | Not the odd-numbered releases (23, 25). |
 | **Git for Windows** | To get ComfyQ, to update it and to add node packs | Not needed while it runs. |
 | **Internet** | To install, to update and to fetch models | Not needed to make things, with one exception: eleven cards fetch a model the first time they run. Run a card once before the class. |
 
