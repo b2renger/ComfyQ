@@ -61,7 +61,8 @@ function decide(stamp, { hash, abi }) {
 }
 
 function supportedNode(version) {
-    return SUPPORTED_MAJORS.includes(Number(String(version).replace(/^v/, '').split('.')[0]));
+    const [major, minor] = String(version).replace(/^v/, '').split('.').map(Number);
+    return SUPPORTED_MAJORS.includes(major) && !(major === 22 && minor < 12);   // Vite 7 starts from 22.12
 }
 
 // In a child process: a binary built for another ABI throws at require, and in this
@@ -81,7 +82,7 @@ function npm(args, cwd) {
 
 function main(root) {
     if (!supportedNode(process.version)) {
-        console.error(`\n  ComfyQ supports Node ${SUPPORTED_MAJORS.join(', ')}, and this machine has ${process.version}.`);
+        console.error(`\n  ComfyQ supports Node ${SUPPORTED_MAJORS.join(', ')} (22 from 22.12), and this machine has ${process.version}.`);
         console.error('  Install the LTS build, which is a different winget package from plain OpenJS.NodeJS:\n');
         console.error('      winget install --id OpenJS.NodeJS.LTS --exact\n');
         return 1;

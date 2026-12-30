@@ -12,8 +12,8 @@ assert.deepStrictEqual(decide({ hash: 'abc', abi: '137' }, here), { install: fal
 assert.deepStrictEqual(decide({ hash: 'old', abi: '137' }, here), { install: true, rebuild: false }, 'a pull brought new dependencies');
 assert.deepStrictEqual(decide({ hash: 'abc', abi: '147' }, here), { install: false, rebuild: true }, 'the drive moved to another Node');
 
-for (const v of ['v22.0.0', 'v24.16.0', 'v26.13.0']) assert.ok(supportedNode(v), v);
-for (const v of ['v20.19.0', 'v23.1.0', 'v25.0.0', 'v28.0.0']) assert.ok(!supportedNode(v), v);
+for (const v of ['v22.12.0', 'v24.0.0', 'v24.16.0', 'v26.13.0']) assert.ok(supportedNode(v), v);
+for (const v of ['v20.19.0', 'v22.0.0', 'v22.11.0', 'v23.1.0', 'v25.0.0', 'v28.0.0']) assert.ok(!supportedNode(v), v);
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deps-check-'));
 fs.mkdirSync(path.join(root, 'client'));
