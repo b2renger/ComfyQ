@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
-const sizeOf = require('image-size');
+const { imageSize: sizeOf } = require('image-size');
 
 // Session-scoped uploads. Files land in ComfyUI/input/ with a comfyq_session__
 // prefix, which the InputUploader's TTL sweep deliberately does NOT match (it

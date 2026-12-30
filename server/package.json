@@ -19,7 +19,7 @@
     "better-sqlite3": "^12.11.1",
     "cors": "^2.8.5",
     "express": "^4.18.2",
-    "image-size": "^1.2.1",
+    "image-size": "^2.4.0",
     "mime-types": "^2.1.35",
     "multer": "^2.0.2",
     "socket.io": "^4.7.2",
