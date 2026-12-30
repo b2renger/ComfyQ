@@ -173,6 +173,11 @@ fs.rmSync(cfgDir, { recursive: true, force: true });
         check(`a config.json saved as ${name} keeps its password`, r.config?.auth?.adminPasswordHash === '$2b$10$kept' && r.fresh === false);
         check('... and is plain UTF-8 again, for the tools that read it', JSON.parse(fs.readFileSync(file, 'utf8')).auth.adminPasswordHash === '$2b$10$kept');
     }
+    // A block that is not in the file at all gets every default of its fields, not an empty object.
+    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 2, mode: 'admin', server: {}, comfy_ui: {} }));
+    const bare = load().config;
+    check('a config.json without its "queue" block still knows its database', bare?.queue?.dbPath === './server/data/comfyq.sqlite' && bare.queue.inputRetentionMinutes === 30, JSON.stringify(bare?.queue));
+    check('... and every other missing block has its fields', bare?.maintenance?.quarantineDir === '' && bare.auth.adminPasswordHash === '' && bare.federation.port === 41999 && Array.isArray(bare.workflows.favorites));
     // An old version, twice: the second archive replaced the first.
     const asides = () => fs.readdirSync(box).filter(f => /\.bak$/.test(f));
     for (const who of ['one', 'two']) { fs.writeFileSync(file, JSON.stringify({ who })); load(); }

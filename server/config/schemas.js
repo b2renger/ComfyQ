@@ -1,5 +1,9 @@
 const { z } = require('zod');
 
+// ★ A missing block (`queue`, `auth`…) takes `.prefault({…})`, not `.default({…})`. Since
+// zod 4 a default is used as it is written, without the defaults of the fields inside:
+// a config.json without `queue` lost the path of its database.
+
 const ParamType = z.enum([
     'text', 'textarea', 'number', 'select', 'checkbox',
     'image', 'video', 'audio',
@@ -80,7 +84,7 @@ const ExposedParameter = z.object({
         easeParam: z.string().optional()
     }).optional(),
     camera: z.object({
-        axes: z.record(z.object({
+        axes: z.record(z.string(), z.object({
             min: z.number().optional(), max: z.number().optional(), step: z.number().optional(),
             default: z.number().optional(), wrap: z.boolean().optional()
         })).optional(),
@@ -115,7 +119,7 @@ const ExposedParameter = z.object({
     // a toggle (e.g. a raw-prompt box vs an LLM-prompt box selected by an
     // "Enhance" checkbox). The disabled field still submits its value — harmless
     // when the workflow's switch ignores the unselected branch.
-    disabledWhen: z.object({ param: z.string().min(1), equals: z.any() }).optional(),
+    disabledWhen: z.object({ param: z.string().min(1), equals: z.any().optional() }).optional(),
     // Other node fields this param's value also sets — e.g. a LoRA dropdown that
     // writes the matching trigger word. `map` is keyed by the chosen value; a
     // value missing from the map writes `fallback` (omit it to leave the graph
@@ -165,7 +169,7 @@ const ExposedParameter = z.object({
     whenEmptySet: z.array(z.object({
         nodeId: z.string().min(1),
         field: z.string().min(1),
-        value: z.any()
+        value: z.any().optional()
     })).optional(),
     required: z.boolean().default(false),
     order: z.number().int().default(0)
@@ -237,7 +241,7 @@ const WorkflowMeta = z.object({
         // doesn't crash — it saves black images). The ComfyUI that serves or
         // calibrates it is launched without them; see workers/perfFlags.js.
         disabledPerfFlags: z.array(z.enum(['use_sage_attention', 'fp16_accumulation'])).default([])
-    }).default({ minVRAM: 0, models: [], disabledPerfFlags: [] }),
+    }).prefault({ minVRAM: 0, models: [], disabledPerfFlags: [] }),
     estimatedDurationSec: z.number().positive().default(60),
     // Ids of nodes whose UI pictures are previews, not results: a node inside
     // the graph that reports an image of its own and has no switch to stop it
@@ -270,13 +274,13 @@ const WorkflowMeta = z.object({
         backgroundInput: z.string().optional()
     }).optional(),
     exposedParameters: z.array(ExposedParameter).default([]),
-    warmupParams: z.record(z.any()).default({})
+    warmupParams: z.record(z.string(), z.any()).default({})
 });
 
 const WorkflowConfigMeta = z.object({
     schemaVersion: z.literal(1),
     id: z.string().min(1),
-    parameterOverrides: z.record(z.object({
+    parameterOverrides: z.record(z.string(), z.object({
         label: z.string().optional(),
         default: z.any().optional(),
         enabled: z.boolean().optional(),
@@ -346,11 +350,11 @@ const AppConfig = z.object({
     auth: z.object({
         adminPasswordHash: z.string().default(''),
         accessPasswordHash: z.string().default('')
-    }).default({ adminPasswordHash: '', accessPasswordHash: '' }),
+    }).prefault({ adminPasswordHash: '', accessPasswordHash: '' }),
     queue: z.object({
         dbPath: z.string().default('./server/data/comfyq.sqlite'),
         inputRetentionMinutes: z.number().int().nonnegative().default(30)
-    }).default({}),
+    }).prefault({}),
     workflows: z.object({
         dir: z.string().default('./workflows'),
         activeWorkflowId: z.string().nullable().default(null),
@@ -363,7 +367,7 @@ const AppConfig = z.object({
         // show only those. Per machine, not per browser: the panel is opened from
         // localhost and from the LAN address, two origins with two localStorages.
         favorites: z.array(z.string()).default([])
-    }).default({ dir: './workflows', activeWorkflowId: null, extraLaneWorkflowIds: [], favorites: [] }),
+    }).prefault({ dir: './workflows', activeWorkflowId: null, extraLaneWorkflowIds: [], favorites: [] }),
     // Directory of sample media (images / videos / audio) used to auto-calibrate
     // workflows without any admin upload: the BenchmarkService picks a file
     // matching each exposed input's type and feeds it through a real calibration
@@ -373,7 +377,7 @@ const AppConfig = z.object({
     // video/audio inputs can't be calibrated without meta.warmupParams.
     assets: z.object({
         dir: z.string().default('')
-    }).default({ dir: '' }),
+    }).prefault({ dir: '' }),
     // Routine upkeep of this machine (the admin panel's Maintenance tab).
     maintenance: z.object({
         // ★ Extra folders of workflow JSON to count as USING a model when
@@ -394,7 +398,7 @@ const AppConfig = z.object({
         // on the panel's batches too). Must be on the same volume as the models,
         // or a 40 GB prune becomes a 40 GB copy.
         quarantineDir: z.string().default('')
-    }).default({ workflowScanDirs: [], scanDirsOff: [] }),
+    }).prefault({ workflowScanDirs: [], scanDirsOff: [] }),
     // Federation (Phase F) — persistent identity for this machine, captured at
     // boot (see server/federation/systemInfo.js) and broadcast on the LAN status
     // beacon. All optional/defaulted so an existing config.json validates
@@ -416,7 +420,7 @@ const AppConfig = z.object({
         gpu: z.string().default(''),         // cached last-known GPU model
         vramGb: z.number().nonnegative().default(0),
         ramGb: z.number().nonnegative().default(0)
-    }).default({ id: '', name: '', hostname: '', nameCustom: false, gpu: '', vramGb: 0, ramGb: 0 }),
+    }).prefault({ id: '', name: '', hostname: '', nameCustom: false, gpu: '', vramGb: 0, ramGb: 0 }),
     // LAN status beacon — each instance multicasts a JSON status snapshot every
     // `intervalSec` so a standalone fleet-monitor app (desktop/) can list every
     // machine on the network. On by default (workshop goal: machines "just
@@ -432,7 +436,7 @@ const AppConfig = z.object({
         // not cross the school's two subnets, a direct request does.
         // server/federation/peers.js; docs/mcp-plan.md.
         peers: z.array(z.string()).default([])
-    }).default({ enabled: true, group: '239.255.42.99', port: 41999, intervalSec: 5, peers: [] })
+    }).prefault({ enabled: true, group: '239.255.42.99', port: 41999, intervalSec: 5, peers: [] })
 });
 
 module.exports = {

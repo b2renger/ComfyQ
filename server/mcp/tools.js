@@ -29,10 +29,17 @@ const pretty = (obj) => JSON.stringify(obj, null, 1);
 const textResult = (obj) => ({ content: [{ type: 'text', text: pretty(obj) }] });
 const errorResult = (message) => ({ content: [{ type: 'text', text: message }], isError: true });
 
+// An object with keys of the caller's own. Not z.record: its JSON schema says `propertyNames`,
+// which some model engines refuse.
+const anyKeys = (value) => z.object({}).catchall(value);
+
 // ★ A tool takes only the arguments it declares. A model that writes a card's own
 // setting beside `prompt` ({ steps: 30 }) was answered as if it had been used: the
 // extra key was dropped without a word (review of 2026-12-30).
-const only = (shape) => z.object(shape).strict('there is no such argument here. A card\'s own settings go inside "settings", its files inside "files"');
+const only = (shape) => z.strictObject(shape, {
+    error: (issue) => issue.code === 'unrecognized_keys'
+        ? 'there is no such argument here. A card\'s own settings go inside "settings", its files inside "files"' : undefined,
+});
 
 // `<id>@<machine>` → { id, machine }.
 function splitRef(ref, what) {
@@ -180,8 +187,8 @@ function buildMcpServer(ctx) {
             card: z.string().describe('<workflow>@<machine>, from comfyq_list_cards'),
             name: z.string().describe('The person\'s name, asked in the chat; it is shown on the queue'),
             prompt: z.string().optional().describe('What to make, in words (the card\'s main prompt)'),
-            files: z.record(z.string()).optional().describe('Input key → file reference ("upload:…" from comfyq_upload, or "job:<job>#<n>")'),
-            settings: z.record(z.union([z.string(), z.number(), z.boolean()])).optional().describe('Input key → value, only for what changes from its default'),
+            files: anyKeys(z.string()).optional().describe('Input key → file reference ("upload:…" from comfyq_upload, or "job:<job>#<n>")'),
+            settings: anyKeys(z.union([z.string(), z.number(), z.boolean()])).optional().describe('Input key → value, only for what changes from its default'),
             wait_seconds: z.number().min(0).max(MAX_WAIT_SEC).optional().describe('How long to wait for the result, in seconds (default 45, at most 55)'),
         }),
     }, run(async (args, signal) => {

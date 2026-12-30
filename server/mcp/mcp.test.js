@@ -125,6 +125,7 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     console.log('\nthe server');
     const tools = (await ca.listTools()).tools.map(t => t.name).sort();
     check('six tools, all comfyq_', JSON.stringify(tools) === JSON.stringify(['comfyq_cancel', 'comfyq_card_guide', 'comfyq_generate', 'comfyq_job', 'comfyq_list_cards', 'comfyq_upload']), tools);
+    check('no argument is described with a word that some model engines refuse', !JSON.stringify((await ca.listTools()).tools).includes('propertyNames'));
     check('the instructions say the order of the calls', /comfyq_list_cards/.test(ca.getInstructions() || ''));
 
     // LlmOnLan edits these by exact match: a changed word would ask people for a name again.
