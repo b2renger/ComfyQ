@@ -553,9 +553,10 @@ ipcMain.handle('app:check-for-updates', async () => {
 ipcMain.handle('app:open-releases', () => shell.openExternal(RELEASES_URL));
 ipcMain.handle('app:quit-and-install', () => { if (autoUpdater) autoUpdater.quitAndInstall(); });
 
-ipcMain.handle('copy-text', (_e, text) => {
-    if (typeof text === 'string') { clipboard.writeText(text); return true; }
-    return false;
+ipcMain.handle('copy-text', async (_e, text) => {
+    if (typeof text !== 'string') return false;
+    await clipboard.writeText(text);
+    return true;
 });
 ipcMain.handle('get-static-peers', () => staticPeers.slice());
 ipcMain.handle('add-static-peer', (_e, host) => {

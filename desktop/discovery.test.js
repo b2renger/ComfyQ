@@ -44,7 +44,7 @@ async function test(name, fn) {
 // ---- main.js in a vm ---------------------------------------------------------
 // `seen` collects what the app asked of Electron: its message handlers, its event
 // listeners, the links it opened, whether it quit.
-function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, setTimeout: later = () => {} } = {}) {
+function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, clipboard = {}, setTimeout: later = () => {} } = {}) {
     const noop = () => {};
     const seen = { ipc: {}, on: {}, opened: [], quit: 0, session: {} };
     const electron = {
@@ -53,7 +53,7 @@ function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, setTimeo
             getVersion: () => '0.0.0', requestSingleInstanceLock: () => only, quit: () => { seen.quit++; }
         },
         BrowserWindow: function () {}, ipcMain: { handle: (ch, fn) => { seen.ipc[ch] = fn; } },
-        shell: { openExternal: (url) => { seen.opened.push(url); } }, clipboard: {}, powerMonitor: { on: noop },
+        shell: { openExternal: (url) => { seen.opened.push(url); } }, clipboard, powerMonitor: { on: noop },
         session: { fromPartition: (name) => ({
             setPermissionRequestHandler: (fn) => { seen.session.request = fn; seen.session.name = name; },
             setPermissionCheckHandler: (fn) => { seen.session.check = fn; }
@@ -522,6 +522,21 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         m2.mergeSnap(status({ ips: ['10.10.17.10'] }), '10.10.17.10', 'beacon');
         const list = listOf(m2);
         assert.strictEqual(list.filter(p => p._idClash).length, 0, list.map(p => `${p._key} stale=${p._stale}`).join());
+    });
+
+    // Since Electron 44 writeText answers later, and can fail then.
+    await test('copy: "copied" is said once the link is on the clipboard, and a failure is not hidden', async () => {
+        let done; const written = [];
+        const copy = loadMain({ clipboard: { writeText: (t) => { written.push(t); return new Promise((ok) => { done = ok; }); } } }).__seen.ipc['copy-text'];
+        let said = 'nothing yet';
+        const answer = Promise.resolve(copy(null, 'http://10.10.17.9:5173/user')).then((v) => { said = v; });
+        await new Promise(setImmediate);
+        assert.deepStrictEqual([written.length, said], [1, 'nothing yet']);
+        done(); await answer;
+        assert.strictEqual(said, true);
+        const failing = loadMain({ clipboard: { writeText: () => Promise.reject(new Error('locked')) } }).__seen.ipc['copy-text'];
+        await assert.rejects(async () => failing(null, 'x'), /locked/);
+        assert.strictEqual(await failing(null, 42), false);
     });
 
     await test('tab: camera, microphone, place and links to other programs are refused', () => {

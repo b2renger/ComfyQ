@@ -61,7 +61,7 @@ ComfyUI can move part of a model to normal memory when the graphics memory is to
 | | Needed |
 |---|---|
 | **Student page and admin panel** | A recent Chrome, Edge, Firefox or Safari, on a computer, a tablet or a phone, on the same network as the machine. |
-| **ComfyQ Discovery** | **Windows 10** or newer, **macOS 12** (Monterey) or newer, or **Linux** (Ubuntu 22.04 or similar), on an ordinary 64-bit PC or any Mac from those years. No graphics card needed. |
+| **ComfyQ Discovery** | **Windows 10** or newer, **macOS 13** (Ventura) or newer, or **Linux** (Ubuntu 22.04 or similar), on an ordinary 64-bit PC or any Mac from those years. No graphics card needed. |
 | **A chat tool** | One that accepts an MCP connection of the type *Streamable HTTP*. |
 
 ### The network

@@ -39,7 +39,7 @@ plus the checking and fixing. Reviews run one at a time.
 | 6 | Calibration, the library sweep and the test suite | `server/benchmark/`, `tools/test-suite/` | done 2026-12-30 (11 findings, all fixed; one after the owner's answer) |
 | 7 | Workflow registry, parameters, config | `server/workflows/`, `server/config/`, the texts of the 115 cards | done 2026-12-30 (10 findings, all fixed; twenty cards corrected) |
 | 8 | Updater, models, training | `server/maintenance/`, `server/models/`, `server/training/` | done 2026-12-30 (17 findings, all fixed; 1 question, answered) |
-| 9 | Federation and the Discovery app | `server/federation/` (beacon, snapshot), `desktop/` | done 2026-12-30 (25 findings: 22 fixed, 1 in the guide, 2 for the owner) |
+| 9 | Federation and the Discovery app | `server/federation/` (beacon, snapshot), `desktop/` | done 2026-12-30 (25 findings: 24 fixed, 2 of them after the owner's answer, 1 in the guide) |
 | 10 | Client: the booking form and its inputs | `client/src/components/` (BookingDialog, DynamicParamFields, capture/, composers), `client/src/utils/`, `context/`, `hooks/` | done 2026-12-30 (21 findings, all fixed) |
 | 11 | Client: the admin panel and pages | `client/src/pages/`, `client/src/components/admin/`, the rest of `components/` | done 2026-12-30 (17 findings, all fixed) |
 | 12 | Provenance tools and converters | `tools/model-provenance/`, `tools/card-links/`, `tools/doc-check/`, `tools/deps-check.cjs`, the converters, `batch-skill/` | done 2026-12-30 (17 findings, all fixed) |
@@ -203,7 +203,7 @@ people with the next Discovery release.
 | 6 | The first address of a machine could be WSL's or Hyper-V's: a dead link on its card. The same list made the addresses printed at the start and those of ComfyUI's page. | fixed: one list, network cards first |
 | 7 | One empty entry in a machine's lists stopped the whole page (seen in the real app). | fixed: cleaned, and each card is drawn on its own |
 | 8 | A tab whose page did not come stayed empty for ever; clicking the card again did nothing. | fixed |
-| 9 | Electron 42 gets no more security fixes since 2026-10-20. | **for the owner**: 45 works in the real run, and needs macOS 13 instead of 12 |
+| 9 | Electron 42 gets no more security fixes since 2026-10-20. | fixed the same day, on the owner's answer: Electron 45.8.2, which needs macOS 13 instead of 12. ★ Since Electron 44 `clipboard.writeText` answers later: the copy button said "copied" whatever became of it, so it now waits |
 | 10 | An unreadable settings file was replaced by an empty one (Notepad's invisible mark was enough); two copies of the app overwrote each other's. | fixed: kept as `.bak`, written beside then moved, one copy at a time |
 | 11 | *Add a machine* took anything: a pasted page address never answered, and a machine added by its name was never "responding". | fixed: read as meant, or refused with words |
 | 12 | `release.mjs` reported success when GitHub took the tag or the branch only (reproduced). | fixed: checks before the bump, pushes both or neither |
@@ -215,7 +215,7 @@ people with the next Discovery release.
 | 20–21 | An answer sent one letter at a time never ended, and the search with it; an accent cut between two packets was damaged. | fixed |
 | 22 | *Restart to update* was only in ⚙ Settings, and a failed download read as a failed check. | fixed: a button at the top |
 | 23 | On some Linux systems the app needs `--no-sandbox`. | in the guide |
-| 24 | electron-builder 25 has a known flaw, fixed in 26.15. | **for the owner**, with 9 |
+| 24 | electron-builder 25 has a known flaw, fixed in 26.15. | fixed with 9: electron-builder 26.18.1, electron-updater 6.8.12 |
 | 25 | On a machine with a password, the padlock of the last line filled the width of the card. Found while taking the guide's picture, not by the reading. | fixed |
 
 The guide said the opposite of the app in twelve places (the copied link is the student's, not the admin panel's; what

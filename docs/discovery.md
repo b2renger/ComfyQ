@@ -6,16 +6,18 @@ It only looks and opens pages: it sends no command to a machine. A machine's pag
 
 ## Install
 
-You need **Windows 10** or newer, **macOS 12** (Monterey) or newer, or **Linux** (Ubuntu 22.04 or similar). On Windows and Linux: an ordinary 64-bit PC, not one with an ARM processor. Take the newest installer from the [Releases page](https://github.com/b2renger/ComfyQ/releases):
+You need **Windows 10** or newer, **macOS 13** (Ventura) or newer, or **Linux** (Ubuntu 22.04 or similar). On Windows and Linux: an ordinary 64-bit PC, not one with an ARM processor. Take the newest installer from the [Releases page](https://github.com/b2renger/ComfyQ/releases):
 
 | System | File | The first time |
 |---|---|---|
 | **Windows** | `.exe` | *Windows protected your PC* appears: click **More info → Run anyway**. |
 | **Mac, Apple chip** (M1 and later) | `.dmg` with `-arm64` in its name | Right-click the app → **Open** → **Open**. On macOS 15 (Sequoia): **System Settings → Privacy & Security → Open Anyway**. |
-| **Mac, Intel** | `.dmg` without `-arm64` | The same. On macOS 11 the app is called *"damaged"* and cannot open. |
+| **Mac, Intel** | `.dmg` without `-arm64` | The same. |
 | **Linux** | `.AppImage` | Make it executable (`chmod +x`), then run it. |
 
 The warnings appear because the app is not signed with a paid certificate.
+
+- **Mac with macOS 12 (Monterey):** take [version 2.1.2](https://github.com/b2renger/ComfyQ/releases/tag/v2.1.2), the last one that opens there.
 
 - **Mac, macOS 15 or newer:** when it asks whether ComfyQ Discovery may find devices on your local network, press **Allow**. Without it the list stays empty. To change it later: **System Settings → Privacy & Security → Local Network**.
 - **Mac, still blocked?** Run `xattr -cr '/Applications/ComfyQ Discovery.app'` in a terminal.
@@ -116,9 +118,9 @@ Notes:
   not skip a version), then bumps with `npm version --no-git-tag-version` and does the commit/tag/push
   itself (`npm version`'s own git step is unreliable here). The release commit holds only `package.json`
   and `package-lock.json`; any other change, staged or not, stays out of it.
-- A local `npm run dist` (in `desktop/`) builds an unsigned installer for the host OS only — handy for
-  a quick check, though on Windows it needs **Developer Mode** (or an elevated shell) so electron-builder
-  can extract its code-signing tools; CI is unaffected.
+- A local `npm run dist` (in `desktop/`) builds an unsigned installer for the host OS only, in
+  `desktop/dist/`: handy for a quick check. Add `-- -c.extraMetadata.version=<x.y.z>` to give it a number
+  between the current release and the next, so that it updates itself to the next one.
 - **Code signing.** Windows + Linux are **unsigned** (SmartScreen/Gatekeeper warn on first run). macOS is
   **ad-hoc code-signed** in CI ([desktop/scripts/afterPack.cjs](../desktop/scripts/afterPack.cjs)) so the app
   launches with a one-time bypass instead of the dead-end *"damaged"* error — but it is **not notarized /
