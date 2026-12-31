@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "calibratedAt": "2026-12-31T02:25:40.593Z",
+  "estimatedDurationSec": 192,
+  "warmDurationSec": 192,
+  "coldDurationSec": 206,
+  "modelLoadSec": 14,
+  "samplesPerSec": 0.5321808124627071,
+  "steps": 100,
+  "durationMs": 206099,
+  "gpu": "NVIDIA GeForce RTX 4090 : cudaMallocAsync",
+  "vramPeakGb": 11.43,
+  "vramTorchPeakGb": 11.36,
+  "vramResidentGb": null,
+  "vramCardPeakGb": 12.96,
+  "source": "benchmark",
+  "vramLastPeakGb": 11.43,
+  "vramGraph": "cfe391fc072a"
+}

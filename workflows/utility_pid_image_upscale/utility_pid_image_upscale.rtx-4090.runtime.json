@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "calibratedAt": "2026-12-31T02:11:46.385Z",
+  "gpu": "NVIDIA GeForce RTX 4090 : cudaMallocAsync",
+  "vramPeakGb": 16.33,
+  "vramGraph": "24a5b4892484"
+}

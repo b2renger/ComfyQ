@@ -4,6 +4,17 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-31 b: The first RTX 4090 figures: all 116 cards run on 24 GB
+
+The owner asked for every workflow to run on this machine (AN-4090-2), then for its measurements to be committed.
+
+- **A plain sweep on the RTX 4090, on the standard test files: 116 of 116 ran clean**, on ComfyUI 0.49.3 and torch 2.8.0+cu128. 116 new `<id>.rtx-4090.runtime.json`; no other graphics card's file is touched.
+- **115 cards have a time and a memory peak.** `utility_pid_image_upscale` has its peak only (16.33 GB): it is timed by hand, and has not been on this graphics card. The highest peak is 24.03 GB: the heaviest cards fill the 4090.
+- **Flagged by the sweep:** the sound of `audio_stable_audio_3_medium` and `audio_yue2_music_cover` clips; Ming's design layer card returned two flat layers, a background and one that looks empty.
+- **Open:** `video_ltx2_3_ia2v_iclora` begins with a visible wipe from the input portrait to the new scene; not known whether that is normal.
+
+**Not checked:** frames of every picture and video result were looked at, but no sound was listened to and no 3D model was opened in a viewer.
+
 ## 2026-12-31 a: Each graphics card keeps its own times
 
 The owner, 00:14: "on the runtime data, the issue is that we have only one calibration for one card, we should be able to store and to consult several times per card for several gpus". The account for a person: [the task's page](docs/reports/2026-12-31-times.html).
