@@ -114,14 +114,20 @@ const SchedulerPage = () => {
             || lanes.find(l => l.workflow_id === job.workflow_id)?.estimatedDurationSec;
         return sec ? sec * 1000 : (state.benchmark_ms || 60000);
     }, [workflowsById, lanes, state.benchmark_ms]);
-    // Per-lane queue status for the header strip.
-    const laneQueues = useMemo(() => lanes.map(l => {
-        const own = (state.jobs || []).filter(j => j.workflow_id === l.workflow_id);
-        const waiting = own.filter(j => j.status === 'scheduled');
-        const running = own.find(j => j.status === 'processing');
-        const waitMs = waiting.reduce((t, j) => t + durationMsOf(j), 0);
-        return { lane: l, waiting: waiting.length, running: !!running || !!l.busy, waitMs };
-    }), [lanes, state.jobs, durationMsOf]);
+    // The queues of the header strip: one per ComfyUI. Light cards share one, and
+    // then a job of any of them makes the others wait.
+    const laneQueues = useMemo(() => {
+        const queues = new Map();
+        for (const l of lanes) queues.set(l.port, [...(queues.get(l.port) || []), l]);
+        return [...queues.values()].map(cards => {
+            const ids = new Set(cards.map(l => l.workflow_id));
+            const own = (state.jobs || []).filter(j => ids.has(j.workflow_id));
+            const waiting = own.filter(j => j.status === 'scheduled');
+            const running = own.some(j => j.status === 'processing') || cards.some(l => l.busy);
+            return { cards, ids, waiting: waiting.length, running, waitMs: waiting.reduce((t, j) => t + durationMsOf(j), 0) };
+        });
+    }, [lanes, state.jobs, durationMsOf]);
+    const myQueue = laneQueues.find(q => q.ids.has(myLaneId));
 
     const reuseJob = (job) => {
         setPrefillParams(job.params || {});
@@ -450,7 +456,7 @@ const SchedulerPage = () => {
             const grouped = multiLane && showAllLanes;
             // With several lanes, the tab's own queue unless "All lanes" is on.
             const timelineJobs = multiLane && !showAllLanes
-                ? state.jobs.filter(j => j.workflow_id === myLaneId)
+                ? state.jobs.filter(j => (myQueue ? myQueue.ids.has(j.workflow_id) : j.workflow_id === myLaneId))
                 : state.jobs;
             const itemsData = timelineJobs.map(job => {
                 const isMine = job.user_id === username;
@@ -503,8 +509,9 @@ const SchedulerPage = () => {
     // as a count next to the header when the Live Schedule is collapsed, so the
     // room still sees how busy the queue is without expanding the timeline.
     const scheduledCount = (state.jobs || []).filter((j) => j.status === 'scheduled'
-        && (!multiLane || j.workflow_id === myLaneId)).length;
-    const myLaneName = laneLabel(lanes.find(l => l.workflow_id === myLaneId)) || state.workflow_info?.name || '';
+        && (!multiLane || !myQueue || myQueue.ids.has(j.workflow_id))).length;
+    const myLaneName = myQueue?.cards.length > 1 ? `the ${myQueue.cards.length} light cards`
+        : laneLabel(lanes.find(l => l.workflow_id === myLaneId)) || state.workflow_info?.name || '';
     const fmtWait = (ms) => (ms < 60000 ? `${Math.max(1, Math.round(ms / 1000))} s` : `${Math.round(ms / 60000)} min`);
 
     return (
@@ -512,7 +519,7 @@ const SchedulerPage = () => {
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto custom-scrollbar">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div>
+                    <div className="min-w-0">
                         <div className="flex items-center space-x-2 text-primary mb-1">
                             <Sparkles size={16} />
                             <span className="text-[10px] font-bold uppercase tracking-widest leading-none">Creative Queue</span>
@@ -527,32 +534,50 @@ const SchedulerPage = () => {
                                 </span></>
                             )}.
                         </p>
-                        {/* One queue per model this machine serves: which one this tab
-                            books, how busy each is, and a link to book the others. */}
+                        {/* One queue per ComfyUI this machine runs: which card this tab
+                            books, how busy each queue is, and a link to book the others. */}
                         {multiLane && (
                             <div className="mt-2 flex flex-wrap gap-2 max-w-3xl">
-                                {laneQueues.map(({ lane: l, waiting, running, waitMs }) => {
-                                    const mine = l.workflow_id === myLaneId;
-                                    const body = (
+                                {laneQueues.map(({ cards, waiting, running, waitMs }) => {
+                                    const shared = cards.length > 1;
+                                    const status = (
                                         <>
-                                            <Layers size={12} className={mine ? 'text-primary' : 'text-muted'} />
-                                            <span className="font-semibold truncate max-w-[28rem]" title={laneLabel(l)}>{laneLabel(l)}</span>
                                             <span className={running ? 'text-success' : 'text-muted'}>{running ? 'generating' : 'idle'}</span>
                                             <span className="text-muted">· {waiting} waiting{waiting ? ` (~${fmtWait(waitMs)})` : ''}</span>
-                                            {mine && <span className="text-[9px] uppercase tracking-wider text-primary font-bold">this tab</span>}
                                         </>
                                     );
-                                    const cls = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs ${mine ? 'border-primary/50 bg-primary/10' : 'border-border bg-surface hover:border-primary/40'}`;
-                                    return mine ? (
-                                        <span key={l.workflow_id} className={cls}>{body}</span>
-                                    ) : (
-                                        <a key={l.workflow_id} className={cls}
-                                            href={`/user?workflow=${encodeURIComponent(l.workflow_id)}`}
-                                            target="_blank" rel="noopener noreferrer"
-                                            title="Open this model's own booking page in a new tab">
-                                            {body}
-                                        </a>
-                                    );
+                                    const chips = cards.map(l => {
+                                        const mine = l.workflow_id === myLaneId;
+                                        const body = (
+                                            <>
+                                                {!shared && <Layers size={12} className={mine ? 'text-primary' : 'text-muted'} />}
+                                                <span className="font-semibold truncate max-w-[28rem]" title={laneLabel(l)}>{shared ? l.title : laneLabel(l)}</span>
+                                                {!shared && status}
+                                                {mine && <span className="text-[9px] uppercase tracking-wider text-primary font-bold">this tab</span>}
+                                            </>
+                                        );
+                                        const cls = `inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs ${mine ? 'border-primary/50 bg-primary/10' : 'border-border bg-surface hover:border-primary/40'}`;
+                                        return mine ? (
+                                            <span key={l.workflow_id} className={cls}>{body}</span>
+                                        ) : (
+                                            <a key={l.workflow_id} className={cls}
+                                                href={`/user?workflow=${encodeURIComponent(l.workflow_id)}`}
+                                                target="_blank" rel="noopener noreferrer"
+                                                title="Open this model's own booking page in a new tab">
+                                                {body}
+                                            </a>
+                                        );
+                                    });
+                                    return shared ? (
+                                        <div key={cards[0].port} className="w-full rounded-lg border border-border p-2 space-y-2">
+                                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                                                <Layers size={12} className="text-muted" />
+                                                <span className="font-semibold">{cards.length} light cards, one queue</span>
+                                                {status}
+                                            </div>
+                                            <div className="flex flex-wrap gap-1.5">{chips}</div>
+                                        </div>
+                                    ) : chips;
                                 })}
                             </div>
                         )}

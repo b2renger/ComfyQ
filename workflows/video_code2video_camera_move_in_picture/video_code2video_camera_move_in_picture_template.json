@@ -1,0 +1,651 @@
+{
+  "id": "eb1069da-bcd8-4ad9-a46c-082cebcb4c46",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 6,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "video_code2video_camera_move_in_picture\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            5
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Your picture",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "C2V_PictureMove",
+      "pos": [
+        957.0884765625,
+        130
+      ],
+      "size": [
+        270,
+        306
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0",
+        "Node name for S&R": "C2V_PictureMove"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "depth",
+          "name": "depth",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "move",
+          "name": "move",
+          "type": "COMBO",
+          "widget": {
+            "name": "move"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "strength",
+          "name": "strength",
+          "type": "COMBO",
+          "widget": {
+            "name": "strength"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "loop",
+          "name": "loop",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "loop"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "planes",
+          "name": "planes",
+          "type": "INT",
+          "widget": {
+            "name": "planes"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "shape",
+          "name": "shape",
+          "type": "COMBO",
+          "widget": {
+            "name": "shape"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "title": "Camera move",
+      "widgets_values": [
+        "closer",
+        "medium",
+        false,
+        6,
+        "as the picture",
+        1920,
+        1080,
+        6,
+        30
+      ],
+      "widgets_values_named": {
+        "move": "closer",
+        "strength": "medium",
+        "loop": false,
+        "planes": 6,
+        "shape": "as the picture",
+        "width": 1920,
+        "height": 1080,
+        "seconds": 6,
+        "fps": 30
+      }
+    },
+    {
+      "id": 3,
+      "type": "C2V_RenderComposition",
+      "pos": [
+        1327.0884765625,
+        130
+      ],
+      "size": [
+        380,
+        122
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0",
+        "Node name for S&R": "C2V_RenderComposition"
+      },
+      "inputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "quality",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "determinism_check",
+          "name": "determinism_check",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "determinism_check"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "param_values",
+          "name": "param_values",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "param_values"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparent",
+          "name": "transparent",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "transparent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "engine_3d",
+          "name": "engine_3d",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "engine_3d"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master",
+          "name": "master",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "title": "Draw the film",
+      "widgets_values": [
+        "video/code2video_move",
+        "final",
+        false,
+        "",
+        false,
+        "per_scene",
+        "none"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/code2video_move",
+        "quality": "final",
+        "determinism_check": false,
+        "param_values": "",
+        "transparent": false,
+        "engine_3d": "per_scene",
+        "master": "none"
+      }
+    },
+    {
+      "id": 4,
+      "type": "DownloadAndLoadDepthAnythingV3Model",
+      "pos": [
+        100,
+        362
+      ],
+      "size": [
+        354.7916015625,
+        106
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0",
+        "Node name for S&R": "DownloadAndLoadDepthAnythingV3Model"
+      },
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMBO",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "precision",
+          "name": "precision",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "precision"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "attention",
+          "name": "attention",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "attention"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "da3_model",
+          "name": "da3_model",
+          "type": "DA3MODEL",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "Depth model",
+      "widgets_values": [
+        "da3_large.safetensors",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "model": "da3_large.safetensors",
+        "precision": "auto",
+        "attention": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "DepthAnything_V3",
+      "pos": [
+        554.7916015625,
+        130
+      ],
+      "size": [
+        302.296875,
+        330
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0",
+        "Node name for S&R": "DepthAnything_V3"
+      },
+      "inputs": [
+        {
+          "localized_name": "da3_model",
+          "name": "da3_model",
+          "type": "DA3MODEL",
+          "link": 4
+        },
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "normalization_mode",
+          "name": "normalization_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "normalization_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "camera_params",
+          "name": "camera_params",
+          "shape": 7,
+          "type": "CAMERA_PARAMS",
+          "link": null
+        },
+        {
+          "localized_name": "resize_method",
+          "name": "resize_method",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "resize_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "invert_depth",
+          "name": "invert_depth",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "invert_depth"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "keep_model_size",
+          "name": "keep_model_size",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "keep_model_size"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "depth",
+          "name": "depth",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "confidence",
+          "name": "confidence",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "resized_rgb_image",
+          "name": "resized_rgb_image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "ray_origin",
+          "name": "ray_origin",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "ray_direction",
+          "name": "ray_direction",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "extrinsics_json",
+          "name": "extrinsics_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "intrinsics_json",
+          "name": "intrinsics_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "sky_mask",
+          "name": "sky_mask",
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "localized_name": "extrinsics",
+          "name": "extrinsics",
+          "type": "EXTRINSICS",
+          "links": null
+        },
+        {
+          "localized_name": "intrinsics",
+          "name": "intrinsics",
+          "type": "INTRINSICS",
+          "links": null
+        },
+        {
+          "localized_name": "gaussian_ply_path",
+          "name": "gaussian_ply_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Depth of the picture",
+      "widgets_values": [
+        "Standard",
+        "resize",
+        false,
+        false
+      ],
+      "widgets_values_named": {
+        "normalization_mode": "Standard",
+        "resize_method": "resize",
+        "invert_depth": false,
+        "keep_model_size": false
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      5,
+      0,
+      2,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      3,
+      0,
+      "C2V_COMPOSITION"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "DA3MODEL"
+    ],
+    [
+      5,
+      1,
+      0,
+      5,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

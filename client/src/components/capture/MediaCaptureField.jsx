@@ -37,6 +37,7 @@ const MediaCaptureField = ({
     label,
     type,           // 'image' | 'video' | 'audio' | 'model3d'
     maxInputEdge,   // optional; falls back to the 1920×1080 image box
+    maxInputHeight, // optional; a card that takes long pages
     preview,        // dataURL string from parent's FileReader
     recalledName,   // optional: display name of an asset reused from a prior job
     onChange,       // (file: File) => void
@@ -55,7 +56,7 @@ const MediaCaptureField = ({
     // When maxInputEdge is set, use it as a square long-edge cap (legacy
     // single-edge behavior), never larger than the 2048×2048 box the server
     // accepts; otherwise the 1920×1080 box.
-    const { maxLong, maxShort } = uploadBox(maxInputEdge);
+    const { maxLong, maxShort, maxTall } = uploadBox(maxInputEdge, maxInputHeight);
     // ComfyUI reads the sound of a video file too, so an audio field takes one.
     const acceptPrefixes = isAudio ? ['audio/', 'video/'] : [`${type}/`];
     const acceptAttr = isModel3d ? MODEL3D_EXTS.join(',') : `${type}/*`;
@@ -87,7 +88,7 @@ const MediaCaptureField = ({
                 // Throws ImageProcessError on HEIC / undecodable / encode failure.
                 // We surface that instead of uploading the raw original, which is
                 // how an oversized phone photo used to reach (and crash) the rig.
-                processed = await resizeImageFile(file, maxLong, { maxShort });
+                processed = await resizeImageFile(file, maxLong, { maxShort, maxTall });
             } catch (e) {
                 setError(e?.message || 'Couldn’t process this image. Please use a smaller JPEG or PNG.');
                 return;

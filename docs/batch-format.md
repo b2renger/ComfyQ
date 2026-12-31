@@ -202,7 +202,7 @@ results too. Both ask first.
 a waiting job still needs.
 
 A picture from the assets folder goes through the same check as an upload (no HEIC, at
-most 2048×2048 and 30 MB), at preview, so a table that names a phone photo straight from
+most 2048×2048 and 30 MB; up to 8192 tall on a card that takes long pages), at preview, so a table that names a phone photo straight from
 the camera is refused there. Resize it first; resizing on the way in is not built.
 
 Files from the assets folder are copied into ComfyUI's input folder once each, under a

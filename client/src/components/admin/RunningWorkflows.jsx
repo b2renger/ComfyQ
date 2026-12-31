@@ -30,6 +30,9 @@ import LinkOut, { CopyLinkButton } from '../ui/ExternalLink';
  * can open. Opened from another computer, this page's own host is already a
  * network address and is kept. Students always use ComfyQ's web port (this
  * page's), never the lane's ComfyUI port: the `workflow` parameter picks the lane.
+ *
+ * Light cards that share one ComfyUI (lane.sharedWith) are one block: its port and
+ * its memory once, a short row for each card, and one button that closes them all.
  */
 
 // Closing a lane stops a job it is generating (laneManager.close aborts it), so
@@ -39,7 +42,7 @@ const JOB_STOPPED_NOTE = ' A job that is generating is stopped and fails with'
 
 const RunningWorkflows = ({
     lanes = [], card = null, serving = false,
-    onCloseLane = null, closingLaneId = null,
+    onCloseLane = null, onCloseLanes = null, closingLaneId = null,
     onDeactivate = null, deactivating = false, lanAccess = false, restarts = null, lanIps = [],
 }) => {
     const host = window.location.hostname;
@@ -55,6 +58,25 @@ const RunningWorkflows = ({
     // the copied link works from another computer.
     const comfyHost = lanAccess && netHost ? netHost : host;
     const linkCls = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-muted hover:text-foreground hover:border-primary/50 transition-colors';
+    const stopCls = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border hover:border-danger/50 text-muted hover:text-danger transition-colors disabled:opacity-60 disabled:cursor-wait';
+    const comfyLink = (l) => (comfyReachable ? (
+            <LinkOut
+                href={`${window.location.protocol}//${comfyHost}:${l.port}/`}
+                className={linkCls}
+                title={`Open the ComfyUI this lane runs on (port ${l.port}) in a new tab.`}
+            >
+                <ExternalLink size={13} /><span>ComfyUI</span>
+            </LinkOut>
+        ) : (
+            <span
+                className={`${linkCls} opacity-50 cursor-not-allowed`}
+                title={`This ComfyUI listens on the rig only, so it cannot be opened from this computer. Turn on "Expose ComfyUI to the LAN" under Manage ComfyUI, or open http://localhost:${l.port} on the rig itself.`}
+            >
+                <ExternalLink size={13} /><span>ComfyUI</span>
+            </span>
+        ));
+    // One block for each ComfyUI, in the order the lanes came.
+    const blocks = [...new Set(lanes.map(l => l.port))].map(port => lanes.filter(l => l.port === port));
     const free = card?.vramGb
         ? Math.max(0, +(card.vramGb - card.usedGb - 2).toFixed(2))
         : null;
@@ -99,7 +121,66 @@ const RunningWorkflows = ({
                         </p>
                     )}
                     <div className="space-y-2">
-                        {lanes.map(l => {
+                        {blocks.map(block => block.length > 1 ? (
+                            <div key={block[0].port} className="rounded-lg bg-surface border border-border">
+                                <div className="flex items-center gap-3 flex-wrap px-3 py-2 border-b border-border">
+                                    <span className="inline-flex items-center gap-1.5 text-success flex-shrink-0">
+                                        <Radio size={13} />
+                                        <span className="text-sm font-medium text-foreground">{block.length} light cards on one ComfyUI</span>
+                                    </span>
+                                    <span className="text-xs text-muted">:{block[0].port} · one job at a time</span>
+                                    <span className="inline-flex items-center gap-1 text-xs text-muted" title="The largest of them: one card's models leave before the next one's come">
+                                        <MemoryStick size={11} />{Math.max(...block.map(l => l.vramGb || 0))} GB
+                                    </span>
+                                    <div className="ml-auto flex items-center gap-2 flex-wrap">
+                                        {comfyLink(block[0])}
+                                        {(block.length === lanes.length ? serving && onDeactivate : onCloseLanes) && (
+                                            <button
+                                                type="button"
+                                                disabled={deactivating || !!closingLaneId}
+                                                onClick={() => (block.length === lanes.length ? onDeactivate() : onCloseLanes(block.map(l => l.workflowId)))}
+                                                className={stopCls}
+                                                title={(block.length === lanes.length
+                                                    ? 'Stop serving — puts the server back in admin mode, so students can no longer book on this machine.'
+                                                    : 'Stop serving these cards. The machine keeps serving the others.') + JOB_STOPPED_NOTE}
+                                            >
+                                                {deactivating || block.some(l => l.workflowId === closingLaneId) ? <RefreshCw size={13} className="animate-spin" /> : <Square size={13} />}
+                                                <span>{block.length === lanes.length ? 'Stop serving' : `Close all ${block.length}`}</span>
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                                {block.map(l => {
+                                    const forStudents = studentUrl(l.workflowId);
+                                    return (
+                                        <div key={l.workflowId} className="flex items-center gap-3 px-3 py-1.5 text-sm">
+                                            <span className="truncate min-w-0 text-foreground" title={l.workflowId}>{l.title || l.name}</span>
+                                            {l.primary && <Badge variant="primary">main</Badge>}
+                                            {l.busy && <Badge variant="success">generating</Badge>}
+                                            {l.waiting > 0 && <span className="text-xs text-muted shrink-0">{l.waiting} waiting</span>}
+                                            <div className="ml-auto flex items-center gap-2 shrink-0">
+                                                <LinkOut
+                                                    href={forStudents || `${window.location.origin}/user?workflow=${encodeURIComponent(l.workflowId)}`}
+                                                    className={linkCls}
+                                                    title={forStudents || 'Open the student page with this card picked'}
+                                                >
+                                                    <Users size={13} /><span>Student page</span>
+                                                </LinkOut>
+                                                {forStudents && <CopyLinkButton url={forStudents} size={13} label="Copy the students' link" />}
+                                                {onCloseLane && (
+                                                    <button type="button" disabled={!!closingLaneId} onClick={() => onCloseLane(l.workflowId)}
+                                                        className="p-1.5 rounded-lg text-muted hover:text-danger transition-colors disabled:opacity-60"
+                                                        aria-label={`Stop serving ${l.title || l.name}`}
+                                                        title={'Stop serving this card. The others go on.' + JOB_STOPPED_NOTE}>
+                                                        {closingLaneId === l.workflowId ? <RefreshCw size={13} className="animate-spin" /> : <Square size={13} />}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ) : block.map(l => {
                             const closing = closingLaneId === l.workflowId;
                             const forStudents = studentUrl(l.workflowId);
                             return (
@@ -127,22 +208,7 @@ const RunningWorkflows = ({
                                     >
                                         <Users size={13} /><span>Student page</span>
                                     </LinkOut>
-                                    {comfyReachable ? (
-                                        <LinkOut
-                                            href={`${window.location.protocol}//${comfyHost}:${l.port}/`}
-                                            className={linkCls}
-                                            title={`Open the ComfyUI this lane runs on (port ${l.port}) in a new tab.`}
-                                        >
-                                            <ExternalLink size={13} /><span>ComfyUI</span>
-                                        </LinkOut>
-                                    ) : (
-                                        <span
-                                            className={`${linkCls} opacity-50 cursor-not-allowed`}
-                                            title={`This ComfyUI listens on the rig only, so it cannot be opened from this computer. Turn on "Expose ComfyUI to the LAN" under Manage ComfyUI, or open http://localhost:${l.port} on the rig itself.`}
-                                        >
-                                            <ExternalLink size={13} /><span>ComfyUI</span>
-                                        </span>
-                                    )}
+                                    {comfyLink(l)}
 
                                     {/* Any lane just goes while another is served. The LAST
                                         one going means the machine stops serving, so it gets
@@ -153,7 +219,7 @@ const RunningWorkflows = ({
                                                 type="button"
                                                 disabled={deactivating}
                                                 onClick={() => onDeactivate(l.workflowId)}
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border hover:border-danger/50 text-muted hover:text-danger transition-colors disabled:opacity-60 disabled:cursor-wait"
+                                                className={stopCls}
                                                 title={'Stop serving — puts the server back in admin mode, so students can no longer book on this machine.' + JOB_STOPPED_NOTE}
                                             >
                                                 {deactivating ? <RefreshCw size={13} className="animate-spin" /> : <Power size={13} />}
@@ -165,7 +231,7 @@ const RunningWorkflows = ({
                                             type="button"
                                             disabled={closing}
                                             onClick={() => onCloseLane(l.workflowId)}
-                                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border hover:border-danger/50 text-muted hover:text-danger transition-colors disabled:opacity-60 disabled:cursor-wait"
+                                            className={stopCls}
                                             title={(l.base
                                                 ? "Stop serving this workflow and give its VRAM back. The machine keeps serving the others; this ComfyUI stays up (models unloaded) and is reused by the next workflow you serve."
                                                 : 'Stop this lane and give its VRAM back. The machine keeps serving the others.') + JOB_STOPPED_NOTE}
@@ -197,7 +263,7 @@ const RunningWorkflows = ({
                                     </div>
                                 </div>
                             );
-                        })}
+                        }))}
                     </div>
                 </>
             )}

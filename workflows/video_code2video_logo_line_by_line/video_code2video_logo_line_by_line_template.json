@@ -1,0 +1,407 @@
+{
+  "id": "d7510bf5-df3c-42a0-96ce-9554d43cf338",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "video_code2video_logo_line_by_line\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASQUE",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "title": "Your logo",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "C2V_LogoFilm",
+      "pos": [
+        470,
+        130
+      ],
+      "size": [
+        270,
+        358
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_LogoFilm"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "line",
+          "name": "line",
+          "type": "STRING",
+          "widget": {
+            "name": "line"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "style",
+          "name": "style",
+          "type": "COMBO",
+          "widget": {
+            "name": "style"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ground",
+          "name": "ground",
+          "type": "STRING",
+          "widget": {
+            "name": "ground"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ink",
+          "name": "ink",
+          "type": "STRING",
+          "widget": {
+            "name": "ink"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "font",
+          "name": "font",
+          "type": "COMBO",
+          "widget": {
+            "name": "font"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "shape",
+          "name": "shape",
+          "type": "COMBO",
+          "widget": {
+            "name": "shape"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "title": "Logo drawn line by line",
+      "widgets_values": [
+        "",
+        "solid",
+        "#ffffff",
+        "#1a1a1a",
+        "Inter",
+        "wide 1920 x 1080",
+        1920,
+        1080,
+        5,
+        30
+      ],
+      "widgets_values_named": {
+        "line": "",
+        "style": "solid",
+        "ground": "#ffffff",
+        "ink": "#1a1a1a",
+        "font": "Inter",
+        "shape": "wide 1920 x 1080",
+        "width": 1920,
+        "height": 1080,
+        "seconds": 5,
+        "fps": 30
+      }
+    },
+    {
+      "id": 3,
+      "type": "C2V_RenderComposition",
+      "pos": [
+        840,
+        130
+      ],
+      "size": [
+        380,
+        194
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_RenderComposition"
+      },
+      "inputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "quality",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "determinism_check",
+          "name": "determinism_check",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "determinism_check"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "param_values",
+          "name": "param_values",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "param_values"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparent",
+          "name": "transparent",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "transparent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "engine_3d",
+          "name": "engine_3d",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "engine_3d"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master",
+          "name": "master",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "title": "Draw the film",
+      "widgets_values": [
+        "video/code2video_logo",
+        "final",
+        false,
+        "",
+        false,
+        "per_scene",
+        "none"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/code2video_logo",
+        "quality": "final",
+        "determinism_check": false,
+        "param_values": "",
+        "transparent": false,
+        "engine_3d": "per_scene",
+        "master": "none"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      1,
+      1,
+      2,
+      11,
+      "MASK"
+    ],
+    [
+      3,
+      2,
+      0,
+      3,
+      0,
+      "C2V_COMPOSITION"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

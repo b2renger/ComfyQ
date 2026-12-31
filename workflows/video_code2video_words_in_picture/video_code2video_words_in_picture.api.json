@@ -1,0 +1,130 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Your picture"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_WordsInPicture",
+    "_meta": {
+      "title": "Words behind and in front"
+    },
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "mask": [
+        "7",
+        0
+      ],
+      "text": "OPEN",
+      "place": "upper",
+      "entrance": "rise",
+      "ink": "",
+      "font": "Inter",
+      "weight": 900,
+      "front": "",
+      "front_place": "lower",
+      "closer": true,
+      "seconds": 5,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_words_in_picture",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  },
+  "5": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "SAM 3.1"
+    },
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "What stands between the words"
+    },
+    "inputs": {
+      "text": "person",
+      "clip": [
+        "5",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SAM3_Detect",
+    "_meta": {
+      "title": "Cut it out"
+    },
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "conditioning": [
+        "6",
+        0
+      ],
+      "threshold": 0.5,
+      "refine_iterations": 2,
+      "individual_masks": false
+    }
+  },
+  "9": {
+    "class_type": "C2V_RenderFrames",
+    "_meta": {
+      "title": "Draw the finished picture"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        1
+      ],
+      "times": "0",
+      "param_values": "",
+      "engine_3d": "per_scene"
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Finished picture"
+    },
+    "inputs": {
+      "images": [
+        "9",
+        0
+      ],
+      "filename_prefix": "code2video_finished_picture"
+    }
+  }
+}

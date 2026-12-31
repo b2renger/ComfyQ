@@ -6,7 +6,7 @@ One computer in the room has the graphics card. ComfyQ runs on it. Everyone else
 
 ![The page a student sees: what the machine makes at the moment, the button to schedule a job, the timeline of everyone's jobs, and their own results on the right](docs/images/student-page.webp)
 
-Under the hood the work is done by [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a well-known tool for running open AI models. ComfyUI is made for one expert at a time. ComfyQ adds what a class needs: a queue, simple forms, and a library of **116 ready-made workflows**. Everything runs on your own machine; no prompt (the text you write) and no picture is sent to an online AI service.
+Under the hood the work is done by [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a well-known tool for running open AI models. ComfyUI is made for one expert at a time. ComfyQ adds what a class needs: a queue, simple forms, and a library of **130 ready-made workflows**. Everything runs on your own machine; no prompt (the text you write) and no picture is sent to an online AI service.
 
 A few words used everywhere:
 
@@ -40,19 +40,19 @@ A few words used everywhere:
 | **Graphics memory (VRAM)** | **24 GB** for about half the library, **32 GB** for all of it | See the table below. |
 | **Memory (RAM)** | Our machines have **128 GB** | We have not tried with less. The models (about 30 GB for a typical card) pass through it on their way to the graphics card. |
 | **Disk** | About **30 GB of models** for a typical card, about **1 TB** for all of them | An SSD: loading a model reads all of it. |
-| **ComfyUI** | The [Windows portable version](https://docs.comfy.org/installation/comfyui_portable_windows) (one folder, nothing to install) | Tested with 0.49.3. Some cards also need *node packs* (add-ons for ComfyUI); the admin panel lists what is missing and installs it. |
+| **ComfyUI** | The [Windows portable version](https://docs.comfy.org/installation/comfyui_portable_windows) (one folder, nothing to install) | Tested with 0.50.0, which 14 cards need. Some cards also need *node packs* (add-ons for ComfyUI); the admin panel lists what is missing and installs it. |
 | **Node.js** | **26 LTS** (24 LTS also works, and 22 LTS from 22.12) | Not the odd-numbered releases (23, 25). |
 | **Git for Windows** | To get ComfyQ, to update it and to add node packs | Not needed while it runs. |
 | **Internet** | To install, to update and to fetch models | Not needed to make things, with one exception: eleven cards fetch a model the first time they run. Run a card once before the class. |
 
-How many of the 116 cards fit, from the graphics memory each one used when we ran it:
+How many of the 130 cards fit, from the graphics memory each one used when we ran it:
 
 | Graphics memory | Cards that fit | What that covers |
 |---|---|---|
-| 12 GB | 34 | sound, captions, most 3D, a few image cards |
-| 16 GB | 38 | the same, and a few more image cards |
-| 24 GB | 61 | most image generation and editing, almost all 3D |
-| 32 GB | 116 | all of them |
+| 12 GB | 48 | sound, captions, most 3D, the films drawn without AI, a few image cards |
+| 16 GB | 51 | the same, and a few more image cards |
+| 24 GB | 75 | most image generation and editing, almost all 3D |
+| 32 GB | 130 | all of them |
 
 ComfyUI can move part of a model to normal memory when the graphics memory is too small, so some of the others may still run, more slowly. We have not measured that.
 
@@ -128,7 +128,7 @@ Then ask in your own words, for example *"What can the machines make?"* or *"Mak
 The machine is always in one of two modes:
 
 - **Admin mode:** you are preparing it. Nobody can book.
-- **Student mode:** it is *serving*. One card is loaded and everyone can book it. If the graphics card has room, **Serve alongside** adds a second one with its own queue, and both work at the same time.
+- **Student mode:** it is *serving*. One card is loaded and everyone can book it. If the graphics card has room, **Serve alongside** adds a second one with its own queue, and both work at the same time. The motion graphics cards (titles, charts, maps, subtitles) are light: tick the ones you want and serve them all with one button.
 
 **Activate & serve** starts serving; **Stop serving** or **Reset to admin** stops it. Three things are worth knowing before a class:
 

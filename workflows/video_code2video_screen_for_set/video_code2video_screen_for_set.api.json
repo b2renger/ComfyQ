@@ -1,0 +1,41 @@
+{
+  "2": {
+    "class_type": "C2V_LoopScreen",
+    "_meta": {
+      "title": "Screen for a set"
+    },
+    "inputs": {
+      "kind": "board",
+      "text": "14:05 | Strasbourg | 3\n14:20 | Marseille | 11\n14:32 | Lille | 7\n\n14:20 | Marseille | 11\n14:32 | Lille | 7\n14:48 | Nantes | 2",
+      "seconds": 6,
+      "ground": "#0d0f14",
+      "card": "#1d1f27",
+      "ink": "#f5f1e6",
+      "font": "Inter",
+      "weight": 700,
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_screen",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  }
+}

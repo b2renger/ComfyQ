@@ -1,0 +1,340 @@
+{
+  "id": "acf7fbf8-f293-42b8-93f8-a9a757f919d8",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "video_edit_code2video_text_over_clip\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "inputs": [
+        {
+          "localized_name": "fichier",
+          "name": "file",
+          "type": "COMBO",
+          "widget": {
+            "name": "file"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Vidéo",
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "title": "Your clip",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "C2V_TextOverClip",
+      "pos": [
+        470,
+        130
+      ],
+      "size": [
+        400,
+        304
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_TextOverClip"
+      },
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "localized_name": "texts",
+          "name": "texts",
+          "type": "STRING",
+          "widget": {
+            "name": "texts"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "entrance",
+          "name": "entrance",
+          "type": "COMBO",
+          "widget": {
+            "name": "entrance"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "behind",
+          "name": "behind",
+          "type": "COMBO",
+          "widget": {
+            "name": "behind"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ink",
+          "name": "ink",
+          "type": "STRING",
+          "widget": {
+            "name": "ink"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "plate",
+          "name": "plate",
+          "type": "STRING",
+          "widget": {
+            "name": "plate"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "font",
+          "name": "font",
+          "type": "COMBO",
+          "widget": {
+            "name": "font"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "title": "Texts over the clip",
+      "widgets_values": [
+        "0-3 title: A walk in the city | Scenography workshop\n1-3 info at upper right: December 2026",
+        "words rise",
+        "shade",
+        "#ffffff",
+        "#1a1a1a",
+        "Inter"
+      ],
+      "widgets_values_named": {
+        "texts": "0-3 title: A walk in the city | Scenography workshop\n1-3 info at upper right: December 2026",
+        "entrance": "words rise",
+        "behind": "shade",
+        "ink": "#ffffff",
+        "plate": "#1a1a1a",
+        "font": "Inter"
+      }
+    },
+    {
+      "id": 3,
+      "type": "C2V_RenderComposition",
+      "pos": [
+        970,
+        130
+      ],
+      "size": [
+        380,
+        194
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_RenderComposition"
+      },
+      "inputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "link": 2
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "quality",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "determinism_check",
+          "name": "determinism_check",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "determinism_check"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "param_values",
+          "name": "param_values",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "param_values"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparent",
+          "name": "transparent",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "transparent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "engine_3d",
+          "name": "engine_3d",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "engine_3d"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master",
+          "name": "master",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "title": "Draw the film",
+      "widgets_values": [
+        "video/code2video_text",
+        "final",
+        false,
+        "",
+        false,
+        "per_scene",
+        "none"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/code2video_text",
+        "quality": "final",
+        "determinism_check": false,
+        "param_values": "",
+        "transparent": false,
+        "engine_3d": "per_scene",
+        "master": "none"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "C2V_COMPOSITION"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

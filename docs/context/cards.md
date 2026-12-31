@@ -38,6 +38,7 @@ The form is one component, [DynamicParamFields.jsx](../../client/src/components/
 | `whenEmpty: "unlink"`, `unlinkWith: [node]` | takes an empty picture's loader, and the nodes named with it, out of the graph |
 | `whenEmptySet` | sets other fields when this one is empty: an optional input that must change the graph uses this, not a visible toggle |
 | `type: "lora"`, `optionsFilter`, `optionsDir` | a menu built at booking time from the files on the disk ([modelOptions.js](../../server/workflows/modelOptions.js)), kept to a prefix such as `krea2_`. `noneLabel` adds "none" |
+| `maxInputHeight` (image fields) | lets a long page through: up to this tall (8192 at most), its width still inside `maxInputEdge`. Every other card stops at 2048. Only for a card with no model, because ComfyUI unpacks the picture whole; [uploadBox.test.mjs](../../client/src/components/capture/uploadBox.test.mjs) refuses it elsewhere. It survives the editor, which cannot change it |
 | `type: "mask"` | paint on a picture; see below |
 | `type: "keyframes"` | the keyframe studio; its value is the text our ComfyUI-Face-Keyframes node reads |
 | `guidePreview: { node, output, fps, background }` | a "Preview the face guide" button: `POST /preview/guide` runs the card's own graph cut at that node, on an idle lane only; the files go after an hour |

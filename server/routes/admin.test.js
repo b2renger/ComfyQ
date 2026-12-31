@@ -223,8 +223,36 @@ const srv = app.listen(0, '127.0.0.1', async () => {
         check('a finished sweep does not', r.status === 200 && stored.mode === 'student' && stored.workflows.activeWorkflowId === 'wf_b', String(r.status));
         check('… and no extra lane from before comes back beside it', stored.workflows.extraLaneWorkflowIds.length === 0,
             JSON.stringify(stored.workflows.extraLaneWorkflowIds));
+
+        // The ticked cards: they come with the first one, on its ComfyUI. A card that needs its own is refused.
+        const light = { summary: { name: 'L', category: 'motion-graphics' }, effective: { category: 'motion-graphics', exposedParameters: [] } };
+        const only = registry.get;
+        registry.get = (id) => (/^light/.test(id) ? light : only(id));
+        r = await call('POST', '/activate-workflow', { body: { workflowId: 'light_1', also: ['light_2', 'light_1', 'light_3'] } });
+        check('the ticked cards are served with the first', r.status === 200 && stored.workflows.activeWorkflowId === 'light_1'
+            && stored.workflows.extraLaneWorkflowIds.join() === 'light_2,light_3', `${r.status} ${stored.workflows.extraLaneWorkflowIds}`);
+        r = await call('POST', '/activate-workflow', { body: { workflowId: 'light_1', also: ['light_2', 'wf_b'] } });
+        const why = (await r.json()).error;
+        check('a card that needs its own ComfyUI is refused by name, and nothing changes', r.status === 409 && /wf_b/.test(why) && !/light_2/.test(why)
+            && stored.workflows.extraLaneWorkflowIds.join() === 'light_2,light_3', `${r.status} ${why}`);
+        registry.get = only;
         runtime.sweep.status = realStatus;
         await new Promise(ok => setTimeout(ok, 350));   // let the stubbed restart land
+
+        // A page that had not heard that the machine serves asks to start: nobody's card is closed for it.
+        {
+            const before = Object.getOwnPropertyDescriptor(runtime, 'lanes'), mode = stored.mode;
+            let switched = 0;
+            stored.mode = 'student';
+            Object.defineProperty(runtime, 'lanes', { configurable: true, writable: true, value: { switching: false, list: () => [{ workflowId: 'wf_a' }], get: () => null, fitSwitch: () => ({ ok: true }), switchMain: async () => { switched++; }, onChange() {} } });
+            r = await call('POST', '/activate-workflow', { body: { workflowId: 'wf_b', from: 'idle' } });
+            check('a page that thinks nothing is served does not switch the card in use', r.status === 409 && (await r.json()).code === 'already-serving' && switched === 0, String(r.status));
+            r = await call('POST', '/activate-workflow', { body: { workflowId: 'wf_b', from: 'serving' } });
+            await new Promise(ok => setTimeout(ok, 50));
+            check('... and one that knows does', r.status === 200 && switched === 1, `${r.status} ${switched}`);
+            if (before) Object.defineProperty(runtime, 'lanes', before); else delete runtime.lanes;
+            stored.mode = mode;
+        }
 
         // ★ Every service that lives in this process, against every route that restarts
         // it: until 2026-12-30 only the sweep was asked, and "Activate & serve" cut a
@@ -334,7 +362,7 @@ const srv = app.listen(0, '127.0.0.1', async () => {
             deps: [{ paramKey: 'img', sourceJobId: needed, outputIndex: 0, kind: 'image' }] });
         runtime.queue = queue;
         queue.insert({ userId: 'ana', workflowId: 'w', scheduledAt: 3 });
-        runtime.lanes = { cardVramGb: () => 24, list: () => [{ workflowId: 'w' }, { workflowId: 'v' }], fit: () => null };
+        runtime.lanes = { cardVramGb: () => 24, list: () => [{ workflowId: 'w' }, { workflowId: 'v' }], usedGb: () => 0, fit: () => null };
         const lanes = await (await fetch(`http://127.0.0.1:${srv.address().port}/admin/lanes`, { headers: { 'X-Admin-Password': PW } })).json();
         check('the panel is told how many batch jobs are left', lanes.batchJobs === 1, JSON.stringify(lanes));
         check('and how many booked jobs wait for each lane', lanes.lanes?.map(l => l.waiting).join() === '1,0', JSON.stringify(lanes.lanes));

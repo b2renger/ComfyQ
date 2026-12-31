@@ -1,0 +1,344 @@
+{
+  "id": "a358c09a-a47f-4285-aef6-3cada2ad7983",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "video_code2video_screen_for_set\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "C2V_LoopScreen",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        400,
+        480
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_LoopScreen"
+      },
+      "inputs": [
+        {
+          "localized_name": "kind",
+          "name": "kind",
+          "type": "COMBO",
+          "widget": {
+            "name": "kind"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ground",
+          "name": "ground",
+          "type": "STRING",
+          "widget": {
+            "name": "ground"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "card",
+          "name": "card",
+          "type": "STRING",
+          "widget": {
+            "name": "card"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ink",
+          "name": "ink",
+          "type": "STRING",
+          "widget": {
+            "name": "ink"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "font",
+          "name": "font",
+          "type": "COMBO",
+          "widget": {
+            "name": "font"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "weight",
+          "name": "weight",
+          "type": "INT",
+          "widget": {
+            "name": "weight"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "shape",
+          "name": "shape",
+          "type": "COMBO",
+          "widget": {
+            "name": "shape"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "title": "Screen for a set",
+      "widgets_values": [
+        "board",
+        "14:05 | Strasbourg | 3\n14:20 | Marseille | 11\n14:32 | Lille | 7\n\n14:20 | Marseille | 11\n14:32 | Lille | 7\n14:48 | Nantes | 2",
+        6,
+        "#0d0f14",
+        "#1d1f27",
+        "#f5f1e6",
+        "Inter",
+        700,
+        "wide 1920 x 1080",
+        1920,
+        1080,
+        30
+      ],
+      "widgets_values_named": {
+        "kind": "board",
+        "text": "14:05 | Strasbourg | 3\n14:20 | Marseille | 11\n14:32 | Lille | 7\n\n14:20 | Marseille | 11\n14:32 | Lille | 7\n14:48 | Nantes | 2",
+        "seconds": 6,
+        "ground": "#0d0f14",
+        "card": "#1d1f27",
+        "ink": "#f5f1e6",
+        "font": "Inter",
+        "weight": 700,
+        "shape": "wide 1920 x 1080",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30
+      }
+    },
+    {
+      "id": 3,
+      "type": "C2V_RenderComposition",
+      "pos": [
+        600,
+        130
+      ],
+      "size": [
+        380,
+        194
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_RenderComposition"
+      },
+      "inputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "link": 1
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "quality",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "determinism_check",
+          "name": "determinism_check",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "determinism_check"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "param_values",
+          "name": "param_values",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "param_values"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparent",
+          "name": "transparent",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "transparent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "engine_3d",
+          "name": "engine_3d",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "engine_3d"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master",
+          "name": "master",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "title": "Draw the film",
+      "widgets_values": [
+        "video/code2video_screen",
+        "final",
+        false,
+        "",
+        false,
+        "per_scene",
+        "none"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/code2video_screen",
+        "quality": "final",
+        "determinism_check": false,
+        "param_values": "",
+        "transparent": false,
+        "engine_3d": "per_scene",
+        "master": "none"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "C2V_COMPOSITION"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

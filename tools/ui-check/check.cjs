@@ -18,7 +18,7 @@ const { sleep } = rig;
 const { encode, decodeRgba, RGBA } = rig.need('./media/maskPng');
 
 const T2I = 'image_flux3_klein_t2i', EDIT = 'image_edit_flux3_klein_image_edit';
-const FACE = 'video_ltx2_5_systms_face_keyframes', LAYERS = 'image_edit_ming_image_0_2_design_layer', STEMS = 'audio_stem_fission_split_song', COMPOSER = 'image_ideogram4_t2i';
+const FACE = 'video_ltx2_5_systms_face_keyframes', LAYERS = 'image_edit_ming_image_0_2_design_layer', STEMS = 'audio_stem_fission_split_song', COMPOSER = 'image_ideogram4_t2i', SCREENS = 'video_code2video_screens_in_device', CHART = 'video_code2video_chart_from_table', WORDS = 'video_code2video_words_in_motion';
 const FILE = 'form input[type=file]', FORM = "!!document.querySelector('form textarea')";
 const MINUTE = 60e3;
 
@@ -150,6 +150,22 @@ const GROUPS = {
             check('a time already past is said to be past', await p.has('already past') && !(await p.ev("/Slot is available/i.test(document.querySelector('form').innerText)")));
         }
         await p.close();
+    },
+
+    // Two light cards wait in one line: a time taken by the one is taken for the other.
+    async sharedLine() {
+        const at = new Date(Date.now() + 20 * MINUTE); at.setSeconds(0, 0);
+        if (at.getDate() !== new Date().getDate()) return;   // the field holds a time of today
+        server.set({ active: CHART });
+        await server.lanes._open(CHART, { primary: true }); await server.lanes._open(WORDS);
+        server.job({ userId: 'lea', workflowId: WORDS, scheduledAt: at.getTime() });
+        const p = await open(`/user?workflow=${CHART}`); await form(p);
+        await p.click('form button', 'Pick a time');
+        const says = async (t) => { await p.set('input[type=time]', new Date(t).toTimeString().slice(0, 5)); await sleep(300); return p.ev("/Slot is available/i.test(document.querySelector('form').innerText)"); };
+        check('a time taken by another card of the same ComfyUI is not called free', !(await says(at.getTime())));
+        check('the time before it is', await says(at.getTime() - 5 * MINUTE));
+        await p.close(); await server.lanes.closeAll();
+        server.queue.db.prepare('DELETE FROM jobs').run();
     },
 
     async numbers() {
@@ -287,6 +303,24 @@ const GROUPS = {
         await p.drop('form input[type=file][accept^=video]', 'film.mp4', 'video/mp4', 151 * 1024 * 1024); await sleep(400);
         check('a film over 150 MB is refused before it is sent', await p.has('151 MB'));
         await p.close();
+    },
+
+    // A page of a site, 1440 × 6000, through the form of the card that takes one and of a card that does not.
+    async longPage() {
+        const file = path.join(home, 'long.png'), sent = (name) => { const b = fs.readFileSync(path.join(server.comfy.input_dir, name)); return `${b.readUInt32BE(16)}×${b.readUInt32BE(20)}`; };
+        fs.writeFileSync(file, encode(1440, 6000, RGBA, Buffer.alloc(1440 * 6000 * 4, 200)));
+        for (const [active, want] of [[SCREENS, '1440×6000'], [EDIT, '461×1920']]) {
+            server.set({ active, uploadDelay: 0 });
+            const before = new Set(jobs().map(j => j.id));
+            const p = await open(); await form(p);
+            await p.files(FILE, [file]); await sleep(900);
+            await fillText(p); await p.click('form button[type=submit]'); await sleep(2000);
+            const job = jobs().find(j => !before.has(j.id));
+            const name = Object.values(job?.paramValues || {}).find(v => /long\.png$/.test(v));
+            check(`${active}: a long page is booked at ${want}`, !!name && sent(name) === want, name ? sent(name) : await p.ev("document.querySelector('form')?.innerText.slice(-300) || 'no job, no form'"));
+            await p.close();
+        }
+        server.queue.db.prepare('DELETE FROM jobs').run();
     },
 
     async mask() {

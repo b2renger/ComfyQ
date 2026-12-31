@@ -1,0 +1,517 @@
+{
+  "1": {
+    "inputs": {
+      "file": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Source video"
+    }
+  },
+  "2": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": [
+        "31",
+        0
+      ],
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "Slice (to read the frame rate)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frame rate"
+    }
+  },
+  "4": {
+    "inputs": {
+      "input": [
+        "8",
+        0
+      ],
+      "resize_type": "scale total pixels",
+      "resize_type.megapixels": 0.4,
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Working size"
+    }
+  },
+  "5": {
+    "inputs": {
+      "input": [
+        "4",
+        0
+      ],
+      "resize_type": "scale to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Multiple of 32"
+    }
+  },
+  "6": {
+    "inputs": {
+      "image": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Size"
+    }
+  },
+  "7": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": [
+        "33",
+        0
+      ],
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "The part of the clip that is used"
+    }
+  },
+  "8": {
+    "inputs": {
+      "video": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames and sound"
+    }
+  },
+  "10": {
+    "inputs": {
+      "image": ""
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "The new character (<Picture 1>)"
+    }
+  },
+  "20": {
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "24": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "CLIPLoader"
+    }
+  },
+  "25": {
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "30": {
+    "inputs": {
+      "value": 5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Duration (s)"
+    }
+  },
+  "31": {
+    "inputs": {
+      "expression": "a + 1",
+      "values.a": [
+        "30",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Duration + 1 s"
+    }
+  },
+  "32": {
+    "inputs": {
+      "expression": "17 * floor((min(5 + 17 * round((max(22, a * b) - 5) / 17), 124 if a <= 5 else 3600, c) - 5) / 17) + 5",
+      "values.a": [
+        "30",
+        0
+      ],
+      "values.b": [
+        "3",
+        2
+      ],
+      "values.c": [
+        "36",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Frames (17k+5, at most the clip)"
+    }
+  },
+  "33": {
+    "inputs": {
+      "expression": "a / b",
+      "values.a": [
+        "32",
+        1
+      ],
+      "values.b": [
+        "3",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Seconds those frames last"
+    }
+  },
+  "36": {
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Frames the clip has"
+    }
+  },
+  "40": {
+    "inputs": {
+      "value": "Replace the person in <Video 1> with the person in <Picture 1>. Match the face, the hair and the clothes of <Picture 1> in every frame. Follow every step, gesture, look and expression of the original performance, at the same moments. Keep the place, the light, the framing, the camera movement and the timing of <Video 1>."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt"
+    }
+  },
+  "42": {
+    "inputs": {
+      "clip": [
+        "24",
+        0
+      ],
+      "prompt": [
+        "40",
+        0
+      ],
+      "width": [
+        "6",
+        0
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "length": [
+        "32",
+        1
+      ],
+      "ref_image_size": "match",
+      "vae": [
+        "25",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "10",
+        0
+      ],
+      "ref_videos.ref_video_0": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "MiniMaxH3ReferenceToVideo"
+    }
+  },
+  "45": {
+    "inputs": {
+      "model": [
+        "57",
+        0
+      ],
+      "conditioning": [
+        "42",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider"
+    }
+  },
+  "46": {
+    "inputs": {
+      "sampler_name": "res_multistep"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "47": {
+    "inputs": {
+      "model": [
+        "57",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": [
+        "60",
+        0
+      ],
+      "denoise": 1
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "BasicScheduler"
+    }
+  },
+  "48": {
+    "inputs": {
+      "noise_seed": 42
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "49": {
+    "inputs": {
+      "noise": [
+        "48",
+        0
+      ],
+      "guider": [
+        "45",
+        0
+      ],
+      "sampler": [
+        "46",
+        0
+      ],
+      "sigmas": [
+        "47",
+        0
+      ],
+      "latent_image": [
+        "42",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "50": {
+    "inputs": {
+      "av_latent": [
+        "49",
+        0
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "LTXVSeparateAVLatent"
+    }
+  },
+  "51": {
+    "inputs": {
+      "samples": [
+        "50",
+        0
+      ],
+      "vae": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "52": {
+    "inputs": {
+      "images": [
+        "51",
+        0
+      ],
+      "audio": [
+        "8",
+        1
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "chroma_subsampling": "auto"
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "New frames + the original sound"
+    }
+  },
+  "53": {
+    "inputs": {
+      "video": [
+        "52",
+        0
+      ],
+      "filename_prefix": "video/video_edit_minimax_h3_character_swap",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "54": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Fast mode"
+    }
+  },
+  "55": {
+    "inputs": {
+      "model": [
+        "20",
+        0
+      ],
+      "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+      "strength_model": 1
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Turbo (4-step) LoRA"
+    }
+  },
+  "56": {
+    "inputs": {
+      "switch": [
+        "54",
+        0
+      ],
+      "on_false": [
+        "20",
+        0
+      ],
+      "on_true": [
+        "55",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Fast or full model"
+    }
+  },
+  "57": {
+    "inputs": {
+      "model": [
+        "56",
+        0
+      ],
+      "lora_name": "h3_character_swap_v1.5.safetensors",
+      "strength_model": 1
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Character Swap LoRA"
+    }
+  },
+  "58": {
+    "inputs": {
+      "value": 20
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Steps, full"
+    }
+  },
+  "59": {
+    "inputs": {
+      "value": 4
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Steps, fast"
+    }
+  },
+  "60": {
+    "inputs": {
+      "switch": [
+        "54",
+        0
+      ],
+      "on_false": [
+        "58",
+        0
+      ],
+      "on_true": [
+        "59",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Steps"
+    }
+  }
+}

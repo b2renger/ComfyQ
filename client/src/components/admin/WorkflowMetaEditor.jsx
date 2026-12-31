@@ -11,6 +11,7 @@ const CATEGORIES = [
     { value: 'image-edit', label: 'Image Editing' },
     { value: 'i2v', label: 'Image to Video' },
     { value: 'video-edit', label: 'Video Editing' },
+    { value: 'motion-graphics', label: 'Motion Graphics (Code2Video)' },
     { value: 'i2i', label: 'Image to Image' },
     { value: 'audio', label: 'Audio Generation' },
     { value: '3d', label: '3D Generation' },
@@ -205,6 +206,7 @@ const WorkflowMetaEditor = ({ workflowId, adminPassword, onClose, onSaved }) => 
                     maxInputEdge: (p.type === 'image' || p.type === 'video' || p.type === 'mask') && p.maxInputEdge
                         ? Math.max(1, parseInt(p.maxInputEdge, 10))
                         : undefined,
+                    maxInputHeight: p.maxInputHeight,   // no field to edit it; a re-save keeps it
                     // Preserved through edit/save (there's no UI to edit it yet, but a
                     // re-save must not drop a workflow's existing field gating).
                     disabledWhen: p.disabledWhen,
@@ -647,6 +649,7 @@ const StudentPreview = ({ params, headers }) => {
                 max: p.max,
                 step: p.step,
                 maxInputEdge: p.maxInputEdge,
+                maxInputHeight: p.maxInputHeight,
                 disabledWhen: p.disabledWhen,
                 format: p.format,
                 camera: p.camera,

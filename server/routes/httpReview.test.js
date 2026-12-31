@@ -229,7 +229,8 @@ function gif(width, height, frames) {
         fs.writeFileSync(path.join(root, 'input', 'comfyq_session__1_2__drawing.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
         fs.writeFileSync(path.join(root, 'input', 'comfyq_session__1_2__pic.png'), png({ width: 4, height: 4 }));
         const app = express();
-        app.use(uploads.makeRouter({ comfyConfig: { root_path: root } }));
+        const cards = { pages: [{ key: 'shot', type: 'image', maxInputHeight: 8192 }, { key: 'other', type: 'image' }], photo: [{ key: 'shot', type: 'image' }] };
+        app.use(uploads.makeRouter({ comfyConfig: { root_path: root }, registry: { get: (id) => cards[id] && { effective: { exposedParameters: cards[id] } } } }));
         const s = await listen(app);
         let r = await fetch(`${baseOf(s)}/input-media/comfyq_session__1_2__evil.html`);
         check('an uploaded HTML file is sent as a download, never as a page',
@@ -248,8 +249,18 @@ function gif(width, height, frames) {
         fd2.append('file', new Blob([Buffer.from('hello')]), 'a.txt');
         r = await fetch(`${baseOf(s)}/upload`, { method: 'POST', body: fd2 });
         check('control: a plain one-file upload is accepted', r.status === 200, String(r.status));
+        // How tall a picture may be is read from the server's own card, never from the sender.
+        const send = async (query) => {
+            const f = new FormData();
+            f.append('file', new Blob([png({ width: 1440, height: 6000 })]), 'a.txt.png');
+            return (await fetch(`${baseOf(s)}/upload${query}`, { method: 'POST', body: f })).status;
+        };
+        check('a long page is taken for the field that takes one', await send('?card=pages&param=shot') === 200);
+        for (const q of ['', '?card=pages', '?card=pages&param=other', '?card=photo&param=shot', '?card=nobody&param=shot', '?card=photo&param=shot&maxInputHeight=8192', '?card=pages&param=shot&param=other']) {
+            check(`...and refused for ${q || 'an upload that names no card'}`, await send(q) === 413);
+        }
         s.close();
-        for (const f of fs.readdirSync(path.join(root, 'input'))) if (/__a\.txt$/.test(f)) fs.unlinkSync(path.join(root, 'input', f));
+        for (const f of fs.readdirSync(path.join(root, 'input'))) if (/__a\.txt(\.png)?$/.test(f)) fs.unlinkSync(path.join(root, 'input', f));
     }
 
     // ============================================================ 10, 12. admin routes

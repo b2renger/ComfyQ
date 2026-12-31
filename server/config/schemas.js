@@ -114,6 +114,11 @@ const ExposedParameter = z.object({
     // 2048 → 2048×2048, 4096 → 2048×2048). Video and audio are uploaded as-is,
     // so the field has no effect on them.
     maxInputEdge: z.number().int().positive().optional(),
+    // An image param that takes a long page: a picture taller than it is wide may be
+    // this tall, its width still inside maxInputEdge (up to 2048). Every other card
+    // refuses such a picture, at upload and at booking (server/routes/uploads.js):
+    // ComfyUI unpacks a picture whole, so give this to a card with no AI model.
+    maxInputHeight: z.number().int().min(2048).max(8192).optional(),
     // Conditional gray-out: this field renders disabled when another exposed
     // param's current value equals `equals`. Used for either/or fields gated by
     // a toggle (e.g. a raw-prompt box vs an LLM-prompt box selected by an
@@ -189,7 +194,7 @@ const WorkflowMeta = z.object({
     summary: z.string().optional(),
     description: z.string().default(''),
     category: z.enum([
-        't2i', 'image-edit', 'i2v', 'video-edit', 'i2i',
+        't2i', 'image-edit', 'i2v', 'video-edit', 'motion-graphics', 'i2i',
         'audio', '3d', 'preprocessor', 'description', 'other'
     ]).default('other'),
     tags: z.array(z.string()).default([]),

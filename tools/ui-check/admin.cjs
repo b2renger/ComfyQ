@@ -129,6 +129,32 @@ module.exports = ({ check, server: theServer, open, shot, sleep, home }) => {
             await p.close();
         },
 
+        async adminTicked() {
+            const server = theServer();
+            await server.lanes._open(T2I, { primary: true });
+            const p = await panel('student', 'Workflows'); await sleep(600);
+            server.set({ mode: 'student', active: T2I, password: '', fit: true });   // the memory rule is asked, as on a real machine
+            await p.click('button', 'Motion graphics'); await sleep(500);
+            const light = Number(await p.ev("[...document.querySelectorAll('button')].map(b => b.textContent.match(/^Tick all (\\d+)/)?.[1]).find(Boolean) || 0"));
+            await p.click('button', 'Tick all'); await sleep(400);
+            // One is not wanted: its box is cleared, and it is left out.
+            await p.click('input[aria-label^="Tick to serve"]'); await sleep(400);
+            await p.click('button', `Serve the ${light - 1} ticked cards`);
+            await p.until("/light cards on one ComfyUI/.test(document.body.innerText)", 20000);
+            const lanes = server.lanes.list();
+            check('one button serves the ticked cards, and only those', light > 2 && lanes.length === light, `${lanes.length - 1} served of ${light}`);
+            check('they share one ComfyUI, beside the card already served', new Set(lanes.map(l => l.port)).size === 2, lanes.map(l => l.port));
+            await sleep(400); await shot(p, 'admin-ticked');
+            await press(p, 'button', 'Close all');
+            check('"Close all" asks first', /Stop serving these/.test(asked(p)) && server.lanes.list().length === light, asked(p));
+            await p.close();
+            const q = await open('/user', { width: 390, height: 844 }); await q.until("/light cards, one queue/.test(document.body.innerText)");
+            check('a student sees them as one queue, and nothing runs past a phone\'s edge', await q.ev("document.documentElement.scrollWidth <= 390"), await q.ev('document.documentElement.scrollWidth'));
+            await shot(q, 'student-ticked'); await q.close();
+            await server.lanes.closeAll();
+            server.set({ mode: 'student', active: T2I, password: '', fit: false });
+        },
+
         async adminUpload() {
             const p = await panel('admin', 'Workflows');
             const graph = path.join(home(), 'my_poster_card.json');

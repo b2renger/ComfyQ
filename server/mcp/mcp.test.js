@@ -397,12 +397,19 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
         entry('segment_card', 'Cut out of a video', 'preprocessor', [
             { key: 'segment_text', nodeId: '1', field: 'text', type: 'text', label: 'What to segment', default: 'person', order: 0 },
         ]),
+        // The Code2Video cards' shape: the only text field is a colour.
+        entry('shot_card', 'Film an object', 'preprocessor', [
+            { key: 'ground', nodeId: '1', field: 'ground', type: 'text', label: 'Background colour', default: '#d9dadb', order: 0 },
+        ]),
         // ACE's shape: a prompt, and lyrics that open on a sample; its negative is known by its label only.
         entry('song_card', 'Make a song', 'audio', [
             { key: 'style_2', nodeId: '1', field: 'value', type: 'textarea', label: 'Style', default: 'music box', order: 0 },
             { key: 'value_3', nodeId: '2', field: 'value', type: 'textarea', label: 'Lyrics (leave empty for an instrumental)', default: LYRICS, order: 1 },
             { key: 'text_67', nodeId: '3', field: 'text', type: 'textarea', label: 'Negative prompt', default: 'noise', order: 2 },
             { key: 'mood', nodeId: '4', field: 'mood', type: 'select', label: 'Mood', default: 'calm', options: ['calm', 'loud'], optionLabels: { calm: 'Quiet', loud: 'Strong' }, order: 3 },
+        ]),
+        entry('page_card', 'Present an interface', 'motion-graphics', [
+            { key: 'shot', nodeId: '1', field: 'image', type: 'image', label: 'First screen', required: true, maxInputEdge: 2048, maxInputHeight: 8192, order: 0 },
         ]),
         entry('mask_card', 'Repaint a part', 'image-edit', [
             { key: 'image_1', nodeId: '1', field: 'image', type: 'image', label: 'Picture', required: true, maxInputEdge: 64, order: 0 },
@@ -417,6 +424,10 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     check('the words go into a card\'s only text field (it ran its sample, “person”)', bookedOn(D, r).segment_text === 'the red car', text(r));
     r = await call(cd, 'comfyq_generate', { card: `segment_card@${D.short}`, name: 'Ana', wait_seconds: 0 });
     check('...and without words the booking is refused, as for any prompt', r.isError && /needs a prompt/.test(text(r)), text(r));
+    r = await call(cd, 'comfyq_generate', { card: `shot_card@${D.short}`, name: 'Ana', prompt: 'the chair turns', wait_seconds: 0 });
+    check('a colour is a setting: the words do not go into it', !r.isError && bookedOn(D, r).ground === '#d9dadb', text(r));
+    r = await call(cd, 'comfyq_generate', { card: `shot_card@${D.short}`, name: 'Ana', wait_seconds: 0 });
+    check('...and a card with nothing but a colour needs no words', !r.isError && !/Background/.test(json(r)?.note || ''), text(r));
     j = json(await call(cd, 'comfyq_card_guide', { card: `song_card@${D.short}` }));
     check('the guide asks for the lyrics too, and says the sample is sung without them', j.askFor.length === 2 && /Lyrics/.test(j.askFor[1]) && /value_3/.test(j.askFor[1]) && /sample/.test(j.askFor[1]), JSON.stringify(j.askFor));
     j = json(await call(cd, 'comfyq_list_cards', {}));
@@ -436,6 +447,17 @@ const text = (r) => r.content.map(c => c.text || '').join('\n');
     check('“music” finds the sound cards', j.cards.length === 1 && /song_card/.test(j.cards[0].card), JSON.stringify(j));
     j = json(await call(cd, 'comfyq_list_cards', { kind: '3D' }));
     check('a kind nobody serves is answered with the kinds served now', j.cards.length === 0 && /sound/.test(j.next) && /picture edit/.test(j.next), j.next);
+    // A long page: taken by the card that says so, from the upload to the booking, and by no other.
+    const pageOf = (w, h) => { const b = Buffer.alloc(33); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'ascii'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); b[24] = 8; b[25] = 6; return b.toString('base64'); };
+    j = json(await call(cd, 'comfyq_card_guide', { card: `page_card@${D.short}` }));
+    check('the guide says how long a page may be', /up to 2048 wide and 8192 tall/.test(j.askFor[0] || ''), JSON.stringify(j.askFor));
+    const page = json(await call(cd, 'comfyq_upload', { card: `page_card@${D.short}`, filename: 'page.png', data_base64: pageOf(1440, 6000) }))?.file;
+    r = await call(cd, 'comfyq_generate', { card: `page_card@${D.short}`, name: 'Ana', files: { shot: page }, wait_seconds: 0 });
+    check('a long page is taken and booked', !!page && !r.isError && bookedOn(D, r).shot === page.slice('upload:'.length), text(r));
+    r = await call(cd, 'comfyq_upload', { card: `page_card@${D.short}`, filename: 'page.png', data_base64: pageOf(1440, 9000) });
+    check('a longer one is refused, with the size to come under', r.isError && /2048 wide and 8192 tall/.test(text(r)), text(r));
+    r = await call(cd, 'comfyq_upload', { card: `mask_card@${D.short}`, filename: 'page.png', data_base64: pageOf(1440, 6000) });
+    check('the same page sent for another card is refused', r.isError && /2048×2048/.test(text(r)), text(r));
     const opaque = json(await call(cd, 'comfyq_upload', { card: `mask_card@${D.short}`, filename: 'opaque.png', data_base64: PNG.toString('base64') }))?.file;
     r = await call(cd, 'comfyq_generate', { card: `mask_card@${D.short}`, name: 'Ana', prompt: 'x', files: { image_1: opaque, mask_1: opaque }, wait_seconds: 0 });
     check('a mask with no transparent area is refused', r.isError && /transparent/.test(text(r)), text(r));

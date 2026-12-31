@@ -16,7 +16,9 @@ The fixes (1 and 2 found 2026-11-12, kitchen 0.2.41, torch 2.8.0+cu128, RTX 5090
    strides". Every Qwen 3.5 prompt improver (TextGenerate) dies on it.
    Upstream: Comfy-Org/comfy-kitchen issue #274, fix PRs #269 and #279, all
    still open on 2026-11-12. The fix sends those calls to kitchen's own torch
-   path, which the issue reports gives correct text.
+   path, which the issue reports gives correct text. Still there in 0.2.45
+   (2026-12-31, measured on heads of 128 and 256), where the gate is written
+   differently: both forms are known here.
 2. ``backends/eager/na.py`` ``window_attention``: the per-axis key-table cache
    is keyed ``(q0, size, window)``, shared by the y and x axes. In a SQUARE
    frame cut into non-square tiles the x axis reads the y axis's table and the
@@ -65,6 +67,17 @@ DECODE_GATE_PATCH = (
     "    # dimension, so batch 1 or a one-token decode takes the torch path (kitchen #274).\n"
     "    if head_dim != 256 or 1 in (batch, query_length) or not flash_attention_decode_gqa_is_available(q.device, q.dtype):\n"
 )
+# The same gate since kitchen 0.2.45 (ComfyUI 0.50.0), which also takes heads of 128.
+DECODE_GATE_ANCHOR_0245 = (
+    "    if head_dim not in (128, 256) or not flash_attention_decode_gqa_is_available(q.device, q.dtype)"
+    " or (window and q.dtype != torch.bfloat16):\n"
+)
+DECODE_GATE_PATCH_0245 = (
+    "    # " + MARK + ": the CUDA binding rejects the stride DLPack gives a size-1\n"
+    "    # dimension, so batch 1 or a one-token decode takes the torch path (kitchen #274).\n"
+    "    if head_dim not in (128, 256) or 1 in (batch, query_length) or not flash_attention_decode_gqa_is_available(q.device, q.dtype)"
+    " or (window and q.dtype != torch.bfloat16):\n"
+)
 MERGE_GATE_ANCHOR = (
     "    if q.shape[-1] != 256 or not flash_attention_decode_gqa_is_available(q.device, q.dtype):\n"
 )
@@ -92,13 +105,15 @@ PREQUANT_USE_PATCH = (
     "        return quantized.q\n"
 ) + PREQUANT_USE_ANCHOR
 
+# An edit is (anchor, patch), or a list of them: the same place as different kitchen versions write it.
 FIXES = [
     {
         'file': 'flash_attention.py',
         'label': 'Decode attention: batch 1 and one-token decode take the torch path',
         'why': 'every Qwen 3.5 prompt improver fails with "Unsupported Flash Attention tensor strides"',
         'marker': '1 in (batch, query_length)',
-        'edits': [(DECODE_GATE_ANCHOR, DECODE_GATE_PATCH), (MERGE_GATE_ANCHOR, MERGE_GATE_PATCH)],
+        'edits': [[(DECODE_GATE_ANCHOR, DECODE_GATE_PATCH), (DECODE_GATE_ANCHOR_0245, DECODE_GATE_PATCH_0245)],
+                  (MERGE_GATE_ANCHOR, MERGE_GATE_PATCH)],
     },
     {
         'file': os.path.join('backends', 'eager', 'na.py'),
@@ -147,7 +162,9 @@ def plan_fix(root, fix):
     if fix['marker'] in src:
         return 'already', 'already applied', None
     patched = src
-    for anchor, replacement in fix['edits']:
+    for edit in fix['edits']:
+        versions = edit if isinstance(edit, list) else [edit]
+        anchor, replacement = next((v for v in versions if v[0] in patched), versions[-1])
         found = patched.count(anchor)
         if found != 1:
             return 'failed', (

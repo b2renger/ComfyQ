@@ -1,0 +1,215 @@
+{
+  "1": {
+    "class_type": "Load3DAdvanced",
+    "_meta": {
+      "title": "Your 3D file"
+    },
+    "inputs": {
+      "model_file": "none",
+      "viewport_state": {
+        "camera_info": {
+          "position": {
+            "x": 10,
+            "y": 10,
+            "z": 10.000000000000002
+          },
+          "target": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "zoom": 1,
+          "cameraType": "perspective",
+          "quaternion": {
+            "x": -0.2798481423331213,
+            "y": 0.3647051996310008,
+            "z": 0.11591689595929511,
+            "w": 0.8804762392171493
+          },
+          "fov": 35,
+          "aspect": 1,
+          "near": 0.01,
+          "far": 10000,
+          "frustum": {
+            "left": -5,
+            "right": 5,
+            "top": 5,
+            "bottom": -5
+          }
+        },
+        "model_3d_info": [],
+        "light_info": {
+          "lights": [
+            {
+              "type": "directional",
+              "color": "#ffffff",
+              "intensity": 2.4000000000000004,
+              "position": {
+                "x": 0,
+                "y": 10,
+                "z": 10
+              },
+              "target": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "castShadow": false
+            },
+            {
+              "type": "directional",
+              "color": "#ffffff",
+              "intensity": 1.5,
+              "position": {
+                "x": 0,
+                "y": 10,
+                "z": -10
+              },
+              "target": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "castShadow": false
+            },
+            {
+              "type": "directional",
+              "color": "#ffffff",
+              "intensity": 0.8999999999999999,
+              "position": {
+                "x": -10,
+                "y": 0,
+                "z": 0
+              },
+              "target": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "castShadow": false
+            },
+            {
+              "type": "directional",
+              "color": "#ffffff",
+              "intensity": 0.8999999999999999,
+              "position": {
+                "x": 10,
+                "y": 0,
+                "z": 0
+              },
+              "target": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "castShadow": false
+            },
+            {
+              "type": "directional",
+              "color": "#ffffff",
+              "intensity": 0.6000000000000001,
+              "position": {
+                "x": 0,
+                "y": -10,
+                "z": 0
+              },
+              "target": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "castShadow": false
+            }
+          ],
+          "environment": {
+            "color": "#ffffff",
+            "intensity": 1.5
+          }
+        }
+      },
+      "width": 1024,
+      "height": 1024
+    }
+  },
+  "2": {
+    "class_type": "C2V_ModelShot",
+    "_meta": {
+      "title": "Camera move"
+    },
+    "inputs": {
+      "model_3d": [
+        "1",
+        0
+      ],
+      "move": "quarter turn",
+      "side": 30,
+      "height": 12,
+      "look": "plain grey",
+      "up": "Y",
+      "ground": "#d9dadb",
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height_px": 1080,
+      "seconds": 5,
+      "fps": 24
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_3d_shot",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  },
+  "4": {
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames"
+    },
+    "inputs": {
+      "video": [
+        "3",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "First frame"
+    },
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ],
+      "batch_index": 0,
+      "length": 1
+    }
+  },
+  "6": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "First frame"
+    },
+    "inputs": {
+      "images": [
+        "5",
+        0
+      ],
+      "filename_prefix": "code2video_3d_shot_first_frame"
+    }
+  }
+}

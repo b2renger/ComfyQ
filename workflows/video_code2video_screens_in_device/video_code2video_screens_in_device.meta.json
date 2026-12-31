@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "video_code2video_screens_in_device",
+  "name": "Code2Video · your screens in a phone, a laptop or a browser",
+  "title": "Present an interface in a phone, a laptop or a browser",
+  "summary": "Give one to five screenshots and get a short presentation film: the device, your screens one after another, a title and a sentence for each.",
+  "description": "Your screenshots are shown exactly as they are, one after another, in a device drawn around them. No AI model redraws your interface.\n\n**The screens.** One to five pictures, in order. Export them from Figma at their real size, all in the same format. A capture of a **whole long page** is scrolled from top to bottom: give it 5 seconds or more. It may be 2048 pixels wide and 8192 tall, and a longer page is made smaller to fit: cut a very long one into several pictures.\n\n**The device.** *From the first screenshot* takes a phone for a narrow picture, a tablet for an upright one and a browser window for a wide one.\n\n**The words** are optional: a title, a smaller line under it, and one caption for each screen, one line of typing each, in the same order.\n\nWhen the words are too long for the size of the film, the job stops and says which ones. The film has no sound: add it with a sound card. Drawn by **Code2Video** from code: there is no AI model in this card.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "ux-ui",
+    "mockup",
+    "interface",
+    "presentation",
+    "motion-graphics"
+  ],
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_code2video_screens_in_device.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 4,
+    "models": []
+  },
+  "exposedParameters": [
+    {
+      "key": "source_image",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "First screen",
+      "default": "",
+      "required": true,
+      "maxInputEdge": 2048,
+      "maxInputHeight": 8192,
+      "order": 0
+    },
+    {
+      "key": "screen_2",
+      "nodeId": "12",
+      "field": "image",
+      "type": "image",
+      "label": "Second screen (optional)",
+      "default": "",
+      "required": false,
+      "whenEmpty": "unlink",
+      "maxInputEdge": 2048,
+      "maxInputHeight": 8192,
+      "order": 1
+    },
+    {
+      "key": "screen_3",
+      "nodeId": "13",
+      "field": "image",
+      "type": "image",
+      "label": "Third screen (optional)",
+      "default": "",
+      "required": false,
+      "whenEmpty": "unlink",
+      "maxInputEdge": 2048,
+      "maxInputHeight": 8192,
+      "order": 2
+    },
+    {
+      "key": "screen_4",
+      "nodeId": "14",
+      "field": "image",
+      "type": "image",
+      "label": "Fourth screen (optional)",
+      "default": "",
+      "required": false,
+      "whenEmpty": "unlink",
+      "maxInputEdge": 2048,
+      "maxInputHeight": 8192,
+      "order": 3
+    },
+    {
+      "key": "screen_5",
+      "nodeId": "15",
+      "field": "image",
+      "type": "image",
+      "label": "Fifth screen (optional)",
+      "default": "",
+      "required": false,
+      "whenEmpty": "unlink",
+      "maxInputEdge": 2048,
+      "maxInputHeight": 8192,
+      "order": 4
+    },
+    {
+      "key": "device",
+      "nodeId": "2",
+      "field": "device",
+      "type": "select",
+      "label": "Device",
+      "default": "auto",
+      "required": false,
+      "options": [
+        "auto",
+        "phone",
+        "tablet",
+        "laptop",
+        "browser",
+        "monitor"
+      ],
+      "optionLabels": [
+        "From the first screenshot",
+        "Phone",
+        "Tablet",
+        "Laptop",
+        "Browser window",
+        "Monitor"
+      ],
+      "order": 5
+    },
+    {
+      "key": "prompt",
+      "nodeId": "2",
+      "field": "title",
+      "type": "textarea",
+      "label": "Title (optional)",
+      "default": "",
+      "required": false,
+      "order": 6
+    },
+    {
+      "key": "line",
+      "nodeId": "2",
+      "field": "line",
+      "type": "text",
+      "label": "Smaller line under the title (optional)",
+      "default": "",
+      "required": false,
+      "order": 7
+    },
+    {
+      "key": "captions",
+      "nodeId": "2",
+      "field": "captions",
+      "type": "textarea",
+      "label": "One caption for each screen, one line each (optional)",
+      "default": "",
+      "required": false,
+      "order": 8
+    },
+    {
+      "key": "each",
+      "nodeId": "2",
+      "field": "each",
+      "type": "number",
+      "label": "Seconds for each screen",
+      "default": 3,
+      "required": false,
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "order": 9
+    },
+    {
+      "key": "change",
+      "nodeId": "2",
+      "field": "change",
+      "type": "select",
+      "label": "From one screen to the next",
+      "default": "slide",
+      "required": false,
+      "options": [
+        "slide",
+        "fade"
+      ],
+      "optionLabels": [
+        "Slide",
+        "Fade"
+      ],
+      "order": 10
+    },
+    {
+      "key": "shape",
+      "nodeId": "2",
+      "field": "shape",
+      "type": "select",
+      "label": "Size of the film",
+      "default": "wide 1920 x 1080",
+      "required": false,
+      "options": [
+        "wide 1920 x 1080",
+        "tall 1080 x 1920",
+        "square 1080 x 1080"
+      ],
+      "optionLabels": [
+        "Wide, 1920 × 1080",
+        "Tall, for a phone, 1080 × 1920",
+        "Square, 1080 × 1080"
+      ],
+      "order": 11
+    },
+    {
+      "key": "theme",
+      "nodeId": "2",
+      "field": "theme",
+      "type": "select",
+      "label": "Colour of the device",
+      "default": "dark",
+      "required": false,
+      "options": [
+        "dark",
+        "light"
+      ],
+      "optionLabels": [
+        "Dark",
+        "Light"
+      ],
+      "order": 12
+    },
+    {
+      "key": "ground",
+      "nodeId": "2",
+      "field": "ground",
+      "type": "text",
+      "label": "Background colour",
+      "default": "#e9ecf2",
+      "required": false,
+      "order": 13
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the words",
+      "default": "#1a1a1a",
+      "required": false,
+      "order": 14
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 15
+    }
+  ],
+  "warmupParams": {
+    "source_image": "asset:standard/poster.jpg",
+    "screen_2": null,
+    "screen_3": null,
+    "screen_4": null,
+    "screen_5": null
+  }
+}

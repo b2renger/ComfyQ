@@ -227,6 +227,12 @@ const srv = app.listen(0, '127.0.0.1', async () => {
         refused = null;
         try { await bq.stageAssets(fakePlan([{ op: 'scale', factor: 0.5 }]), assets, stageDir, {}); } catch (e) { refused = e.message; }
         check('without a way to prepare it, a prepared file is refused', /nothing here can prepare it/.test(refused || ''), refused);
+        // A long page passes when every row that uses it is on a card that takes one.
+        fs.writeFileSync(path.join(assets, 'page.png'), png(1440, 6000));
+        const rows = (...talls) => ({ jobs: talls.map((tall, i) => ({ key: `${i}`, row: i + 2, assets: [{ paramKey: 'img', file: 'page.png', ...(tall ? { tall } : {}) }] })) });
+        check('a long page passes for a card that takes one', bq.checkAssetImages(rows(8192, 8192), assets).length === 0);
+        check('...and is refused when one of its rows is on another card', bq.checkAssetImages(rows(8192, 0), assets).length === 1);
+        fs.unlinkSync(path.join(assets, 'page.png'));
 
         const md = fs.readFileSync(path.join(REPO, 'server', 'storyboard', 'fixtures', 'example.md'), 'utf8');
         ({ status, d } = await post('/storyboard/preview', form(md, 'red.md')));

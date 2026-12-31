@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "video_code2video_logo_line_by_line",
+  "name": "Code2Video · a logo drawn line by line",
+  "title": "Animate a logo: its outlines are drawn, then it appears",
+  "summary": "Give your logo as a picture. Its outlines are drawn line by line, then your own file takes their place, unchanged.",
+  "description": "The outlines of your logo are traced from its picture and drawn from left to right; then the logo itself appears over them. What stays at the end is **your own file**, not a copy made by a model.\n\n**The picture.** A **PNG with a transparent background** is best, 1000 pixels wide or more; from Illustrator or Figma, export it as a PNG. A logo on a plain background works too: the film then takes that background.\n\n**What works well:** flat colours and clear shapes, up to 6 colours. A logo with shades is drawn by its outer outline only. A photo is refused.\n\n**The pen** can be a clean line, a pencil, a crayon or a chalk. A line of text, a web address or a date, can come under the logo at the end.\n\nThe film has no sound. Drawn by **Code2Video** from code: there is no AI model in this card.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "logo",
+    "branding",
+    "motion-graphics"
+  ],
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_code2video_logo_line_by_line.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 4,
+    "models": []
+  },
+  "exposedParameters": [
+    {
+      "key": "source_image",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "Your logo (PNG, transparent if you can)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "line",
+      "nodeId": "2",
+      "field": "line",
+      "type": "text",
+      "label": "A line under the logo at the end (optional)",
+      "default": "",
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "style",
+      "nodeId": "2",
+      "field": "style",
+      "type": "select",
+      "label": "Pen",
+      "default": "solid",
+      "required": false,
+      "options": [
+        "solid",
+        "pencil",
+        "crayon",
+        "chalk"
+      ],
+      "optionLabels": [
+        "A clean line",
+        "Pencil",
+        "Crayon",
+        "Chalk"
+      ],
+      "order": 2
+    },
+    {
+      "key": "seconds",
+      "nodeId": "2",
+      "field": "seconds",
+      "type": "number",
+      "label": "Length (seconds)",
+      "default": 5,
+      "required": false,
+      "min": 2,
+      "max": 30,
+      "step": 0.5,
+      "order": 3
+    },
+    {
+      "key": "shape",
+      "nodeId": "2",
+      "field": "shape",
+      "type": "select",
+      "label": "Size of the film",
+      "default": "wide 1920 x 1080",
+      "required": false,
+      "options": [
+        "wide 1920 x 1080",
+        "tall 1080 x 1920",
+        "square 1080 x 1080"
+      ],
+      "optionLabels": [
+        "Wide, 1920 × 1080",
+        "Tall, for a phone, 1080 × 1920",
+        "Square, 1080 × 1080"
+      ],
+      "order": 4
+    },
+    {
+      "key": "ground",
+      "nodeId": "2",
+      "field": "ground",
+      "type": "text",
+      "label": "Background colour, for a transparent logo",
+      "default": "#ffffff",
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the line of text",
+      "default": "#1a1a1a",
+      "required": false,
+      "order": 6
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 7
+    }
+  ],
+  "warmupParams": {
+    "source_image": "asset:standard/poster.jpg"
+  }
+}

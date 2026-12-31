@@ -1,0 +1,537 @@
+{
+  "id": "2e7f8ff2-6b07-41f6-ac58-edaa1f461a09",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 6,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "video_edit_code2video_subtitles\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "inputs": [
+        {
+          "localized_name": "fichier",
+          "name": "file",
+          "type": "COMBO",
+          "widget": {
+            "name": "file"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Vidéo",
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1,
+            4
+          ]
+        }
+      ],
+      "title": "Your clip",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "C2V_SubtitledClip",
+      "pos": [
+        840,
+        130
+      ],
+      "size": [
+        400,
+        380
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_SubtitledClip"
+      },
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "localized_name": "corrected",
+          "name": "corrected",
+          "type": "STRING",
+          "widget": {
+            "name": "corrected"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "look",
+          "name": "look",
+          "type": "COMBO",
+          "widget": {
+            "name": "look"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "follow",
+          "name": "follow",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "follow"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "size",
+          "name": "size",
+          "type": "COMBO",
+          "widget": {
+            "name": "size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "place",
+          "name": "place",
+          "type": "COMBO",
+          "widget": {
+            "name": "place"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ink",
+          "name": "ink",
+          "type": "STRING",
+          "widget": {
+            "name": "ink"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "accent",
+          "name": "accent",
+          "type": "STRING",
+          "widget": {
+            "name": "accent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "font",
+          "name": "font",
+          "type": "COMBO",
+          "widget": {
+            "name": "font"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "words",
+          "name": "words",
+          "shape": 7,
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "subtitles",
+          "name": "subtitles",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "title": "Subtitles",
+      "widgets_values": [
+        "",
+        "outline",
+        false,
+        "medium",
+        "bottom",
+        "#ffffff",
+        "#ffd60a",
+        "Inter"
+      ],
+      "widgets_values_named": {
+        "corrected": "",
+        "look": "outline",
+        "follow": false,
+        "size": "medium",
+        "place": "bottom",
+        "ink": "#ffffff",
+        "accent": "#ffd60a",
+        "font": "Inter"
+      }
+    },
+    {
+      "id": 3,
+      "type": "C2V_RenderComposition",
+      "pos": [
+        1340,
+        130
+      ],
+      "size": [
+        380,
+        194
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_RenderComposition"
+      },
+      "inputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "quality",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "determinism_check",
+          "name": "determinism_check",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "determinism_check"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "param_values",
+          "name": "param_values",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "param_values"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparent",
+          "name": "transparent",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "transparent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "engine_3d",
+          "name": "engine_3d",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "engine_3d"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master",
+          "name": "master",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "title": "Draw the film",
+      "widgets_values": [
+        "video/code2video_subtitles",
+        "final",
+        false,
+        "",
+        false,
+        "per_scene",
+        "none"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/code2video_subtitles",
+        "quality": "final",
+        "determinism_check": false,
+        "param_values": "",
+        "transparent": false,
+        "engine_3d": "per_scene",
+        "master": "none"
+      }
+    },
+    {
+      "id": 4,
+      "type": "C2V_SpeechWords",
+      "pos": [
+        470,
+        130
+      ],
+      "size": [
+        270,
+        126
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_SpeechWords"
+      },
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMBO",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "names",
+          "name": "names",
+          "type": "STRING",
+          "widget": {
+            "name": "names"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "words",
+          "name": "words",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "title": "What is said, and when (Whisper)",
+      "widgets_values": [
+        "whisper-large-v3-turbo",
+        "heard in the clip",
+        ""
+      ],
+      "widgets_values_named": {
+        "model": "whisper-large-v3-turbo",
+        "language": "heard in the clip",
+        "names": ""
+      }
+    },
+    {
+      "id": 5,
+      "type": "SaveText",
+      "pos": [
+        1340,
+        382
+      ],
+      "size": [
+        270,
+        170
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveText"
+      },
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "link": 5
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "The subtitles as text",
+      "widgets_values": [
+        "code2video_subtitles",
+        "txt"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "code2video_subtitles",
+        "format": "txt"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      4,
+      0,
+      2,
+      9,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      0,
+      3,
+      0,
+      "C2V_COMPOSITION"
+    ],
+    [
+      4,
+      1,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ],
+    [
+      5,
+      2,
+      1,
+      5,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

@@ -1,0 +1,43 @@
+{
+  "2": {
+    "class_type": "C2V_WordsFilm",
+    "_meta": {
+      "title": "Words in motion"
+    },
+    "inputs": {
+      "text": "Make it *clear*\nMake it *kind*\nMake it *move*",
+      "style": "slam",
+      "each": 1.2,
+      "hold": 1,
+      "flip": false,
+      "ground": "#12161f",
+      "ink": "#ffffff",
+      "accent": "#ff5a36",
+      "font": "Inter",
+      "weight": 800,
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_words",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "2": {
+    "class_type": "C2V_RouteFilm",
+    "_meta": {
+      "title": "Route on a map"
+    },
+    "inputs": {
+      "stops": "Paris\nStrasbourg\nLyon\nMarseille",
+      "title": "",
+      "line": "curved",
+      "marker": "dot",
+      "land": "#2b3648",
+      "sea": "#141a24",
+      "ink": "#ffffff",
+      "accent": "#ff8a3d",
+      "font": "Inter",
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 8,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_route",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  }
+}

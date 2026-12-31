@@ -284,8 +284,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
      *
      * Checks if the selected time slot overlaps with a job that can still be in
      * the way, by the same rule the server applies when it books
-     * (jobQueue.findCollisions): unfinished jobs of this lane only, with the
-     * booked workflow's duration.
+     * (jobQueue.findCollisions): unfinished jobs of this lane's line only, each
+     * with its own card's length.
      */
     useEffect(() => {
         // ASAP mode (no slot picked) can't collide — the server queues it next.
@@ -295,21 +295,24 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
 
         const duration = (laneDurationSec ? laneDurationSec * 1000 : state.benchmark_ms) || 30000;
         const endTime = scheduledTime + duration;
+        // Cards on one ComfyUI (the same port) wait in one line, each job with its own card's length.
+        const line = new Map(lanes.filter(l => l.workflow_id === workflowId || (selectedLane && l.port === selectedLane.port))
+            .map(l => [l.workflow_id, l.estimatedDurationSec * 1000 || duration]));
 
         // Only this lane's jobs can be in the way: another lane runs its own
         // workflow on its own ComfyUI, beside this one. A finished, failed or
         // cancelled job holds no slot, whatever time it was booked for.
         const collision = state.jobs.some(job => {
             if (FINISHED_STATUSES.has(job.status)) return false;
-            if (workflowId && job.workflow_id && job.workflow_id !== workflowId) return false;
+            if (workflowId && job.workflow_id && job.workflow_id !== workflowId && !line.has(job.workflow_id)) return false;
             const jobStart = job.time_slot;
-            const jobEnd = jobStart + duration;
+            const jobEnd = jobStart + (line.get(job.workflow_id) || duration);
             // Check for overlap: (StartA < EndB) and (EndA > StartB)
             return (scheduledTime < jobEnd) && (endTime > jobStart);
         });
 
         setIsCollision(collision);
-    }, [scheduledTime, state.jobs, state.benchmark_ms, laneDurationSec, workflowId]);
+    }, [scheduledTime, state.jobs, state.lanes, state.benchmark_ms, laneDurationSec, workflowId]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -354,7 +357,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             const fieldLabel = paramMap?.[key]?.label || key;
 
             try {
-                const response = await fetch(`${SERVER_URL}/upload`, {
+                // The card and the field, so the server knows how tall a picture may be.
+                const response = await fetch(`${SERVER_URL}/upload?${new URLSearchParams({ card: workflowId || '', param: key })}`, {
                     method: 'POST',
                     headers: accessHeaders(),   // no-op unless the machine is locked
                     body: formData,

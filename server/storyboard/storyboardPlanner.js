@@ -38,7 +38,8 @@ const IMAGE_TYPES = new Set(['image', 'mask']);
 // Ordered most- to least-specific because a graph often carries several: an
 // image-to-video bundle still contains a SaveImage for a preview frame.
 const SAVE_NODE_KINDS = [
-    [/videocombine|savevideo|savewebm|saveanimated/i, 'video'],
+    // C2V_RenderComposition draws a Code2Video film and saves it itself.
+    [/videocombine|savevideo|savewebm|saveanimated|c2v_rendercomposition/i, 'video'],
     [/saveaudio/i, 'audio'],
     [/saveglb|savegltf|savemesh|saveply|savespz/i, 'model3d'],
     [/savesvg/i, 'svg'],
@@ -51,7 +52,7 @@ const SAVE_NODE_KINDS = [
 // anything else stays null and the item is refused rather than mis-phased.
 const CATEGORY_KINDS = {
     't2i': 'image', 'image-edit': 'image', 'i2i': 'image',
-    'i2v': 'video', 'video-edit': 'video',
+    'i2v': 'video', 'video-edit': 'video', 'motion-graphics': 'video',
     'audio': 'audio',
     '3d': 'model3d', 'description': 'text'
 };

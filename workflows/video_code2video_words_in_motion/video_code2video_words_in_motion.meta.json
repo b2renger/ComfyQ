@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "video_code2video_words_in_motion",
+  "name": "Code2Video · words in motion",
+  "title": "Make animated typography from your own words",
+  "summary": "Type a few short lines and get animated typography: every word spelled as you typed it, as large as the picture allows.",
+  "description": "Each **line** you type is one moment of the film. The letters are made as large as they can be, and a long line is broken into several.\n\n**A second colour.** Put stars around the words that matter: `Make it *move*`.\n\n**Five movements:**\n\n- *Each line lands*: one line after another, with a hit.\n- *The lines stay and make a poster*: for an announcement, a date, a place.\n- *Letter by letter*: a softer rise.\n- *Typed on a keyboard*: with a cursor. JetBrains Mono suits it.\n- *Rows that slide*: the line repeated from edge to edge; the film ends where it began, so it can loop.\n\n*Every second line on the second colour* swaps the background from one line to the next. It does nothing in the poster.\n\n**Rhythm.** Below half a second a line, people see the words more than they read them. To cut on a music, divide 60 by its beats per minute: 120 beats give 0.5 second.\n\nThe film has no sound. When a line is too long for one moment, the job stops and says so. Drawn by **Code2Video** from code: there is no AI model in this card.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "typography",
+    "kinetic",
+    "motion-graphics",
+    "text"
+  ],
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_code2video_words_in_motion.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 4,
+    "models": []
+  },
+  "exposedParameters": [
+    {
+      "key": "prompt",
+      "nodeId": "2",
+      "field": "text",
+      "type": "textarea",
+      "label": "Your words, one line for each moment (*between stars* = second colour)",
+      "default": "Make it *clear*\nMake it *kind*\nMake it *move*",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "style",
+      "nodeId": "2",
+      "field": "style",
+      "type": "select",
+      "label": "Movement",
+      "default": "slam",
+      "required": false,
+      "options": [
+        "slam",
+        "build up",
+        "letter by letter",
+        "typed",
+        "repeat"
+      ],
+      "optionLabels": [
+        "Each line lands",
+        "The lines stay and make a poster",
+        "Letter by letter",
+        "Typed on a keyboard",
+        "Rows that slide"
+      ],
+      "order": 1
+    },
+    {
+      "key": "each",
+      "nodeId": "2",
+      "field": "each",
+      "type": "number",
+      "label": "Seconds for each line",
+      "default": 1.2,
+      "required": false,
+      "min": 0.3,
+      "max": 20,
+      "step": 0.1,
+      "order": 2
+    },
+    {
+      "key": "hold",
+      "nodeId": "2",
+      "field": "hold",
+      "type": "number",
+      "label": "Extra seconds on the last one",
+      "default": 1,
+      "required": false,
+      "min": 0,
+      "max": 20,
+      "step": 0.1,
+      "order": 3
+    },
+    {
+      "key": "flip",
+      "nodeId": "2",
+      "field": "flip",
+      "type": "checkbox",
+      "label": "Every second line on the second colour",
+      "default": false,
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "shape",
+      "nodeId": "2",
+      "field": "shape",
+      "type": "select",
+      "label": "Size of the film",
+      "default": "wide 1920 x 1080",
+      "required": false,
+      "options": [
+        "wide 1920 x 1080",
+        "tall 1080 x 1920",
+        "square 1080 x 1080"
+      ],
+      "optionLabels": [
+        "Wide, 1920 × 1080",
+        "Tall, for a phone, 1080 × 1920",
+        "Square, 1080 × 1080"
+      ],
+      "order": 5
+    },
+    {
+      "key": "ground",
+      "nodeId": "2",
+      "field": "ground",
+      "type": "text",
+      "label": "Background colour",
+      "default": "#12161f",
+      "required": false,
+      "order": 6
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the words",
+      "default": "#ffffff",
+      "required": false,
+      "order": 7
+    },
+    {
+      "key": "accent",
+      "nodeId": "2",
+      "field": "accent",
+      "type": "text",
+      "label": "Second colour",
+      "default": "#ff5a36",
+      "required": false,
+      "order": 8
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 9
+    },
+    {
+      "key": "weight",
+      "nodeId": "2",
+      "field": "weight",
+      "type": "number",
+      "label": "Boldness (400 = regular, 900 = boldest)",
+      "default": 800,
+      "required": false,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "order": 10
+    }
+  ]
+}

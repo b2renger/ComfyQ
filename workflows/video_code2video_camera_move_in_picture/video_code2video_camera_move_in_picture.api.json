@@ -1,0 +1,86 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Your picture"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_PictureMove",
+    "_meta": {
+      "title": "Camera move"
+    },
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "depth": [
+        "5",
+        0
+      ],
+      "move": "closer",
+      "strength": "medium",
+      "loop": false,
+      "planes": 6,
+      "shape": "as the picture",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 6,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_move",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  },
+  "4": {
+    "class_type": "DownloadAndLoadDepthAnythingV3Model",
+    "_meta": {
+      "title": "Depth model"
+    },
+    "inputs": {
+      "model": "da3_large.safetensors",
+      "precision": "auto",
+      "attention": "auto"
+    }
+  },
+  "5": {
+    "class_type": "DepthAnything_V3",
+    "_meta": {
+      "title": "Depth of the picture"
+    },
+    "inputs": {
+      "da3_model": [
+        "4",
+        0
+      ],
+      "images": [
+        "1",
+        0
+      ],
+      "normalization_mode": "Standard",
+      "resize_method": "resize",
+      "invert_depth": false,
+      "keep_model_size": false
+    }
+  }
+}

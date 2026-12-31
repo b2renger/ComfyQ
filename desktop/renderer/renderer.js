@@ -78,6 +78,7 @@ const ICON = {
     grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     brush: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+    type: '<path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/><path d="M12 4v16"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
 };
 // Inline lock glyph for the "Password required" chip (see cardHtml).
@@ -87,19 +88,19 @@ const LOCK_SVG = `<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="
 const CATEGORY_GROUP = {
     '3d': '3d', 'audio': 'audio', 'description': 'description',
     't2i': 'image', 'image-edit': 'image-edit',
-    'i2v': 'video', 'video-edit': 'video-edit',
+    'i2v': 'video', 'video-edit': 'video-edit', 'motion-graphics': 'motion',
     'i2i': 'utility', 'preprocessor': 'utility',
     'other': 'other'
 };
 const GROUP_ICON = {
     '3d': 'box', 'audio': 'music', 'description': 'file',
-    'image': 'wand', 'image-edit': 'brush', 'video': 'video', 'video-edit': 'film',
+    'image': 'wand', 'image-edit': 'brush', 'video': 'video', 'video-edit': 'film', 'motion': 'type',
     'utility': 'wrench', 'other': 'grid'
 };
 const GROUP_LABEL = {
     '3d': '3D', 'audio': 'Audio', 'description': 'Description',
     'image': 'Image generation', 'image-edit': 'Image editing',
-    'video': 'Video generation', 'video-edit': 'Video editing',
+    'video': 'Video generation', 'video-edit': 'Video editing', 'motion': 'Motion graphics',
     'utility': 'Utilities', 'other': 'Other'
 };
 // Fallback when a (stale) server doesn't send `category`: infer the group from
@@ -108,6 +109,7 @@ const GROUP_LABEL = {
 function groupFromId(id) {
     const s = String(id || '').toLowerCase();
     if (!s) return null;
+    if (/code2video/.test(s)) return 'motion';
     if (/upscale|seedvr2|interpolat|segment|preprocess/.test(s)) return 'utility';
     if (/(^|_)3d|triposplat|splat|gaussian|hunyuan3d/.test(s)) return '3d';
     if (/(^|_)audio|stable_audio|music/.test(s)) return 'audio';

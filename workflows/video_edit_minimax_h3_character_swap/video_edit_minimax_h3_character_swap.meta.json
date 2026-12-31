@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_minimax_h3_character_swap",
+  "name": "MiniMax H3 Character Swap — replace a person in a video (keeps the sound)",
+  "title": "Replace a person in a video with someone from a picture",
+  "summary": "Upload a clip and a picture of a character: the person in the clip becomes your character, with the same moves and expressions, and the clip keeps its own sound. Keep it to 5 seconds or less.",
+  "description": "Give someone else's look to the person in a clip. The clip leads: the moves, the expressions and the camera come from it, and MiniMax H3 redraws the person after your picture with akatz-ai's Character Swap LoRA (V1.5). The clip's sound is put back unchanged, and the film keeps the clip's frame rate.\n\nWHAT WORKS: one person, one continuous shot, no cut. A full-body clip wants a full-body picture; a face that acts wants a portrait. In our tests a dancer became another person on the same rooftop, step for step, and a man in a portrait took over an actor's surprise and laugh. In that close-up the background came from the portrait, not from the clip: use a picture with the background you want.\n\nLENGTH: up to 5 seconds, the card makes at most 124 frames, the length this LoRA follows exactly: 5 seconds of a clip at 24 or 25 frames per second, 4 seconds at 30, 2 seconds at 60. Up to 8 seconds is possible, but in our tests the person then repeated one move after a second and a half and stayed half a second behind the sound: it shows in a dance, less in a close-up.\n\nPROMPT: the default works as it is. With several people in the clip, say which one to replace (\"the woman in red on the left\").\n\nFAST MODE: 4 steps, about one minute once the model is loaded. Without it, 20 steps take about 4 times as long and gave the same film in our test.\n\nSCAIL-2, the other card that replaces a person, also keeps the moves in time and takes longer. This one kept the face, the hair and the clothes of the picture better.\n\nUse pictures of people who agreed to it. Licence: MiniMax H3 Community License.\n\nExperimental.",
+  "category": "video-edit",
+  "tags": [
+    "minimax",
+    "h3",
+    "ref2v",
+    "character-replacement",
+    "character-swap",
+    "vid2vid",
+    "lora",
+    "video"
+  ],
+  "promptGuides": [
+    {
+      "label": "H3 Character Swap LoRA — akatz-ai",
+      "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA",
+      "tip": "Say who to replace in <Video 1> when several people are in the clip, and what to take from <Picture 1>: face, hair, clothes."
+    }
+  ],
+  "thumbnail": null,
+  "author": "akatz-ai (Character Swap LoRA), Comfy-Org (MiniMax H3 weights); Template - ComfyUI",
+  "version": "1.0.0",
+  "workflowFile": "video_edit_minimax_h3_character_swap.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "clip",
+        "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "vae",
+        "file": "minimax_h3_video_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "lora",
+        "file": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+      },
+      {
+        "type": "lora",
+        "file": "h3_character_swap_v1.5.safetensors",
+        "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/resolve/main/h3_character_swap_v1.5.safetensors",
+        "source": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA"
+      }
+    ]
+  },
+  "estimatedDurationSec": 180,
+  "exposedParameters": [
+    {
+      "key": "loadvideo_file_1",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Video with the person to replace",
+      "default": "",
+      "required": true,
+      "maxInputEdge": 1280,
+      "order": 0
+    },
+    {
+      "key": "loadimage_image_10",
+      "nodeId": "10",
+      "field": "image",
+      "type": "image",
+      "label": "The new character (<Picture 1>)",
+      "default": "",
+      "required": true,
+      "order": 1,
+      "maxInputEdge": 1280
+    },
+    {
+      "key": "primitivestringmultiline_value_40",
+      "nodeId": "40",
+      "field": "value",
+      "type": "textarea",
+      "label": "Prompt (who to replace in <Video 1>, what to take from <Picture 1>)",
+      "default": "Replace the person in <Video 1> with the person in <Picture 1>. Match the face, the hair and the clothes of <Picture 1> in every frame. Follow every step, gesture, look and expression of the original performance, at the same moments. Keep the place, the light, the framing, the camera movement and the timing of <Video 1>.",
+      "required": true,
+      "order": 2
+    },
+    {
+      "key": "primitiveboolean_value_54",
+      "nodeId": "54",
+      "field": "value",
+      "type": "checkbox",
+      "label": "Fast mode (4 steps instead of 20)",
+      "default": true,
+      "required": false,
+      "order": 3
+    },
+    {
+      "key": "primitivefloat_value_30",
+      "nodeId": "30",
+      "field": "value",
+      "type": "number",
+      "label": "Duration (seconds from the start of the clip; best at 5 or less)",
+      "default": 5,
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "resizeimagemasknode_resize_type_megapixels_4",
+      "nodeId": "4",
+      "field": "resize_type.megapixels",
+      "type": "number",
+      "label": "Size (megapixels; 0.4 is about 864×480)",
+      "default": 0.4,
+      "min": 0.3,
+      "max": 0.9,
+      "step": 0.1,
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "randomnoise_noise_seed_48",
+      "nodeId": "48",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "required": false,
+      "order": 6
+    }
+  ],
+  "warmupParams": {
+    "loadvideo_file_1": "asset:standard/dancer.mp4",
+    "loadimage_image_10": "asset:standard/person.jpg"
+  }
+}

@@ -4,14 +4,14 @@ Read before updating ComfyUI, touching a node pack, a Python package, a model fo
 
 ## Now
 
-- **ComfyUI 0.49.3**, since 2026-12-19. Python 3.12, **torch 2.8.0+cu128**, comfy-kitchen 0.2.44, comfy-aimdo 0.6.2, frontend 1.61.21, templates 0.11.142. The log's yellow "PyTorch CUDA below 13.0" is expected. Keep this line true: the nightly run updates it. What each version changed, and its regression run: PROJECT-HISTORY, by version number.
+- **ComfyUI 0.50.0**, since 2026-12-31. Python 3.12, **torch 2.8.0+cu128**, comfy-kitchen 0.2.45, comfy-aimdo 0.6.2, frontend 1.62.3, templates 0.11.145. The log's yellow "PyTorch CUDA below 13.0" is expected. Keep this line true: the nightly run updates it. What each version changed, and its regression run: PROJECT-HISTORY, by version number.
 - Nothing is waited for from upstream (`tools/maintenance/comfyui-waiting.json` is empty).
 - **Stable releases only** (owner): never master, never a stand-in pack.
 
 ## What must not move
 
 - ★★ **torch stays at 2.8.** The compiled modules of ComfyUI-Trellis2, ComfyUI-BLIP-3D (`o_voxel`, `flex_gemm`, `cumesh`, `flash_attn`) and ComfyUI-H3-Splat (gsplat) are built for it. Never run `update_comfyui_and_python_dependencies.bat`. Those modules need an RTX 40, 50 or PRO card: not a 3090 nor an RTX A6000.
-- ★★ **comfy-kitchen is patched** ([fix_comfy_kitchen.py](../../tools/maintenance/fix_comfy_kitchen.py)): without it every Qwen 3.5 prompt improver fails, RelayVSR fails on square videos, and Direct3D-V3 fails on some 3D models (one point alone in a cube of its grid; found 2026-12-30). ★ Two of the three are the same fault, a dimension of size one read as a wrong stride: suspect it first when a kitchen kernel refuses a shape. pip puts the unpatched one back, so ComfyQ's ComfyUI update and dependency install run the fix by themselves, finished or not. It is also the Maintenance task *Re-apply the comfy-kitchen fixes*.
+- ★★ **comfy-kitchen is patched** ([fix_comfy_kitchen.py](../../tools/maintenance/fix_comfy_kitchen.py)): without it every Qwen 3.5 prompt improver fails, RelayVSR fails on square videos, and Direct3D-V3 fails on some 3D models (one point alone in a cube of its grid; found 2026-12-30). ★ Two of the three are the same fault, a dimension of size one read as a wrong stride: suspect it first when a kitchen kernel refuses a shape. ★ 0.2.45 rewrote the line of the first fix and kept the fault: the script knows both forms, and `fix_comfy_kitchen.test.cjs` tries it on each. After an update, read its last line: a fix that finds nothing to change says FAILED. pip puts the unpatched one back, so ComfyQ's ComfyUI update and dependency install run the fix by themselves, finished or not. It is also the Maintenance task *Re-apply the comfy-kitchen fixes*.
 - **Repair the ComfyUI install** ([repair_all.py](../../tools/maintenance/repair_all.py), or `REPAIR.bat`) puts back the other hand fixes after a pack update; `--check` only reports. Last needed on 2026-12-30: five menus of ComfyUI-Trellis2, which no card uses. Restart ComfyUI after it.
 - Nothing on the drive may hold an absolute path or a drive letter: it mounts under other letters ([why, and what was found](../machine-memory/portable-no-drive-letters.md)). The embedded Python ignores `PYTHONPATH` ([embedded-python-pth.md](../machine-memory/embedded-python-pth.md)).
 
@@ -19,12 +19,12 @@ Read before updating ComfyUI, touching a node pack, a Python package, a model fo
 
 - ★★ **A fork exists only for portability, and is temporary** (owner, 2026-12-21): nothing to compile or install, nothing written off the drive, no absolute path. Each change has its reason and its exit condition in [forks.md](../forks.md) and in the fork's README, and goes as soon as the official way is in a stable release and works. `tools/maintenance/fork_watch.cjs` looks every night.
 - A pack is pinned to a commit in the text of the cards that use it: [library.md](library.md#cards-that-need-more-than-comfyui). A change to a pack is live only after ComfyUI restarts.
-- Our own packs, not workarounds: [ComfyUI-BLIP-3D](https://github.com/b2renger/ComfyUI-BLIP-3D), [ComfyUI-Face-Keyframes](https://github.com/b2renger/ComfyUI-Face-Keyframes), [ComfyUI-Song-Stems](https://github.com/b2renger/ComfyUI-Song-Stems).
+- Our own packs, not workarounds: [ComfyUI-BLIP-3D](https://github.com/b2renger/ComfyUI-BLIP-3D), [ComfyUI-Face-Keyframes](https://github.com/b2renger/ComfyUI-Face-Keyframes), [ComfyUI-Song-Stems](https://github.com/b2renger/ComfyUI-Song-Stems), and [ComfyUI-Code2Video](https://github.com/b2renger/ComfyUI-Code2Video), a fork that stays: the films are ours, and the original's open agent route and its Blender are taken out ([forks.md](../forks.md)).
 - After a pack update, run the cards that use it before and after, and look: PROJECT-HISTORY 2026-12-23 d.
 
 ## Models
 
-- Some models are **folders**, not files. The audit and the prune scan must treat them as in use: `models/kandinsky_sr/`, `models/blip3d/`, `models/facebook/dinov3-vitl16-pretrain-lvd1689m`, the TRELLIS decoders in `models/microsoft/`, `models/vggt/VGGT-1B/`, `models/wav2vec2/wav2vec2-lv-60-espeak-cv-ft-ONNX/`.
+- Some models are **folders**, not files. The audit and the prune scan must treat them as in use: `models/whisper/whisper-large-v3-turbo/`, `models/blip3d/`, `models/facebook/dinov3-vitl16-pretrain-lvd1689m`, the TRELLIS decoders in `models/microsoft/`, `models/vggt/VGGT-1B/`, `models/wav2vec2/wav2vec2-lv-60-espeak-cv-ft-ONNX/`.
 - What keeps a model alive on the drive, beyond a file name in a graph: [model-audit-usage-classes.md](../machine-memory/model-audit-usage-classes.md). The decision sheet: [model-audit](../../tools/maintenance/model-audit/README.md). The rules for anything that deletes: [lessons.md](lessons.md#tools-that-delete).
 
 ## The second install, for training

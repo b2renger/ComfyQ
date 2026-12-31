@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_code2video_text_over_clip",
+  "name": "Code2Video · titles, labels and information over a clip",
+  "title": "Write titles, labels and information over a clip",
+  "summary": "Give a clip and type your texts, one line each: a title, a label that points at something, or a short piece of information. They are spelled exactly as you type them.",
+  "description": "Your clip keeps its size, its frame rate and its sound; the texts are drawn over it, at the moment and the place you choose. No AI model redraws your pictures.\n\n**One line for each text:** when, what, where, then the words.\n\n- `0-4 title: The city at night | Set design workshop`\n- `5-9 label at 62,40: Steel street lamp`\n- `10-end info at upper right: 12 400 inhabitants`\n\n**When** is in seconds, from-to (`0:05-0:09` works too, and `end` is the end of the clip). **What** is `title`, `label` or `info`. After a `|` comes a smaller second line.\n\n**Where:** a title goes to the centre and an information to the lower left, unless you write `at` and a place: lower left, lower centre, lower right, centre, upper left, upper centre, upper right. A **label** needs the point it shows: two numbers from 0 to 100, from the left and from the top. `50,50` is the middle of the picture. The label stays there: it does not follow something that moves.\n\nThe words are broken into lines and sized to fit. When a text is too long, too short to be read, or would cover another one, the job stops with the line and the reason. Drawn by **Code2Video** from code: there is no AI model in this card.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "title",
+    "caption",
+    "label",
+    "motion-graphics",
+    "video"
+  ],
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_edit_code2video_text_over_clip.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 4,
+    "models": []
+  },
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your clip",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "prompt",
+      "nodeId": "2",
+      "field": "texts",
+      "type": "textarea",
+      "label": "Your texts, one line each: when, title / label / info, where, words",
+      "default": "0-3 title: A walk in the city | Scenography workshop\n1-3 info at upper right: December 2026",
+      "required": true,
+      "order": 1
+    },
+    {
+      "key": "entrance",
+      "nodeId": "2",
+      "field": "entrance",
+      "type": "select",
+      "label": "How they appear",
+      "default": "words rise",
+      "required": false,
+      "options": [
+        "words rise",
+        "fade",
+        "typewriter"
+      ],
+      "optionLabels": [
+        "Word after word",
+        "Fade",
+        "Typed letter by letter"
+      ],
+      "order": 2
+    },
+    {
+      "key": "behind",
+      "nodeId": "2",
+      "field": "behind",
+      "type": "select",
+      "label": "Behind the words",
+      "default": "shade",
+      "required": false,
+      "options": [
+        "shade",
+        "plate",
+        "nothing"
+      ],
+      "optionLabels": [
+        "A soft shade",
+        "A plate of one colour",
+        "Nothing"
+      ],
+      "order": 3
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the words",
+      "default": "#ffffff",
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "plate",
+      "nodeId": "2",
+      "field": "plate",
+      "type": "text",
+      "label": "Colour of the plate",
+      "default": "#1a1a1a",
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 6
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/clip.mp4"
+  }
+}

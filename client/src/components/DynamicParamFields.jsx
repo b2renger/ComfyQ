@@ -197,6 +197,7 @@ const DynamicParamFields = ({
                             label={label}
                             type={type}
                             maxInputEdge={config.maxInputEdge}
+                            maxInputHeight={config.maxInputHeight}
                             preview={mediaPreviews[key]}
                             recalledName={recalledMedia[key] ? prettyInputName(recalledMedia[key]) : null}
                             onChange={onMedia(key)}

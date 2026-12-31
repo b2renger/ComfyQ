@@ -4,7 +4,7 @@ import {
     RefreshCw, ChevronRight, Sparkles, Clock,
     Pencil, Trash2, Gauge, Cpu, FileText, Wrench, Search, X,
     ExternalLink, Power, Radio, Square, Brush, Film, FlaskConical, ShieldCheck, MemoryStick
-, PackageX, Star, CalendarPlus, ArrowUpDown } from 'lucide-react';
+, PackageX, Star, CalendarPlus, ArrowUpDown, Type } from 'lucide-react';
 import { SORT_ORDERS, ADDED_WITHIN, sortCards, addedWithin, addedLabel } from '../utils/librarySort';
 import Card from './ui/Card';
 import Badge from './ui/Badge';
@@ -26,6 +26,7 @@ const GROUPS = [
     { key: 'image-edit', label: 'Image editing', icon: Brush },
     { key: 'video', label: 'Video generation', icon: Video },
     { key: 'video-edit', label: 'Video editing', icon: Film },
+    { key: 'motion', label: 'Motion graphics (Code2Video)', icon: Type },
     { key: 'utility', label: 'Utilities', icon: Wrench },
     { key: 'other', label: 'Other', icon: LayoutGrid },
 ];
@@ -37,6 +38,8 @@ const CATEGORY_GROUP = {
     // video-edit modify media the user supplies.
     't2i': 'image', 'image-edit': 'image-edit',
     'i2v': 'video', 'video-edit': 'video-edit',
+    // Films drawn by a program from words, tables and pictures: no model makes them.
+    'motion-graphics': 'motion',
     // Image-to-image (upscalers) and preprocessors (segmentation, frame
     // interpolation, depth) are all "utilities" in the user-facing taxonomy.
     'i2i': 'utility', 'preprocessor': 'utility',
@@ -172,7 +175,7 @@ const MissingPackChip = ({ classes, packs, source }) => {
 };
 
 const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, selectedWorkflowId, activeWorkflowId, onSelect, onEdit, onDelete, onCalibrate, calibratingIds = new Set(), onOpenInComfy, openingComfyId = null, onActivate, activatingId = null, canActivate = true, onDeactivate, deactivating = false, serving = false, onValidate, validatingId = null,
-    lanes = [], laneFit = {}, onServeAlongside = null, serveAlongsideId = null, onCloseLane = null, closingLaneId = null, onSweepRunning = null,
+    lanes = [], laneFit = {}, onServeAlongside = null, serveAlongsideId = null, onServeTicked = null, servingTicked = false, onCloseLane = null, closingLaneId = null, onSweepRunning = null,
     favorites = [], onToggleFavorite = null }) => {
     const [workflows, setWorkflows] = useState([]);
     // This machine's card, so "17.3 GB" can be judged against what it has —
@@ -207,11 +210,22 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
             localStorage.setItem('comfyq.library.addedDays', String(addedDays));
         } catch { /* private mode */ }
     }, [sortOrder, addedDays]);
+    // The light cards to serve together, on one ComfyUI (card.sharesComfyUI). Kept in
+    // this browser: the same ones are one click away the next morning.
+    const [ticked, setTicked] = useState(() => {
+        try { return new Set(JSON.parse(localStorage.getItem('comfyq.library.ticked') || '[]')); } catch { return new Set(); }
+    });
+    const tick = (ids, on) => setTicked(prev => {
+        const next = new Set(prev);
+        ids.forEach(id => (on ? next.add(id) : next.delete(id)));
+        try { localStorage.setItem('comfyq.library.ticked', JSON.stringify([...next])); } catch { /* private mode */ }
+        return next;
+    });
     const [query, setQuery] = useState('');
     const [selectedWorkflow, setSelectedWorkflow] = useState(null);
 
     const categoryIcons = {
-        't2i': Wand2, 'image-edit': Image, 'i2v': Video, 'i2i': Image,
+        't2i': Wand2, 'image-edit': Image, 'i2v': Video, 'i2i': Image, 'motion-graphics': Type,
         'audio': Music, '3d': Box, 'preprocessor': Box,
         'description': FileText, 'other': LayoutGrid
     };
@@ -321,6 +335,9 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
     const searched = onlyExperimental ? searchedFav.filter(w => w.experimental) : searchedFav;
     const filtered = selectedGroup === 'all' ? searched : searched.filter(w => groupOf(w.category) === selectedGroup);
     // Only show chips for groups that have a match under the current search, with counts.
+    const lightShown = onServeTicked ? filtered.filter(w => w.sharesComfyUI) : [];
+    const tickedCards = onServeTicked ? usableAll.filter(w => w.sharesComfyUI && ticked.has(w.id)) : [];
+    const toServe = tickedCards.filter(w => !lanes.some(l => l.workflowId === w.id));
     const availableGroups = GROUPS
         .map(g => ({ ...g, count: searched.filter(w => groupOf(w.category) === g.key).length }))
         .filter(g => g.count > 0);
@@ -462,6 +479,31 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                 )}
             </div>
 
+            {/* Cards light enough to share one ComfyUI: tick them, serve them with one button. */}
+            {lightShown.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2 text-sm">
+                    <span className="text-muted flex-1 min-w-[16rem]">
+                        {lightShown.length === 1 ? 'One card here is' : `${lightShown.length} cards here are`} light: tick the ones you want. They run on one ComfyUI, one job at a time.
+                    </span>
+                    <button type="button" className="text-primary hover:underline"
+                        onClick={() => tick(lightShown.map(w => w.id), !lightShown.every(w => ticked.has(w.id)))}>
+                        {lightShown.every(w => ticked.has(w.id)) ? 'Untick all' : `Tick all ${lightShown.length}`}
+                    </button>
+                    <button type="button"
+                        disabled={!toServe.length || !canActivate || servingTicked || activatingId !== null || serveAlongsideId !== null || sweepRunning}
+                        onClick={() => onServeTicked(toServe.map(w => w.id))}
+                        title={!canActivate ? 'Configure ComfyUI paths first (Admin → ComfyUI settings)'
+                            : sweepRunning ? 'A library sweep is running: stop it, or wait for it to finish.'
+                                : toServe.map(w => w.title || w.name).join('\n')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium bg-primary/15 border border-primary/40 text-primary hover:bg-primary/25 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                        {servingTicked ? <RefreshCw size={14} className="animate-spin" /> : <Power size={14} />}
+                        {servingTicked ? 'Starting…'
+                            : toServe.length ? `Serve the ${toServe.length === 1 ? 'ticked card' : `${toServe.length} ticked cards`}`
+                                : tickedCards.length ? 'The ticked cards are served' : 'Serve the ticked cards'}
+                    </button>
+                </div>
+            )}
+
             {filtered.length === 0 ? (
                 <div className="text-center py-10 text-muted">
                     <Search className="w-8 h-8 mx-auto mb-3 opacity-50" />
@@ -545,10 +587,20 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                                 </div>
                             )}
 
-                            <div className={`rounded-lg bg-background flex items-center justify-center
-                                ${viewMode === 'grid' ? 'w-12 h-12 mb-3' : 'w-10 h-10 flex-shrink-0'}`}>
-                                <IconComponent size={viewMode === 'grid' ? 24 : 20}
-                                    className={isSelected ? 'text-primary' : 'text-muted'} />
+                            <div className={`flex items-center gap-3 ${viewMode === 'grid' ? 'mb-3' : 'flex-shrink-0'}`}>
+                                <div className={`rounded-lg bg-background flex items-center justify-center ${viewMode === 'grid' ? 'w-12 h-12' : 'w-10 h-10'}`}>
+                                    <IconComponent size={viewMode === 'grid' ? 24 : 20}
+                                        className={isSelected ? 'text-primary' : 'text-muted'} />
+                                </div>
+                                {onServeTicked && w.sharesComfyUI && (
+                                    <label className="flex items-center gap-1.5 text-xs text-muted cursor-pointer" onClick={(e) => e.stopPropagation()}
+                                        title="Serve it with the other ticked cards, on one ComfyUI">
+                                        <input type="checkbox" className="w-4 h-4 accent-primary cursor-pointer"
+                                            aria-label={`Tick to serve ${w.title || w.name}`}
+                                            checked={ticked.has(w.id)} onChange={(e) => tick([w.id], e.target.checked)} />
+                                        {lane ? 'Served' : 'Serve'}
+                                    </label>
+                                )}
                             </div>
                             <div className={viewMode === 'list' ? 'flex-1 min-w-0' : ''}>
                                 <div className="flex items-start justify-between gap-2">
@@ -683,7 +735,7 @@ const WorkflowSelector = ({ refreshKey = 0, headers = {}, nodePackGaps = null, s
                                             onClick={(e) => { e.stopPropagation(); onServeAlongside(w.id); }}
                                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-primary/15 border border-primary/40 text-primary hover:bg-primary/25 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ml-auto"
                                             title={fit?.ok
-                                                ? `Serve this as well, in parallel on its own ComfyUI — ${fit.needGb} GB of ${fit.freeGb} GB free.`
+                                                ? `Serve this as well, ${w.sharesComfyUI ? 'on the ComfyUI the light cards share' : 'in parallel on its own ComfyUI'} — ${fit.needGb} GB of ${fit.freeGb} GB free.`
                                                 : fit?.reason === 'not-enough-vram'
                                                     ? `Not enough VRAM: needs ${fit.needGb} GB, only ${fit.freeGb} GB free of the ${fit.cardGb} GB card (${fit.usedGb} GB already in use).`
                                                     : fit?.reason === 'size-unknown'

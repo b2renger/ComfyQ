@@ -26,8 +26,8 @@ For users, changed together with the behaviour they describe: [README.md](README
 
 ## Now
 
-- **116 bundles** in `workflows/`, **36 flagged experimental**, waiting for the owner to try them.
-- **ComfyUI 0.49.3** on torch 2.8.0+cu128.
+- **130 bundles** in `workflows/`, **50 flagged experimental**, waiting for the owner to try them.
+- **ComfyUI 0.50.0** on torch 2.8.0+cu128.
 - **Discovery 2.2.0**, released 2026-12-30 (Electron 45).
 - **The MCP server** answers on every machine ([docs/mcp.md](docs/mcp.md)); in LlmOnLan it is tested, not released.
 - **Consolidation is the priority** (owner, since 2026-12-23): every area has had its blind review ([docs/code-review-2026-12.md](docs/code-review-2026-12.md)). New features only when the owner asks.
@@ -47,7 +47,7 @@ They stand; do not raise them again.
 - The scan folders stay as they are, and so do the 12 cards with a higher memory peak in the git history.
 - A node pack's pip is refused while the machine serves. A `keepRuntime` run can raise a card's memory figure, never its times.
 - A fork of a node pack exists only for portability, and goes as soon as it can. Stable ComfyUI releases only.
-- A report is an HTML page: what was done, what needs an answer, what is next ([docs/reports/](docs/reports/template.html)).
+- A report is an HTML page: what was done, what needs an answer, what is next ([docs/reports/](docs/reports/template.html)). After writing or changing one, run `node tools/reports/stamp.cjs`: it names the file after its last change and writes the index, newest first (31 Dec).
 
 ## Rules for working here
 

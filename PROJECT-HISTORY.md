@@ -4,9 +4,45 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-31 d: ComfyUI 0.50.0; fifteen new cards, twelve of them films drawn by a program; light cards share one ComfyUI
+
+The owner, 13:03: "yes, update to 0.50.0 when both are finished and build the cards and tests and download the model, the sweep again"; 16:31, on the Code2Video ideas: "Titles should be extended to all kind of texts in a video it may be a title or a label or a short information". The account for a person: [the task's page](docs/reports/2026-12-31-2103-cards.html).
+
+- **A first sweep on 0.49.3** (RTX PRO 6000, until 15:39), then the update, then 19 workflows run before and after on the same inputs: 19 of 19 ran, 11 gave the same result and 8 another one of the same quality. Pixal3D (80 → 91 s) and the Direct3D refine (138 → 158 s) are slower: to measure again.
+- **Fourteen new or rebuilt cards, all experimental**: 129 bundles, 49 experimental. *Kandinsky ImageSR 2.0* on ComfyUI's own nodes (one file of 3.7 GB and a peak of 4.22 GB; 10.69 with the pack and its folder of 9.8 GB); *character swap* on MiniMax H3; *a song* by YuE2 and ACE Music Flash; eleven films on [ComfyUI-Code2Video](https://github.com/b2renger/ComfyUI-Code2Video), our fork (707f682). Gauged, held to 32 GB: the films take 2 to 40 s, the song 89, the swap 60 s and 30.14 GB.
+- **No card needs an application outside ComfyUI** (owner, 15:59). The fork leaves out the original's agent route (no login, and it runs Python scripts) and its Blender. The realistic 3D turntable is LOL Motion's, on the person's own computer (owner, 16:06). MAGI-2 Turbo waits for ComfyUI's own support (owner, 15:59).
+- ★ **The swap ran half a second behind the original clip.** Not the steps, the seed or the sound: the length formula rounded up to 141 frames where the LoRA was trained on 124. It now stops at 124 for 5 seconds or less. Past 5 seconds the slip is still there, and the card says so.
+- ★ **The swap alone makes Windows promise about 99 GB** of the 183 this computer has. Four lanes with it among them left 5.8 GB. With it open, two light lanes are the most to add.
+- ★ **Two cards were refused by the gauge or by programs for their pictures**: the server takes none over 2048 × 2048. The student page shrinks a picture before it sends it, a program does not. *Screens in a device* and *camera move in a picture* now ask for 2048 on the long side.
+- **MCP put a person's words in a colour field**: the 3D shot's only text field is its background, `#rrggbb`. A text field that opens on a colour is now a setting (`takesWords`, `server/mcp/local.js`, two checks that fail without it).
+- **"Restart ComfyUI" on the admin's page said "restarted" and had restarted nothing**, when ComfyQ itself had been restarted since that ComfyUI started: it held no process to stop, and its start took over the one already running. It now goes once more, and says the truth (`adminCalibrator.js`, its check in `vramWatch.test.js`).
+- **`fix_comfy_kitchen.py`** follows comfy-kitchen 0.2.45 and has a test of its own. Both `convert.mjs` no longer stop on a page error that has no message.
+
+**After the owner had looked at the jobs** (19:17: "the audio are good, didn't see an example for stem fission though", "the Film a 3D model with a moving camera · ... did not produce a film", "Code2video should be their own category [...] we should be able to tick the ones we want and serve the ticked one with a single button rather than having to serve them all by hand"):
+
+- ★ **The 3D film was there, and the page showed a still picture of it.** The server gives a job's face to its first picture, before a film; this card saves both. A film now comes first, unless the job made a 3D model or a splat, whose picture is its view (`_toWireJob`, three checks in `wireJob.test.js`). The enlarged view offers the picture under "Also saved". My check had looked at the files, never at the page.
+- **Titles in front of a figure and behind it** ("title in the foreground and background of a character or element that sits on the middle of an image"): the clip card has a field for the words in front (`front`, `front_place`), and a new card, `video_code2video_words_in_picture`, does it in a still picture and gives the film and the finished PNG (130 bundles, 50 experimental). Our pack is at e37e014. The two parts never cover each other, each as wide as the frame allows. The still picture has a finer edge round hair than the clip, which keeps SAM's own. A subject that is not in the picture can still cut something out: "elephant" cut out the chair.
+- **A picture saved beside a film is shown under it** in the enlarged view, and opens at full size: as a button named ".png file" the finished poster was as good as hidden.
+- **A category of their own, `motion-graphics`**: *Motion graphics (Code2Video)* in the library, in Discovery and for programs, where "title", "chart", "map" or "subtitles" also finds them.
+- ★ **Light cards share one ComfyUI.** A lane used to be one card and one ComfyUI of about 9.5 GB of Windows' memory, so eleven cards would have needed 105 GB. The cards of that category now join the ComfyUI of the first one: one queue, one job at a time, 4.5 GB of the graphics card for all eleven ([serving.md](docs/context/serving.md#lanes)). Tick boxes in the library and one button, from admin mode or beside a card already served. Tried on a second ComfyQ on this computer: eleven cards from one press; three films of three cards in 12 s; one card closed and served again, the main one closed, all of them closed, ComfyQ restarted with twelve cards, which were back in 2 s on the same two ComfyUIs.
+- **The batch planner took nine of the eleven film cards for pictures or text**, so a batch that used one of their films as an input would have been refused. It knows their last node now.
+- ★ **A review of the day's code found eight faults, all fixed the same evening**, each with a check that failed before. The two that would have hurt a class: a restart during a batch forgot every light card but one and cancelled the bookings on them; and switching the main card during a batch, beside other light cards, ran two of its jobs at once on two ComfyUIs. The others: a light card nobody had measured stopped the ones ticked after it; a page that had not heard yet that the machine serves would have closed its card without asking; short jobs were given times inside longer ones booked before them, and the form called such a time free; two reports of one name could have replaced each other; the long-page limit could be walked around by writing the file's name differently.
+- **The student page lists the cards of one queue together**, with one waiting time. The rows no longer run past the edge of a phone.
+- Stem Fission has two jobs among the tests: a song split by *Best* and by *Fast*.
+- **A long page goes in whole** (owner, 20:09: "yes to all", on "up to 8192 pixels tall, for that card only"): `maxInputHeight` on the five picture fields of *Present an interface in a phone, a laptop or a browser*. An upload now says which card and field it is for, the server reads the height allowed from its own copy of the card, and the booking checks again, so such a page cannot reach a model through another card. The same rule holds for programs (MCP) and for tables of jobs. Checked with a page of 1422 × 5904 on the running server and one of 1440 × 6000 through the real form (`longPage` in `tools/ui-check`); two films, of that page and of one at the limit (2048 × 8192), are sharp and scroll to the last line. ★ A photo stored on its side is now measured the way ComfyUI turns it.
+- **A standard file that speaks**: `talk.mp4`, the man of `portrait.jpg` saying `voice.mp3` (LTX 2.5, 8 s), the test file of the subtitles card and its row in the library suite; the card wrote every word of it. `suitePlan.test.js` had been red since the card was added, for want of that row. ★ After that clip the talking portrait's ComfyUI held 102 GB of the memory Windows promises: close it before another large card.
+- **The old Kandinsky pack and its 9.8 GB folder are deleted on this computer** (owner, 20:09). No card named them.
+- **Reports carry the time of their last change in their name, and an index lists them, newest first** (owner, 19:32): `node tools/reports/stamp.cjs`.
+
+**On the other machines**, after a `git pull`: the Kandinsky card stops until ComfyUI is on 0.50.0 and has its new file; the film cards need the pack, its `requirements.txt` and, for the subtitles, `models/whisper/whisper-large-v3-turbo/` and transformers 4.56 or later (this computer has 4.57.3); and the comfy-kitchen fixes must be applied again after the update, with the new script.
+
+**Open:** the second sweep, on 0.50.0.
+
+**Not checked:** the film cards ran on this computer only: their speed without a graphics card is the pack's own measure.
+
 ## 2026-12-31 c: The RTX 6000 Ada has its own times, without memory figures
 
-The owner, about the measurements of the RTX 6000 Ada machine (48 GB): "If we have all the measurments here, we should commit and push, if we miss some we should run them first". The account for a person: [the task's page](docs/reports/2026-12-31-rtx-6000-ada.html).
+The owner, about the measurements of the RTX 6000 Ada machine (48 GB): "If we have all the measurments here, we should commit and push, if we miss some we should run them first". The account for a person: [the task's page](docs/reports/2026-12-31-1214-rtx-6000-ada.html).
 
 - **116 new `<id>.rtx-6000-ada-generation.runtime.json`**; no other graphics card's file is touched. One run of the library on each card's default job and the standard test files: 116 of 116 clean in 7 h 30, on ComfyUI 0.49.3 and torch 2.8.0+cu128, every result opened. A job takes a median 1.28 times as long as on the RTX 4090 (113 cards), 1.58 as on the RTX PRO 6000 (60), 1.85 as on the RTX 5090 (24), counting only times on the same test files.
 - ★★ **The files hold times and no memory figure: the gauge reads memory wrong on this machine.** Its `vramPeakGb` was a median 8.6 GB above the highest figure in git and above 32 GB on 61 cards, where `nvidia-smi`, read every second of the same run, stayed within 3 GB of git on 96. The registry takes the highest of all graphics cards, so these figures would have raised the library's on 87 cards, for every machine. The `vram*` fields were taken out, `vramGraph` kept.
@@ -28,7 +64,7 @@ The owner asked for every workflow to run on this machine (AN-4090-2), then for 
 
 ## 2026-12-31 a: Each graphics card keeps its own times
 
-The owner, 00:14: "on the runtime data, the issue is that we have only one calibration for one card, we should be able to store and to consult several times per card for several gpus". The account for a person: [the task's page](docs/reports/2026-12-31-times.html).
+The owner, 00:14: "on the runtime data, the issue is that we have only one calibration for one card, we should be able to store and to consult several times per card for several gpus". The account for a person: [the task's page](docs/reports/2026-12-31-0043-times.html).
 
 - **One file for each graphics card**, `<id>.<gpu>.runtime.json` ([runtimes.js](server/workflows/runtimes.js)), in place of the one `<id>.runtime.json` that every calibration wrote over. Not one file with a list in it: machines calibrate apart and meet in git, where two of them editing the same tracked file stop each other's `git pull`. The ending stays `.runtime.json` because the model audit, the prune script and the README's `git checkout` go by it. A plain `<id>.runtime.json` is still read, as the figures of the graphics card it names.
 - **What a machine goes by**: the time of its own graphics card, or the newest there is; the memory is the highest of them all on today's graph. ★ Its own memory figure alone would have lowered what lane admission rests on: one card reads 22.6 GB on the 5090 and 27.1 on the PRO 6000. Every reader (timeline, batches, lanes, MCP, Discovery) goes through the registry, so none of them changed.
@@ -42,7 +78,7 @@ The owner, 00:14: "on the runtime data, the issue is that we have only one calib
 
 ## 2026-12-30 f: Stem Fission splits a song into four; a set of test files that comes with the repository; each result keeps its name
 
-The owner's words: 18:11 "a standardized set of assets that you can generate and could be committed", 20:05 and 20:20 "meta stem fission in comfyQ", "if we need a nodepack do it and publish it publicly". The account for a person: [the late evening's report](docs/reports/2026-12-30-late.html).
+The owner's words: 18:11 "a standardized set of assets that you can generate and could be committed", 20:05 and 20:20 "meta stem fission in comfyQ", "if we need a nodepack do it and publish it publicly". The account for a person: [the late evening's report](docs/reports/2026-12-30-2306-late.html).
 
 - **`audio_stem_fission_split_song`** (experimental): a song in; voice, drums, bass and the rest out, four FLAC files. It runs on our own pack, [ComfyUI-Song-Stems](https://github.com/b2renger/ComfyUI-Song-Stems) (MIT, ae2fc2e, public since 22:33): Meta's five files at 68b464e with only their import lines changed, no pip package, a model that ComfyUI loads and unloads like its own, a progress bar and Cancel. Weights: 5.9 GB in `models/stem_fission/`. On the RTX PRO 6000, for a 39-second song: *Best* (v1-Large) 88 s, *Fast* (v1-Small) 3 s, 6.4 and 3.6 GB. The four of *Best* add up to the song at -79 dB, those of *Fast* at -35. ★ The two put the high, soft hits of the test song in different places (*other* for *Best*, *drums* for *Fast*): not settled which is right, the card says to try the other.
 - ★ **The gauge missed half of its memory**: it reads the card every 2 seconds, and said 3.24 GB where `nvidia-smi` every 100 ms sees spikes to 6.73. A lane is admitted on that figure, so it was corrected by hand (`source: manual`). Any card with short spikes may be understated in the same way: not looked at.
@@ -57,7 +93,7 @@ The owner's words: 18:11 "a standardized set of assets that you can generate and
 
 ## 2026-12-30 e: The gauge guards its own measurements; four cards measured again; the first batch on a real card
 
-The owner's answer of 16:49: yes to the three guards of entry d. The account for a person: [the night's report](docs/reports/2026-12-30-night.html).
+The owner's answer of 16:49: yes to the three guards of entry d. The account for a person: [the night's report](docs/reports/2026-12-30-1733-night.html).
 
 - **A named file that is missing stops the run** (`BenchmarkService._namedAsset`): the gauge says which file and which folder, and writes nothing. A sweep marks the card `skipped`. Side effect, accepted: a machine without the `_assets` folder cannot measure the cards that name a file, about four in ten; on this drive five are refused until the 13 files of entry d are copied, which the owner can do after 4 January 2027.
 - **A card that names no file says what it was measured on**: `pickedInputs` in `runtime.json` (the file's name, never its path: it is committed), "measured on …" on the admin's card, and in the gauge's message.
@@ -70,7 +106,7 @@ The owner's answer of 16:49: yes to the three guards of entry d. The account for
 
 ## 2026-12-30 d: Discovery 2.2.0 out; five cards measured again; the model audit rebuilt; CLAUDE.md cut from 86 KB to 7
 
-The owner's four asks of 15:21, after "Yes to the release". The account for a person: [the evening's report](docs/reports/2026-12-30-evening.html).
+The owner's four asks of 15:21, after "Yes to the release". The account for a person: [the evening's report](docs/reports/2026-12-30-1701-evening.html).
 
 - **Discovery 2.2.0** published at 15:25 (tag `v2.2.0`; Windows, two Macs, Linux, and the three files its updater reads).
 - **Repair the ComfyUI install**, from the panel's route: five menus of ComfyUI-Trellis2's `nodes.py` back to text values (lines 2691, 2849, 2928, 3064, 3657), four other fixes already in place, the health checks green. No card uses these five nodes: it serves a graph made by hand.
@@ -185,7 +221,7 @@ The final v2 phase is multi-instance LAN federation. **The first slice shipped (
 
 ## 2026-12-30 c: The owner's five answers: packages, Discovery on Electron 45, pip, memory figures, the machines
 
-The five questions of [the night's report](docs/reports/2026-12-30.html), all answered yes. The account for a person: [the afternoon's report](docs/reports/2026-12-30-afternoon.html).
+The five questions of [the night's report](docs/reports/2026-12-30-1440-review.html), all answered yes. The account for a person: [the afternoon's report](docs/reports/2026-12-30-1544-afternoon.html).
 
 - **Packages, one commit a step**, each with every unit test, every page check and one card served on the GPU (`image_edit_flux3_klein_distilled_image_edit`, 17 to 22 s a job): the fixes that fit the ranges; Vite 5.4.21 to 7.3.8; zod 3 to 4; image-size 1 to 2. Only versions at least a week old. `npm audit`: root and client 0, server 7 moderate (archiver 7 and uuid want a big jump).
 - ★ **Vite was the serious one** (GHSA-p4f5-76q4-ffq7, published 2026-12-16): anyone who reaches a Vite server open to the network can run code on that computer, and `npm run dev` opens it. A machine is safe once it has pulled and restarted ComfyQ.
@@ -214,7 +250,7 @@ A last reviewer read the code of the whole change (13,621 lines, without the tes
 
 **Live run** (13:33 to 13:41, `E:\ComfyQ`, ComfyUI 0.49.3, RTX PRO 6000), before the push: `deps-check` ran `npm install` by itself; `image_edit_flux3_klein_image_edit` served from the panel (the restarted server took over the running ComfyUI); one job booked on the student page at the machine's network address, with an uploaded picture, 83 s with the model load, result correct; *Reset to admin* and *Stop ComfyUI* freed the memory.
 
-★ **Not covered by the review: `npm audit`.** Server: 1 critical, 12 high (multer, socket.io, ws, axios among them); client: 2 critical, 10 high (Vite, which serves the pages on the LAN, is one). The versions were not changed by this work. A question for the owner in [the report](docs/reports/2026-12-30.html).
+★ **Not covered by the review: `npm audit`.** Server: 1 critical, 12 high (multer, socket.io, ws, axios among them); client: 2 critical, 10 high (Vite, which serves the pages on the LAN, is one). The versions were not changed by this work. A question for the owner in [the report](docs/reports/2026-12-30-1440-review.html).
 
 **Not done:** one card and one job only: no batch, calibration, sweep or two lanes on a GPU; no real update, download, repair, wipe or training; no two machines; no Mac, Linux, Firefox or Safari. While reviewing Discovery, one reviewer's probe asked the 1,270 built-in addresses for their status, once, and left 40 headless browsers open for some minutes; the reviewers after it were told to stay off the network. Another ran a test that listened on every network interface for a few seconds; that test now stays on 127.0.0.1.
 

@@ -1,0 +1,281 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "ACE Music V1 Flash (writes the song)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "2": {
+    "inputs": {
+      "value": "A warm indie-folk song, 104 BPM, 4/4, G major, English-language vocals.\nClose, intimate female lead with a gentle natural vibrato, joined by a soft male harmony in the choruses.\nInstrumentation: fingerpicked acoustic guitar, upright bass, brushed drums, a warm nylon-string guitar counter-melody, gentle fiddle on the choruses and soft glockenspiel accents.\nIntro: solo fingerpicked guitar over light room tone, then upright bass and brushed kit enter for the verse. Verses stay sparse with guitar, bass and a quiet brushed snare. Choruses lift with fiddle, harmony vocals and a soft tambourine. Outro ends on the picked guitar figure with one held chord. Hopeful, sunlit, nostalgic live-room mood."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Caption",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "3": {
+    "inputs": {
+      "value": "[Verse 1]\nMorning ferry hums against the pier\nKettles whistle in the pale blue air\nYou left a note beside the kitchen door\nHold this light until I'm home once more\n\n[Chorus]\nSing me slow, let the morning hold us\nEvery road is rolling to the sea\nWe were only ever finding daylight\nChasing what the water showed to me\n\n[Verse 2]\nLanterns swinging on the harbor wall\nRopes are tugging on the wooden hull\nPaper birds above the market square\nEvery window keeps a little prayer\n\n[Chorus]\nSing me slow, let the morning hold us\nEvery road is rolling to the sea\nWe were only ever finding daylight\nChasing what the water showed to me\n\n[Outro]\nHold this light until I'm home\nHold this light until I'm home"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Lyrics",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "4": {
+    "inputs": {
+      "value": 60
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Maximum duration (seconds)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "5": {
+    "inputs": {
+      "seed": 42
+    },
+    "class_type": "SeedNode",
+    "_meta": {
+      "title": "Seed",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "6": {
+    "inputs": {
+      "caption": [
+        "2",
+        0
+      ],
+      "lyrics": [
+        "3",
+        0
+      ],
+      "duration": [
+        "4",
+        0
+      ],
+      "seed": [
+        "5",
+        0
+      ],
+      "max_abc_tokens": 8192,
+      "plan_mode": "generate",
+      "plan_mode.plan_temperature": 1,
+      "plan_mode.plan_top_k": 30,
+      "plan_mode.plan_top_p": 0.9,
+      "plan_mode.plan_repetition_penalty": 1,
+      "plan_mode.plan_penalty_window": 0,
+      "abc_temperature": 0.7,
+      "abc_top_k": 30,
+      "abc_top_p": 0.9,
+      "abc_repetition_penalty": 1.005,
+      "abc_penalty_window": 100,
+      "loop_depth": 2,
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "AceMusicFlashGenerateABC",
+    "_meta": {
+      "title": "ACE Music Flash Generate ABC",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "7": {
+    "inputs": {
+      "caption": [
+        "2",
+        0
+      ],
+      "lyrics": [
+        "3",
+        0
+      ],
+      "duration": [
+        "4",
+        0
+      ],
+      "seed": [
+        "5",
+        0
+      ],
+      "use_abc": false,
+      "plan_mode": "use supplied plan",
+      "plan_mode.plan": [
+        "6",
+        1
+      ],
+      "abc": [
+        "6",
+        0
+      ],
+      "music_temperature": 1,
+      "music_top_k": 100,
+      "music_top_p": 0.95,
+      "music_repetition_penalty": 1.2,
+      "music_penalty_window": 50,
+      "abc_temperature": 0.7,
+      "abc_top_k": 30,
+      "abc_top_p": 0.9,
+      "abc_repetition_penalty": 1.005,
+      "abc_penalty_window": 100,
+      "loop_depth": 2,
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "TextEncodeAceMusicFlash",
+    "_meta": {
+      "title": "ACE Music Flash Generate Music",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "8": {
+    "inputs": {
+      "seconds": [
+        "15",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyYuE2LatentAudio",
+    "_meta": {
+      "title": "Empty YuE2 Latent Audio"
+    }
+  },
+  "9": {
+    "inputs": {
+      "conditioning": [
+        "15",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "10": {
+    "inputs": {
+      "seed": [
+        "5",
+        0
+      ],
+      "steps": 32,
+      "cfg": 1,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "denoise": 1,
+      "model": [
+        "14",
+        0
+      ],
+      "positive": [
+        "15",
+        0
+      ],
+      "negative": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "11": {
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "14",
+        2
+      ]
+    },
+    "class_type": "VAEDecodeAudio",
+    "_meta": {
+      "title": "VAE Decode Audio",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "13": {
+    "inputs": {
+      "filename_prefix": "audio/audio_ace_music_flash_yue2_song",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {
+      "title": "Save Audio (Advanced)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.1"
+    }
+  },
+  "14": {
+    "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "YuE2 (performs the song)"
+    }
+  },
+  "15": {
+    "inputs": {
+      "clip": [
+        "14",
+        1
+      ],
+      "conditioning": [
+        "7",
+        0
+      ],
+      "style": [
+        "2",
+        0
+      ],
+      "lyrics": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "YuE2EncodeAceMusicFlashAudioCodes",
+    "_meta": {
+      "title": "Hand the song to YuE2"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Your clip"
+    },
+    "inputs": {
+      "file": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_WordsBehind",
+    "_meta": {
+      "title": "Words behind and in front"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "mask": [
+        "8",
+        0
+      ],
+      "text": "OPEN\nDAYS",
+      "place": "upper",
+      "entrance": "rise",
+      "ink": "#ffffff",
+      "font": "Inter",
+      "weight": 900,
+      "front": "",
+      "front_place": "lower"
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_behind",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  },
+  "4": {
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "SAM 3.1"
+    },
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "What stands between the words"
+    },
+    "inputs": {
+      "text": "person",
+      "clip": [
+        "5",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SAM3_VideoTrack",
+    "_meta": {
+      "title": "Follow it through the clip"
+    },
+    "inputs": {
+      "images": [
+        "4",
+        0
+      ],
+      "model": [
+        "5",
+        0
+      ],
+      "conditioning": [
+        "6",
+        0
+      ],
+      "detection_threshold": 0.5,
+      "max_objects": 4,
+      "detect_interval": 1
+    }
+  },
+  "8": {
+    "class_type": "SAM3_TrackToMask",
+    "_meta": {
+      "title": "Its mask"
+    },
+    "inputs": {
+      "track_data": [
+        "7",
+        0
+      ],
+      "object_indices": ""
+    }
+  }
+}

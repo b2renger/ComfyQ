@@ -1,0 +1,377 @@
+{
+  "id": "630c2305-1c88-4626-b0a1-222071747f3e",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        100,
+        -130
+      ],
+      "size": [
+        520,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "ComfyQ bundle",
+      "properties": {},
+      "widgets_values": [
+        "video_code2video_chart_from_table\n\nThe editable version of a ComfyQ bundle, generated from its .api.json\nthrough ComfyUI's own frontend (tools/api-to-ui).\n\nComfyQ RUNS the .api.json, not this file: saving an edit here changes\nnothing ComfyQ runs. To make it run your edit, follow \"After editing a\ngraph in ComfyUI\" in tools/api-to-ui/README.md (convert with\ntools/ui-to-api into a scratch folder, check, then replace <id>.api.json)."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "C2V_ChartFilm",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        400,
+        666
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_ChartFilm"
+      },
+      "inputs": [
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "widget": {
+            "name": "title"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "table",
+          "name": "table",
+          "type": "STRING",
+          "widget": {
+            "name": "table"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "numbers",
+          "name": "numbers",
+          "type": "COMBO",
+          "widget": {
+            "name": "numbers"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "unit",
+          "name": "unit",
+          "type": "STRING",
+          "widget": {
+            "name": "unit"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "chart",
+          "name": "chart",
+          "type": "COMBO",
+          "widget": {
+            "name": "chart"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "STRING",
+          "widget": {
+            "name": "source"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ground",
+          "name": "ground",
+          "type": "STRING",
+          "widget": {
+            "name": "ground"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ink",
+          "name": "ink",
+          "type": "STRING",
+          "widget": {
+            "name": "ink"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "accent",
+          "name": "accent",
+          "type": "STRING",
+          "widget": {
+            "name": "accent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "font",
+          "name": "font",
+          "type": "COMBO",
+          "widget": {
+            "name": "font"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "shape",
+          "name": "shape",
+          "type": "COMBO",
+          "widget": {
+            "name": "shape"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "title": "Chart from the table",
+      "widgets_values": [
+        "Students by field",
+        "Field;2025;2026\nScenography;42;48\nInterior design;61;66\nIndustrial design;38;35\nTransportation;27;31\nUX/UI;52;64\nGraphic and motion;58;71",
+        "auto",
+        "",
+        "auto",
+        "",
+        "#ffffff",
+        "#1a1a1a",
+        "#257de0",
+        "Inter",
+        "wide 1920 x 1080",
+        1920,
+        1080,
+        6,
+        30
+      ],
+      "widgets_values_named": {
+        "title": "Students by field",
+        "table": "Field;2025;2026\nScenography;42;48\nInterior design;61;66\nIndustrial design;38;35\nTransportation;27;31\nUX/UI;52;64\nGraphic and motion;58;71",
+        "numbers": "auto",
+        "unit": "",
+        "chart": "auto",
+        "source": "",
+        "ground": "#ffffff",
+        "ink": "#1a1a1a",
+        "accent": "#257de0",
+        "font": "Inter",
+        "shape": "wide 1920 x 1080",
+        "width": 1920,
+        "height": 1080,
+        "seconds": 6,
+        "fps": 30
+      }
+    },
+    {
+      "id": 3,
+      "type": "C2V_RenderComposition",
+      "pos": [
+        600,
+        130
+      ],
+      "size": [
+        380,
+        194
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "C2V_RenderComposition"
+      },
+      "inputs": [
+        {
+          "localized_name": "composition",
+          "name": "composition",
+          "type": "C2V_COMPOSITION",
+          "link": 1
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "quality",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "determinism_check",
+          "name": "determinism_check",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "determinism_check"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "param_values",
+          "name": "param_values",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "param_values"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparent",
+          "name": "transparent",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "transparent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "engine_3d",
+          "name": "engine_3d",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "engine_3d"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master",
+          "name": "master",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "title": "Draw the film",
+      "widgets_values": [
+        "video/code2video_chart",
+        "final",
+        false,
+        "",
+        false,
+        "per_scene",
+        "none"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/code2video_chart",
+        "quality": "final",
+        "determinism_check": false,
+        "param_values": "",
+        "transparent": false,
+        "engine_3d": "per_scene",
+        "master": "none"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "C2V_COMPOSITION"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

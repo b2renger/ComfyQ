@@ -21,6 +21,7 @@ const {
 } = require('../workflows/modelConfidence');
 const { invalidatePackCode, bundleModelNames, recordRemovedWorkflow } = require('../workflows/modelUsage');
 const { invalidateAccessLog } = require('../workflows/modelAccessLog');
+const { sharesComfyUI } = require('../lanes/laneManager');
 const { LibrarySweep } = require('../benchmark/librarySweep');
 const { loadSuite, validateSuite, suitePath } = require('../benchmark/suitePlan');
 const jobCleanup = require('../storage/jobCleanup');
@@ -101,6 +102,7 @@ function mergeEditData(detected, exposedParameters) {
                 max: found.max,
                 step: found.step,
                 maxInputEdge: found.maxInputEdge,
+                maxInputHeight: found.maxInputHeight,
                 disabledWhen: found.disabledWhen,
                 linkedValues: found.linkedValues,
                 // whenEmpty/whenEmptySet were missing here: a re-save
@@ -1246,12 +1248,21 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     // it restarts the server.
     router.post('/activate-workflow', adminGate, express.json(), async (req, res) => {
         try {
-            const { workflowId } = req.body || {};
+            // `also`: more cards for the same ComfyUI (the ticked ones). Only cards that
+            // share one: nothing sizes the others here, and each would start its own.
+            const { workflowId, also = [] } = req.body || {};
             if (!workflowId) return res.status(400).json({ error: 'workflowId required' });
             const entry = registry.get(workflowId);
             if (!entry || entry.unavailable) {
                 return res.status(409).json({ error: entry?.reason || 'workflow unavailable' });
             }
+            if (!Array.isArray(also)) return res.status(400).json({ error: 'also: a list of workflow ids' });
+            const together = [...new Set(also)].filter(id => id !== workflowId);
+            const alone = !together.length ? [] : [workflowId, ...together].filter(id => {
+                const e = registry.get(id);
+                return !e || e.unavailable || !sharesComfyUI(e);
+            });
+            if (alone.length) return res.status(409).json({ error: `These cards cannot share a ComfyUI, serve them one by one: ${alone.join(', ')}.` });
             const prev = configManager.load().config;
             const prevId = prev.workflows.activeWorkflowId;
             const prevMode = prev.mode;
@@ -1288,6 +1299,11 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 // One switch at a time: a second click closed an unrelated lane
                 // while the first switch was still opening (review, area 2).
                 if (lanes.switching) return res.status(409).json({ error: 'A switch is already under way: wait for it to finish.', code: 'switching' });
+                // ★ A page that had not heard yet that this machine serves asked to START
+                // serving: the switch would close a class's card without the page's question.
+                if (req.body?.from === 'idle' && lanes.list().length) {
+                    return res.status(409).json({ error: 'This machine is serving already, and this page had not heard of it yet. Look at what runs, then press again.', code: 'already-serving' });
+                }
                 // The new workflow must fit beside the lanes that stay. Refused
                 // before anything closes, so the machine keeps serving.
                 if (!lanes.get(workflowId)) {
@@ -1321,8 +1337,9 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
                 c.mode = 'student';
                 // Nothing is served in admin mode, so no extra lane is either:
                 // a list left over from before must not be reopened beside
-                // this workflow without being sized against it.
-                c.workflows.extraLaneWorkflowIds = [];
+                // this workflow without being sized against it. The cards ticked
+                // with this one share its ComfyUI, and the restore opens them.
+                c.workflows.extraLaneWorkflowIds = together;
                 return c;
             });
             console.log(`[Admin] config updated; restarting…`);
@@ -1350,7 +1367,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         const lanes = runtime?.lanes;
         if (!lanes) return res.json({ lanes: [], available: false });
         const cardGb = lanes.cardVramGb();
-        const usedGb = +lanes.list().reduce((t, l) => t + (l.vramGb || 0), 0).toFixed(2);
+        const usedGb = lanes.usedGb();
         // What each workflow would need, and whether it would fit right now —
         // so the library can say "serve alongside" or explain why it can't.
         const fit = {};
@@ -1549,7 +1566,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
             // attached to an external ComfyUI (process.owned is false) the
             // stop() is a no-op and we leave that process alone.
             // Every lane, not only the main one.
-            const laneWorkers = runtime.lanes?.lanes ? [...runtime.lanes.lanes.values()].map(l => l.worker) : [runtime.worker];
+            const laneWorkers = runtime.lanes?.lanes ? runtime.lanes.hosts().map(l => l.worker) : [runtime.worker];
             result.killedComfy = false;
             for (const w of laneWorkers) {
                 try { await w.rest.interrupt(); } catch { /* ignore */ }

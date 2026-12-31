@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_code2video_words_behind_person",
+  "name": "Code2Video + SAM 3.1 · large words behind and in front of a person, in a clip",
+  "title": "Put large words behind and in front of a person in a clip",
+  "summary": "Type a title: some of its words stand behind the person of your clip, in very large letters, and others pass in front.",
+  "description": "Your words stand in the clip in letters as large as it allows: some behind what you name, some in front of it. SAM 3.1 follows that person or object from frame to frame and cuts it out; the clip keeps its size, its frame rate and its sound.\n\n**The words.** 1 to 4 short lines behind, and as many in front if you want. The shorter they are, the larger they get: one word a line is best. A title can be cut in two, for example `OPEN` behind and `DAYS` in front: each part is as wide as it can be, and they never cover each other. They are spelled exactly as you type them.\n\n**What stands between them.** Say it in English, simply: `person`, `car`, `chair`. If there are several, all of them stand in front of the first words.\n\n**The clip.** Best with a camera that does not move, because the words stay still in the frame. Leave some room above the person for *High*, so that the words behind can still be read when they are partly hidden.\n\nFine hair and blurred movement are the hard parts of any cut-out: look at them before you use the film.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "sam3",
+    "title",
+    "typography",
+    "video",
+    "motion-graphics"
+  ],
+  "requirements": {
+    "minVRAM": 8,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "sam3.1_multiplex_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/sam3.1"
+      }
+    ]
+  },
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_edit_code2video_words_behind_person.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your clip (best when the camera does not move)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "prompt",
+      "nodeId": "2",
+      "field": "text",
+      "type": "textarea",
+      "label": "Words behind, 1 to 4 short lines",
+      "default": "OPEN\nDAYS",
+      "required": true,
+      "order": 1
+    },
+    {
+      "key": "front",
+      "nodeId": "2",
+      "field": "front",
+      "type": "textarea",
+      "label": "Words in front (optional), 1 to 4 short lines",
+      "default": "",
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "subject",
+      "nodeId": "6",
+      "field": "text",
+      "type": "text",
+      "label": "What stands between them, in English (person, chair, car…)",
+      "default": "person",
+      "required": true,
+      "order": 3
+    },
+    {
+      "key": "place",
+      "nodeId": "2",
+      "field": "place",
+      "type": "select",
+      "label": "Where the words behind stand",
+      "default": "upper",
+      "required": false,
+      "options": [
+        "upper",
+        "centre",
+        "lower"
+      ],
+      "optionLabels": [
+        "High",
+        "In the middle",
+        "Low"
+      ],
+      "order": 4
+    },
+    {
+      "key": "front_place",
+      "nodeId": "2",
+      "field": "front_place",
+      "type": "select",
+      "label": "Where the words in front stand",
+      "default": "lower",
+      "required": false,
+      "options": [
+        "upper",
+        "centre",
+        "lower"
+      ],
+      "optionLabels": [
+        "High",
+        "In the middle",
+        "Low"
+      ],
+      "order": 5
+    },
+    {
+      "key": "entrance",
+      "nodeId": "2",
+      "field": "entrance",
+      "type": "select",
+      "label": "How they appear",
+      "default": "rise",
+      "required": false,
+      "options": [
+        "rise",
+        "fade",
+        "already there"
+      ],
+      "optionLabels": [
+        "They rise",
+        "They fade in",
+        "Already there"
+      ],
+      "order": 6
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the words",
+      "default": "#ffffff",
+      "required": false,
+      "order": 7
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 8
+    },
+    {
+      "key": "weight",
+      "nodeId": "2",
+      "field": "weight",
+      "type": "number",
+      "label": "Boldness (400 = regular, 900 = boldest)",
+      "default": 900,
+      "required": false,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "order": 9
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/dancer.mp4",
+    "prompt": "OPEN",
+    "front": "DAYS"
+  }
+}

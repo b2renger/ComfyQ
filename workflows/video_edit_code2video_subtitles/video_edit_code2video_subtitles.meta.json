@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_code2video_subtitles",
+  "name": "Code2Video + Whisper large v3 turbo · subtitles from speech",
+  "title": "Write subtitles under a clip from what is said in it",
+  "summary": "Give a clip where someone speaks: what is said is written under it, at the right moment, in the language spoken. You also get the subtitles as text, to correct them.",
+  "description": "What is said in your clip is heard on this computer by Whisper, cut into short subtitles of one or two lines, and written on the film, which keeps its size, its frame rate and its sound. The subtitles are in the language that is spoken: nothing is translated.\n\n**You get two results:** the film, and its subtitles as text with their times.\n\n**To correct a name or a word:**\n\n1. Open the text result and copy all of it.\n2. Paste it into *Corrected subtitles*, change the words, and leave the lines of times as they are. You can also move a time, or delete a subtitle.\n3. Run the card again with the same clip: it is not listened to again, your text is written as you gave it.\n\nThe text is in the SRT format. Rename the file from `.txt` to `.srt` to open it in Premiere, DaVinci Resolve or YouTube.\n\n**Names.** Write the names and rare words that are said in the clip: they come out right more often.\n\n**Always read the result before you show it.** Whisper sometimes mishears, above all with music, several voices at once or a strong accent. 30 minutes at the most.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "whisper",
+    "subtitles",
+    "captions",
+    "transcription",
+    "speech",
+    "video",
+    "accessibility"
+  ],
+  "requirements": {
+    "minVRAM": 8,
+    "models": [
+      {
+        "type": "other",
+        "file": "whisper/whisper-large-v3-turbo",
+        "source": "https://huggingface.co/openai/whisper-large-v3-turbo",
+        "note": "A folder, 1.6 GB: model.safetensors and the small json and txt files beside it (not the .bin or the .fp32 files), in models/whisper/whisper-large-v3-turbo/. Whisper large v3 turbo (OpenAI, MIT)."
+      }
+    ]
+  },
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_edit_code2video_subtitles.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your clip, with its sound",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "language",
+      "nodeId": "4",
+      "field": "language",
+      "type": "select",
+      "label": "Language spoken",
+      "default": "heard in the clip",
+      "required": false,
+      "options": [
+        "heard in the clip",
+        "French",
+        "English",
+        "German",
+        "Italian",
+        "Spanish",
+        "Portuguese",
+        "Dutch",
+        "Polish",
+        "Turkish",
+        "Arabic"
+      ],
+      "optionLabels": [
+        "Found from the speech",
+        "French",
+        "English",
+        "German",
+        "Italian",
+        "Spanish",
+        "Portuguese",
+        "Dutch",
+        "Polish",
+        "Turkish",
+        "Arabic"
+      ],
+      "order": 1
+    },
+    {
+      "key": "names",
+      "nodeId": "4",
+      "field": "names",
+      "type": "text",
+      "label": "Names and rare words said in it, with commas (optional)",
+      "default": "",
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "prompt",
+      "nodeId": "2",
+      "field": "corrected",
+      "type": "textarea",
+      "label": "Corrected subtitles (optional): paste the text result of a first run and change its words",
+      "default": "",
+      "required": false,
+      "order": 3
+    },
+    {
+      "key": "look",
+      "nodeId": "2",
+      "field": "look",
+      "type": "select",
+      "label": "Look",
+      "default": "outline",
+      "required": false,
+      "options": [
+        "outline",
+        "box"
+      ],
+      "optionLabels": [
+        "Letters with an outline",
+        "In a dark box"
+      ],
+      "order": 4
+    },
+    {
+      "key": "follow",
+      "nodeId": "2",
+      "field": "follow",
+      "type": "checkbox",
+      "label": "The word being said lights up",
+      "default": false,
+      "required": false,
+      "order": 5
+    },
+    {
+      "key": "size",
+      "nodeId": "2",
+      "field": "size",
+      "type": "select",
+      "label": "Size of the letters",
+      "default": "medium",
+      "required": false,
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "optionLabels": [
+        "Small",
+        "Medium",
+        "Large"
+      ],
+      "order": 6
+    },
+    {
+      "key": "place",
+      "nodeId": "2",
+      "field": "place",
+      "type": "select",
+      "label": "Where they stand",
+      "default": "bottom",
+      "required": false,
+      "options": [
+        "bottom",
+        "top"
+      ],
+      "optionLabels": [
+        "Bottom",
+        "Top"
+      ],
+      "order": 7
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the words",
+      "default": "#ffffff",
+      "required": false,
+      "order": 8
+    },
+    {
+      "key": "accent",
+      "nodeId": "2",
+      "field": "accent",
+      "type": "text",
+      "label": "Colour of the word being said",
+      "default": "#ffd60a",
+      "required": false,
+      "order": 9
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 10
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/talk.mp4"
+  }
+}

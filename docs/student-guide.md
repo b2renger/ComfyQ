@@ -41,7 +41,7 @@ In the **All jobs** tab, choose the user `examples`. There is a finished example
 
 ## Good to know
 
-- **Several cards at once:** when the machine serves more than one, each has its own queue. The top of the page shows them all, with a link to each.
+- **Several cards at once:** when the machine serves more than one, each has its own queue. The top of the page shows them all, with a link to each. The *Motion graphics* cards (titles, charts, maps, subtitles) share one queue: a job on one of them makes the others wait, usually for a few seconds.
 - **Pictures** can be up to 30 MB; the page makes big ones smaller for you. iPhone HEIC pictures are refused: save them as JPEG first. So are SVG drawings: export a PNG. Videos and sounds can be up to 150 MB.
 - **On a phone**, the file button offers *Take Photo*.
 - **You can cancel or delete your own jobs**, under the name you booked them with.

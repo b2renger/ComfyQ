@@ -1,0 +1,83 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Your clip"
+    },
+    "inputs": {
+      "file": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_SubtitledClip",
+    "_meta": {
+      "title": "Subtitles"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "words": [
+        "4",
+        0
+      ],
+      "corrected": "",
+      "look": "outline",
+      "follow": false,
+      "size": "medium",
+      "place": "bottom",
+      "ink": "#ffffff",
+      "accent": "#ffd60a",
+      "font": "Inter"
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_subtitles",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  },
+  "4": {
+    "class_type": "C2V_SpeechWords",
+    "_meta": {
+      "title": "What is said, and when (Whisper)"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "model": "whisper-large-v3-turbo",
+      "language": "heard in the clip",
+      "names": ""
+    }
+  },
+  "5": {
+    "class_type": "SaveText",
+    "_meta": {
+      "title": "The subtitles as text"
+    },
+    "inputs": {
+      "text": [
+        "2",
+        1
+      ],
+      "filename_prefix": "code2video_subtitles",
+      "format": "txt"
+    }
+  }
+}

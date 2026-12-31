@@ -149,10 +149,9 @@
     "auto": true,
     "note": "The LivePortraitKJ pack downloads these on first use; no filename is named in the graph, so nothing here can be checked against the disk."
   },
-  "kandinsky_sr/Kandinsky-ImageSR-2.0": {
-    "auto": true,
-    "source": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
-    "note": "A folder: the transformer in 3 shards, 9.6 GB, and the FLUX.1 VAE, 160 MB. Downloaded by the FL Kandinsky SR Model Loader on first run, at revision 7d5b5ed, into models/kandinsky_sr/Kandinsky-ImageSR-2.0/. Needs the ComfyUI-FL-KandinskySR node pack (github.com/filliptm/ComfyUI-FL-KandinskySR), installed separately."
+  "whisper/whisper-large-v3-turbo": {
+    "source": "https://huggingface.co/openai/whisper-large-v3-turbo",
+    "note": "A folder, 1.6 GB: model.safetensors and the small json and txt files beside it, at revision 41f01f3f, in models/whisper/whisper-large-v3-turbo/. Read by our node pack github.com/b2renger/ComfyUI-Code2Video, installed separately. Nothing downloads it by itself."
   },
   "InsightFace + MediaPipe face croppers (auto-downloaded)": {
     "auto": true,

@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "id": "video_code2video_3d_model_shot",
+  "name": "Code2Video · camera move round a 3D model",
+  "title": "Film a 3D model with a moving camera",
+  "summary": "Give a GLB, OBJ or STL file and choose a camera move, from outside or from inside. You get a clean grey film of your volume, and its first frame as a picture.",
+  "description": "Give a 3D file and a camera move: you get a film of it, 24 frames a second, and its first frame as a separate picture.\n\n**From outside:** a quarter turn, a full turn (it ends where it began), closer, passing by, rising above. **From inside,** for a room or a set: looking around from the middle, or walking forward.\n\n**Two looks.** *Plain grey* shows the volume alone, with soft light and a shadow. *Its own materials* keeps the colours and textures of the file.\n\n**If the model lies on its side,** choose Z as the way up: files from Rhino, 3ds Max or a 3D printer are often made that way.\n\n**From the grey film to a finished shot:**\n\n1. Make the film here, in *Plain grey*, wide, 5 seconds.\n2. Give its first frame to a card that edits pictures, and say what it should look like: materials, light, place.\n3. Give the grey film and that picture to *Turn a 3D layout animation into a finished shot · LTX 2.5 Layout to Render*.\n\nGLB, GLTF, OBJ and STL are read. An OBJ comes without its separate texture files; use GLB to keep them. The most is 3 million faces.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "3d",
+    "camera",
+    "turntable",
+    "layout",
+    "motion-graphics"
+  ],
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_code2video_3d_model_shot.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 4,
+    "models": []
+  },
+  "exposedParameters": [
+    {
+      "key": "model_3d",
+      "nodeId": "1",
+      "field": "model_file",
+      "type": "model3d",
+      "label": "3D model (GLB, GLTF, OBJ or STL)",
+      "default": "",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "move",
+      "nodeId": "2",
+      "field": "move",
+      "type": "select",
+      "label": "Camera",
+      "default": "quarter turn",
+      "required": false,
+      "options": [
+        "quarter turn",
+        "full turn",
+        "closer",
+        "pass by",
+        "rise",
+        "inside: look around",
+        "inside: walk forward"
+      ],
+      "optionLabels": [
+        "A quarter turn round it",
+        "A full turn round it",
+        "Goes closer",
+        "Passes by",
+        "Rises above it",
+        "Inside: looks around",
+        "Inside: walks forward"
+      ],
+      "order": 1
+    },
+    {
+      "key": "side",
+      "nodeId": "2",
+      "field": "side",
+      "type": "number",
+      "label": "Where it begins, in degrees round the model (0 = in front)",
+      "default": 30,
+      "required": false,
+      "min": -180,
+      "max": 180,
+      "step": 5,
+      "order": 2
+    },
+    {
+      "key": "height",
+      "nodeId": "2",
+      "field": "height",
+      "type": "number",
+      "label": "How high the camera is, in degrees (from outside)",
+      "default": 12,
+      "required": false,
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "order": 3
+    },
+    {
+      "key": "look",
+      "nodeId": "2",
+      "field": "look",
+      "type": "select",
+      "label": "Look of the model",
+      "default": "plain grey",
+      "required": false,
+      "options": [
+        "plain grey",
+        "its own materials"
+      ],
+      "optionLabels": [
+        "Plain grey",
+        "Its own materials and colours"
+      ],
+      "order": 4
+    },
+    {
+      "key": "up",
+      "nodeId": "2",
+      "field": "up",
+      "type": "select",
+      "label": "Which way is up in your file",
+      "default": "Y",
+      "required": false,
+      "options": [
+        "Y",
+        "Z"
+      ],
+      "optionLabels": [
+        "Y (most GLB files)",
+        "Z (often OBJ and STL: choose it when the model lies on its side)"
+      ],
+      "order": 5
+    },
+    {
+      "key": "seconds",
+      "nodeId": "2",
+      "field": "seconds",
+      "type": "number",
+      "label": "Length (seconds)",
+      "default": 5,
+      "required": false,
+      "min": 1,
+      "max": 30,
+      "step": 0.5,
+      "order": 6
+    },
+    {
+      "key": "shape",
+      "nodeId": "2",
+      "field": "shape",
+      "type": "select",
+      "label": "Size of the film",
+      "default": "wide 1920 x 1080",
+      "required": false,
+      "options": [
+        "wide 1920 x 1080",
+        "tall 1080 x 1920",
+        "square 1080 x 1080"
+      ],
+      "optionLabels": [
+        "Wide, 1920 × 1080",
+        "Tall, for a phone, 1080 × 1920",
+        "Square, 1080 × 1080"
+      ],
+      "order": 7
+    },
+    {
+      "key": "ground",
+      "nodeId": "2",
+      "field": "ground",
+      "type": "text",
+      "label": "Background colour",
+      "default": "#d9dadb",
+      "required": false,
+      "order": 8
+    }
+  ],
+  "warmupParams": {
+    "model_3d": "asset:standard/chair.glb"
+  }
+}

@@ -86,49 +86,256 @@
       "title": "Shrink only when too large"
     }
   },
-  "7": {
-    "inputs": {
-      "download_if_missing": true,
-      "precision": "bf16",
-      "attention": "auto",
-      "torch_compile": false
-    },
-    "class_type": "FLKandinskySRModelLoader",
-    "_meta": {
-      "title": "FL Kandinsky SR Model Loader"
-    }
-  },
   "8": {
     "inputs": {
-      "model": [
-        "7",
-        0
-      ],
-      "images": [
-        "6",
-        0
-      ],
-      "upscale_factor": "4",
-      "creativity": 4,
-      "overlap": 0.25,
-      "tile_batch_size": 1
+      "value": 4
     },
-    "class_type": "FLKandinskySRUpscale",
+    "class_type": "PrimitiveFloat",
     "_meta": {
-      "title": "FL Kandinsky SR Upscale"
+      "title": "Enlarge by this factor"
     }
   },
   "9": {
     "inputs": {
       "filename_prefix": "kandinsky_sr/image",
       "images": [
-        "8",
+        "24",
         0
       ]
     },
     "class_type": "SaveImage",
     "_meta": {
       "title": "Save Image"
+    }
+  },
+  "10": {
+    "inputs": {
+      "unet_name": "Kandinsky-ImageSR-2.0-INT8-ConvRot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Kandinsky ImageSR 2.0"
+    }
+  },
+  "11": {
+    "inputs": {
+      "scale": [
+        "8",
+        0
+      ],
+      "creativity": 4
+    },
+    "class_type": "KandinskyImageSRScheduler",
+    "_meta": {
+      "title": "One step, set by the factor and the creativity"
+    }
+  },
+  "12": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE (FLUX.1)"
+    }
+  },
+  "13": {
+    "inputs": {
+      "image": [
+        "6",
+        0
+      ],
+      "upscale_method": "bicubic",
+      "scale_by": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "Enlarge without detail"
+    }
+  },
+  "14": {
+    "inputs": {
+      "image": [
+        "25",
+        0
+      ],
+      "tile_width": 1024,
+      "tile_height": 1024,
+      "overlap": 256
+    },
+    "class_type": "SplitImageToTileList",
+    "_meta": {
+      "title": "Tiles of 1024, overlapping by 256"
+    }
+  },
+  "15": {
+    "inputs": {
+      "image": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Final size"
+    }
+  },
+  "16": {
+    "inputs": {
+      "pixels": [
+        "14",
+        0
+      ],
+      "vae": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "17": {
+    "inputs": {},
+    "class_type": "ConditioningEmpty",
+    "_meta": {
+      "title": "No prompt"
+    }
+  },
+  "18": {
+    "inputs": {
+      "model": [
+        "10",
+        0
+      ],
+      "conditioning": [
+        "17",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider"
+    }
+  },
+  "19": {
+    "inputs": {},
+    "class_type": "DisableNoise",
+    "_meta": {
+      "title": "No noise: the same picture gives the same result"
+    }
+  },
+  "20": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "21": {
+    "inputs": {
+      "noise": [
+        "19",
+        0
+      ],
+      "guider": [
+        "18",
+        0
+      ],
+      "sampler": [
+        "20",
+        0
+      ],
+      "sigmas": [
+        "11",
+        0
+      ],
+      "latent_image": [
+        "16",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Draw the detail, tile by tile"
+    }
+  },
+  "22": {
+    "inputs": {
+      "samples": [
+        "21",
+        0
+      ],
+      "vae": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "23": {
+    "inputs": {
+      "image_list": [
+        "22",
+        0
+      ],
+      "final_width": [
+        "15",
+        0
+      ],
+      "final_height": [
+        "15",
+        1
+      ],
+      "overlap": 256
+    },
+    "class_type": "ImageMergeTileList",
+    "_meta": {
+      "title": "Join the tiles"
+    }
+  },
+  "24": {
+    "inputs": {
+      "image_target": [
+        "23",
+        0
+      ],
+      "image_ref": [
+        "25",
+        0
+      ],
+      "method": "wavelet",
+      "source_stats": "per_frame",
+      "strength": 1
+    },
+    "class_type": "ColorTransfer",
+    "_meta": {
+      "title": "Keep the colours of the picture"
+    }
+  },
+  "25": {
+    "inputs": {
+      "input": [
+        "13",
+        0
+      ],
+      "resize_type": "scale to multiple",
+      "resize_type.multiple": 16,
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Sides in steps of 16 (the tiles join wrongly otherwise)"
     }
   }
 }

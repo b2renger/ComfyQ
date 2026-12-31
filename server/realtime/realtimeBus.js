@@ -13,7 +13,7 @@ const HEARTBEAT_MS = 5000;
 
 // Who may book under which name, and the booking itself, live in
 // queue/booking.js: the MCP server books through the same function.
-const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason } = require('../queue/booking');
+const { bookJob, lengthOfCard, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason } = require('../queue/booking');
 // Progress arrives once per sampler step — or per tile / frame on some nodes —
 // and every tick used to push the whole job list to every client. Changes are
 // now merged into at most one broadcast per interval.
@@ -326,9 +326,8 @@ class RealtimeBus {
                     if (!Number.isFinite(newTimeSlot) || newTimeSlot < Date.now()) {
                         return refuse('Pick a time in the future.');
                     }
-                    const entry = this.registry.get(job.workflowId);
-                    const duration = ((entry?.summary?.estimatedDurationSec) || 60) * 1000;
-                    const collisions = this.queue.findCollisions(newTimeSlot, duration, jobId, job.workflowId);
+                    const lengthOf = lengthOfCard(this.registry);
+                    const collisions = this.queue.findCollisions(newTimeSlot, lengthOf(job.workflowId), jobId, this.lanes?.queueOf?.(job.workflowId) || job.workflowId, lengthOf);
                     if (collisions.length > 0) return refuse('Time slot collision');
                     this.queue.reorder(jobId, newTimeSlot);
                     if (typeof ack === 'function') ack({ ok: true });
@@ -366,11 +365,15 @@ class RealtimeBus {
         const progress = (job.progress?.stepsDone != null && job.progress?.stepsTotal != null)
             ? { value: job.progress.stepsDone, max: job.progress.stepsTotal }
             : null;
-        // Thumbnail filename for grid/sidebar cards. Prefer an image, then a
+        // Thumbnail filename for grid/sidebar cards. Prefer a film, an image, then a
         // GLB mesh (renders in the inline ModelViewer), then anything. The GLB
         // preference is extension-based (not kind === 'model3d') so a splat
         // `.ply` never becomes the thumbnail — the client has no inline .ply/.spz
         // renderer; splats are viewed in the lightbox gallery only.
+        // A film comes before a picture saved beside it (its first frame), except on
+        // a 3D result, where the picture is the preview.
+        const has3d = job.outputs?.some(o => o.kind === 'model3d' || o.kind === 'splat');
+        const film = !has3d && job.outputs?.find(o => o.kind === 'video' && o.type !== 'temp');
         const firstImage = job.outputs?.find(o => o.kind === 'image');
         const firstGlb = job.outputs?.find(o => /\.(glb|gltf)$/i.test(o.filename || ''));
         // Several sounds (a song split into its parts): the first by name, "1-vocals".
@@ -378,7 +381,7 @@ class RealtimeBus {
         const firstSound = (job.outputs || []).filter(o => o.kind === 'audio' && o.type !== 'temp' && o.filename)
             .sort((a, b) => a.filename.localeCompare(b.filename, 'en', { numeric: true }))[0];
         const firstAny = job.outputs?.[0];
-        const resultFilename = (firstImage || firstGlb || (firstAny?.kind === 'audio' && firstSound) || firstAny)?.filename || null;
+        const resultFilename = (film || firstImage || firstGlb || (firstAny?.kind === 'audio' && firstSound) || firstAny)?.filename || null;
         return {
             id: job.id,
             user_id: job.userId,

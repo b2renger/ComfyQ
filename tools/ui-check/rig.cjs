@@ -70,8 +70,13 @@ async function startServer(home) {
     // The real lanes, each on a ComfyUI that does nothing.
     class InertLanes extends LaneManager {
         async _open(id, { primary = false } = {}) {
+            const fit = state.fit && !primary ? this.fit(id) : { ok: true };
+            if (!fit.ok) throw new Error(this._fitMessage(id, fit));
+            const host = this._hostFor(id);
+            host?.workflowIds.push(id);
             const lane = {
-                id: id.slice(0, 12), workflowId: id, port: 8188 + this.lanes.size, base: !this.lanes.size, primary, vramGb: 10, startedAt: Date.now(),
+                id: id.slice(0, 12), workflowId: id, port: host?.port || 8188 + this.lanes.size, base: !this.lanes.size, primary, vramGb: state.fit ? this.measuredVram(id) : 10, startedAt: Date.now(),
+                ...(host ? { host } : { workflowIds: [id] }),
                 executor: { stop() {}, _currentJobId: null },
                 worker: { getStatus: () => ({ state: 'idle' }), shutdown: async () => {}, rest: { free: async () => {} }, process: { stop: async () => {}, owned: true } },
             };
@@ -109,7 +114,7 @@ async function startServer(home) {
     app.use('/storyboard', need('./routes/storyboard').makeRouter({ configManager, registry, runtime, adminGate: gate, exitForRestart }));
     app.use('/workflows', need('./routes/workflows').makeRouter({ registry, configManager, adminGate: gate, benchmarkService: { calibrate: async () => { throw new Error(state.gaugeSays); } } }));
     app.use('/upload', slow('uploadDelay'));
-    app.use(need('./routes/uploads').makeRouter({ comfyConfig: config.comfy_ui }));
+    app.use(need('./routes/uploads').makeRouter({ comfyConfig: config.comfy_ui, registry }));
     app.use(need('./media/mediaStore').makeRouter(config.comfy_ui));
     // The guide needs a GPU: an address stands in for it.
     app.post('/preview/guide', (q, r) => r.json({ url: '/no-guide.mp4', seconds: 2 }));
@@ -117,7 +122,7 @@ async function startServer(home) {
     app.use((q, r) => (/html/.test(q.headers.accept) ? r.sendFile(path.join(home, 'client', 'index.html')) : r.status(404).json({ error: 'not in these checks' })));
 
     const server = http.createServer(app);
-    const bus = new RealtimeBus({ httpServer: server, queue, executor, registry, configManager, worker: { on() {}, getStatus: () => ({ state: 'idle' }) }, lanes: null, comfyConfig: config.comfy_ui });
+    const bus = new RealtimeBus({ httpServer: server, queue, executor, registry, configManager, worker: { on() {}, getStatus: () => ({ state: 'idle' }) }, lanes: { list: () => lanes.list(), queueOf: (id) => lanes.queueOf(id) }, comfyConfig: config.comfy_ui });
     await new Promise(ok => server.listen(0, '127.0.0.1', ok));
     return {
         url: `http://127.0.0.1:${server.address().port}`, comfy: config.comfy_ui, registry, queue, state, lanes, training,

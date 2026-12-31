@@ -474,40 +474,43 @@ class JobQueue {
     // workflow, one job at a time, so only that workflow's jobs can be in the
     // way. Unscoped, a job for the second lane was slotted after the first
     // lane's job and the second ComfyUI sat idle — two lanes taking turns.
-    nextFreeSlot(from = Date.now(), durationMs = 0, workflowId = null) {
+    // Cards that share a ComfyUI wait in one line: a list of ids (LaneManager.queueOf),
+    // and `lengthOf(workflowId)` then gives each job its own card's length. With the new
+    // job's length for all, 2 s jobs were slotted inside the 32 s ones booked before them.
+    nextFreeSlot(from = Date.now(), durationMs = 0, workflowId = null, lengthOf = () => durationMs) {
+        const ids = [workflowId].flat().filter(Boolean);
         const rows = this.db.prepare(`
-            SELECT scheduled_at FROM jobs
+            SELECT scheduled_at, workflow_id FROM jobs
             WHERE status NOT IN ('failed', 'cancelled', 'completed')
-              ${workflowId ? 'AND workflow_id = ?' : ''}
+              ${ids.length ? `AND workflow_id IN (${ids.map(() => '?').join(',')})` : ''}
             ORDER BY scheduled_at ASC
-        `).all(...(workflowId ? [workflowId] : []));
+        `).all(...ids);
         let t = from;
         for (const r of rows) {
             const start = r.scheduled_at;
-            const end = start + durationMs;
+            const end = start + lengthOf(r.workflow_id);
             if (t < end && (t + durationMs) > start) t = end;
         }
         return t;
     }
 
-    // Approximate: same fixed duration on both sides. Caller should pass the expected duration.
-    // We can't store per-job duration without joining; for v2 collision detection we treat
-    // each in-flight/scheduled job as occupying [scheduled_at, scheduled_at + durationMs).
-    // `workflowId` scopes the check to one lane, as in nextFreeSlot.
-    findCollisions(scheduledAt, durationMs, excludeJobId = null, workflowId = null) {
+    // Approximate: the caller passes the expected duration, and each in-flight/scheduled
+    // job occupies [scheduled_at, scheduled_at + lengthOf its card).
+    // `workflowId` (one, or a list) scopes the check to one lane, as in nextFreeSlot.
+    findCollisions(scheduledAt, durationMs, excludeJobId = null, workflowId = null, lengthOf = () => durationMs) {
+        const ids = [workflowId].flat().filter(Boolean);
         const endAt = scheduledAt + durationMs;
-        const args = [endAt, durationMs, scheduledAt];
+        const args = [endAt];
         if (excludeJobId) args.push(excludeJobId);
-        if (workflowId) args.push(workflowId);
+        args.push(...ids);
         const rows = this.db.prepare(`
-            SELECT id, scheduled_at FROM jobs
+            SELECT id, scheduled_at, workflow_id FROM jobs
             WHERE status NOT IN ('failed', 'cancelled', 'completed')
               AND scheduled_at < ?
-              AND (scheduled_at + ?) > ?
               ${excludeJobId ? 'AND id != ?' : ''}
-              ${workflowId ? 'AND workflow_id = ?' : ''}
+              ${ids.length ? `AND workflow_id IN (${ids.map(() => '?').join(',')})` : ''}
         `).all(...args);
-        return rows.map(r => r.id);
+        return rows.filter(r => r.scheduled_at + lengthOf(r.workflow_id) > scheduledAt).map(r => r.id);
     }
 
     transitionStatus(jobId, toStatus, { payload = null, now = Date.now() } = {}) {

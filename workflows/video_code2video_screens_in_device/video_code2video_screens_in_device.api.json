@@ -1,0 +1,108 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "First screen"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_ScreensFilm",
+    "_meta": {
+      "title": "Screens in a device"
+    },
+    "inputs": {
+      "screen_1": [
+        "1",
+        0
+      ],
+      "screen_2": [
+        "12",
+        0
+      ],
+      "screen_3": [
+        "13",
+        0
+      ],
+      "screen_4": [
+        "14",
+        0
+      ],
+      "screen_5": [
+        "15",
+        0
+      ],
+      "device": "auto",
+      "title": "",
+      "line": "",
+      "captions": "",
+      "each": 3,
+      "change": "slide",
+      "theme": "dark",
+      "ground": "#e9ecf2",
+      "ink": "#1a1a1a",
+      "font": "Inter",
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_screens",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  },
+  "12": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Screen 2"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "13": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Screen 3"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Screen 4"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "15": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Screen 5"
+    },
+    "inputs": {
+      "image": ""
+    }
+  }
+}

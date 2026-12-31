@@ -25,6 +25,10 @@ const IMAGE_MAX_BYTES = 30 * 1024 * 1024;   // 30 MB for a still image
 // ask for 2048: a smaller box starves Qwen 2.1 edit, whose output follows image 1.
 const IMAGE_MAX_LONG = 2048;
 const IMAGE_MAX_SHORT = 2048;
+// ★ The one exception (owner, 2026-12-31): a long page, on a card whose image param
+// says maxInputHeight. Its width stays inside IMAGE_MAX_SHORT.
+const IMAGE_MAX_TALL = 8192;
+const tallOf = (param) => (param?.type === 'image' && param.maxInputHeight ? Math.min(Number(param.maxInputHeight) || 0, IMAGE_MAX_TALL) : 0);
 
 const { splitMaskFile } = require('../media/maskPng');
 const { classify } = require('../media/mediaTypes');
@@ -128,7 +132,8 @@ function readHeader(absPath, n) {
 // a header (+ stat) for the cheap checks; the full image is read only when we
 // actually need its pixel dimensions — so a 150 MB video isn't slurped into
 // memory just to confirm it isn't an image.
-function inspectUpload(absPath, originalName) {
+// `tall`: how tall a long page may be for the param this file is for (tallOf).
+function inspectUpload(absPath, originalName, { tall = 0 } = {}) {
     const ext = path.extname(originalName || absPath).toLowerCase();
 
     let header, stat;
@@ -169,13 +174,17 @@ function inspectUpload(absPath, originalName) {
         return { ok: false, status: 415, error: HEIC_MSG };
     }
     if (dim?.type === 'svg') return { ok: false, status: 415, error: SVG_MSG };
+    // A photo's file can be stored on its side: LoadImage turns it, so it is measured turned.
+    if (dim?.orientation >= 5) dim = { ...dim, width: dim.height, height: dim.width };
     const longest = Math.max(dim?.width || 0, dim?.height || 0);
     const shortest = Math.min(dim?.width || 0, dim?.height || 0);
-    if (longest > IMAGE_MAX_LONG || shortest > IMAGE_MAX_SHORT) {
+    const longPage = dim?.width <= IMAGE_MAX_SHORT && dim?.height <= tall;
+    if (!longPage && (longest > IMAGE_MAX_LONG || shortest > IMAGE_MAX_SHORT)) {
+        const most = tall ? `${IMAGE_MAX_SHORT} wide and ${tall} tall` : `${IMAGE_MAX_LONG}×${IMAGE_MAX_SHORT}`;
         return {
             ok: false,
             status: 413,
-            error: `Image is too large (${dim.width}×${dim.height}). Maximum is ${IMAGE_MAX_LONG}×${IMAGE_MAX_SHORT}. Please resize it and try again.`
+            error: `Image is too large (${dim.width}×${dim.height}). Maximum is ${most}. Please resize it and try again.`
         };
     }
     const frames = frameCount(whole, dim?.type);
@@ -189,7 +198,25 @@ function inspectUpload(absPath, originalName) {
     return { ok: true };
 }
 
-function makeRouter({ comfyConfig }) {
+// ★ Checked again at booking: a long page sent for the card that takes one, then
+// booked on another card, would reach a model that loads it whole. Throws the
+// sentence the person reads. Only ComfyQ's own uploads are looked at.
+function checkLongPages(params, values, inputDir) {
+    for (const p of params || []) {
+        // Found inside what was sent: ComfyUI also opens "./<name>" and "<name> [input]".
+        const name = ['image', 'mask'].includes(p.type) && /comfyq_session__[\w.-]+/i.exec(String(values?.[p.key]))?.[0];
+        if (!name) continue;
+        let dim;
+        try { dim = sizeOf(fs.readFileSync(path.join(inputDir, name))); } catch { continue; }   // missing or damaged: the job says so
+        const height = dim.orientation >= 5 ? dim.width : dim.height;
+        if (height > Math.max(IMAGE_MAX_LONG, tallOf(p))) {
+            throw new Error(`${p.label || p.key}: this picture is ${height} pixels tall, and this card takes pictures up to ${Math.max(IMAGE_MAX_LONG, tallOf(p))}. Add it again from your files: the form makes it smaller.`);
+        }
+    }
+}
+
+// registry: the server's own copy of the cards, which says how tall a picture may be.
+function makeRouter({ comfyConfig, registry = null }) {
     const router = express.Router();
     const inputDir = path.resolve(comfyConfig.root_path, 'input');
     fs.mkdirSync(inputDir, { recursive: true });
@@ -225,7 +252,11 @@ function makeRouter({ comfyConfig }) {
 
     function handleUpload(req, res) {
         if (!req.file) return res.status(400).json({ error: 'no file' });
-        const verdict = inspectUpload(req.file.path, req.file.originalname);
+        // Which field of which card the file is for (/upload?card=…&param=…). Without
+        // them, or for any other card, the usual limit holds.
+        const params = registry?.get?.(String(req.query.card || ''))?.effective?.exposedParameters || [];
+        const tall = tallOf(params.find(p => p.key === req.query.param));
+        const verdict = inspectUpload(req.file.path, req.file.originalname, { tall });
         if (!verdict.ok) {
             try { fs.unlinkSync(req.file.path); } catch { /* best effort */ }
             return res.status(verdict.status).json({ error: verdict.error });
@@ -270,4 +301,4 @@ function makeRouter({ comfyConfig }) {
     return router;
 }
 
-module.exports = { makeRouter, inspectUpload, imageMagic, frameCount, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, IMAGE_MAX_BYTES, UPLOAD_MAX_BYTES };
+module.exports = { makeRouter, inspectUpload, tallOf, checkLongPages, imageMagic, frameCount, IMAGE_MAX_LONG, IMAGE_MAX_SHORT, IMAGE_MAX_BYTES, UPLOAD_MAX_BYTES };

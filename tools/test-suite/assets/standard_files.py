@@ -73,7 +73,7 @@ def main(report, blender=None):
     for n in ('person', 'portrait', 'room', 'chair', 'cat', 'glass', 'drawing', 'style', 'texture', 'poster',
               'room-evening', 'dancer-look', 'layout-look', 'pose-1', 'pose-2', 'pose-3', 'pose-4'):
         if n in got: jpg(Image.open(got[n]), f'{n}.jpg', FLUX)
-    for n in ('dancer', 'actor', 'clip'):
+    for n in ('dancer', 'actor', 'clip', 'talk'):
         if n in got: film(got[n], f'{n}.mp4', LTX)
     if 'speaker' in got: sound(got['speaker'], 'voice.mp3', LTX, 'mono', 44100, 96000)
     if 'song' in got: sound(got['song'], 'song.mp3', ACE, 'stereo', 44100, 128000)

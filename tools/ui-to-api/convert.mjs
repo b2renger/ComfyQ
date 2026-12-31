@@ -46,7 +46,7 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 const logs = [];
 page.on('console', m => { if (/error|warn/i.test(m.type())) logs.push(`[${m.type()}] ${m.text().slice(0, 300)}`); });
-page.on('pageerror', e => logs.push(`[pageerror] ${e.message.slice(0, 300)}`));
+page.on('pageerror', e => logs.push(`[pageerror] ${String(e?.message ?? e).slice(0, 300)}`));
 page.on('dialog', d => d.dismiss());
 
 await page.goto(COMFY + '/', { waitUntil: 'domcontentloaded', timeout: 120000 });

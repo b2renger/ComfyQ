@@ -57,6 +57,8 @@ const KIND_ALIASES = {
     editing: 'edit', inpaint: 'edit', inpainting: 'edit',
     videos: 'video', movie: 'video', film: 'video', clip: 'video', animation: 'video', i2v: 'video', t2v: 'video',
     audio: 'sound', sounds: 'sound', music: 'sound', song: 'sound', voice: 'sound', speech: 'sound',
+    title: 'motion graphics', titles: 'motion graphics', subtitles: 'motion graphics', typography: 'motion graphics', chart: 'motion graphics',
+    map: 'motion graphics', infographic: 'motion graphics', 'motion design': 'motion graphics',
     mesh: '3d', '3d model': '3d', model3d: '3d',
     mask: 'tool', segmentation: 'tool', depth: 'tool', pose: 'tool', preprocessor: 'tool',
     caption: 'description', text: 'description',
@@ -131,7 +133,8 @@ function buildMcpServer(ctx) {
         const asked = String(kind || '').trim().toLowerCase();
         const k = KIND_ALIASES[asked] || asked;
         // String(): a card from another machine is data, and may lack either field.
-        const cards = k ? listing.cards.filter(c => String(c.kind || '').toLowerCase().includes(k) || String(c.title || '').toLowerCase().includes(k)) : listing.cards;
+        const says = (text) => [k, asked].some(w => String(text || '').toLowerCase().includes(w));
+        const cards = k ? listing.cards.filter(c => says(c.kind) || says(c.title)) : listing.cards;
         return textResult({
             machines: listing.machines,
             cards,
@@ -164,7 +167,7 @@ function buildMcpServer(ctx) {
 
     server.registerTool('comfyq_upload', {
         title: 'Send a file to a card\'s machine',
-        description: 'For a program that has the file (the person\'s attachment): sends a picture, video, sound or 3D file, base64-encoded, to the machine that serves the card. Answers with a reference for "files" in comfyq_generate. Pictures must weigh under 30 MB and fit inside the card\'s own box ("fitInside" in its guide, at most 2048×2048).',
+        description: 'For a program that has the file (the person\'s attachment): sends a picture, video, sound or 3D file, base64-encoded, to the machine that serves the card. Answers with a reference for "files" in comfyq_generate. Pictures must weigh under 30 MB and fit inside the card\'s own box ("fitInside" in its guide: at most 2048×2048, but for a card that takes long pages).',
         inputSchema: only({
             card: z.string().describe('The card the file is for: <workflow>@<machine>'),
             filename: z.string().describe('The file\'s name with its extension (.png, .jpg, .webp, .mp4, .wav, .glb…)'),

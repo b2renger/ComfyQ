@@ -212,7 +212,8 @@ function makeRouter({ configManager, registry, runtime, adminGate, exitForRestar
     // what earlier ones made. Extra lanes would compete with it for the card.
     function extraLanesMessage() {
         const open = runtime?.lanes?.list?.() || [];
-        if (open.length < 2) return null;
+        // Cards that share one ComfyUI are one queue: nothing competes there.
+        if (new Set(open.map(l => l.port)).size < 2) return null;
         return `A batch needs the whole machine: close the extra lanes first (${open.filter(l => !l.primary).map(l => l.name).join(', ')}).`;
     }
 

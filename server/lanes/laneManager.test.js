@@ -291,12 +291,12 @@ const closing = () => {
         lm.lanes = new Map([['plain', lane]]);
         lm.registry = { get: (id) => (id === 'blackout' ? { meta: { requirements: { disabledPerfFlags: ['use_sage_attention'] } } } : { meta: {} }) };
         lm.configManager = { load: () => ({ config: { comfy_ui: { use_sage_attention: true, fp16_accumulation: true } } }) };
-        await lm._prepareRun('plain', 'plain');
+        await lm._prepareRun(lane, 'plain');
         assert.deepStrictEqual(calls, [], 'the same workflow costs nothing');
-        await lm._prepareRun('plain', 'blackout');
+        await lm._prepareRun(lane, 'blackout');
         assert.deepStrictEqual(calls, ['free', 'check sage=false']);
         assert.strictEqual(lane.ranWorkflowId, 'blackout');
-        await lm._prepareRun('plain', 'plain');
+        await lm._prepareRun(lane, 'plain');
         assert.deepStrictEqual(calls, ['free', 'check sage=false', 'free', 'check sage=true'], 'the flag comes back for a workflow that can use it');
         ok.push('_prepareRun');
     }

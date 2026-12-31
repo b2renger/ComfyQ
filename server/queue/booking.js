@@ -6,6 +6,9 @@
 // handler on 2026-12-22, word for word; its messages are what a student sees.)
 'use strict';
 
+const path = require('path');
+const { checkLongPages } = require('../routes/uploads');
+
 // The library's showcase jobs belong to the user "examples" (seeded by
 // tools/maintenance/seed_examples.cjs). A job's owner is just the name a
 // student types, and an owner may delete or cancel their jobs without the
@@ -17,6 +20,12 @@
 const RESERVED_USER_IDS = new Set(['examples', 'storyboard']);
 const isReservedUserId = (name) => RESERVED_USER_IDS.has(String(name ?? '').trim().toLowerCase());
 const RESERVED_NAME_MESSAGE = '“examples” and “storyboard” are reserved for ComfyQ’s own jobs — please choose another name.';
+
+// How long a card's job is expected to take, in ms.
+const lengthOfCard = (registry) => (id) => {
+    const e = registry.get(id);
+    return (e?.summary?.estimatedDurationSec || e?.meta?.estimatedDurationSec || 60) * 1000;
+};
 
 // deps: { registry, queue, lanes, configManager } (lanes may be null).
 // request: { userId, workflowId, prompt, params, scheduledTime, createdBy, id }
@@ -53,7 +62,8 @@ function bookJob(deps, request) {
         throw new Error(`“${entry.summary?.name || wfId}” is not being served on this machine right now.`);
     }
 
-    const duration = (entry.summary?.estimatedDurationSec || entry.meta.estimatedDurationSec) * 1000;
+    const lengthOf = lengthOfCard(registry);
+    const duration = lengthOf(wfId);
     // No slot picked (or a stale/past time) → run ASAP: drop the
     // job into the earliest free slot after whatever's pending,
     // instead of rejecting it on a collision. An explicit future
@@ -68,11 +78,12 @@ function bookJob(deps, request) {
     if (Number.isFinite(scheduledTime) && scheduledTime > Date.now() + MAX_AHEAD_MS) {
         throw new Error('A booking can be at most 24 hours ahead.');
     }
+    const line = lanes?.queueOf?.(wfId) || wfId;      // the cards that wait with this one
     let scheduledAt = scheduledTime;
     if (!scheduledAt || scheduledAt < Date.now()) {
-        scheduledAt = queue.nextFreeSlot(Date.now(), duration, wfId);
+        scheduledAt = queue.nextFreeSlot(Date.now(), duration, line, lengthOf);
     } else {
-        const collisions = queue.findCollisions(scheduledAt, duration, null, wfId);
+        const collisions = queue.findCollisions(scheduledAt, duration, null, line, lengthOf);
         if (collisions.length > 0) throw new Error('Time slot collision detected');
     }
 
@@ -89,6 +100,7 @@ function bookJob(deps, request) {
     if (prompt && textParam && paramValues[textParam.key] == null) {
         paramValues[textParam.key] = prompt;
     }
+    if (cfg.comfy_ui?.root_path) checkLongPages(entry.effective.exposedParameters, paramValues, path.resolve(cfg.comfy_ui.root_path, 'input'));
 
     return queue.insert({
         userId,
@@ -102,4 +114,4 @@ function bookJob(deps, request) {
     });
 }
 
-module.exports = { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason, BATCH_MESSAGE };
+module.exports = { bookJob, lengthOfCard, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason, BATCH_MESSAGE };

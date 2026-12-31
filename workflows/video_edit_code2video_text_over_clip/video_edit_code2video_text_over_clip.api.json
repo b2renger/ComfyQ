@@ -1,0 +1,48 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Your clip"
+    },
+    "inputs": {
+      "file": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_TextOverClip",
+    "_meta": {
+      "title": "Texts over the clip"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "texts": "0-3 title: A walk in the city | Scenography workshop\n1-3 info at upper right: December 2026",
+      "entrance": "words rise",
+      "behind": "shade",
+      "ink": "#ffffff",
+      "plate": "#1a1a1a",
+      "font": "Inter"
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_text",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "audio_ace_music_flash_yue2_song",
+  "name": "ACE Music V1 Flash + YuE2 · song from a description and lyrics",
+  "title": "Make a whole song, written by one model and performed by another",
+  "summary": "Describe the music and paste lyrics with [Verse] and [Chorus] tags: ACE Music V1 Flash writes the song, and YuE2 turns it into sound. Same fields as the ACE Music card, to compare the two.",
+  "description": "Two models, one after the other. ACE Music V1 Flash reads your description and lyrics, writes a plan (tempo, key, metre) and a score, then a rough version of the song. YuE2 turns that into the finished sound: one stereo MP3 at 48 kHz. The other ACE Music card does both steps itself. Give the two cards the same text and listen: only the ears can say which suits your song.\n\nDESCRIPTION is the sound, not the words: genre, tempo in BPM, key, the voice you want, the instruments, how the song builds. It must not be empty. If the lyrics are not in English, name their language.\n\nLYRICS are sung as written; put the section tags ([Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge], [Outro]) on their own lines. In our test every line was sung clearly enough for a speech model to write it down word for word. Empty lyrics give an instrumental.\n\nLENGTH: \"Maximum length\" is a ceiling, and lyrics that do not fit are left out. In our test one minute held two verses of four lines and a chorus between them; the song then faded out before the last chorus. Count about 12 lines a minute at a medium tempo, and ask for more seconds for a longer song.\n\nSEED changes the tune and the performance together.\n\nLicences: YuE2 is CC BY-NC 4.0, so what you make with this card is not for commercial use. ACE Music v1 Flash Community License: credit \"ACE Music\" (acemusic.ai) wherever you share it. Do not imitate the voice of a real, identifiable singer, or present a result as a real person's performance, and do not use the results to train other AI models.\n\nExperimental.",
+  "category": "audio",
+  "tags": [
+    "audio",
+    "music",
+    "song",
+    "singing",
+    "lyrics",
+    "ace-music",
+    "text-to-music",
+    "yue2"
+  ],
+  "promptGuides": [
+    {
+      "label": "ACE Music V1 Flash model card",
+      "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+      "tip": "Describe the sound, not the words: genre, BPM, key, voice, instruments, structure. Tag lyric sections on their own lines; empty lyrics = instrumental."
+    }
+  ],
+  "thumbnail": null,
+  "author": "ACE Music (ACE Music V1 Flash), M-A-P (YuE2); Template - ComfyUI",
+  "version": "1.0.0",
+  "workflowFile": "audio_ace_music_flash_yue2_song.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 12,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "ace_music_v1_flash_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash"
+      },
+      {
+        "type": "checkpoint",
+        "file": "yue2_3b_int8_convrot.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/YuE2/resolve/main/checkpoints/yue2_3b_int8_convrot.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/YuE2"
+      }
+    ]
+  },
+  "exposedParameters": [
+    {
+      "key": "primitivestringmultiline_value_2",
+      "nodeId": "2",
+      "field": "value",
+      "type": "textarea",
+      "label": "Describe the music: genre, tempo, key, voice, instruments, how it builds",
+      "default": "A warm indie-folk song, 104 BPM, 4/4, G major, English-language vocals.\nClose, intimate female lead with a gentle natural vibrato, joined by a soft male harmony in the choruses.\nInstrumentation: fingerpicked acoustic guitar, upright bass, brushed drums, a warm nylon-string guitar counter-melody, gentle fiddle on the choruses and soft glockenspiel accents.\nIntro: solo fingerpicked guitar over light room tone, then upright bass and brushed kit enter for the verse. Verses stay sparse with guitar, bass and a quiet brushed snare. Choruses lift with fiddle, harmony vocals and a soft tambourine. Outro ends on the picked guitar figure with one held chord. Hopeful, sunlit, nostalgic live-room mood.",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "primitivestringmultiline_value_3",
+      "nodeId": "3",
+      "field": "value",
+      "type": "textarea",
+      "label": "Lyrics ([Verse] / [Chorus] tags on their own lines; leave empty for an instrumental)",
+      "default": "[Verse 1]\nMorning ferry hums against the pier\nKettles whistle in the pale blue air\nYou left a note beside the kitchen door\nHold this light until I'm home once more\n\n[Chorus]\nSing me slow, let the morning hold us\nEvery road is rolling to the sea\nWe were only ever finding daylight\nChasing what the water showed to me\n\n[Verse 2]\nLanterns swinging on the harbor wall\nRopes are tugging on the wooden hull\nPaper birds above the market square\nEvery window keeps a little prayer\n\n[Chorus]\nSing me slow, let the morning hold us\nEvery road is rolling to the sea\nWe were only ever finding daylight\nChasing what the water showed to me\n\n[Outro]\nHold this light until I'm home\nHold this light until I'm home",
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "primitivefloat_value_4",
+      "nodeId": "4",
+      "field": "value",
+      "type": "number",
+      "label": "Maximum length (seconds)",
+      "default": 60,
+      "min": 10,
+      "max": 600,
+      "step": 1,
+      "required": false,
+      "order": 2
+    },
+    {
+      "key": "seednode_seed_5",
+      "nodeId": "5",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed",
+      "default": 42,
+      "min": 0,
+      "max": 2147483647,
+      "step": 1,
+      "required": false,
+      "order": 3
+    }
+  ]
+}

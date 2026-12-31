@@ -71,6 +71,7 @@ const AdminConfig = () => {
     const [laneCard, setLaneCard] = useState(null);
     const [comfyRestarts, setComfyRestarts] = useState(null);
     const [serveAlongsideId, setServeAlongsideId] = useState(null);
+    const [servingTicked, setServingTicked] = useState(false);
     const [closingLaneId, setClosingLaneId] = useState(null);
     const [adminPassword, setAdminPassword] = useState('');
     // The password the server said yes to. While another one is being typed, nothing counts
@@ -715,7 +716,8 @@ const AdminConfig = () => {
         }
     };
 
-    const activate = async (workflowId) => {
+    // `also`: the other ticked cards, served with this one on its ComfyUI.
+    const activate = async (workflowId, also = []) => {
         const id = workflowId || pickedWorkflow?.id;
         if (!id) return;
         // A switch while serving closes the main lane, and the job on it.
@@ -729,7 +731,8 @@ const AdminConfig = () => {
         try {
             const res = await fetch(`${SERVER_URL}/admin/activate-workflow`, {
                 method: 'POST', headers: adminHeaders(),
-                body: JSON.stringify({ workflowId: id })
+                // What this page believes: if the machine serves and the page has not heard, the server says so.
+                body: JSON.stringify({ workflowId: id, also, from: lanes.length ? 'serving' : 'idle' })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || 'Failed to activate');
@@ -760,6 +763,7 @@ const AdminConfig = () => {
             studentTab.release();
             showToast(e.message, 'err');
             setActivatingId(null);
+            refreshLanes();
         }
     };
 
@@ -893,6 +897,58 @@ const AdminConfig = () => {
             setServeAlongsideId(null);
             refreshLanes();
         }
+    };
+
+    // The ticked light cards, with one button. Nothing served yet: the first one starts
+    // serving and the server opens the rest. Else each joins the machine in turn; the
+    // first may start a ComfyUI, the others go on it at once.
+    const serveTicked = async (ids) => {
+        if (!lanes.length) return activate(ids[0], ids.slice(1));
+        setServingTicked(true);
+        const studentTab = reserveStudentTab(ids[0]);
+        showToast(`Serving ${ids.length} card${ids.length === 1 ? '' : 's'}: the first one can take a minute…`);
+        let served = 0;
+        try {
+            // One refused card does not stop the others, and is tried once more when they are
+            // open: a card nobody measured can join them, and cannot be the first.
+            let left = ids, why = '';
+            for (let round = 0; left.length && round < 2 && (round === 0 || served); round++) {
+                const refused = [];
+                for (const workflowId of left) {
+                    const res = await fetch(`${SERVER_URL}/admin/lanes`, {
+                        method: 'POST', headers: adminHeaders(), body: JSON.stringify({ workflowId })
+                    });
+                    const body = await res.json().catch(() => ({}));
+                    if (res.ok) served++;
+                    else { refused.push(workflowId); why = body.error || `Could not serve “${workflowId}”`; }
+                }
+                left = refused;
+            }
+            if (left.length) throw new Error(why);
+            showToast(`${served} more card${served === 1 ? ' is' : 's are'} served.`);
+        } catch (e) {
+            showToast(`${served} of ${ids.length} served. ${e.message}`, 'err');
+        } finally {
+            if (served) studentTab.send(); else studentTab.release();
+            setServingTicked(false);
+            refreshLanes();
+        }
+    };
+
+    // Every card of a shared ComfyUI at once.
+    const closeLanes = async (ids) => {
+        const running = stoppedJobsLine(lanes.filter(l => ids.includes(l.workflowId)));
+        if (!window.confirm(`${running}Stop serving these ${ids.length} cards?`)) return;
+        try {
+            for (const id of ids) {
+                setClosingLaneId(id);
+                const res = await fetch(`${SERVER_URL}/admin/lanes/${encodeURIComponent(id)}`, { method: 'DELETE', headers: adminHeaders() });
+                if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not stop the lane');
+            }
+            showToast(`${ids.length} cards are no longer served.`);
+            reloadConfig({ drafts: false });
+        } catch (e) { showToast(e.message, 'err'); }
+        finally { setClosingLaneId(null); refreshLanes(); }
     };
 
     const closeLane = async (workflowId) => {
@@ -1144,6 +1200,7 @@ const AdminConfig = () => {
                         card={laneCard}
                         serving={config.mode === 'student'}
                         onCloseLane={closeLane}
+                        onCloseLanes={closeLanes}
                         closingLaneId={closingLaneId}
                         onDeactivate={resetToAdmin}
                         deactivating={deactivating}
@@ -1183,6 +1240,8 @@ const AdminConfig = () => {
                         laneFit={laneFit}
                         onServeAlongside={serveAlongside}
                         serveAlongsideId={serveAlongsideId}
+                        onServeTicked={serveTicked}
+                        servingTicked={servingTicked}
                         onCloseLane={closeLane}
                         closingLaneId={closingLaneId}
                         onSweepRunning={setSweepRunning}

@@ -34,11 +34,14 @@ function assetUses(plan) {
         for (const a of j.assets) {
             const k = stageKey(a);
             if (!uses.has(k)) uses.set(k, { file: a.file, derive: a.derive || [], uses: [] });
-            uses.get(k).uses.push({ row: j.row, paramKey: a.paramKey });
+            uses.get(k).uses.push({ row: j.row, paramKey: a.paramKey, tall: a.tall || 0 });
         }
     }
     return uses;
 }
+
+// A long page passes when every place that uses the file takes one.
+const tallFor = (uses) => Math.min(...uses.map(u => u.tall));
 
 // The guard an upload goes through (no HEIC, a size in bytes and in pixels),
 // for each picture the plan takes from the assets folder as it is. A prepared
@@ -48,7 +51,7 @@ function checkAssetImages(plan, assetsDir) {
     const errors = [];
     for (const { file, derive, uses } of assetUses(plan).values()) {
         if (derive.length) continue;
-        const verdict = inspectUpload(path.join(assetsDir, file), file);
+        const verdict = inspectUpload(path.join(assetsDir, file), file, { tall: tallFor(uses) });
         if (verdict.ok) continue;
         const rows = [...new Set(uses.map(u => u.row))];
         errors.push({ row: rows[0], column: null, message: `"${file}": ${verdict.error}${rows.length > 1 ? ` (also used on row${rows.length > 2 ? 's' : ''} ${rows.slice(1).join(', ')})` : ''}` });
@@ -80,7 +83,7 @@ async function stageAssets(plan, assetsDir, inputDir, { derive } = {}) {
             catch (e) { throw new Error(`Row ${unit.uses[0].row}: "${unit.file}" could not be prepared: ${e.message}`); }
             src = tmpMade;
             base = `${base.replace(/\.[^.]+$/, '')}_prepared.${ext}`;
-            const verdict = inspectUpload(src, base);
+            const verdict = inspectUpload(src, base, { tall: tallFor(unit.uses) });
             if (!verdict.ok) { fs.rmSync(src, { force: true }); throw new Error(`Row ${unit.uses[0].row}: "${unit.file}", prepared: ${verdict.error}`); }
         }
         try {

@@ -11,6 +11,13 @@ reworked into a batch feature with job dependencies. Plan:
 [batch-feature-plan.md](batch-feature-plan.md). Stages 1, 2 and a first table editor
 are in (2026-11-09), and the test suite is a batch table.
 
+**Motion graphics cards (Code2Video).** The owner, 2026-12-31: yes to cards on our copy of the pack
+([b2renger/ComfyUI-Code2Video](https://github.com/b2renger/ComfyUI-Code2Video), no Blender, no agent endpoint). No card may need
+an application outside ComfyUI. In order: a chart from a table; text over a clip (a title, a label or a short piece of information);
+screens in a device; words in motion; subtitles from speech; words behind a person; from a 3D model to a rendered shot; looping
+screens for a set; a still picture into a slow camera move; a logo drawn line by line; a route on a map. The realistic 3D turntable
+is LOL Motion's, on the person's own computer. The ideas with their pictures: [the page of the day](reports/2026-12-31-1631-code2video-ideas.html).
+
 **Test on an RTX 3090.** The README says tested on 4090 and 5090. Run one full
 sweep on a 3090 before promising more. The 3D packs need a newer card, and they
 hold the torch pin, so they stay installed.

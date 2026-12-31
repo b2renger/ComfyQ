@@ -52,6 +52,7 @@ either, nor a file from the assets folder.
 | `layout-look.jpg` | its first frame as it should look | row `layout-look` |
 | `loop.mp4` | a depth pass that loops without a seam | [tunnel_depth_loop.py](../assets/tunnel_depth_loop.py) |
 | `voice.mp3` | one voice, close and dry | row `speaker`, its sound |
+| `talk.mp4` | the man of `portrait.jpg` saying `voice.mp3`, 8 s, to be subtitled | row `talk`, from those two |
 | `song.mp3` | a song, 40 s | row `song` |
 
 ## Making one again

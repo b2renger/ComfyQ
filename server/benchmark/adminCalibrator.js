@@ -179,6 +179,7 @@ class AdminCalibrator {
                 const res = await worker.start();
                 this.worker = worker;
                 this._external = !!res?.external;
+                this._found = !!(res?.external || res?.adopted);     // already running, not started here
                 this._workerNetwork = network && !this._external;
                 this._spawnSig = this._pathSig(cfg);
                 this._spawnFlagSig = this._flagSig(cfg);
@@ -399,7 +400,7 @@ class AdminCalibrator {
     // afterward (so Restart / Stop / opener all work). This is an explicit,
     // admin-initiated action (the UI confirms it) — not something we ever do on
     // our own.
-    async restartBackend() {
+    async restartBackend(again = false) {
         const network = !!this.comfyConfig.lan_access;
         if (this._external) {
             const port = this.comfyConfig.api_port;
@@ -419,7 +420,12 @@ class AdminCalibrator {
         }
         await this._stopWorker();
         await this._ensureWorker({ network });
-        return { ...this.comfyStatus(), restarted: true };
+        // ★ We held none (ComfyQ itself restarted, or another ComfyQ process started this
+        // one): nothing was stopped above, and the start took over the ComfyUI already
+        // running. It is ours now, so once more. Before 2026-12-31 the panel said
+        // "restarted" over the same process.
+        if (this._found && !again) return this.restartBackend(true);
+        return { ...this.comfyStatus(), restarted: !this._found };
     }
 
     // Poll until nothing answers on the ComfyUI port (so a follow-up spawn sees a

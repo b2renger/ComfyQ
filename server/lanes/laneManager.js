@@ -20,6 +20,14 @@ const launcher = require('../workers/comfyLauncher');
 // cannot be shared: ComfyUI locks <user-dir>/comfyui.db exclusively, and wipes
 // its temp dir at startup.
 //
+// ★ Light cards share one ComfyUI (owner, 2026-12-31: "considering the footprint we
+// should be able to tick the ones we want and serve the ticked ones with a single
+// button"). A film card needs next to no graphics memory, but a ComfyUI of its own
+// takes about 9.5 GB of what Windows can promise, so eleven of them would take a
+// hundred. Each stays a lane of its own for everybody (list, get, bookings); behind
+// them is one ComfyUI and one executor, which runs their jobs one at a time. The
+// first one opened holds both, and the others name it as their `host`.
+//
 // One lane per workflow, always. That invariant is what lets each executor
 // claim work with a plain `findReady(now, [workflowId])` and no lease: two
 // lanes can never see the same job.
@@ -54,6 +62,14 @@ const LANES_DIR = process.env.COMFYQ_LANES_DIR
 const CARD_HEADROOM_GB = 2;
 // What each extra ComfyUI is asked to keep free for its neighbours.
 const LANE_HEADROOM_GB = 1;
+
+// Which cards share a ComfyUI. Not one that lists speed-ups it cannot take: the others
+// would have ComfyUI restarted between two jobs.
+// ponytail: the category decides. A field in meta.json when other light cards want it.
+const SHARED_CATEGORY = 'motion-graphics';
+const sharesComfyUI = (entry) => (entry?.summary?.category || entry?.meta?.category) === SHARED_CATEGORY
+    && !entry.meta?.requirements?.disabledPerfFlags?.length;
+const hostOf = (lane) => lane.host || lane;
 
 const laneSlug = (workflowId) => String(workflowId).replace(/[^a-zA-Z0-9._-]/g, '_');
 
@@ -129,12 +145,35 @@ class LaneManager {
         return [...this.lanes.values()].map(l => this._describe(l));
     }
 
+    /** One lane per ComfyUI: the one that holds it. */
+    hosts() { return [...new Set([...this.lanes.values()].map(hostOf))]; }
+
+    /** The cards that wait in one line with this one, itself included: one ComfyUI, one job at a time. */
+    queueOf(workflowId) {
+        const lane = this.lanes.get(workflowId);
+        return lane && hostOf(lane).workflowIds ? [...hostOf(lane).workflowIds] : [workflowId];
+    }
+
+    /** Graphics memory in use. Cards on one ComfyUI count once, as the largest: it unloads one's models for the next. */
+    usedGb(lanes = [...this.lanes.values()]) {
+        const most = new Map();
+        for (const l of lanes) most.set(hostOf(l), Math.max(most.get(hostOf(l)) || 0, l.vramGb || 0));
+        return +[...most.values()].reduce((a, b) => a + b, 0).toFixed(2);
+    }
+
+    // The open ComfyUI this card would join, if it is one that shares.
+    _hostFor(workflowId) {
+        if (!sharesComfyUI(this.registry.get(workflowId))) return null;
+        const beside = [...this.lanes.values()].find(l => sharesComfyUI(this.registry.get(l.workflowId)));
+        return beside ? hostOf(beside) : null;
+    }
+
     // Take prompts out of every lane's ComfyUI: queued ones are dropped, a running
     // one is interrupted. Each call names the prompt, so a run that is not one of
     // these is left alone, and an id a ComfyUI does not know changes nothing.
     async cancelPrompts(promptIds) {
         if (!promptIds?.length) return;
-        for (const lane of this.lanes.values()) {
+        for (const lane of this.hosts()) {
             try { await lane.worker.rest.deleteFromQueue(promptIds); } catch { /* lane going down */ }
             for (const id of promptIds) {
                 try { await lane.worker.rest.interrupt(id); } catch { /* lane going down */ }
@@ -148,12 +187,15 @@ class LaneManager {
             id: lane.id,
             workflowId: lane.workflowId,
             name: this.registry.get(lane.workflowId)?.summary?.name || lane.workflowId,
+            title: this.registry.get(lane.workflowId)?.summary?.title || null,
             port: lane.port,
             primary: this.mainLane() === lane,
             base: lane.base,
             owned: !!lane.worker?.process?.owned,
             state: status.state || 'unknown',
-            busy: !!lane.executor?._currentJobId,
+            // The other cards on the same ComfyUI, none for a lane on its own.
+            sharedWith: this.queueOf(lane.workflowId).filter(id => id !== lane.workflowId),
+            busy: !!this._runningOn(lane),
             // Who loses a job if this lane closes: the panel asks first.
             currentJob: this._currentJob(lane),
             vramGb: lane.vramGb,
@@ -161,8 +203,16 @@ class LaneManager {
         };
     }
 
-    _currentJob(lane) {
+    // The id of the job this lane runs, or null. A job of another card on the same
+    // ComfyUI is that card's.
+    _runningOn(lane) {
         const id = lane.executor?._currentJobId;
+        const other = id ? this.queue.get?.(id)?.workflowId : null;
+        return id && !(other !== lane.workflowId && this.queueOf(lane.workflowId).includes(other)) ? id : null;
+    }
+
+    _currentJob(lane) {
+        const id = this._runningOn(lane);
         const job = id ? this.queue.get?.(id) : null;
         return job ? { id: job.id, userId: job.userId, prompt: String(job.prompt || '').slice(0, 80) } : null;
     }
@@ -191,9 +241,14 @@ class LaneManager {
         const others = [...this.lanes.values()].filter(l => l !== main);
         const cardGb = this.cardVramGb();
         const needGb = this.measuredVram(workflowId);
-        const usedGb = +others.reduce((t, l) => t + (l.vramGb || 0), 0).toFixed(2);
+        const usedGb = this.usedGb(others);
         const freeGb = cardGb ? +(cardGb - usedGb - CARD_HEADROOM_GB).toFixed(2) : null;
         const verdict = { needGb, usedGb, cardGb, freeGb, lanes: others.map(l => l.workflowId) };
+        // ★ The other light cards keep their ComfyUI, and the batch's job on it, while
+        // the new main lane would take the batch's next job beside it, on its own.
+        if (others.length && !this._hostFor(workflowId) && this.queue?.hasOpenBatch?.()) {
+            return { ok: false, reason: 'batch-running', message: 'A batch is running: it uses the whole machine, one job at a time. Close the other cards first, or switch when it has finished.', ...verdict };
+        }
         if (others.length === 0 || !cardGb || needGb == null || needGb <= freeGb) return { ok: true, reason: 'fits', ...verdict };
         const names = others.map(l => `"${this.registry.get(l.workflowId)?.summary?.name || l.workflowId}"`).join(', ');
         const message = `${this._fitMessage(workflowId, { ...verdict, reason: 'not-enough-vram' })} Close ${names} first.`;
@@ -207,8 +262,7 @@ class LaneManager {
     fit(workflowId) {
         const cardGb = this.cardVramGb();
         const needGb = this.measuredVram(workflowId);
-        const usedGb = +[...this.lanes.values()]
-            .reduce((t, l) => t + (l.vramGb || 0), 0).toFixed(2);
+        const usedGb = this.usedGb();
         const freeGb = cardGb ? +(cardGb - usedGb - CARD_HEADROOM_GB).toFixed(2) : null;
 
         if (this.lanes.has(workflowId)) {
@@ -217,18 +271,26 @@ class LaneManager {
         if (!cardGb) {
             return { ok: false, reason: 'card-unknown', needGb, usedGb, cardGb, freeGb };
         }
-        // A lane already open whose size nobody measured: what is free is unknown.
-        const unsized = [...this.lanes.values()].find(l => l.vramGb == null);
+        // A ComfyUI already open whose size nobody measured: what is free is unknown.
+        // Cards that share one count as its largest measured card, and one more of them
+        // may join even when none is measured: they run one at a time.
+        const host = this._hostFor(workflowId);
+        const measured = new Set([...this.lanes.values()].filter(l => l.vramGb != null).map(hostOf));
+        const unsized = [...this.lanes.values()].find(l => !measured.has(hostOf(l)) && hostOf(l) !== host);
         if (unsized) {
             return { ok: false, reason: 'lane-size-unknown', lane: unsized.workflowId, needGb, usedGb, cardGb, freeGb };
         }
+        // ponytail: a light card nobody measured is taken for no larger than the ones it joins.
+        if (needGb == null && host) return { ok: true, reason: 'fits', needGb, usedGb, cardGb, freeGb };
         if (needGb == null) {
             // We can't read this workflow's models, so we can't promise it fits.
             // The admin can still force it — better than refusing outright on a
             // bundle whose nodes resolve their models internally.
             return { ok: false, reason: 'size-unknown', needGb, usedGb, cardGb, freeGb };
         }
-        if (needGb > freeGb) {
+        // A card that joins an open ComfyUI adds only what it needs beyond its largest card.
+        const already = host ? this.usedGb([...this.lanes.values()].filter(l => hostOf(l) === host)) : 0;
+        if (needGb - already > freeGb) {
             return { ok: false, reason: 'not-enough-vram', needGb, usedGb, cardGb, freeGb };
         }
         return { ok: true, reason: 'fits', needGb, usedGb, cardGb, freeGb };
@@ -250,7 +312,11 @@ class LaneManager {
         throw new Error('no free ComfyUI port for another lane');
     }
 
-    _laneHome(workflowId) { return path.join(LANES_DIR, laneSlug(workflowId)); }
+    // Cards that share a ComfyUI share its folder, under one name: named after the first
+    // card opened, a restart without that card would not have found the ComfyUI again.
+    _laneHome(workflowId) {
+        return path.join(LANES_DIR, laneSlug(sharesComfyUI(this.registry.get(workflowId)) ? SHARED_CATEGORY : workflowId));
+    }
 
     /**
      * Where a lane for `workflowId` should run: back on the lane ComfyUI a
@@ -282,7 +348,7 @@ class LaneManager {
             // Each lane keeps its own share of the card in mind when it decides
             // whether to free models between jobs.
             const cardGb = this.cardVramGb();
-            if (cardGb) cfg.vramBudgetGb = Math.max(4, Math.round(cardGb / (this.lanes.size + 1)));
+            if (cardGb) cfg.vramBudgetGb = Math.max(4, Math.round(cardGb / (this.hosts().length + 1)));
         }
         return cfg;
     }
@@ -307,7 +373,10 @@ class LaneManager {
         if (this.lanes.has(workflowId)) return this._describe(this.lanes.get(workflowId));
         // A batch runs alone on the main lane (the routes refuse it beside extra
         // lanes): no extra lane opens beside one, the boot restore included.
-        if (!primary && this.queue?.hasOpenBatch?.()) {
+        // ★ A card that joins the open ComfyUI starts nothing beside the batch: refused,
+        // a restart during a batch forgot every light card but one, and cancelled the
+        // students' bookings on them (review of 2026-12-31).
+        if (!primary && !this._hostFor(workflowId) && this.queue?.hasOpenBatch?.()) {
             const err = new Error('A batch is running: it uses the whole machine, one job at a time. Open this lane when it has finished.');
             err.code = 'batch-running';
             throw err;
@@ -321,6 +390,22 @@ class LaneManager {
                 err.fit = verdict;
                 throw err;
             }
+        }
+
+        // Nothing to start: its jobs go to the ComfyUI that is already open.
+        const host = this._hostFor(workflowId);
+        if (host) {
+            const { port, base, worker, executor, comfyConfig } = host;
+            const lane = {
+                id: `${laneSlug(workflowId).slice(0, 18)}:${port}`, workflowId, host, port, base, worker, executor, comfyConfig,
+                vramGb: this.measuredVram(workflowId), startedAt: Date.now(),
+            };
+            this.lanes.set(workflowId, lane);
+            host.workflowIds.push(workflowId);       // the executor reads this same list
+            this._syncConfig(primary ? workflowId : null);
+            console.log(`[Lane ${lane.id}] serving "${workflowId}" on the ComfyUI of port ${port}, with ${host.workflowIds.length - 1} other card(s)`);
+            this.onChange();
+            return this._describe(lane);
         }
 
         const place = this._placement(workflowId);
@@ -393,17 +478,25 @@ class LaneManager {
             catch (e) { try { await worker.shutdown(); } catch { /* already down */ } throw e; }
         }
 
-        const executor = new JobExecutor({
+        const lane = {
+            id: label, workflowId, port, base: onBase, worker, executor: null, comfyConfig,
+            workflowIds: [workflowId],   // whose jobs its executor takes: cards that share it are added
+            ranWorkflowId: workflowId,   // what its ComfyUI is set up for (see _prepareRun)
+            // null when no calibration measured it: fit() then refuses to guess.
+            vramGb: this.measuredVram(workflowId),
+            startedAt: Date.now(),
+        };
+        const executor = lane.executor = new JobExecutor({
             queue: this.queue,
             worker,
             registry: this.registry,
             comfyConfig,
-            workflowIds: [workflowId],
+            workflowIds: lane.workflowIds,
             label,
             onSageIncompatible: this.onSageIncompatible
                 ? () => this.onSageIncompatible(worker) : null,
-            batchPolicy: () => (this.mainLane()?.workflowId === workflowId ? 'include' : 'exclude'),
-            beforeRun: (wf) => this._prepareRun(workflowId, wf.id),
+            batchPolicy: () => (this.mainLane()?.executor === executor ? 'include' : 'exclude'),
+            beforeRun: (wf) => this._prepareRun(lane, wf.id),
         });
         executor.start();
         // Every lane's progress reaches the students' screens, not only the
@@ -412,13 +505,6 @@ class LaneManager {
         try { executor.onChange(() => this.onChange()); } catch { /* older executor */ }
         try { worker.on('status', () => this.onChange()); } catch { /* not an emitter */ }
 
-        const lane = {
-            id: label, workflowId, port, base: onBase, worker, executor, comfyConfig,
-            ranWorkflowId: workflowId,   // what its ComfyUI is set up for (see _prepareRun)
-            // null when no calibration measured it: fit() then refuses to guess.
-            vramGb: this.measuredVram(workflowId),
-            startedAt: Date.now(),
-        };
         this.lanes.set(workflowId, lane);
         this._syncConfig(primary ? workflowId : null);
         console.log(`[Lane ${label}] serving "${workflowId}" on port ${port}` +
@@ -427,13 +513,13 @@ class LaneManager {
         return this._describe(lane);
     }
 
-    // A batch moves the main lane between workflows. Each one gets the models of
+    // A batch moves the main lane between workflows, and so do cards that share a
+    // ComfyUI. Each one gets the models of
     // the last out of the way, and the speed-ups it can run with: a flag a
     // workflow disowns saves black pictures. No change of workflow, nothing to do,
     // so a lane serving its own jobs pays nothing here.
-    async _prepareRun(laneWorkflowId, workflowId) {
-        const lane = this.lanes.get(laneWorkflowId);
-        if (!lane || lane.ranWorkflowId === workflowId) return;
+    async _prepareRun(lane, workflowId) {
+        if (lane.ranWorkflowId === workflowId) return;
         const { worker } = lane;
         console.log(`[Lane ${lane.id}] next job runs "${workflowId}" (was "${lane.ranWorkflowId}")`);
         try { await worker.rest.free({ unloadModels: true, freeMemory: true }); }
@@ -462,11 +548,11 @@ class LaneManager {
     _fitMessage(workflowId, v) {
         const name = this.registry.get(workflowId)?.summary?.name || workflowId;
         if (v.reason === 'already-served') return `"${name}" is already being served.`;
-        if (v.reason === 'card-unknown') return 'This machine\'s VRAM could not be detected, so a second lane cannot be sized. Start it anyway to override.';
-        if (v.reason === 'size-unknown') return `How much VRAM "${name}" needs has not been measured: calibrate it first, or start it anyway to override.`;
+        if (v.reason === 'card-unknown') return 'This machine\'s VRAM could not be detected, so a second lane cannot be sized.';
+        if (v.reason === 'size-unknown') return `How much VRAM "${name}" needs has not been measured: calibrate it first.`;
         if (v.reason === 'lane-size-unknown') {
             const other = this.registry.get(v.lane)?.summary?.name || v.lane;
-            return `The lane "${other}" runs with a size nobody measured, so what is free cannot be known. Start it anyway to override.`;
+            return `The lane "${other}" runs with a size nobody measured, so what is free cannot be known. Close it, or calibrate it first.`;
         }
         return `"${name}" needs about ${v.needGb} GB and only ${v.freeGb} GB is free ` +
             `(${v.usedGb} GB in use by other lanes, ${CARD_HEADROOM_GB} GB kept for the system, ${v.cardGb} GB card).`;
@@ -524,7 +610,28 @@ class LaneManager {
     async _close(workflowId) {
         const lane = this.lanes.get(workflowId);
         if (!lane) return false;
+        const runs = this._runningOn(lane);
         this.lanes.delete(workflowId);
+        const ids = hostOf(lane).workflowIds;
+        if (ids?.length > 1) {
+            // Others stay on this ComfyUI: only this card leaves, with its own job and
+            // its own calibration. A batch's job goes on, whatever card it names.
+            ids.splice(ids.indexOf(workflowId), 1);
+            if (runs && !this.queue.get?.(runs)?.batchId) {
+                try { await lane.executor.abortCurrent('Stopped: this workflow stopped being served on this machine while the job was running.'); }
+                catch (e) { console.warn(`[Lane ${lane.id}] could not stop its running job: ${e.message}`); }
+            }
+            const measuring = String(lane.worker?.getStatus?.()?.currentJobId || '');
+            if (measuring.startsWith(`bench-${workflowId}-`)) {
+                try { await lane.worker.cancel(measuring); }
+                catch (e) { console.warn(`[Lane ${lane.id}] could not stop its calibration: ${e.message}`); }
+            }
+            this.cancelUnserved();
+            this._syncConfig();
+            console.log(`[Lane ${lane.id}] stopped serving "${workflowId}": its ComfyUI goes on with ${ids.length} other card(s)`);
+            this.onChange();
+            return true;
+        }
         try { lane.executor.stop(); } catch { /* not running */ }
         // A job still running here is stopped and failed with a reason. Left
         // alone it was orphaned: the install's ComfyUI stays up and went on
@@ -668,11 +775,11 @@ class LaneManager {
      * lane without stopping its ComfyUI, so the next start adopts them.
      */
     detachAll() {
-        for (const lane of this.lanes.values()) {
+        for (const lane of this.hosts()) {
             try { lane.executor.stop(); } catch { /* not running */ }
             try { lane.worker.shutdown(); } catch { /* already down */ }
         }
     }
 }
 
-module.exports = { LaneManager, CARD_HEADROOM_GB, LANES_DIR };
+module.exports = { LaneManager, sharesComfyUI, CARD_HEADROOM_GB, LANES_DIR };

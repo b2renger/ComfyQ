@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "video_code2video_camera_move_in_picture",
+  "name": "Code2Video + Depth Anything 3 · slow camera move in a still picture",
+  "title": "Move a camera slowly through a still picture",
+  "summary": "Give a photo, a drawing or a rendering and get a film of a slow camera move in it: near things move more than far ones. No AI model redraws your picture.",
+  "description": "Your picture is measured for depth (Depth Anything 3), cut into planes from far to near, and a camera moves through them. Every pixel is your picture's own: nothing is invented, so a face, a logo or a drawing stays exactly what it was.\n\n**What works best.** A picture with something near, something in the middle and something far: a landscape, a room, a street, a set model. A flat picture, or one object on a plain background, gives almost no depth to move through.\n\n**Strength.** *Gentle* is right for a portrait or a picture with thin things in front (grass, branches, railings). *Strong* shows the depth more, but what a near object uncovers is filled with the colours around it, and that can be seen beside its edges.\n\n*There and back* ends exactly where it began, to play as a loop on a screen.\n\nFor a camera that turns round things or shows what the picture does not, use a card that makes a video from a picture instead: those invent the missing parts.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "depth-anything-3",
+    "parallax",
+    "still",
+    "camera",
+    "motion-graphics"
+  ],
+  "requirements": {
+    "minVRAM": 8,
+    "models": [
+      {
+        "type": "other",
+        "file": "da3_large.safetensors",
+        "source": "https://huggingface.co/depth-anything/DA3-LARGE-1.1",
+        "note": "The depth map model. The ComfyUI-DepthAnythingV3 node downloads it into models/depthanything3/ on first use if it is missing."
+      }
+    ]
+  },
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_code2video_camera_move_in_picture.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "exposedParameters": [
+    {
+      "key": "source_image",
+      "nodeId": "1",
+      "field": "image",
+      "type": "image",
+      "label": "Your picture",
+      "default": "",
+      "required": true,
+      "maxInputEdge": 2048,
+      "order": 0
+    },
+    {
+      "key": "move",
+      "nodeId": "2",
+      "field": "move",
+      "type": "select",
+      "label": "Camera",
+      "default": "closer",
+      "required": false,
+      "options": [
+        "closer",
+        "back",
+        "to the right",
+        "to the left",
+        "up",
+        "down",
+        "closer and to the right",
+        "closer and to the left"
+      ],
+      "optionLabels": [
+        "Goes closer",
+        "Goes back",
+        "To the right",
+        "To the left",
+        "Up",
+        "Down",
+        "Closer and to the right",
+        "Closer and to the left"
+      ],
+      "order": 1
+    },
+    {
+      "key": "strength",
+      "nodeId": "2",
+      "field": "strength",
+      "type": "select",
+      "label": "Strength",
+      "default": "medium",
+      "required": false,
+      "options": [
+        "gentle",
+        "medium",
+        "strong"
+      ],
+      "optionLabels": [
+        "Gentle",
+        "Medium",
+        "Strong"
+      ],
+      "order": 2
+    },
+    {
+      "key": "seconds",
+      "nodeId": "2",
+      "field": "seconds",
+      "type": "number",
+      "label": "Length (seconds)",
+      "default": 6,
+      "required": false,
+      "min": 2,
+      "max": 30,
+      "step": 0.5,
+      "order": 3
+    },
+    {
+      "key": "loop",
+      "nodeId": "2",
+      "field": "loop",
+      "type": "checkbox",
+      "label": "There and back, to play as a loop",
+      "default": false,
+      "required": false,
+      "order": 4
+    },
+    {
+      "key": "shape",
+      "nodeId": "2",
+      "field": "shape",
+      "type": "select",
+      "label": "Size of the film",
+      "default": "as the picture",
+      "required": false,
+      "options": [
+        "as the picture",
+        "wide 1920 x 1080",
+        "tall 1080 x 1920",
+        "square 1080 x 1080"
+      ],
+      "optionLabels": [
+        "As the picture",
+        "Wide, 1920 × 1080",
+        "Tall, for a phone, 1080 × 1920",
+        "Square, 1080 × 1080"
+      ],
+      "order": 5
+    }
+  ],
+  "warmupParams": {
+    "source_image": "asset:standard/room.jpg"
+  }
+}

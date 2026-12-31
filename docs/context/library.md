@@ -15,12 +15,12 @@ The numbers of cards are in [CLAUDE.md](../../CLAUDE.md) and checked by `tools/d
 | The six SYSTMS face cards (`video_ltx2_5_systms_…`) | [ComfyUI-SYSTMS-Pose](https://github.com/b2renger/ComfyUI-SYSTMS-Pose), our fork, a88ec1d; ComfyUI-Sapiens2 (kijai), 5090003 | Sapiens2's licence forbids biometric identification and impersonation: every card says so |
 | `video_ltx2_5_systms_face_keyframes` | also [ComfyUI-Face-Keyframes](https://github.com/b2renger/ComfyUI-Face-Keyframes), ours, 2c39b0e | |
 | `utility_unlimited_svg_image_to_svg` | ComfyUI-UnlimitedSVG (Nynxz), b33d9f0 | results are `.svg` |
-| KandinskySR | ComfyUI-FL-KandinskySR, 7c2d2d5 | its model is a folder of 9.8 GB |
+| The twelve Code2Video cards (`video_code2video_…`, `video_edit_code2video_…`) | [ComfyUI-Code2Video](https://github.com/b2renger/ComfyUI-Code2Video), our fork, e37e014 | GPL-3.0. Films drawn by a program, not by a model: every word and figure is the one typed. Needs ComfyUI 0.50.0 and the pack's `requirements.txt`, 15 packages; the subtitles card also needs transformers 4.56 or later, while ComfyUI itself is content with 4.50.3. It draws on the graphics card; without one it is 15 to 25 times slower |
 | `video_minimax_h3_t2v_2k` | ComfyUI-Open-H3-Regenerate-2K (1038lab), 5552c70 | fills a 5090 |
 | `video_edit_ltx2_5_stereograft_video_to_stereo` | ComfyUI-StereoGraft, f3a0df9 | *Depth strength* works in steps of 32 |
 | `audio_stem_fission_split_song` | [ComfyUI-Song-Stems](https://github.com/b2renger/ComfyUI-Song-Stems), ours, ae2fc2e | 5.9 GB of weights in `models/stem_fission/`. *Best* takes about twice the length of the song, *Fast* a few seconds. Its four results have a player each |
 
-Every other card runs on ComfyUI's own nodes. The adapter of the LTX 2.5 deblur card is Lightricks' *Pixel Spatial Upscaler* (no trigger word), not their Deblur LoRA. ComfyUI-QwenImage21-FunControlNet is installed and no card uses it since 2026-12-19.
+Every other card runs on ComfyUI's own nodes. *Enlarge a picture 2× or 4×, in seconds · Kandinsky ImageSR 2.0* is one of them since 0.50.0: ComfyUI-FL-KandinskySR and its folder `models/kandinsky_sr/` (9.8 GB) serve no card any more. They are deleted on the RTX PRO 6000 computer (owner, 2026-12-31); another machine may delete them once it has 0.50.0 and the new file. The adapter of the LTX 2.5 deblur card is Lightricks' *Pixel Spatial Upscaler* (no trigger word), not their Deblur LoRA. ComfyUI-QwenImage21-FunControlNet is installed and no card uses it since 2026-12-19.
 
 ## Waiting for the owner
 

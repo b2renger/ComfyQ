@@ -23,6 +23,7 @@ function buildParameterMap(exposed, comfyRoot) {
             max: p.max,
             step: p.step,
             maxInputEdge: p.maxInputEdge,
+            maxInputHeight: p.maxInputHeight,
             disabledWhen: p.disabledWhen,
             format: p.format,
             camera: p.camera,

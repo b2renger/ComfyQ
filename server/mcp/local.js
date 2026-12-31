@@ -14,7 +14,7 @@ const sm = require('../queue/jobStateMachine');
 const { bookJob, isReservedUserId, RESERVED_NAME_MESSAGE, bookingsClosedReason } = require('../queue/booking');
 const { buildParameterMap } = require('../workflows/parameterMap');
 const { isAuthorizedForJob } = require('../auth/authGate');
-const { inspectUpload } = require('../routes/uploads');
+const { inspectUpload, tallOf } = require('../routes/uploads');
 const { findOutputFile } = require('../executor/outputCollector');
 const { imageSize: sizeOf } = require('image-size');
 const { hasAlphaChannel } = require('../media/maskPng');
@@ -29,6 +29,7 @@ const KIND_WORDS = {
     'i2i': 'picture to picture',
     'i2v': 'video',
     'video-edit': 'video edit',
+    'motion-graphics': 'motion graphics video (titles, charts, maps, subtitles, screens)',
     'audio': 'sound',
     '3d': '3D',
     'preprocessor': 'tool (masks, depth, poses…)',
@@ -65,12 +66,13 @@ const CHAIN_MAX_BYTES = 150 * 1024 * 1024;
 // for a card that declares no maxInputEdge, else a square of that edge, at most
 // the server's 2048. The form resizes; a program cannot be resized for, so a
 // picture that does not fit is refused with the box (2026-12-23 review).
+// `tall`: a card that takes a long page (maxInputHeight), 0 for the others.
 function pictureBox(p) {
-    if (p?.maxInputEdge == null) return { long: 1920, short: 1080 };
+    if (p?.maxInputEdge == null) return { long: 1920, short: 1080, tall: tallOf(p) };
     const e = Math.min(Number(p.maxInputEdge) || 2048, 2048);
-    return { long: e, short: e };
+    return { long: e, short: e, tall: tallOf(p) };
 }
-const boxWords = (b) => b.long === b.short ? `${b.long}×${b.short}` : `${b.long}×${b.short} (either way round)`;
+const boxWords = (b) => b.tall ? `${b.long}×${b.short}, or a long page up to ${b.short} wide and ${b.tall} tall` : b.long === b.short ? `${b.long}×${b.short}` : `${b.long}×${b.short} (either way round)`;
 
 class PersonError extends Error {}   // a message for the person, not a crash
 const refuse = (msg) => { throw new PersonError(msg); };
@@ -112,6 +114,8 @@ const seedish = (key, config) => isSeedParam({ key, field: config?.field });
 const isOff = (p, values) => !!p?.disabledWhen && values[p.disabledWhen.param] === p.disabledWhen.equals;
 
 const isTextField = (p) => p?.type === 'text' || p?.type === 'textarea';
+// A text field that opens on a colour (#d9dadb) is a setting: no place for the person's words.
+const takesWords = (p) => isTextField(p) && !/^#[0-9a-f]{6}$/i.test(p.default || '');
 
 // The textarea the person's words go into: the form's headline prompt
 // (BookingDialog pickHeadlinePrompt: `prompt` first, then a "positive" key, then a
@@ -126,7 +130,7 @@ const isNegative = (k, p) => /negative|neg/i.test(k) || /negative/i.test(p?.labe
 function headlinePromptKey(paramMap, values = null) {
     const vals = values || defaultValues(paramMap);
     const score = (k) => (k === 'prompt' ? -1 : /positive/i.test(k) ? 0 : /prompt/i.test(k) ? 1 : 2);
-    const usable = Object.entries(paramMap).filter(([k, p]) => isTextField(p) && !isNegative(k, p) && !isOff(p, vals));
+    const usable = Object.entries(paramMap).filter(([k, p]) => takesWords(p) && !isNegative(k, p) && !isOff(p, vals));
     const long = usable.filter(([, p]) => p.type === 'textarea')
         .sort(([ka, a], [kb, b]) => score(ka) - score(kb) || (a.order ?? 0) - (b.order ?? 0));
     if (long.length) return long[0][0];
@@ -143,7 +147,7 @@ function sampleTextKeys(paramMap, values = null) {
     const vals = values || defaultValues(paramMap);
     const promptKey = headlinePromptKey(paramMap, vals);
     return orderedParams(paramMap)
-        .filter(([k, p]) => k !== promptKey && isTextField(p) && !isNegative(k, p) && !isOff(p, vals) && !promptOptional(p))
+        .filter(([k, p]) => k !== promptKey && takesWords(p) && !isNegative(k, p) && !isOff(p, vals) && !promptOptional(p))
         .map(([k]) => k);
 }
 
@@ -219,10 +223,12 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     }
     const paramMapOf = (entry) => buildParameterMap(entry.effective.exposedParameters, comfyConfig()?.root_path);
 
-    // How many jobs run or wait before a given time on a lane.
+    // How many jobs run or wait before a given time on a lane. Cards that share a
+    // ComfyUI wait in one line.
     function lineFor(workflowId, beforeJob = null) {
+        const line = runtime.lanes?.queueOf?.(workflowId) || [workflowId];
         const active = (runtime.queue?.listActive?.() || [])
-            .filter(j => j.workflowId === workflowId && !sm.isTerminal(j.status));
+            .filter(j => line.includes(j.workflowId) && !sm.isTerminal(j.status));
         const running = active.filter(j => sm.isInFlight(j.status));
         const waiting = active.filter(j => j.status === sm.STATES.SCHEDULED);
         if (!beforeJob) return { running: running.length, waiting: waiting.length };
@@ -344,7 +350,8 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         if (!dim?.width || !dim?.height) return;
         const box = pictureBox(p);
         const long = Math.max(dim.width, dim.height), short = Math.min(dim.width, dim.height);
-        if (long > box.long || short > box.short) {
+        const longPage = dim.width <= box.short && dim.height <= box.tall;
+        if (!longPage && (long > box.long || short > box.short)) {
             const what = `${label}: the picture is ${dim.width}×${dim.height}; this card takes pictures that fit inside ${boxWords(box)}.`;
             refuse(isResult
                 ? `${what} A result cannot be resized here: make that picture again at a smaller size, or pick a card with a larger box (“fitInside” in its guide).`
@@ -361,14 +368,14 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
         if (alpha === false) refuse(`${label}: this picture has no transparent area, so nothing is painted to change. Send a PNG whose area to repaint is transparent.`);
     }
 
-    function writeUpload(filename, buffer) {
+    function writeUpload(filename, buffer, tall = 0) {
         const dir = inputDir();
         fs.mkdirSync(dir, { recursive: true });
         const safe = String(filename || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120) || 'file';
         const name = `comfyq_session__${Date.now()}_${crypto.randomInt(0, 1e6)}__${safe}`;
         const abs = path.join(dir, name);
         fs.writeFileSync(abs, buffer, { flag: 'wx' });
-        const verdict = inspectUpload(abs, safe);
+        const verdict = inspectUpload(abs, safe, { tall });
         if (!verdict.ok) {
             try { fs.unlinkSync(abs); } catch { /* best effort */ }
             refuse(verdict.error);
@@ -378,14 +385,14 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
 
     // A result copied into the inputs under an upload's name, file to file (a
     // video result is not read into memory), then checked like an upload.
-    function copyIntoInputs(filename, srcAbs) {
+    function copyIntoInputs(filename, srcAbs, tall = 0) {
         const dir = inputDir();
         fs.mkdirSync(dir, { recursive: true });
         const safe = String(filename || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120) || 'file';
         const name = `comfyq_session__${Date.now()}_${crypto.randomInt(0, 1e6)}__${safe}`;
         const abs = path.join(dir, name);
         fs.copyFileSync(srcAbs, abs, fs.constants.COPYFILE_EXCL);
-        const verdict = inspectUpload(abs, safe);
+        const verdict = inspectUpload(abs, safe, { tall });
         if (!verdict.ok) {
             try { fs.unlinkSync(abs); } catch { /* best effort */ }
             refuse(verdict.error);
@@ -395,12 +402,13 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
 
     // An upload for a card on this machine. `buffer` is the file's bytes.
     function upload(workflowId, filename, buffer) {
-        usableEntry(workflowId);
+        const entry = usableEntry(workflowId);
         const kind = classify(filename).kind;
         if (!['image', 'video', 'audio', 'model3d'].includes(kind)) {
             refuse(`“${filename}” is not a picture, video, sound or 3D file ComfyQ takes (by its extension).`);
         }
-        const name = writeUpload(filename, buffer);
+        // Which input it is for is said at booking; here the card's tallest holds.
+        const name = writeUpload(filename, buffer, Math.max(0, ...entry.effective.exposedParameters.map(tallOf)));
         return { file: `upload:${name}`, kind };
     }
 
@@ -437,7 +445,7 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
             if (fs.statSync(abs).size > CHAIN_MAX_BYTES) refuse(`${label}: that result is larger than ${CHAIN_MAX_BYTES / 1024 / 1024} MB, more than an input may be.`);
             if (wantKind === 'image') { checkPictureBox(abs, p, label, true); checkMask(abs, p, label); }
             const [, id, n] = m;
-            return () => copyIntoInputs(`job_${id.slice(0, 8)}_${n}${path.extname(o.filename)}`, abs);
+            return () => copyIntoInputs(`job_${id.slice(0, 8)}_${n}${path.extname(o.filename)}`, abs, tallOf(p));
         }
         refuse(`${label}: “${s}” is not a file reference. Give an upload (upload:…) or a result of an earlier job (job:<id>#<n>).`);
     }

@@ -37,11 +37,12 @@ const HEIC_MSG = 'HEIC/HEIF images aren’t supported. On iPhone, take a new pho
 
 // Downscale so `file` fits a maxLong × maxShort box in either orientation
 // (long edge ≤ maxLong, short edge ≤ maxShort). `maxShort` unset → long-edge
-// cap only. Preserves aspect ratio; never upscales; honors EXIF orientation via
+// cap only. `maxTall`: a picture taller than it is wide may be this tall instead (a
+// long page), its width still ≤ maxShort. Preserves aspect ratio; never upscales; honors EXIF orientation via
 // createImageBitmap on modern browsers. Returns a Promise<File>. PNG/WebP keep
 // an alpha-capable PNG output; everything else becomes JPEG. Throws
 // ImageProcessError on HEIC or a hard decode/encode failure.
-export async function resizeImageFile(file, maxLong, { maxShort = null, quality = 0.92 } = {}) {
+export async function resizeImageFile(file, maxLong, { maxShort = null, maxTall = 0, quality = 0.92 } = {}) {
     if (!file || typeof file !== 'object') return file;
     if (file.type === 'image/svg+xml' || /\.svgz?$/i.test(file.name || '')) throw new ImageProcessError('UNSUPPORTED_SVG', SVG_MSG);
     if (!file.type || !file.type.startsWith('image/')) return file; // not an image; caller decides
@@ -78,7 +79,8 @@ export async function resizeImageFile(file, maxLong, { maxShort = null, quality 
         // Fit within the maxLong × maxShort box in either orientation, preserving
         // aspect ratio, never upscaling. One uniform scale satisfies both edges.
         const shortLimit = (maxShort && Number.isFinite(maxShort) && maxShort > 0) ? maxShort : Infinity;
-        const scale = Math.min(maxLong / longSide, shortLimit / shortSide, 1);
+        const longLimit = sourceH > sourceW ? Math.max(maxLong, maxTall) : maxLong;
+        const scale = Math.min(longLimit / longSide, shortLimit / shortSide, 1);
         if (scale >= 1) {
             // Already within the box — pass through untouched (saves a re-encode
             // and the tiny quality loss). Not a failure.

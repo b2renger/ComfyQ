@@ -67,7 +67,7 @@ settings go inside `settings`, its files inside `files`. Most answers end with `
 
 | Tool | Arguments | Answer |
 |---|---|---|
-| `comfyq_list_cards` | `kind?` (a word matched against the kind and the title: "picture", "video", "sound", "3D"…; "photo", "music" and the like are understood) | `machines`: each with `machine`, `name`, `status` (serving, being set up, running a batch, locked, older ComfyQ without MCP, did not answer…), `here` for the machine that answers, and `address` for those that can be called. `cards`: `card`, `machine`, `title`, `model`, `kind`, `does`, `give` (what to give, in order), `typical`, `queue`. |
+| `comfyq_list_cards` | `kind?` (a word matched against the kind and the title: "picture", "video", "sound", "3D"…; "photo", "music", "title", "chart", "map", "subtitles" and the like are understood) | `machines`: each with `machine`, `name`, `status` (serving, being set up, running a batch, locked, older ComfyQ without MCP, did not answer…), `here` for the machine that answers, and `address` for those that can be called. `cards`: `card`, `machine`, `title`, `model`, `kind`, `does`, `give` (what to give, in order), `typical`, `queue`. |
 | `comfyq_card_guide` | `card` | `title`, `model`, `kind`, `summary`, `typical`, `promptGuides` (label, url, tip), `askFor` (numbered: what to ask the person for, in order), `inputs` (each: `key`, `label`, `type`, and `file`/`required`/`fitInside` for a file, or `isThePrompt`/`optional`, `format`, `default`, `choices`, `min`/`max`/`step`, `seed`, `leaveDefault`; `onlyWhen` for either), `howToBook` (the arguments of `comfyq_generate`, in words), `about` (the technical description). |
 | `comfyq_upload` | `card`, `filename` (with its extension), `data_base64` | `file` (an `upload:` reference), `kind`. The file lands on the card's machine. |
 | `comfyq_generate` | `card`, `name`, `prompt?`, `files?` {input key: reference}, `settings?` {input key: value}, `wait_seconds?` (default 45, at most 55) | The job's state (below). Booked in the next free place on that card's queue, after the jobs already waiting. |
@@ -117,7 +117,8 @@ ComfyQ never fetches a file from anywhere: the program that has the file sends i
   `upload:<filename>`. The machine's address is in `comfyq_list_cards` → `machines[].address`.
 - **The same checks as the student page's uploads:** pictures (`.png .jpg .jpeg .webp .bmp .gif`) at most 30 MB and
   within 2048×2048 pixels at upload; at booking, within the card's box (`fitInside`: 1920×1080 either way round
-  unless the card says otherwise; the student page resizes pictures before sending them, a program must too); HEIC/HEIF
+  unless the card says otherwise; one card takes a page up to 2048 wide and 8192 tall, and its upload through HTTP
+  names it: `/upload?card=<workflow>&param=<input key>`; the student page resizes pictures before sending them, a program must too); HEIC/HEIF
   refused; videos `.mp4 .webm .mov .mkv .avi`, sounds
   `.wav .mp3 .flac .ogg .aac .m4a`, 3D `.glb .gltf .obj .fbx .ply`.
 - A file stays on the machine it was sent to (ComfyUI's `input/` folder, never swept): upload it to the card's machine.

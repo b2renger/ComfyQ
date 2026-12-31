@@ -545,12 +545,13 @@ function planBatch(text, registry, env = {}) {
                 const emptyInputs = [];
                 // `derive` only when there are steps, so a plain file stays { paramKey, file }.
                 const withSteps = (a, ref) => (ref.derive?.length ? { ...a, derive: ref.derive } : a);
+                const forParam = (p, file) => ({ paramKey: p.key, file, ...(p.maxInputHeight ? { tall: p.maxInputHeight } : {}) });
                 for (const m of r.media) {
                     const kind = KIND_FOR_TYPE[m.param.type];
                     const ref = m.ref;
                     if (ref.empty) emptyInputs.push(m.param.key);
-                    else if (ref.asset) assets.push(withSteps({ paramKey: m.param.key, file: ref.asset }, ref));
-                    else if (ref.files) assets.push(withSteps({ paramKey: m.param.key, file: ref.folder ? `${ref.folder}/${ref.files[item]}` : ref.files[item] }, ref));
+                    else if (ref.asset) assets.push(withSteps(forParam(m.param, ref.asset), ref));
+                    else if (ref.files) assets.push(withSteps(forParam(m.param, ref.folder ? `${ref.folder}/${ref.files[item]}` : ref.files[item]), ref));
                     else if (ref.jobId) deps.push({ paramKey: m.param.key, sourceJobId: ref.jobId, outputIndex: ref.outputIndex, kind });
                     else {
                         const src = copiesOf.get(m.source);

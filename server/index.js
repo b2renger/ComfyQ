@@ -563,7 +563,7 @@ async function main() {
     // A few-second look at a card's guide (face dots) before booking: the card's
     // own graph cut down to the guide, on its lane, only while that lane is idle.
     app.use('/preview', access, previewRoutes.makeRouter({ lanes, registry, comfyConfig: config.comfy_ui }));
-    app.use(access, uploadRoutes.makeRouter({ comfyConfig: config.comfy_ui }));
+    app.use(access, uploadRoutes.makeRouter({ comfyConfig: config.comfy_ui, registry }));
     // (media serving is mounted earlier, for both modes — see the note there)
 
     // Periodic input dir sweep.

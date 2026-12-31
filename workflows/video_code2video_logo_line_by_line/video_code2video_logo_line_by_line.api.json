@@ -1,0 +1,56 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Your logo"
+    },
+    "inputs": {
+      "image": ""
+    }
+  },
+  "2": {
+    "class_type": "C2V_LogoFilm",
+    "_meta": {
+      "title": "Logo drawn line by line"
+    },
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "mask": [
+        "1",
+        1
+      ],
+      "line": "",
+      "style": "solid",
+      "ground": "#ffffff",
+      "ink": "#1a1a1a",
+      "font": "Inter",
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 5,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_logo",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "video_code2video_route_on_map",
+  "name": "Code2Video · a route drawn on a map",
+  "title": "Draw a journey on a map, from city to city",
+  "summary": "Type the places of a journey, one a line: the map frames itself around them and the line is drawn from one to the next.",
+  "description": "Type the places in the order of the journey, one on each line. The map is framed around them, and each name appears when the line reaches it. To finish where you began, write the first place again at the end.\n\n**The cities.** 7,300 cities are known, by their English, French, German, Italian or Spanish names. When two cities of like size share a name, the job stops and asks which one: `Valencia, Spain`.\n\n**Any other place** (a village, a workshop, a building) is given by its latitude and longitude, which a map website shows with a right click: `Studio @ 48.58, 7.75`.\n\n**The line** can bow like a flight or go straight. It shows the order of the places: it does not follow roads, rails or coasts.\n\nThe film has no sound. The outlines are those of Natural Earth, a public map made for small scales: inside a single town the map is empty. Drawn by **Code2Video** from code: there is no AI model in this card, and nothing is asked of the internet.",
+  "category": "motion-graphics",
+  "tags": [
+    "code2video",
+    "map",
+    "travel",
+    "route",
+    "motion-graphics"
+  ],
+  "thumbnail": null,
+  "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
+  "version": "1.0.0",
+  "workflowFile": "video_code2video_route_on_map.api.json",
+  "apiFormat": true,
+  "experimental": true,
+  "requirements": {
+    "minVRAM": 4,
+    "models": []
+  },
+  "exposedParameters": [
+    {
+      "key": "prompt",
+      "nodeId": "2",
+      "field": "stops",
+      "type": "textarea",
+      "label": "The places, one a line, in order",
+      "default": "Paris\nStrasbourg\nLyon\nMarseille",
+      "required": true,
+      "order": 0
+    },
+    {
+      "key": "title",
+      "nodeId": "2",
+      "field": "title",
+      "type": "textarea",
+      "label": "Title (optional)",
+      "default": "",
+      "required": false,
+      "order": 1
+    },
+    {
+      "key": "line",
+      "nodeId": "2",
+      "field": "line",
+      "type": "select",
+      "label": "Line",
+      "default": "curved",
+      "required": false,
+      "options": [
+        "curved",
+        "straight"
+      ],
+      "optionLabels": [
+        "Curved, like a flight",
+        "Straight"
+      ],
+      "order": 2
+    },
+    {
+      "key": "marker",
+      "nodeId": "2",
+      "field": "marker",
+      "type": "select",
+      "label": "What travels along it",
+      "default": "dot",
+      "required": false,
+      "options": [
+        "dot",
+        "plane",
+        "arrow",
+        "none"
+      ],
+      "optionLabels": [
+        "A dot",
+        "A plane",
+        "An arrow",
+        "Nothing"
+      ],
+      "order": 3
+    },
+    {
+      "key": "seconds",
+      "nodeId": "2",
+      "field": "seconds",
+      "type": "number",
+      "label": "Length (seconds)",
+      "default": 8,
+      "required": false,
+      "min": 2,
+      "max": 60,
+      "step": 1,
+      "order": 4
+    },
+    {
+      "key": "shape",
+      "nodeId": "2",
+      "field": "shape",
+      "type": "select",
+      "label": "Size of the film",
+      "default": "wide 1920 x 1080",
+      "required": false,
+      "options": [
+        "wide 1920 x 1080",
+        "tall 1080 x 1920",
+        "square 1080 x 1080"
+      ],
+      "optionLabels": [
+        "Wide, 1920 × 1080",
+        "Tall, for a phone, 1080 × 1920",
+        "Square, 1080 × 1080"
+      ],
+      "order": 5
+    },
+    {
+      "key": "land",
+      "nodeId": "2",
+      "field": "land",
+      "type": "text",
+      "label": "Colour of the land",
+      "default": "#2b3648",
+      "required": false,
+      "order": 6
+    },
+    {
+      "key": "sea",
+      "nodeId": "2",
+      "field": "sea",
+      "type": "text",
+      "label": "Colour of the sea",
+      "default": "#141a24",
+      "required": false,
+      "order": 7
+    },
+    {
+      "key": "ink",
+      "nodeId": "2",
+      "field": "ink",
+      "type": "text",
+      "label": "Colour of the words",
+      "default": "#ffffff",
+      "required": false,
+      "order": 8
+    },
+    {
+      "key": "accent",
+      "nodeId": "2",
+      "field": "accent",
+      "type": "text",
+      "label": "Colour of the line",
+      "default": "#ff8a3d",
+      "required": false,
+      "order": 9
+    },
+    {
+      "key": "font",
+      "nodeId": "2",
+      "field": "font",
+      "type": "select",
+      "label": "Typeface",
+      "default": "Inter",
+      "required": false,
+      "options": [
+        "Inter",
+        "Montserrat",
+        "Nunito",
+        "Bebas Neue",
+        "EB Garamond",
+        "JetBrains Mono",
+        "Kaushan Script"
+      ],
+      "order": 10
+    }
+  ]
+}

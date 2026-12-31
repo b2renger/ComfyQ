@@ -1,5 +1,6 @@
 const express = require('express');
 const { estimateWorkflowVram } = require('../workflows/vramEstimate');
+const { sharesComfyUI } = require('../lanes/laneManager');
 
 // `blocker`: what else has the card or the install now, as a sentence (admin mode).
 function makeRouter({ registry, configManager, benchmarkService, adminGate, blocker = async () => null }) {
@@ -13,7 +14,7 @@ function makeRouter({ registry, configManager, benchmarkService, adminGate, bloc
             const summaries = registry.summaries({ includeUnavailable, includeHidden: false });
             const categories = {
                 't2i': 'Text to Image', 'image-edit': 'Image Editing',
-                'i2v': 'Image to Video', 'video-edit': 'Video Editing', 'i2i': 'Image to Image',
+                'i2v': 'Image to Video', 'video-edit': 'Video Editing', 'motion-graphics': 'Motion Graphics (Code2Video)', 'i2i': 'Image to Image',
                 'audio': 'Audio Generation', '3d': '3D Generation',
                 'preprocessor': 'Preprocessor', 'description': 'Description', 'other': 'Other'
             };
@@ -23,9 +24,11 @@ function makeRouter({ registry, configManager, benchmarkService, adminGate, bloc
             // Computed here rather than in the registry because it depends on
             // the ComfyUI install, which the registry knows nothing about.
             const comfyRoot = cfg.comfy_ui?.root_path;
-            const workflows = summaries.map(s => {
-                if (s.unavailable) return s;
-                const entry = registry.get(s.id);
+            const workflows = summaries.map(summary => {
+                if (summary.unavailable) return summary;
+                const entry = registry.get(summary.id);
+                // The library offers a tick on the cards that share one ComfyUI.
+                const s = sharesComfyUI(entry) ? { ...summary, sharesComfyUI: true } : summary;
                 const graph = entry?.apiWorkflow;
                 if (!graph) return s;
                 try { return { ...s, vram: estimateWorkflowVram(graph, comfyRoot, entry.effective) }; }

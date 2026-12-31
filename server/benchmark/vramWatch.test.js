@@ -633,6 +633,14 @@ const run = async () => {
         await cal._ensureWorker({});
         assert.deepStrictEqual(started, [1.5, 65.25], 'nor to give the card back: the next launch does');
     });
+    await atest('Restart replaces a ComfyUI this ComfyQ had not taken hold of yet', async () => {
+        const { cal, started } = bigCard({ adopted: { reserve_vram: true, reserve_vram_gb: 1.5 } });
+        assert.strictEqual((await cal.restartBackend()).restarted, true);
+        assert.deepStrictEqual(started, [1.5], 'the one found was stopped and a new one started');
+        const none = bigCard();
+        await none.cal.restartBackend();
+        assert.deepStrictEqual(none.started, [1.5], 'with none running: one start, not two');
+    });
     await atest('a ComfyUI started by hand is left running: the refusal is the run\'s own', async () => {
         const { started, ran, gauge } = bigCard({ external: { reserve_vram: false } });
         await gauge();

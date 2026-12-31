@@ -37,6 +37,7 @@ const CATEGORY = {
     'preprocessor': 'Preparing a picture (depth, edges, masks)',
     'i2v': 'Making a video',
     'video-edit': 'Editing a video',
+    'motion-graphics': 'Motion graphics (Code2Video): titles, charts, maps, screens',
     'audio': 'Sound and music',
     '3d': '3D',
     'description': 'Describing a picture or a video in words',

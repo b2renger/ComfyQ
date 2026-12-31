@@ -1,0 +1,44 @@
+{
+  "2": {
+    "class_type": "C2V_ChartFilm",
+    "_meta": {
+      "title": "Chart from the table"
+    },
+    "inputs": {
+      "title": "Students by field",
+      "table": "Field;2025;2026\nScenography;42;48\nInterior design;61;66\nIndustrial design;38;35\nTransportation;27;31\nUX/UI;52;64\nGraphic and motion;58;71",
+      "numbers": "auto",
+      "unit": "",
+      "chart": "auto",
+      "source": "",
+      "ground": "#ffffff",
+      "ink": "#1a1a1a",
+      "accent": "#257de0",
+      "font": "Inter",
+      "shape": "wide 1920 x 1080",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 6,
+      "fps": 30
+    }
+  },
+  "3": {
+    "class_type": "C2V_RenderComposition",
+    "_meta": {
+      "title": "Draw the film"
+    },
+    "inputs": {
+      "composition": [
+        "2",
+        0
+      ],
+      "filename_prefix": "video/code2video_chart",
+      "quality": "final",
+      "determinism_check": false,
+      "param_values": "",
+      "transparent": false,
+      "engine_3d": "per_scene",
+      "master": "none"
+    }
+  }
+}

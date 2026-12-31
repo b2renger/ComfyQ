@@ -37,7 +37,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     const [view, setView] = useState('splat'); // 'splat' | 'mesh'
     const [copied, setCopied] = useState(false); // transient "Copied!" feedback for text jobs
     const [promptCopied, setPromptCopied] = useState(false);
-    const [zoom, setZoom] = useState(false);     // full-size pan/zoom inspector (single-image jobs)
+    const [zoom, setZoom] = useState(false);     // full-size pan/zoom inspector: true for a single-image job, or the name of a picture saved beside a film
     // A single 2:1 picture can be an equirectangular panorama: offer a 360° view.
     // Both are keyed by job id so they reset when the lightbox shows another job.
     const [wideJob, setWideJob] = useState(null);
@@ -148,7 +148,10 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     // Export, and any other file here too (Dust's sand3d program, a .txt).
     const viewable = (f) => isImage(f) || isVideo(f) || isAudio(f) || isModel3d(f) || isSplat(f);
     const exported = is3D ? new Set([spzFile, plyFile, glbFile].filter(Boolean)) : new Set();
-    const otherFiles = outputs.filter(o => o.filename && o.type !== 'temp' && !viewable(o.filename) && !exported.has(o.filename));
+    // A picture saved beside a film is shown under it, and offered here.
+    const otherFiles = outputs.filter(o => o.filename && o.type !== 'temp' && !exported.has(o.filename)
+        && (!viewable(o.filename) || (isVid && isImage(o.filename))));
+    const besideFilm = isVid ? otherFiles.filter(o => isImage(o.filename)) : [];
 
     const downloadAll = (e) => {
         e.stopPropagation();
@@ -242,6 +245,18 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                             />
                         )}
                     </div>
+
+                    {besideFilm.length > 0 && (
+                        <figure className="mt-3 flex flex-wrap items-end gap-3">
+                            {besideFilm.map(o => (
+                                <button key={o.filename} type="button" onClick={() => setZoom(o.filename)} title="Click to inspect at full size"
+                                    className="rounded-lg overflow-hidden border border-border hover:border-primary/60 cursor-zoom-in">
+                                    <img src={getImageUrl(o.filename)} alt="Saved with the film" className="h-36 w-auto" />
+                                </button>
+                            ))}
+                            <figcaption className="text-xs text-muted">Saved with the film</figcaption>
+                        </figure>
+                    )}
 
                     {/* Inspect at full size — designers check detail here before
                         downloading. Only for the plain single-image case; the
@@ -532,9 +547,9 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                     </div>
                 </div>
             </div>
-            {zoom && isSingleImage && (
+            {zoom && (isSingleImage || besideFilm.some(o => o.filename === zoom)) && (
                 <ImageZoomViewer
-                    images={[{ filename: job.result_filename, label: deriveViewLabel(job.result_filename) }]}
+                    images={[isSingleImage ? job.result_filename : zoom].map(filename => ({ filename, label: deriveViewLabel(filename) }))}
                     onClose={() => setZoom(false)}
                 />
             )}

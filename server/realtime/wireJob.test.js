@@ -15,5 +15,15 @@ check('one sound', () => assert.equal(face(sound('a.flac')), 'a.flac'));
 check('a preview only', () => assert.equal(face(sound('a.flac', 'temp')), 'a.flac'));
 check('a picture comes before a sound', () => assert.equal(face(sound('a.flac'), { kind: 'image', filename: 'p.png' }), 'p.png'));
 check('a film with its sound beside it keeps its place', () => assert.equal(face({ kind: 'video', filename: 'v.mp4' }, sound('a.flac')), 'v.mp4'));
+// ★ The 3D shot saves its film and the film's first frame: the pages showed the
+// still picture, and the owner read it as "did not produce a film" (2026-12-31).
+check('a film comes before a picture saved beside it', () => assert.equal(face({ kind: 'image', filename: 'first.png' }, { kind: 'video', filename: 'v.mp4' }), 'v.mp4'));
+check('a film in the temp folder does not', () => assert.equal(face({ kind: 'video', filename: 't.mp4', type: 'temp' }, { kind: 'image', filename: 'p.png' }), 'p.png'));
+check('a 3D result keeps its picture, whatever film is beside it', () => assert.equal(face({ kind: 'splat', filename: 's.spz' }, { kind: 'video', filename: 'v.mp4' }, { kind: 'image', filename: 'p.png' }), 'p.png'));
+// ★ The 3D shot saves its film and the film's first frame: the pages showed the
+// still picture, and the owner read it as "did not produce a film" (2026-12-31).
+check('a film comes before a picture saved beside it', () => assert.equal(face({ kind: 'image', filename: 'first.png' }, { kind: 'video', filename: 'v.mp4' }), 'v.mp4'));
+check('a film in the temp folder does not', () => assert.equal(face({ kind: 'video', filename: 't.mp4', type: 'temp' }, { kind: 'image', filename: 'p.png' }), 'p.png'));
+check('a 3D result keeps its picture, whatever film is beside it', () => assert.equal(face({ kind: 'model3d', filename: 's.spz' }, { kind: 'video', filename: 'v.mp4' }, { kind: 'image', filename: 'p.png' }), 'p.png'));
 check('nothing yet', () => assert.equal(face(), null));
 console.log(`${n} checks passed`);
