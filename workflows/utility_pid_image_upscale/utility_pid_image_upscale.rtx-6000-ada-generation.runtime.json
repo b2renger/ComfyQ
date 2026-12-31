@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "calibratedAt": "2026-12-31T11:11:47.337Z",
+  "estimatedDurationSec": 33,
+  "warmDurationSec": 33,
+  "coldDurationSec": 34,
+  "modelLoadSec": 1,
+  "samplesPerSec": null,
+  "steps": 4,
+  "durationMs": 34400,
+  "gpu": "NVIDIA RTX 6000 Ada Generation : cudaMallocAsync",
+  "source": "manual",
+  "note": "Measured by hand at the largest upload (1920x1080 -> 7680x4320, 4 tiles), as on the RTX 5090: 32.1, 32.7 and 33.6 s on three warm runs, each on a new picture, and 34.4 s after /free. The default job (1024x1024, standard/cat.jpg) takes 22 s. The automatic calibration says 1 s warm / 27 s cold, because PiD's progress bar counts tiles and the first one is billed as model load: calibrating again overwrites these times with that. No memory figure: the gauge reads it wrong on this machine.",
+  "vramGraph": "24a5b4892484",
+  "otherInputs": true
+}

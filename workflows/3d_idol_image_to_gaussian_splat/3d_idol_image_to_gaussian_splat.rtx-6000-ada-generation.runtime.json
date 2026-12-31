@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "calibratedAt": "2026-12-31T01:29:15.097Z",
+  "estimatedDurationSec": 43,
+  "warmDurationSec": 43,
+  "coldDurationSec": 48,
+  "modelLoadSec": 5,
+  "samplesPerSec": 1.8223907796877308,
+  "steps": 75,
+  "durationMs": 47939,
+  "gpu": "NVIDIA RTX 6000 Ada Generation : cudaMallocAsync",
+  "source": "benchmark",
+  "vramGraph": "40490cbabbc8"
+}

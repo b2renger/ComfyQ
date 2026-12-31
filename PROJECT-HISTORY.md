@@ -4,6 +4,17 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2026-12-31 c: The RTX 6000 Ada has its own times, without memory figures
+
+The owner, about the measurements of the RTX 6000 Ada machine (48 GB): "If we have all the measurments here, we should commit and push, if we miss some we should run them first". The account for a person: [the task's page](docs/reports/2026-12-31-rtx-6000-ada.html).
+
+- **116 new `<id>.rtx-6000-ada-generation.runtime.json`**; no other graphics card's file is touched. One run of the library on each card's default job and the standard test files: 116 of 116 clean in 7 h 30, on ComfyUI 0.49.3 and torch 2.8.0+cu128, every result opened. A job takes a median 1.28 times as long as on the RTX 4090 (113 cards), 1.58 as on the RTX PRO 6000 (60), 1.85 as on the RTX 5090 (24), counting only times on the same test files.
+- ★★ **The files hold times and no memory figure: the gauge reads memory wrong on this machine.** Its `vramPeakGb` was a median 8.6 GB above the highest figure in git and above 32 GB on 61 cards, where `nvidia-smi`, read every second of the same run, stayed within 3 GB of git on 96. The registry takes the highest of all graphics cards, so these figures would have raised the library's on 87 cards, for every machine. The `vram*` fields were taken out, `vramGraph` kept.
+- **PiD timed by hand** (`source: manual`), as on the 5090: 33 s warm and 34 s after `/free` at the largest upload (18 on the 5090), 22 s on its default job. The gauge says 1 s: its progress bar counts tiles.
+- **Ten cards really used more than 32 GB here**, up to 36.7 by the driver, under the gauge's reserve: Bernini video (three), MiniMax H3 ControlNet (three) and loop restyle, Wan Animate 2, SCAIL-2, H3 Splat. The reserve does not hold them to a 5090's room; all ten run on a 4090's 24 GB.
+
+**Open:** why ComfyUI's `/system_stats`, which the gauge reads, leaves the driver's reading on this machine. Leads, not proven: its log says `fast_disk=False`, and Windows shows 40 to 50 GB of shared graphics memory during a large card. ⚠ Until it is fixed, a calibration on this machine writes a wrong memory figure again: take the `vram*` fields out before a commit.
+
 ## 2026-12-31 b: The first RTX 4090 figures: all 116 cards run on 24 GB
 
 The owner asked for every workflow to run on this machine (AN-4090-2), then for its measurements to be committed.

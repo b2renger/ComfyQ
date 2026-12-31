@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2026-12-31: the RTX 6000 Ada has its own times</title>
+<meta name="date" content="2026-12-31">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, one task on the RTX 6000 Ada machine. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 00:55 to 09:10; the RTX 4090's figures laid beside at 12:00, PiD timed at 12:15</p>
+<h1>The RTX 6000 Ada has its own times</h1>
+<p>The whole library ran on this machine: 116 cards of 116, no failure, 7 h 30. Its times are committed, PiD's included, which was timed by hand afterwards. Its memory figures are not: the gauge reads them wrong on this machine, so they were left out. The RTX 4090's figures, pushed the same morning, are merged in and stand beside this machine's in the table.</p>
+<nav><a href="#done">Done</a> <a href="#questions">Answered (1)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+<article id="done-times">
+<h3>This machine goes by its own times</h3>
+<p>All 116 cards now show a time measured here: 115 on their default job and the standard test files, PiD by hand at its largest upload. Before, the machine borrowed the RTX 5090's or the RTX PRO 6000's time, which is about half of what a job takes here.</p>
+<p>A job takes a median 1.28 times as long as on the RTX 4090 (113 cards, the same test files and the same graphs), 1.85 times as long as on the RTX 5090 (24 cards measured on the same test files) and 1.58 times as long as on the RTX PRO 6000 (60 cards). Thirteen cards are faster here than on the 4090: the two Bernini video cards with a reference take 23 and 29 minutes here against 47 and 77 there, and the other eleven are within a fifth. The longest are H3 Splat, 77 minutes, and Bernini video editing with a reference and an automatic prompt, 29 minutes; the 5090 has 43 and 14 minutes for them, on other test files.</p>
+<p class="proof">Checked by: the run's report, 116 of 116 clean. Every result was opened: each picture, three frames of each film, the points, faces and textures of each 3D file, the length and level of each sound. Two results were flagged, both rightly: the plain background layer of Ming, and ACE Music peaking at 0 dB.</p>
+</article>
+<article id="done-pid">
+<h3>PiD is timed by hand</h3>
+<p>33 seconds for the largest upload (1920×1080 to 7680×4320), against 18 on the RTX 5090 by the same method; 34 when the models are not loaded yet. Its default job, a 1024×1024 picture, takes 22 seconds. The gauge says 1 second for it: PiD's progress bar counts tiles, and the first one passes for the loading of the model.</p>
+<p class="proof">Checked by: three warm runs at 32.1, 32.7 and 33.6 seconds, each on a new picture; the results opened, one of them at full size.</p>
+</article>
+<article id="done-files">
+<h3>The new files work as designed</h3>
+<p>A calibration here writes <code>&lt;card&gt;.rtx-6000-ada-generation.runtime.json</code> and touches no other graphics card's file. The admin's card lists this machine first, with its time.</p>
+<p class="proof">Checked by: 116 new files and no other graphics card's file changed; the 116 cards read from the running ComfyQ, each with this machine's own time; 104 of 105 test files pass, and the one that fails is the download-timing test reported on 30 December, not this change.</p>
+</article>
+<article id="done-serving">
+<h3>The machine serves as before</h3>
+<p>Tatami text to PBR is the main lane and FLUX.3 Klein distilled runs beside it. This machine's run changed no card's memory figure: each is still the highest in git. The RTX 4090's figures, merged at noon, raise it on 20 cards, by 4.6 GB at most; the two cards being served are not among them.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>Answered</h2>
+<article id="q1">
+<h3>1. Commit and push this machine's times, without its memory figures?</h3>
+<p>The files hold the times and nothing about memory. I took the memory figures out because the gauge reads them wrong on this machine (see Found). With them, the library's figure would go up on 87 cards, and 61 cards would read above 32 GB on every machine; none does today.</p>
+<dl><dt>Recommended</dt><dd>Yes. The times are right, and every machine keeps the memory figures it has.</dd><dt>Answer</dt><dd>31 December: "If we have all the measurments here, we should commit and push, if we miss some we should run them first". PiD was the one missing: it was timed, then everything was committed. The figures as the gauge wrote them are kept beside the repository (see The run).</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>A gauge that reads this machine's memory right</h3>
+<p>The gauge takes a card's memory from ComfyUI's own statistics. On this machine they do not follow the graphics card: the next calibration here writes a wrong figure again, and that file can then be committed by mistake.</p>
+<dl><dt>Done when</dt><dd>A calibration on this machine writes a figure within 3 GB of the driver's own reading (<code>nvidia-smi</code>) on the cards of the table below.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue"><li>PiD timed by hand on an RTX 4090, which has no time for it either.</li><li>One card on an RTX 4090 with <code>nvidia-smi</code> beside the gauge. Its run is done and its figures are in git; they look right (see Found), and they have not been set against the driver.</li></ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>No memory figure from this machine is committed. The run took them, and they are wrong (see Found): running the cards again gives the same fault until the gauge is fixed.</li>
+<li>Why ComfyUI's statistics are wrong on this machine is not found. The RTX PRO 6000 runs the same versions and its figures look right.</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li>The gauge's memory figure is a median 8.6 GB above the highest figure in git, more than 5 GB above on 70 cards of 116, and 25 GB above at worst. On three cards it is more than 3 GB below. The driver's reading, taken every second during the same run, is a median 1.0 GB above git and within 3 GB on 96 cards. Windows' own counter of dedicated memory agrees with the driver.</li>
+<li>The RTX 4090's figures show no sign of this fault. Set against the higher of the 5090's and the PRO 6000's, two of its 116 are more than 3 GB above (PiD and the SeedVR2 3B video upscale) and 56 are more than 3 GB below, as a 24 GB graphics card would read; its highest is 24.0 GB.</li>
+<li>One example, three runs of the LTX 2.5 face morph card: the gauge wrote 39.5, 39.9 and 40.2 GB; on the two runs where the driver was read too, it never read more than 31.6 GB for the whole graphics card; the PRO 6000 has 30.1 GB in git.</li>
+<li>A lead, not proven: ComfyUI's log calls this drive slow (<code>fast_disk=False</code>), and Windows shows 40 to 50 GB of shared graphics memory while a large card runs. The statistics may be counting part of it.</li>
+<li>On ten cards the real use went above 32 GB here, up to 36.7 GB, under the gauge's reserve: the three Bernini video cards, the three MiniMax H3 ControlNet cards and its loop restyle, Wan Animate 2, SCAIL-2 and H3 Splat. Nine of the ten have a 5090's figure in git, so they fit there (the loop restyle has only the PRO 6000's), and all ten ran on the RTX 4090's 24 GB. The gauge's reserve does not hold these cards down to a 5090's room.</li>
+<li>The LTX 2.3 "ingredients" film carries garbled caption text in the picture.</li>
+<li>The driver names this graphics card RTX 6000 Ada Generation, and the files are named after that.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">RTX 6000 Ada Generation, 48 GB, ComfyUI 0.49.3. One run of 116 cards, each on its default job, 01:10 to 08:40; the showcase suite was not used, because it needs 18 inputs this drive lacks. The 151 result files and the one folder it wrote were deleted. Kept in <code>_measurements/rtx-6000-ada-2026-12-31</code> at the root of the drive, outside the repository: the 116 files as the gauge wrote them, the run's report, the two memory readings second by second, and the contact sheets of the results. At 12:00 the RTX 4090's 116 files were fetched and merged (commit <code>adaf53d</code>, a fast-forward): none of them has this machine's name, and nothing of this machine's is in that commit.</p>
+<h3>The 116 cards</h3>
+<p>Times are the generation time in seconds; <code>*</code> marks a time taken on other test files. Memory is in GB: the highest figure in git, the RTX 4090's included, then what the driver read here during the run (its growth from the lowest reading before the run), then what the gauge wrote here.</p>
+<table>
+<thead><tr><th>Card</th><th>Here</th><th>RTX 4090</th><th>RTX 5090</th><th>RTX PRO 6000</th><th>Memory in git</th><th>Driver, here</th><th>Gauge, here</th></tr></thead>
+<tbody>
+<tr><td>image_qwen_image_2_1_t2i</td><td>29</td><td>22</td><td>15</td><td>–</td><td>17.69</td><td>16.88</td><td>32.08</td></tr>
+<tr><td>image_qwen_image_2_1_t2i_fix</td><td>97</td><td>69</td><td>49</td><td>–</td><td>16.42</td><td>16.93</td><td>41.02</td></tr>
+<tr><td>image_flux2_klein_9b_t2i</td><td>24</td><td>18</td><td>15</td><td>–</td><td>18.73</td><td>18.54</td><td>31.81</td></tr>
+<tr><td>image_flux3_klein_t2i</td><td>74</td><td>58</td><td>40</td><td>–</td><td>10.16</td><td>10.18</td><td>25.13</td></tr>
+<tr><td>image_flux3_klein_distilled_t2i</td><td>12</td><td>10</td><td>6</td><td>–</td><td>10.11</td><td>11.28</td><td>25.11</td></tr>
+<tr><td>image_krea2_turbo_t2i_lora</td><td>37</td><td>41</td><td>38</td><td>–</td><td>18.67</td><td>18.06</td><td>35.43</td></tr>
+<tr><td>image_moss_image_t2i</td><td>44</td><td>37</td><td>24</td><td>–</td><td>11.01</td><td>11.78</td><td>28.82</td></tr>
+<tr><td>image_moss_image_base_t2i</td><td>45</td><td>37</td><td>24</td><td>–</td><td>11.03</td><td>11.79</td><td>28.79</td></tr>
+<tr><td>image_qwen_image_2512_360_panorama</td><td>42</td><td>32</td><td>25</td><td>–</td><td>27.33</td><td>30.78</td><td>41</td></tr>
+<tr><td>image_qwen_image_2_1_control_canny</td><td>33</td><td>24</td><td>17*</td><td>14</td><td>23.43</td><td>23.61</td><td>40.8</td></tr>
+<tr><td>image_qwen_image_2_1_control_depth</td><td>36</td><td>26</td><td>20*</td><td>17</td><td>23.86</td><td>23.08</td><td>41.51</td></tr>
+<tr><td>image_moss_image_color_depth_control</td><td>57</td><td>53</td><td>35*</td><td>39</td><td>16.93</td><td>16.48</td><td>41.25</td></tr>
+<tr><td>image_krea2_turbo_style_reference</td><td>32</td><td>22</td><td>16*</td><td>13</td><td>21.1</td><td>21.04</td><td>39.3</td></tr>
+<tr><td>image_ideogram4_t2i</td><td>41</td><td>31</td><td>21</td><td>–</td><td>26.22</td><td>25.81</td><td>41.73</td></tr>
+<tr><td>image_ideogram4_6_t2i</td><td>37</td><td>29</td><td>20</td><td>–</td><td>17.59</td><td>18.28</td><td>35.81</td></tr>
+<tr><td>image_p_h3_t2i</td><td>33</td><td>21</td><td>18</td><td>–</td><td>26.71</td><td>26.49</td><td>40.98</td></tr>
+<tr><td>image_edit_flux3_klein_image_edit</td><td>140</td><td>105</td><td>69*</td><td>71</td><td>12.68</td><td>14.17</td><td>35.53</td></tr>
+<tr><td>image_edit_ideogram4_6_image_edit</td><td>84</td><td>95</td><td>60*</td><td>57</td><td>25.18</td><td>19.55</td><td>40.54</td></tr>
+<tr><td>image_edit_ideogram4_6_restore_upscale</td><td>84</td><td>61</td><td>–</td><td>45</td><td>19.08</td><td>25.78</td><td>38.83</td></tr>
+<tr><td>image_edit_flux3_klein_distilled_image_edit</td><td>23</td><td>19</td><td>12*</td><td>11</td><td>11.39</td><td>12.71</td><td>35.58</td></tr>
+<tr><td>image_edit_flux2_klein_9b_image_edit</td><td>51</td><td>37</td><td>26*</td><td>21</td><td>19.62</td><td>21.16</td><td>19.47</td></tr>
+<tr><td>image_edit_flux2_klein_9b_image_edit_ref</td><td>89</td><td>59</td><td>43*</td><td>36</td><td>21.11</td><td>21.6</td><td>20.54</td></tr>
+<tr><td>image_edit_flux2_klein_inpaint_prompt</td><td>4</td><td>3</td><td>2*</td><td>2</td><td>18.05</td><td>19.22</td><td>17.46</td></tr>
+<tr><td>image_edit_flux2_klein_inpaint_reference</td><td>8</td><td>5</td><td>4*</td><td>3</td><td>18.89</td><td>19.34</td><td>18.48</td></tr>
+<tr><td>image_edit_flux2_klein_ref_control_depth</td><td>14</td><td>11</td><td>9*</td><td>8</td><td>18.52</td><td>21.41</td><td>20.09</td></tr>
+<tr><td>image_edit_krea2_dynamic_character_sheet</td><td>92</td><td>79</td><td>64*</td><td>61</td><td>20.72</td><td>20.29</td><td>39.25</td></tr>
+<tr><td>image_edit_krea2_quadview</td><td>50</td><td>33</td><td>24*</td><td>21</td><td>20.61</td><td>20.1</td><td>39.32</td></tr>
+<tr><td>image_qwen_image_2_1_image_edit</td><td>34</td><td>24</td><td>19*</td><td>14</td><td>21.31</td><td>20.21</td><td>18.66</td></tr>
+<tr><td>image_edit_qwen_2_1_relight_composite</td><td>32</td><td>23</td><td>17*</td><td>14</td><td>19.19</td><td>20.24</td><td>19.42</td></tr>
+<tr><td>image_edit_ming_image_0_2_design_layer</td><td>246</td><td>196</td><td>118*</td><td>137</td><td>29.97</td><td>31.44</td><td>30.11</td></tr>
+<tr><td>image_edit_bernini_r_image_editing</td><td>28</td><td>26</td><td>24*</td><td>24</td><td>29.21</td><td>30.78</td><td>39.86</td></tr>
+<tr><td>image_edit_bernini_r_image_editing_with_reference</td><td>21</td><td>16</td><td>12*</td><td>24</td><td>28.86</td><td>30.94</td><td>39.86</td></tr>
+<tr><td>image_edit_qwen_2511_multiple_angles</td><td>10</td><td>8</td><td>6*</td><td>5</td><td>27.54</td><td>28.94</td><td>33.92</td></tr>
+<tr><td>image_p_h3_image_edit</td><td>22</td><td>16</td><td>16*</td><td>11</td><td>27.55</td><td>27.39</td><td>40.83</td></tr>
+<tr><td>utility_qwen_2511_unblur_upscale</td><td>6</td><td>6</td><td>4*</td><td>4</td><td>29.86</td><td>30.66</td><td>40.38</td></tr>
+<tr><td>utility_pid_image_upscale</td><td>33*</td><td>–</td><td>18*</td><td>–</td><td>16.33</td><td>19.24</td><td>13.87</td></tr>
+<tr><td>utility_seedvr2_4k_upscale</td><td>53</td><td>50</td><td>44*</td><td>46</td><td>8.75</td><td>10.94</td><td>5.55</td></tr>
+<tr><td>utility_seedvr2_7b_int8_image_upscale</td><td>26</td><td>22</td><td>23*</td><td>19</td><td>9.61</td><td>15.44</td><td>8.59</td></tr>
+<tr><td>utility_kandinsky_sr_image_upscale</td><td>19</td><td>15</td><td>13*</td><td>9</td><td>10.69</td><td>13.31</td><td>10.21</td></tr>
+<tr><td>utility_unlimited_svg_image_to_svg</td><td>48</td><td>34</td><td>23*</td><td>34</td><td>6.49</td><td>7.31</td><td>6.47</td></tr>
+<tr><td>3d_pixal3d_trellis2_image_to_model</td><td>156</td><td>121</td><td>118*</td><td>126</td><td>10.56</td><td>11.49</td><td>9.4</td></tr>
+<tr><td>3d_trellis2_turbo_image_to_model</td><td>57</td><td>50</td><td>–</td><td>44</td><td>8.71</td><td>9.88</td><td>7.59</td></tr>
+<tr><td>3d_mesh_remesh_decimate</td><td>1</td><td>1</td><td>2*</td><td>1</td><td>0.05</td><td>0</td><td>0.02</td></tr>
+<tr><td>3d_mesh_uv_unwrap</td><td>42</td><td>29</td><td>46*</td><td>39</td><td>1.94</td><td>2.88</td><td>1.74</td></tr>
+<tr><td>3d_ultratex_texture_3d_model</td><td>122</td><td>90</td><td>64*</td><td>77</td><td>11.87</td><td>16.96</td><td>11.87</td></tr>
+<tr><td>3d_direct3d_v3_mesh_refine</td><td>351</td><td>294</td><td>580*</td><td>240</td><td>19.3</td><td>13.54</td><td>13.42</td></tr>
+<tr><td>image_tatami_texture_to_pbr</td><td>42</td><td>36</td><td>27*</td><td>28</td><td>21</td><td>25.03</td><td>21.52</td></tr>
+<tr><td>image_tatami_text_to_pbr</td><td>96</td><td>95</td><td>65</td><td>–</td><td>29.73</td><td>31.41</td><td>41.83</td></tr>
+<tr><td>3d_triposplat_image_to_gaussian_splat</td><td>40</td><td>30</td><td>24*</td><td>30</td><td>4.49</td><td>5.45</td><td>4.95</td></tr>
+<tr><td>3d_pixal3d_multi_views</td><td>185</td><td>145</td><td>64*</td><td>164</td><td>10.17</td><td>11.53</td><td>10.88</td></tr>
+<tr><td>audio_stable_audio_3_medium</td><td>9</td><td>7</td><td>6</td><td>–</td><td>6.66</td><td>16.31</td><td>7.73</td></tr>
+<tr><td>audio_stem_fission_split_song</td><td>159</td><td>125</td><td>–</td><td>87</td><td>6.73</td><td>6.25</td><td>2.28</td></tr>
+<tr><td>audio_yue2_music_cover</td><td>65</td><td>69</td><td>110*</td><td>52</td><td>6.18</td><td>5.56</td><td>24.2</td></tr>
+<tr><td>audio_ace_music_v1_flash</td><td>116</td><td>120</td><td>99</td><td>–</td><td>7.68</td><td>7.91</td><td>16.76</td></tr>
+<tr><td>describe_gemma4_image_description</td><td>26</td><td>29</td><td>22*</td><td>21</td><td>10.69</td><td>10.48</td><td>10.54</td></tr>
+<tr><td>3d_idol_image_to_gaussian_splat</td><td>43</td><td>33</td><td>32*</td><td>34</td><td>4.54</td><td>5.14</td><td>4.3</td></tr>
+<tr><td>3d_h3splat_image_to_gaussian_splat</td><td>4619</td><td>3359</td><td>2551*</td><td>–</td><td>29.83</td><td>32.47</td><td>41.27</td></tr>
+<tr><td>3d_blip3d_image_to_model</td><td>44</td><td>29</td><td>38*</td><td>24</td><td>5.14</td><td>5.28</td><td>5.12</td></tr>
+<tr><td>3d_blip3d_text_to_model</td><td>43</td><td>42</td><td>25</td><td>–</td><td>5.14</td><td>4.97</td><td>5.12</td></tr>
+<tr><td>3d_dust_image_to_3d_program</td><td>287</td><td>291</td><td>147*</td><td>180</td><td>11.24</td><td>11.06</td><td>11.08</td></tr>
+<tr><td>3d_dust_text_to_3d_program</td><td>171</td><td>179</td><td>151</td><td>–</td><td>10.64</td><td>10.64</td><td>10.64</td></tr>
+<tr><td>video_minimax_h3_t2v_turbo</td><td>70</td><td>42</td><td>35</td><td>–</td><td>29.33</td><td>30.72</td><td>37.63</td></tr>
+<tr><td>video_minimax_h3_style_reference</td><td>175</td><td>112</td><td>74*</td><td>–</td><td>29.78</td><td>30.73</td><td>37.36</td></tr>
+<tr><td>video_minimax_h3_t2v_2k</td><td>641</td><td>415</td><td>315</td><td>–</td><td>29.56</td><td>30.66</td><td>40.12</td></tr>
+<tr><td>video_fastvideo_fasth3_t2v</td><td>274</td><td>166</td><td>116</td><td>–</td><td>29.54</td><td>30.13</td><td>37.41</td></tr>
+<tr><td>video_ltx2_5_t2v</td><td>80</td><td>64</td><td>50</td><td>–</td><td>29.67</td><td>30.48</td><td>30.16</td></tr>
+<tr><td>video_pika_h3_flex_t2v</td><td>312</td><td>204</td><td>141</td><td>–</td><td>29.44</td><td>30.66</td><td>37.69</td></tr>
+<tr><td>video_minimax_h3_i2v_4step</td><td>68</td><td>46</td><td>33*</td><td>32</td><td>30.07</td><td>30.7</td><td>39.03</td></tr>
+<tr><td>video_ltx2_5_i2v</td><td>79</td><td>68</td><td>50*</td><td>51</td><td>29.98</td><td>30.6</td><td>30.05</td></tr>
+<tr><td>video_fastvideo_fasth3_i2v</td><td>128</td><td>82</td><td>59*</td><td>59</td><td>30.07</td><td>30.34</td><td>38.64</td></tr>
+<tr><td>video_ltx2_5_flf2v</td><td>116</td><td>91</td><td>67*</td><td>67</td><td>29.46</td><td>30.25</td><td>29.43</td></tr>
+<tr><td>video_pika_h3_flex_fl2va</td><td>316</td><td>208</td><td>164*</td><td>–</td><td>29.24</td><td>30.68</td><td>40.8</td></tr>
+<tr><td>video_fastvideo_fasth3_omniref_r2v</td><td>138</td><td>92</td><td>63*</td><td>63</td><td>30.11</td><td>30.77</td><td>33.75</td></tr>
+<tr><td>video_pika_h3_flex_ref2va</td><td>342</td><td>225</td><td>163*</td><td>–</td><td>29.44</td><td>30.7</td><td>40.94</td></tr>
+<tr><td>video_minimax_h3_seamless_loop</td><td>492</td><td>344</td><td>246</td><td>–</td><td>29.39</td><td>31.22</td><td>37.64</td></tr>
+<tr><td>video_minimax_h3_seamless_loop_fasth3</td><td>487</td><td>336</td><td>253</td><td>–</td><td>29.64</td><td>31.33</td><td>37.42</td></tr>
+<tr><td>video_wan22_4_key_frames</td><td>78</td><td>84</td><td>54*</td><td>53</td><td>29.79</td><td>31.5</td><td>30.39</td></tr>
+<tr><td>video_ltx2_3_ia2v_iclora</td><td>165</td><td>150</td><td>177*</td><td>–</td><td>29.77</td><td>30.79</td><td>38</td></tr>
+<tr><td>video_ltx2_3_ic_lora_ingredients</td><td>119</td><td>89</td><td>62*</td><td>–</td><td>28.87</td><td>31.13</td><td>38.16</td></tr>
+<tr><td>video_liveportrait_image2video</td><td>12</td><td>11</td><td>11*</td><td>10</td><td>1</td><td>1.44</td><td>0.78</td></tr>
+<tr><td>video_ltx2_5_systms_face_expressions</td><td>77</td><td>64</td><td>–</td><td>47</td><td>30.09</td><td>30.6</td><td>40.18</td></tr>
+<tr><td>video_ltx2_5_systms_face_keyframes</td><td>78</td><td>71</td><td>–</td><td>48</td><td>30.23</td><td>30.59</td><td>40.17</td></tr>
+<tr><td>video_ltx2_5_systms_face_from_actor</td><td>169</td><td>119</td><td>–</td><td>132</td><td>30.16</td><td>30.59</td><td>39.98</td></tr>
+<tr><td>video_ltx2_5_systms_face_morph</td><td>77</td><td>63</td><td>–</td><td>46*</td><td>30.09</td><td>30.62</td><td>39.81</td></tr>
+<tr><td>video_ltx2_5_systms_living_portrait</td><td>99</td><td>79</td><td>62*</td><td>–</td><td>29.26</td><td>30.29</td><td>40.34</td></tr>
+<tr><td>video_ltx2_5_systms_talking_portrait</td><td>126</td><td>100</td><td>77*</td><td>76</td><td>30.07</td><td>30.28</td><td>40.01</td></tr>
+<tr><td>video_edit_minimax_h3_fun_controlnet_canny</td><td>362</td><td>228</td><td>154*</td><td>–</td><td>25.99</td><td>33.73</td><td>39.09</td></tr>
+<tr><td>video_edit_minimax_h3_fun_controlnet_depth</td><td>406</td><td>256</td><td>182*</td><td>–</td><td>25.93</td><td>33.61</td><td>39.51</td></tr>
+<tr><td>video_edit_minimax_h3_fun_controlnet_union</td><td>445</td><td>291</td><td>204*</td><td>–</td><td>25.75</td><td>33.68</td><td>35.85</td></tr>
+<tr><td>video_edit_minimax_h3_loop_restyle</td><td>313</td><td>236</td><td>–</td><td>157*</td><td>28.45</td><td>33.84</td><td>39.61</td></tr>
+<tr><td>video_edit_minimax_h3_v2v_video_reference</td><td>919</td><td>570</td><td>411*</td><td>–</td><td>29.24</td><td>30.49</td><td>37.28</td></tr>
+<tr><td>video_edit_minimax_h3_style_transfer</td><td>432</td><td>275</td><td>104*</td><td>–</td><td>29.14</td><td>30.67</td><td>39.62</td></tr>
+<tr><td>video_edit_ltx2_5_iclora_canny_control</td><td>148</td><td>132</td><td>187*</td><td>–</td><td>29.79</td><td>30.57</td><td>39.76</td></tr>
+<tr><td>video_edit_ltx2_5_iclora_pose_control</td><td>121</td><td>100</td><td>123*</td><td>–</td><td>29.49</td><td>30.92</td><td>39.96</td></tr>
+<tr><td>video_edit_ltx2_5_iclora_union_control</td><td>115</td><td>94</td><td>130*</td><td>–</td><td>29.8</td><td>31</td><td>39.53</td></tr>
+<tr><td>video_edit_ltx2_3_3dreal_vid2vid</td><td>110</td><td>100</td><td>79*</td><td>–</td><td>28.43</td><td>30.53</td><td>36.79</td></tr>
+<tr><td>video_edit_ltx2_5_layout_to_render</td><td>225</td><td>173</td><td>186*</td><td>–</td><td>29.86</td><td>30.72</td><td>40.12</td></tr>
+<tr><td>video_edit_ltx2_3_restyle_iclora</td><td>43</td><td>37</td><td>22*</td><td>23</td><td>30.12</td><td>30.47</td><td>39.59</td></tr>
+<tr><td>video_edit_ltx2_5_restyle_iclora</td><td>113</td><td>90</td><td>53*</td><td>–</td><td>29.32</td><td>30.97</td><td>29.72</td></tr>
+<tr><td>video_edit_ltx2_5_stereograft_video_to_stereo</td><td>101</td><td>83</td><td>–</td><td>66</td><td>26.43</td><td>29.75</td><td>26.55</td></tr>
+<tr><td>video_edit_bernini_r_video_editing</td><td>493</td><td>349</td><td>231*</td><td>–</td><td>25.65</td><td>35.15</td><td>32.66</td></tr>
+<tr><td>video_edit_bernini_r_video_editing_with_reference</td><td>1386</td><td>2814</td><td>626*</td><td>–</td><td>18.53</td><td>36.65</td><td>28.65</td></tr>
+<tr><td>video_edit_bernini_r_video_editing_ref_autoprompt</td><td>1737</td><td>4605</td><td>822*</td><td>–</td><td>25.1</td><td>36.29</td><td>28.09</td></tr>
+<tr><td>video_edit_wan21_scail2_character_replacement</td><td>550</td><td>401</td><td>215*</td><td>–</td><td>22.27</td><td>32.25</td><td>33.9</td></tr>
+<tr><td>video_edit_wan_animate2</td><td>302</td><td>203</td><td>142*</td><td>–</td><td>24.31</td><td>33.37</td><td>37.53</td></tr>
+<tr><td>video_edit_wan_idv2v_restyle_compare</td><td>130</td><td>99</td><td>77*</td><td>87</td><td>27.11</td><td>31.02</td><td>37.29</td></tr>
+<tr><td>utility_ltx2_5_video_deblur_upscale</td><td>75</td><td>60</td><td>–</td><td>44</td><td>29.94</td><td>29.79</td><td>38.57</td></tr>
+<tr><td>utility_seedvr2_hd_upscale</td><td>224</td><td>192</td><td>195*</td><td>–</td><td>11.73</td><td>13.78</td><td>11.74</td></tr>
+<tr><td>utility_seedvr2_3b_int8_video_upscale</td><td>175</td><td>136</td><td>197*</td><td>–</td><td>12.87</td><td>20.4</td><td>16.11</td></tr>
+<tr><td>utility_relayvsr_video_x2_upscale</td><td>35</td><td>32</td><td>24*</td><td>25</td><td>7.17</td><td>8.04</td><td>22.18</td></tr>
+<tr><td>utility_relayvsr_video_x4_upscale</td><td>133</td><td>117</td><td>77*</td><td>86</td><td>12.29</td><td>14.67</td><td>20.6</td></tr>
+<tr><td>utility_image_segment_wevisone_vl</td><td>14</td><td>17</td><td>14*</td><td>13</td><td>3.61</td><td>3.55</td><td>3.59</td></tr>
+<tr><td>utility_rmbg3_remove_background</td><td>44</td><td>48</td><td>38*</td><td>37</td><td>19.53</td><td>21.07</td><td>19.05</td></tr>
+<tr><td>utility_video_frame_interpolation</td><td>11</td><td>9</td><td>9*</td><td>8</td><td>1.35</td><td>1.78</td><td>0.59</td></tr>
+<tr><td>utility_video_segment_sam3</td><td>54</td><td>39</td><td>19*</td><td>32</td><td>2.52</td><td>3</td><td>2.54</td></tr>
+<tr><td>describe_gemma4_video_description</td><td>25</td><td>29</td><td>21*</td><td>20</td><td>10.56</td><td>10.48</td><td>10.54</td></tr>
+</tbody>
+</table>
+</section>
+
+</main>
+<footer>The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>
