@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "calibratedAt": "2026-12-31T11:44:07.709Z",
+  "estimatedDurationSec": 56,
+  "warmDurationSec": 56,
+  "coldDurationSec": 120,
+  "modelLoadSec": 64,
+  "samplesPerSec": 0.06263505684131408,
+  "steps": 3,
+  "durationMs": 120325,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramPeakGb": 30.02,
+  "vramTorchPeakGb": 8.07,
+  "vramResidentGb": 1.42,
+  "vramCardPeakGb": 32.68,
+  "source": "benchmark",
+  "vramLastPeakGb": 30.02,
+  "vramGraph": "955b8533b4dc"
+}

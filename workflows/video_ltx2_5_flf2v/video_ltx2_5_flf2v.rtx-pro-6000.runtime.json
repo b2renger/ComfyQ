@@ -9,7 +9,7 @@
   "steps": 8,
   "durationMs": 119030,
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
-  "vramPeakGb": 29.46,
+  "vramPeakGb": 30.04,
   "vramTorchPeakGb": 5.37,
   "vramResidentGb": 2.11,
   "vramCardPeakGb": 32.24,
