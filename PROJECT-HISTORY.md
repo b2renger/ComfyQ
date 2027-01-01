@@ -31,6 +31,8 @@ The owner, 21:05: "The code2video cards needs a clear way to tell what ingredien
 - **Discovery, built and opened on this computer** (`electron-builder --win --dir`, from the Electron already in `node_modules`), found a second machine of the school that runs an older ComfyQ: its cards have an icon in place of an example, and its results fill the Gallery.
 - The sung words of the YuE 2 example were checked with Whisper large v3 turbo: first verse, chorus, second verse, as its caption says.
 
+- **The owner, 2027-01-01: yes to the push, to the release (Discovery 2.3.0), and to everybody seeing everybody's names and prompts in the Gallery**, as on each machine's student page.
+
 **Not checked:** Discovery on macOS and Linux.
 
 ## 2026-12-31 d: ComfyUI 0.50.0; fifteen new cards, twelve of them films drawn by a program; light cards share one ComfyUI

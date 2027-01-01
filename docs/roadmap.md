@@ -16,7 +16,7 @@ are in (2026-11-09), and the test suite is a batch table.
 an application outside ComfyUI. In order: a chart from a table; text over a clip (a title, a label or a short piece of information);
 screens in a device; words in motion; subtitles from speech; words behind a person; from a 3D model to a rendered shot; looping
 screens for a set; a still picture into a slow camera move; a logo drawn line by line; a route on a map. The realistic 3D turntable
-is LOL Motion's, on the person's own computer. The ideas with their pictures: [the page of the day](reports/2026-12-31-1631-code2video-ideas.html).
+is LOL Motion's, on the person's own computer. The ideas with their pictures: [the page of the day](reports/2026-12-31-2106-code2video-ideas.html).
 
 **Test on an RTX 3090.** The README says tested on 4090 and 5090. Run one full
 sweep on a 3090 before promising more. The 3D packs need a newer card, and they
@@ -27,7 +27,8 @@ when they move to the new LTS. See [the Node note in the development guide](deve
 
 **Discovery release.** Done: v2.1.1 (2026-11-17) carries the scan order, the rename
 message and the Mac update link; v2.1.2 (2026-12-23) hides a machine running a batch; v2.2.0 (2026-12-30) moves to
-Electron 45 (macOS 13 at least) and carries the fixes of the review.
+Electron 45 (macOS 13 at least) and carries the fixes of the review; v2.3.0 (2027-01-01) shows an example
+on each card and has the Gallery.
 
 **MCP server, the rest** ([mcp-plan.md](mcp-plan.md)). Built and live-tested on one
 machine on 2026-12-22, and used from Open WebUI through LlmOnLan on 2026-12-29 (one
