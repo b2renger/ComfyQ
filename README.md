@@ -45,13 +45,13 @@ A few words used everywhere:
 | **Git for Windows** | To get ComfyQ, to update it and to add node packs | Not needed while it runs. |
 | **Internet** | To install, to update and to fetch models | Not needed to make things, with one exception: eleven cards fetch a model the first time they run. Run a card once before the class. |
 
-How many of the 130 cards fit, from the graphics memory each one used when we ran it:
+How many of the 130 cards fit, from the most graphics memory each one used when we ran it on our machines:
 
 | Graphics memory | Cards that fit | What that covers |
 |---|---|---|
-| 12 GB | 48 | sound, captions, most 3D, the films drawn without AI, a few image cards |
-| 16 GB | 51 | the same, and a few more image cards |
-| 24 GB | 75 | most image generation and editing, almost all 3D |
+| 12 GB | 45 | sound, captions, most 3D, the films drawn without AI, a few image cards |
+| 16 GB | 47 | the same, and two more |
+| 24 GB | 72 | most image generation and editing, almost all 3D |
 | 32 GB | 130 | all of them |
 
 ComfyUI can move part of a model to normal memory when the graphics memory is too small, so some of the others may still run, more slowly. We have not measured that.
@@ -71,7 +71,7 @@ Everyone must be on the same local network as the machine: it does not work from
 | Port | Used for | Needed |
 |---|---|---|
 | TCP **5173** | the student page and the admin panel | always |
-| TCP **3000** | Discovery's search, and chat tools (MCP) | for Discovery and chat |
+| TCP **3000** | Discovery (its search, its pictures, its Gallery), and chat tools (MCP) | for Discovery and chat |
 | UDP **41999** | the machines' announcements. Open it on the computers that receive them: those with Discovery, and the other ComfyQ machines | recommended |
 | TCP **8188** and up | ComfyUI's own page | only if you turn on *Expose ComfyUI to the LAN* |
 
@@ -107,9 +107,9 @@ More in the [student guide](docs/student-guide.md).
 
 ### Find every machine: ComfyQ Discovery
 
-Download the installer from the [Releases page](https://github.com/b2renger/ComfyQ/releases) (`.exe` for Windows, `.dmg` for macOS, `.AppImage` for Linux) and open it. Each machine appears with what it is serving and how busy it is; click one to book on it.
+Download the installer from the [Releases page](https://github.com/b2renger/ComfyQ/releases) (`.exe` for Windows, `.dmg` for macOS, `.AppImage` for Linux) and open it. Each machine appears with what it can make, an example of it, and how busy it is; click one to book on it. The **Gallery** tab shows what was made on all of them.
 
-![ComfyQ Discovery with three machines: one with a queue, one behind a password, one on standby](docs/images/discovery.png)
+![ComfyQ Discovery with three machines: one with its queue opened, one that needs a password, one that works with sound](docs/images/discovery.webp)
 
 The app is not signed, so Windows and macOS warn you the first time. [The Discovery guide](docs/discovery.md) says what to press, and what to do on a school network that hides the machines.
 

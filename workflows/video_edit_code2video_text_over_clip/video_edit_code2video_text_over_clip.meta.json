@@ -14,6 +14,25 @@
     "motion-graphics",
     "video"
   ],
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A clip",
+        "hint": "MP4 or MOV, up to 150 MB. It keeps its size and its sound."
+      },
+      "prompt": {
+        "label": "Your texts with their times",
+        "hint": "One line for each: from-to in seconds, title, label or info, then the words. 0-3 title: The city at night"
+      }
+    },
+    "does": "Draws each text over the clip at the moment you give. A label points at one spot of the picture: 5-9 label at 62,40: Street lamp",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "The clip with its texts"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

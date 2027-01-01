@@ -29,7 +29,7 @@ which earlier result to feed it**:
 
 The results are published as the sweep report the admin panel's *Run the whole
 library* card (Maintenance) shows, and [`seed_examples.cjs`](../maintenance/seed_examples.cjs) turns
-them into the `examples` jobs students can browse in **All jobs**.
+them into the `examples` jobs students can browse in the **Examples** tab.
 
 | file | what it is |
 |---|---|
@@ -126,6 +126,9 @@ the edits, the other views, the 3D model and the video made FROM it.
   owns calibration. Only the graphics memory figure can go up.
 - **Every row needs a caption**, written after looking at its result
   (`suitePlan.test.js` fails until then): each run becomes an example.
+- **An option a row leaves empty takes the card's `warmupParams`**, the values a timed
+  run uses, where a booking would leave it empty. Give the row its own words: the title
+  of a show once came out with a second word, DAYS, that belonged to the measurement.
 - **Run each into its own report**, never the library's:
 
 ```bash
@@ -135,8 +138,9 @@ node tools/maintenance/seed_examples.cjs --speciality scenography --replace
 
 The examples are seeded BESIDE the cards' showcase (`created_by` = `speciality:<key>`),
 and the showcase's own `--replace` never removes them. Students see them as
-*Examples by speciality* on each card, their own field first, and can keep only
-their field's examples in All jobs (*Examples for*, remembered in the browser).
+*Examples by speciality* on each card, their own field first, and alone in the
+**Examples** tab, in the order of the suite, once they press their field there
+(remembered in the browser).
 The keys and labels are in [client/src/utils/specialities.js](../../client/src/utils/specialities.js).
 
 **As a regression test.** The speciality seeds are pinned, so rerunning a suite

@@ -6,7 +6,7 @@ Read before touching anything in `workflows/`, the fields of a booking form, a c
 
 1. Download the weights; give every model its source with [tools/model-provenance](../../tools/model-provenance/README.md) (`url`, `source` or `auto`). Never write a direct `url` by hand. ★ A link that answers is not a link that is right.
 2. Convert with [tools/ui-to-api/convert.mjs](../../tools/ui-to-api/convert.mjs) (ComfyUI's own `graphToPrompt`), never by hand. Keep only the final outputs, and rewire a preview that sits in the path. Check the fields against `/object_info`.
-3. Write the meta: `"experimental": true`, title, summary, description, `warmupParams` (a standard test file for each input: see Calibration).
+3. Write the meta: `"experimental": true`, title, summary, description, `ingredients` when the fields do not say it well enough (below), `warmupParams` (a standard test file for each input: see Calibration).
 4. Add a library suite row and run it. That is also its calibration.
 5. **Open the output.** A black picture reports success; `tools/maintenance/output_stats.py` finds the black, flat and silent ones, and nothing else. Write the caption only after looking, and listening.
 6. `npm run test:storyboard`.
@@ -27,6 +27,10 @@ Read before touching anything in `workflows/`, the fields of a booking form, a c
 - ★ A caption is a claim about the result. A vendor's claim is a hypothesis here.
 - A non-commercial or territorial licence is no reason to hold a card back (owner): its text names the licence.
 - `promptGuides: [{ label, url, tip? }]` shows the maker's prompting guide on the card and at the top of the booking form. Open each URL before writing it.
+- **What a person must bring** is the checklist at the top of the booking form (*You give*, *ComfyQ does*, *You get*), the line under the card's summary, and what Discovery shows. [cardIngredients.js](../../server/workflows/cardIngredients.js) works it out from the fields: the files, the prompt, the texts marked `required`. The meta's `ingredients` says it better, and every Code2Video card has it: `{ "needs": { "<param key>": { "label", "hint"?, "required"?, "kind"?: "table" } }, "does", "gets": [{ "kind", "label" }] }`.
+  - `needs` is then the whole list: what to bring or write, plus the optional things that change the result a lot. Never a setting with a good default. A label reads alone and inside a sentence (*A clip where someone speaks*); a text with a form of its own has a one-line example in its hint.
+  - `required` follows the field. Write `false` only for the main text of a card that runs well without it (the title of a chart).
+  - `test:storyboard` fails on a key that is no field of the card, and on a field the booking waits for that the list leaves out.
 
 ## Fields
 

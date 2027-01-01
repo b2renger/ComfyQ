@@ -620,4 +620,9 @@ class JobQueue {
     close() { this.db.close(); }
 }
 
-module.exports = { JobQueue };
+// An example made for a field of study (the speciality suites,
+// tools/test-suite/speciality-*.suite.csv), seeded beside the card's showcase with
+// created_by "speciality:<key>". Null for the showcase and for every booked job.
+const specialityOf = (job) => (job.userId === 'examples' && /^speciality:/.test(job.createdBy || '') ? job.createdBy.slice('speciality:'.length) : null);
+
+module.exports = { JobQueue, specialityOf };

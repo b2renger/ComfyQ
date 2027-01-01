@@ -336,7 +336,7 @@ Settings (a column named by the key; empty keeps the default):
 
 ### `audio_stem_fission_split_song`
 
-**Split a song into voice, drums, bass and the rest** · model: **Stem Fission v1 - song to vocals, drums, bass and other** · makes **audio** · experimental
+**Split a song into voice, drums, bass and the rest** · model: **Stem Fission v1 - song to vocals, drums, bass and other** · makes **audio**
 
 Give it a song and get four sounds back: the voice alone, the drums, the bass, and everything else.
 
@@ -1144,7 +1144,7 @@ Paste an object onto a background — roughly, white edges and all — and it re
 Prompting: [The adapter’s own model card (trigger word + recommended prompt)](https://huggingface.co/RunningHubAI/rh-qwen-image-2.1-lora-2104918997757157378) · [Qwen-Image-2.1 — official model card](https://huggingface.co/Qwen/Qwen-Image-2.1)
 Tip: 'pengyu' is added for you. With one composite the default wording is enough; with a separate object and background you must name them as <image1> and <image2>, and the background goes in Image 1.
 
-Columns: `seed` · `image` Image 1 — your flat composite, OR (for two pictures) the BACKGROUND. ⚠ The result always follows this picture, so the background belongs here, never the object (<image1>) (image, optional) · `image2` Image 2 — the object to place into that background. ⚠ Only used if your prompt names it: “place the object from <image2> into the scene of <image1>…”. Leave empty for a one-picture composite (image, optional) · `image3` Image 3 — optional extra reference, e.g. a picture whose lighting to match (<image3>) (image, optional)
+Columns: `seed` · `image` Image 1 — your flat composite, OR (for two pictures) the BACKGROUND. ⚠ The result always follows this picture, so the background belongs here, never the object (<image1>) (image, required) · `image2` Image 2 — the object to place into that background. ⚠ Only used if your prompt names it: “place the object from <image2> into the scene of <image1>…”. Leave empty for a one-picture composite (image, optional) · `image3` Image 3 — optional extra reference, e.g. a picture whose lighting to match (<image3>) (image, optional)
 
 Settings (a column named by the key; empty keeps the default):
   - `textencodeqwenimage21_prompt_474` What to relight (the trigger word 'pengyu' is added for you); default Apply consistent lighting to the product or object, enhance…

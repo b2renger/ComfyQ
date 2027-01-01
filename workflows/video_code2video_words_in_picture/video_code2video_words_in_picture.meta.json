@@ -15,6 +15,37 @@
     "still",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "source_image": {
+        "label": "A picture with one clear subject",
+        "hint": "Best: a person or an object in the middle, with some room above."
+      },
+      "prompt": {
+        "label": "The words that stand behind",
+        "hint": "1 to 4 short lines, best with one word on a line: OPEN"
+      },
+      "subject": {
+        "label": "The name of what stands between the words",
+        "hint": "In English, simply: person, chair, car."
+      },
+      "front": {
+        "label": "The words that stand in front",
+        "hint": "1 to 4 short lines: DAYS"
+      }
+    },
+    "does": "Cuts the person or the object out of your picture, then puts your words behind it, and in front if you give some.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A short film where the words appear (no sound)"
+      },
+      {
+        "kind": "image",
+        "label": "The finished picture"
+      }
+    ]
+  },
   "hiddenOutputNodes": [
     "9"
   ],

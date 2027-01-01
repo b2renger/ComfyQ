@@ -4,6 +4,16 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('fleet', {
     // Subscribe to peer-list updates pushed from the UDP listener / poller.
     onPeers: (cb) => ipcRenderer.on('peers', (_e, data) => cb(data)),
+    // What each machine's cards need and give, with their example: { <_key>: [card] }.
+    onCards: (cb) => ipcRenderer.on('cards', (_e, data) => cb(data)),
+    // The Gallery: the results made on one machine (`recent`: of the last day only),
+    // and a file of one of them, saved where the person says.
+    readResults: (key, recent) => ipcRenderer.invoke('read-results', key, recent),
+    saveResult: (url) => ipcRenderer.invoke('save-result', url),
+    // A sentence to show for a moment: a download that failed.
+    onSaid: (cb) => ipcRenderer.on('said', (_e, text) => cb(text)),
+    // A web page (a prompt guide), in the system browser.
+    openLink: (url) => ipcRenderer.invoke('open-link', url),
     // Copy text (a card's student link) to the clipboard.
     copyText: (text) => ipcRenderer.invoke('copy-text', text),
     // Static peers (unicast poll) — for networks that block broadcast/multicast.

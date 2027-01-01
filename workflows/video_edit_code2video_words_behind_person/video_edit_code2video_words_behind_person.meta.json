@@ -14,6 +14,33 @@
     "video",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A clip with a person or an object",
+        "hint": "MP4 or MOV, up to 150 MB. Best when the camera does not move."
+      },
+      "prompt": {
+        "label": "The words that stand behind",
+        "hint": "1 to 4 short lines, best with one word on a line: OPEN"
+      },
+      "subject": {
+        "label": "The name of what stands between the words",
+        "hint": "In English, simply: person, chair, car."
+      },
+      "front": {
+        "label": "The words that stand in front",
+        "hint": "1 to 4 short lines: DAYS"
+      }
+    },
+    "does": "Follows the person or the object through the clip, cuts it out, then puts your words behind it, and in front if you give some.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "The clip with your words in it"
+      }
+    ]
+  },
   "requirements": {
     "minVRAM": 8,
     "models": [

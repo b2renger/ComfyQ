@@ -13,6 +13,27 @@
     "motion-graphics",
     "table"
   ],
+  "ingredients": {
+    "needs": {
+      "table": {
+        "kind": "table",
+        "label": "A table of names and numbers",
+        "hint": "One line for each item; the first line names the columns. Paste it from a spreadsheet, or type it: Scenography; 42; 48"
+      },
+      "prompt": {
+        "label": "A title",
+        "hint": "Empty the box for no title.",
+        "required": false
+      }
+    },
+    "does": "Draws the chart from your own numbers, every figure as you gave it, and animates it.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film of the chart (no sound)"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

@@ -237,4 +237,4 @@ function buildSnapshot({ configManager, registry, runtime, sysInfo }) {
     };
 }
 
-module.exports = { buildSnapshot, SNAPSHOT_VERSION };
+module.exports = { buildSnapshot, servedWorkflows, SNAPSHOT_VERSION };

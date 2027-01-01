@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const archiver = require('archiver');
 const sm = require('../queue/jobStateMachine');
+const { specialityOf } = require('../queue/jobQueue');
 const ingredients = require('../storage/ingredientsStore');
 
 function _toWireJob(job) {
@@ -26,7 +27,8 @@ function _toWireJob(job) {
         workflow_id: job.workflowId,
         workflow_version: job.workflowVersion,
         error_reason: job.errorReason,
-        error_phase: job.errorPhase
+        error_phase: job.errorPhase,
+        speciality: specialityOf(job)
     };
 }
 

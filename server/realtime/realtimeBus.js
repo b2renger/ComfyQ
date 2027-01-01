@@ -8,6 +8,8 @@ const { allowSocketRequest } = require('../auth/sameOrigin');
 const { removeJobArtifacts } = require('../storage/jobCleanup');
 const ingredientsStore = require('../storage/ingredientsStore');
 const { buildParameterMap } = require('../workflows/parameterMap');
+const { ingredientsOf } = require('../workflows/cardIngredients');
+const { specialityOf } = require('../queue/jobQueue');
 
 const HEARTBEAT_MS = 5000;
 
@@ -404,12 +406,7 @@ class RealtimeBus {
             batch_label: job.batchLabel,
             workflow_id: job.workflowId,
             error_reason: job.errorReason,
-            // An example made for a field of study (the speciality suites,
-            // tools/test-suite/speciality-*.suite.csv), seeded beside the card's
-            // showcase with created_by "speciality:<key>". Null for the showcase
-            // and for every booked job.
-            speciality: job.userId === 'examples' && /^speciality:/.test(job.createdBy || '')
-                ? job.createdBy.slice('speciality:'.length) : null
+            speciality: specialityOf(job)
         };
     }
 
@@ -491,6 +488,7 @@ class RealtimeBus {
             description: entry.summary.description,
             category: entry.summary.category,
             promptGuides: entry.summary.promptGuides || [],
+            ingredients: ingredientsOf(entry),
             guidePreview: !!entry.meta?.guidePreview,
             textDraft: entry.meta?.textDraft ? { fillParam: entry.meta.textDraft.fillParam, label: entry.meta.textDraft.label } : null,
             samplesPerSec: entry.summary.samplesPerSec,
@@ -529,6 +527,7 @@ class RealtimeBus {
                 description: usable ? entry.summary.description : '',
                 category: usable ? entry.summary.category : 'other',
                 promptGuides: usable ? (entry.summary.promptGuides || []) : [],
+                ingredients: ingredientsOf(entry),
                 guide_preview: usable ? !!entry.meta?.guidePreview : false,
                 text_draft: usable && entry.meta?.textDraft ? { fillParam: entry.meta.textDraft.fillParam, label: entry.meta.textDraft.label } : null,
                 estimatedDurationSec: usable ? entry.summary.estimatedDurationSec : null,

@@ -54,7 +54,7 @@ const SchedulerPage = () => {
     const [lightboxJob, setLightboxJob] = useState(null);
     const [followNow, setFollowNow] = useState(true);
     const [prefillParams, setPrefillParams] = useState(null);
-    // 'mine' (default — students only see their own results) or 'all' (everyone).
+    // 'mine' (default — students only see their own results), 'all' (everyone) or 'examples'.
     const [activeTab, setActiveTab] = useState('mine');
     // User-filter dropdown in the "All" tab. 'all' shows everyone.
     const [userFilter, setUserFilter] = useState('all');
@@ -104,8 +104,8 @@ const SchedulerPage = () => {
     // The results grid can be narrowed to one model too ('all' = every job).
     const [modelFilter, setModelFilter] = useState('all');
     // The student's field of study, remembered in this browser: it puts that
-    // field's examples first on each card and hides other fields' examples in
-    // All jobs ('' = every field). Showcase examples and people's jobs always show.
+    // field's examples first on each card, and the Examples tab shows them alone
+    // ('' = the examples of every card and every field).
     const [speciality, setSpecialityState] = useState(loadSpeciality);
     const setSpeciality = useCallback((k) => { setSpecialityState(k); saveSpeciality(k); }, []);
     // Each job's bar is as long as ITS model takes, not the main lane's.
@@ -165,7 +165,7 @@ const SchedulerPage = () => {
                 if (activeTab === 'mine' && job.user_id !== username) return false;
                 if (modelFilter !== 'all' && job.workflow_id !== modelFilter) return false;
                 if (activeTab === 'all' && userFilter !== 'all' && job.user_id !== userFilter) return false;
-                if (speciality && job.speciality && job.speciality !== speciality) return false;
+                if (activeTab === 'examples' && (job.user_id !== 'examples' || (speciality && job.speciality !== speciality))) return false;
                 if (q) {
                     // Search the resolved display prompt so jobs whose headline
                     // `prompt` was empty (LTX-style with positive_prompt) still
@@ -176,7 +176,8 @@ const SchedulerPage = () => {
                 }
                 return true;
             })
-            .sort((a, b) => b.time_slot - a.time_slot);
+            // The newest first; the examples of one field in the order of their project.
+            .sort((a, b) => (activeTab === 'examples' && speciality ? a.time_slot - b.time_slot : b.time_slot - a.time_slot));
     }, [state.jobs, activeTab, userFilter, searchQuery, username, modelFilter, speciality]);
 
     // How many cards are mounted at once. A workshop's history runs into the
@@ -199,7 +200,7 @@ const SchedulerPage = () => {
         const lanes = state.lanes || [];
         const asModel = l => ({
             id: l.workflow_id, name: l.name, title: l.title, summary: l.summary, description: l.description,
-            category: l.category, promptGuides: l.promptGuides, busy: l.busy,
+            category: l.category, promptGuides: l.promptGuides, ingredients: l.ingredients, busy: l.busy,
         });
         if (lanes.length) {
             const scoped = scopedWorkflowId && lanes.find(l => l.workflow_id === scopedWorkflowId);
@@ -217,7 +218,12 @@ const SchedulerPage = () => {
     const specialityExamplesFor = useCallback((workflowId) => orderSpecialityExamples((state.jobs || []).filter(j =>
         j.user_id === 'examples' && j.workflow_id === workflowId && j.status === 'completed' && j.speciality), speciality),
     [state.jobs, speciality]);
-    const hasSpecialityExamples = useMemo(() => (state.jobs || []).some(j => j.speciality), [state.jobs]);
+    // How many examples each field has; '' counts them all. Empty on a machine without examples.
+    const exampleCounts = useMemo(() => {
+        const n = new Map();
+        for (const j of state.jobs || []) if (j.user_id === 'examples') for (const k of new Set(['', j.speciality || ''])) n.set(k, (n.get(k) || 0) + 1);
+        return n;
+    }, [state.jobs]);
 
     const openJob = useCallback((job) => {
         setSelectedJob(job);
@@ -715,18 +721,16 @@ const SchedulerPage = () => {
                 <div className="space-y-6 pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-1 bg-surface rounded-lg p-1 border border-border">
-                            <button
-                                onClick={() => setActiveTab('mine')}
-                                className={`px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors ${activeTab === 'mine' ? 'bg-primary text-on-primary shadow' : 'text-muted hover:text-white'}`}
-                            >
-                                My Generations
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('all')}
-                                className={`px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors ${activeTab === 'all' ? 'bg-primary text-on-primary shadow' : 'text-muted hover:text-white'}`}
-                            >
-                                All Jobs
-                            </button>
+                            {[['mine', 'My Generations'], ['all', 'All Jobs'], ...(exampleCounts.size ? [['examples', 'Examples']] : [])].map(([key, name]) => (
+                                <button
+                                    key={key}
+                                    onClick={() => setActiveTab(key)}
+                                    aria-pressed={activeTab === key}
+                                    className={`px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors ${activeTab === key ? 'bg-primary text-on-primary shadow' : 'text-muted hover:text-white'}`}
+                                >
+                                    {name}
+                                </button>
+                            ))}
                         </div>
                         <div className="flex items-center gap-3 flex-wrap">
                             <div className="relative">
@@ -772,22 +776,6 @@ const SchedulerPage = () => {
                                     </div>
                                 );
                             })()}
-                            {activeTab === 'all' && hasSpecialityExamples && (
-                                <label className="flex items-center gap-2 text-xs text-muted" title="Your field of study: its examples come first on each card, and other fields' examples are hidden here">
-                                    Examples for
-                                    <select
-                                        value={speciality}
-                                        onChange={(e) => setSpeciality(e.target.value)}
-                                        className="bg-surface border border-border rounded-md px-2 py-1.5 text-xs text-white"
-                                    >
-                                        <option value="">every speciality</option>
-                                        {SPECIALITIES.map(s => {
-                                            const count = state.jobs.filter(j => j.speciality === s.key).length;
-                                            return <option key={s.key} value={s.key}>{s.label}{count ? ` — ${count}` : ''}</option>;
-                                        })}
-                                    </select>
-                                </label>
-                            )}
                             {activeTab === 'all' && (() => {
                                 const users = Array.from(new Set(state.jobs.map(j => j.user_id))).sort();
                                 return (
@@ -809,6 +797,24 @@ const SchedulerPage = () => {
                             })()}
                         </div>
                     </div>
+
+                    {activeTab === 'examples' && (
+                        <div className="space-y-2">
+                            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Examples by speciality">
+                                {[{ key: '', label: 'Every example' }, ...SPECIALITIES.filter(s => exampleCounts.has(s.key) || s.key === speciality)].map(s => (
+                                    <button
+                                        key={s.key}
+                                        onClick={() => setSpeciality(s.key)}
+                                        aria-pressed={speciality === s.key}
+                                        className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${speciality === s.key ? 'bg-primary text-on-primary border-primary' : 'border-border text-muted hover:text-white'}`}
+                                    >
+                                        {s.label} <span className="tabular-nums opacity-80">{exampleCounts.get(s.key) || 0}</span>
+                                    </button>
+                                ))}
+                            </div>
+                            <p className="text-xs text-muted">Open one to read what to look at in it.</p>
+                        </div>
+                    )}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
                         {visibleJobs.length === 0 ? (

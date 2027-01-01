@@ -178,7 +178,7 @@ workflow, under the user **`examples`**, pointing at the suite's own result, the
 settings that produced it, and the suite's caption saying what it shows.
 
 Students see them on the main page, which exists only while a workflow is
-served: **All jobs** → pick `examples` in the user filter, and every workflow in
+served: in the **Examples** tab, every workflow in
 the library has a result you can click into — the picture or clip it made, the
 prompt, the parameters, the input files and the caption. The card of the
 workflow being served also has a **See an example** link. *Use these settings*

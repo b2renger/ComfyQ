@@ -383,7 +383,7 @@ their own input.
 
 ## Seeing the results
 
-The examples on the machine — **All jobs → user `examples`** in the student view, one per
+The examples on the machine — the **Examples** tab of the student page, one per
 workflow, with its prompt, its parameters and its input files, and **See an example** on each
 card — come from the **full run of 2026-12-11** (the cards added since, from their own first run). This page
 describes the runs of November 2026: [the showcase run](#the-showcase-run-2026-11-04), card by card in

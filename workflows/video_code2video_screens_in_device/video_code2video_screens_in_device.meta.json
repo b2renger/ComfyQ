@@ -14,6 +14,32 @@
     "presentation",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "source_image": {
+        "label": "A screenshot of your interface",
+        "hint": "Exported at its real size. A capture of a whole long page is scrolled from top to bottom."
+      },
+      "screen_2": {
+        "label": "Up to four more screenshots",
+        "hint": "In the order of the film, all in the same format."
+      },
+      "prompt": {
+        "label": "A title"
+      },
+      "captions": {
+        "label": "A caption for each screen",
+        "hint": "One line for each, in the same order."
+      }
+    },
+    "does": "Draws a phone, a tablet, a laptop, a browser window or a monitor around your screenshots and shows them one after another.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A presentation film (no sound)"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

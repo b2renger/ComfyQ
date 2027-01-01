@@ -68,7 +68,9 @@ tools\maintenance\
   laneResidue.cjs / exampleRules.cjs
                              the tested rules behind wipe_for_clone.cjs and
                              seed_examples.cjs (each with a *.test.cjs)
-  localConfig.cjs            config.json as the server reads it, for those four scripts
+  example_stills.cjs         one picture of each 3D model of the showcase, for Discovery's cards
+                             (seed_examples.cjs runs it; it needs Chrome, Edge or Chromium)
+  localConfig.cjs            config.json as the server reads it, for these scripts
   testMachine.cjs            an invented machine in a temporary folder: their tests run
                              copies of them there, never on this install
   output_stats.py            measures each library-sweep output (black / flat / tiny /

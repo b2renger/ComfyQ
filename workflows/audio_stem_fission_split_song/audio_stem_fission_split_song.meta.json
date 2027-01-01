@@ -23,7 +23,6 @@
   "version": "1.0.0",
   "workflowFile": "audio_stem_fission_split_song.api.json",
   "apiFormat": true,
-  "experimental": true,
   "requirements": {
     "minVRAM": 8,
     "models": [
@@ -103,5 +102,32 @@
       "required": false,
       "order": 1
     }
-  ]
+  ],
+  "ingredients": {
+    "needs": {
+      "loadaudio_audio_1": {
+        "label": "A song",
+        "hint": "With its voice and its instruments together, as one recording."
+      }
+    },
+    "does": "Listens to the whole song and writes each part again as a recording of its own.",
+    "gets": [
+      {
+        "kind": "audio",
+        "label": "The voice"
+      },
+      {
+        "kind": "audio",
+        "label": "The drums"
+      },
+      {
+        "kind": "audio",
+        "label": "The bass"
+      },
+      {
+        "kind": "audio",
+        "label": "All the rest: guitars, keys, strings, effects"
+      }
+    ]
+  }
 }

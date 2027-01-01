@@ -333,6 +333,18 @@ const srv = app.listen(0, '127.0.0.1', async () => {
         e = (await r.json().catch(() => ({}))).error || '';
         check('in admin mode a left-over lane list does not block the delete',
             r.status === 200 && !fs.existsSync(path.join(wfDir, 'zz_stale')), `${r.status} ${e}`);
+        // --------------------------------------------- saving a card ----
+        console.log('\nsaving a card from an editor that does not know its ingredients');
+        const cardFile = path.join(wfDir, 'zz_card', 'zz_card.meta.json');
+        const ingredients = { needs: { clip: { label: 'A clip' } }, does: 'Cuts it.', gets: [{ kind: 'video', label: 'A film' }] };
+        fs.mkdirSync(path.dirname(cardFile), { recursive: true });
+        fs.writeFileSync(path.join(wfDir, 'zz_card', 'zz_card.api.json'), '{}');
+        fs.writeFileSync(cardFile, JSON.stringify({ id: 'zz_card', name: 'Card', title: 'Cut a clip', ingredients }));
+        r = await call('PUT', '/workflows/zz_card/meta', { body: { name: 'Card 2', category: 'other' } });
+        const card = JSON.parse(fs.readFileSync(cardFile, 'utf8'));
+        check('the new name is saved, the title and the ingredients are kept',
+            r.status === 200 && card.name === 'Card 2' && card.title === 'Cut a clip' && JSON.stringify(card.ingredients) === JSON.stringify(ingredients),
+            `${r.status} ${JSON.stringify(card.ingredients)}`);
         stored.workflows.dir = realDir;
         delete runtime.queue;
         delete runtime.worker;

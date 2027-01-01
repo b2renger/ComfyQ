@@ -6,15 +6,12 @@ import { Sparkles, Clock, AlertTriangle, ChevronLeft, ChevronRight, Eye } from '
 import { useSocket } from '../context/SocketContext';
 import { SERVER_URL, getInputUrl } from '../utils/api';
 import { accessHeaders } from '../utils/access';
-import DynamicParamFields, { isSeedParam, randomSeed, isMediaNeeded, isParamDisabled, clampToBounds } from './DynamicParamFields';
+import DynamicParamFields, { isSeedParam, randomSeed, clampToBounds, focusParam } from './DynamicParamFields';
 import WorkflowInfoCard from './WorkflowInfoCard';
+import Ingredients from './Ingredients';
+import { MEDIA_TYPES, fieldState, missingFields, stillNeeded } from '../utils/ingredients';
 import { acquireIdleHold } from '../utils/idleHold';
 import { cardLabel } from '../utils/cardLabel';
-
-// Param types whose value is an uploaded file (handled via mediaFiles + /upload
-// + recall), as opposed to a plain form value. 'mask' is an image the user
-// paints in-browser (MaskDrawField) but is otherwise an image upload.
-const MEDIA_TYPES = ['image', 'video', 'audio', 'mask', 'model3d'];
 
 // Statuses that no longer hold a slot on the timeline — the server's
 // collision check skips the same ones (jobQueue.findCollisions).
@@ -125,6 +122,7 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
             title: selectedLane.title, summary: selectedLane.summary,
             description: selectedLane.description, category: selectedLane.category,
             promptGuides: selectedLane.promptGuides,
+            ingredients: selectedLane.ingredients,
             guidePreview: !!selectedLane.guide_preview,
             textDraft: selectedLane.text_draft || null,
         }
@@ -383,26 +381,21 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
         return uploadedFilenames;
     };
 
-    // The media this form still needs (optional ones only while switched on).
-    const missingMediaLabels = () => {
-        const map = paramMap || {};
-        return Object.entries(map)
-            .filter(([, v]) => MEDIA_TYPES.includes(v.type) && isMediaNeeded(v, formParams, map))
-            .filter(([key]) => !mediaFiles[key] && !recalledMedia[key])
-            .map(([key, v]) => v.label || key);
+    // What this form still needs: the files (optional ones only while switched on) and
+    // the texts without which a card would run and make nothing in particular. One list
+    // for the checklist, the button's words and the check before the upload.
+    const formState = {
+        paramMap, values: formParams, needs: wfInfo?.ingredients?.needs,
+        hasFile: (key) => !!(mediaFiles[key] || recalledMedia[key]),
     };
-
-    // The texts a card says it needs, left empty: it would run, and make nothing in
-    // particular. Said here as a missing picture is, before anything is uploaded.
-    const missingTextLabels = () => Object.entries(paramMap || {})
-        .filter(([key, v]) => ['textarea', 'text'].includes(v.type) && v.required === true
-            && !isParamDisabled(v, formParams) && !String(formParams[key] ?? '').trim())
-        .map(([key, v]) => v.label || key);
+    const missing = missingFields(formState);
+    const missingMediaLabels = () => missing.filter(m => m.media).map(m => m.label);
+    const formRef = useRef(null);
 
     const previewGuide = async () => {
         if (guide.loading || isUploading) return;
-        const missing = missingMediaLabels();
-        if (missing.length > 0) { setGuide({ loading: false, url: null, error: `Add first: ${missing.join(' · ')}`, seconds: null }); return; }
+        const files = missingMediaLabels();
+        if (files.length > 0) { setGuide({ loading: false, url: null, error: `Add first: ${files.join(' · ')}`, seconds: null }); return; }
         clearPreviews();
         const run = previewRun.current;
         const late = () => previewRun.current !== run;
@@ -432,8 +425,8 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     const draftText = async () => {
         const td = wfInfo?.textDraft;
         if (!td || draft.loading || isUploading) return;
-        const missing = missingMediaLabels();
-        if (missing.length > 0) { setDraft({ loading: false, error: `Add first: ${missing.join(' · ')}` }); return; }
+        const files = missingMediaLabels();
+        if (files.length > 0) { setDraft({ loading: false, error: `Add first: ${files.join(' · ')}` }); return; }
         clearPreviews();
         const run = previewRun.current;
         const late = () => previewRun.current !== run;
@@ -463,12 +456,10 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
 
     const submitBooking = async (signal) => {
 
-        // Check for the media uploads this booking needs (optional ones only
-        // while their toggle switches them on) and its texts, and say which are
-        // missing — returning silently leaves the Start button looking broken.
-        const missing = [...missingMediaLabels(), ...missingTextLabels()];
+        // The button says what is missing: pressing it goes there.
         if (missing.length > 0) {
-            setUploadError(`Please add: ${missing.join(' · ')}`);
+            setUploadError('');
+            focusParam(formRef.current, missing[0].key);
             return;
         }
 
@@ -611,10 +602,16 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
     return (
         <>
         <Modal isOpen={isOpen} onClose={requestClose} title="Book Generation Slot" maxWidth="max-w-2xl">
-            <form onSubmit={handleSubmit} className="space-y-6">
-                {wfInfo?.id && (wfInfo.description || wfInfo.name) && (
-                    <WorkflowInfoCard wf={wfInfo} compact />
-                )}
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-3">
+                    {wfInfo?.id && (wfInfo.description || wfInfo.name) && (
+                        <WorkflowInfoCard wf={wfInfo} compact />
+                    )}
+                    {/* A card that says what ComfyQ does is a chain of steps on what a person
+                        brings: its checklist is open. The others say it in one line. */}
+                    <Ingredients key={workflowId} ingredients={wfInfo?.ingredients} open={!!wfInfo?.ingredients?.does}
+                        stateOf={(key) => fieldState(key, formState)} onPick={(key) => focusParam(formRef.current, key)} />
+                </div>
                 <div className="space-y-4 border-b border-border pb-6">
                     <div className="flex flex-col space-y-3">
                         <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
@@ -725,17 +722,18 @@ const BookingDialog = ({ isOpen, onClose, initialTime, onConfirm, initialParams 
                     </div>
                 )}
 
-                <div className="pt-2 flex justify-end space-x-3">
-                    <Button variant="ghost" onClick={requestClose} type="button">
+                <div className="pt-2 flex justify-end gap-3">
+                    <Button variant="ghost" onClick={requestClose} type="button" className="shrink-0">
                         Cancel
                     </Button>
                     <Button
                         variant="primary"
                         type="submit"
-                        icon={Sparkles}
+                        icon={missing.length > 0 ? undefined : Sparkles}
                         disabled={isCollision || isUploading}
+                        className="min-w-0"
                     >
-                        {isUploading ? 'Booking…' : scheduledTime ? 'Book Slot' : 'Start ASAP'}
+                        {isUploading ? 'Booking…' : missing.length > 0 ? stillNeeded(missing) : scheduledTime ? 'Book Slot' : 'Start ASAP'}
                     </Button>
                 </div>
             </form>

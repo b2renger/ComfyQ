@@ -13,6 +13,21 @@
     "motion-graphics",
     "text"
   ],
+  "ingredients": {
+    "needs": {
+      "prompt": {
+        "label": "A few short lines of text",
+        "hint": "One line for each moment of the film. Stars give words the second colour: Make it *move*"
+      }
+    },
+    "does": "Writes your words as large as the picture allows and animates them with the movement you choose.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film of your words (no sound)"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

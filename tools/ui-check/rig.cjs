@@ -154,6 +154,7 @@ async function startBrowser(exe, home) {
     const portFile = path.join(profile, 'DevToolsActivePort');
     for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await sleep(100);
     await sleep(100);
+    if (!fs.existsSync(portFile)) { child.kill(); throw new Error('The browser did not start.'); }
     const [port, wsPath] = fs.readFileSync(portFile, 'utf8').split('\n');
     return {
         base: `http://127.0.0.1:${port}`,
@@ -169,7 +170,7 @@ async function startBrowser(exe, home) {
 }
 
 /** One tab, driven as a person would: real mouse, real keys. */
-async function openPage(browser, server, route, { width = 1280, height = 900, name = 'ana' } = {}) {
+async function openPage(browser, server, route, { width = 1280, height = 900, name = 'ana', ready = "document.querySelector('nav')" } = {}) {
     const target = await (await fetch(`${browser.base}/json/new?about:blank`, { method: 'PUT' })).json();
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
@@ -225,7 +226,7 @@ async function openPage(browser, server, route, { width = 1280, height = 900, na
         close: async () => { await send('Page.close').catch(() => {}); ws.close(); },
     };
     await send('Page.navigate', { url: server.url + route });
-    await until("document.querySelector('nav')");
+    await until(ready, 60e3);
     await sleep(700);
     return page;
 }

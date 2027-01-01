@@ -14,6 +14,25 @@
     "layout",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "model_3d": {
+        "label": "A 3D model",
+        "hint": "GLB, GLTF, OBJ or STL, up to 3 million faces. GLB is the one that keeps its colours and textures."
+      }
+    },
+    "does": "Puts your model on a plain background, in grey or with its own materials, and moves a camera round it or inside it.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film of your model"
+      },
+      {
+        "kind": "image",
+        "label": "The first frame of the film as a picture"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

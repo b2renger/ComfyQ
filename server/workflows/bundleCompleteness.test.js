@@ -232,6 +232,9 @@ test('every key a meta refers to names one of its own exposed parameters', () =>
                 if (!keys.has(k)) dangling.push(`${id}: presets.${name} "${k}"`);
             }
         }
+        for (const k of Object.keys(meta.ingredients?.needs || {})) {
+            if (!keys.has(k)) dangling.push(`${id}: ingredients.needs "${k}"`);
+        }
         // Per-deployment overrides are keyed the same way (none ship today).
         const cp = path.join(WORKFLOWS, id, `${id}.config.meta.json`);
         if (fs.existsSync(cp)) {
@@ -244,6 +247,30 @@ test('every key a meta refers to names one of its own exposed parameters', () =>
     assert.deepStrictEqual(dangling, [],
         `${dangling.length} reference(s) to a parameter or node that does not exist:\n       `
         + dangling.join('\n       '));
+});
+
+// The checklist of the booking form (workflows/cardIngredients.js): a block that leaves
+// out a field the booking refuses to go without, or calls it optional, tells a person
+// that all is there when it is not.
+test('a card\'s own ingredients name every field it cannot run without, as needed', () => {
+    const { ingredientsOf } = require('./cardIngredients');
+    const wrong = [];
+    for (const id of ids) {
+        const meta = readMeta(id);
+        if (!meta) continue;
+        const effective = { exposedParameters: meta.exposedParameters || [] };
+        if (/_code2video_/.test(id) && !(meta.ingredients?.needs && meta.ingredients.does && meta.ingredients.gets?.length)) {
+            wrong.push(`${id}: a Code2Video card says its needs, what it does and what it gives`);
+        }
+        if (!meta.ingredients?.needs) continue;
+        const must = ingredientsOf({ id, meta: { ...meta, ingredients: undefined }, effective, paths: {} }).needs
+            .filter(n => n.required && !(n.kind === 'text' && effective.exposedParameters.find(p => p.key === n.key).required !== true))
+            .map(n => n.key);
+        const said = ingredientsOf({ id, meta, effective, paths: {} }).needs;
+        for (const k of must) if (!said.find(n => n.key === k)?.required) wrong.push(`${id}: "${k}" is needed`);
+        for (const [k, n] of Object.entries(meta.ingredients.needs)) if (n.required && !must.includes(k)) wrong.push(`${id}: "${k}" is not needed by the booking`);
+    }
+    assert.deepStrictEqual(wrong, []);
 });
 
 // A git stash popped over the rename of 2026-12-31 puts one graphics card's figures

@@ -173,7 +173,7 @@ const MediaCaptureField = ({
                                 type="button"
                                 onClick={() => { setError(''); setPickedName(''); onRemove(); }}
                                 className="p-1.5 rounded-full bg-danger text-on-primary hover:scale-110 transition-transform shrink-0"
-                                title="Remove and pick another"
+                                data-removes title="Remove and pick another"
                             >
                                 <X size={16} />
                             </button>
@@ -191,7 +191,7 @@ const MediaCaptureField = ({
                                 type="button"
                                 onClick={() => { setError(''); onRemove(); }}
                                 className="p-1.5 rounded-full bg-danger text-on-primary hover:scale-110 transition-transform shrink-0"
-                                title="Remove and pick another"
+                                data-removes title="Remove and pick another"
                             >
                                 <X size={16} />
                             </button>
@@ -213,7 +213,7 @@ const MediaCaptureField = ({
                                     type="button"
                                     onClick={() => { setError(''); onRemove(); }}
                                     className="p-2 rounded-full bg-danger text-on-primary hover:scale-110 transition-transform"
-                                    title="Remove and pick another"
+                                    data-removes title="Remove and pick another"
                                 >
                                     <X size={20} />
                                 </button>

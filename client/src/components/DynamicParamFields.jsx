@@ -7,6 +7,7 @@ import KeyframeStudio from './capture/KeyframeStudio';
 import { IdeogramPromptTools, MossLayoutTools } from './capture/IdeogramComposer';
 
 import { isSeedParam, randomSeed } from '../utils/seedParam';
+import { isParamDisabled } from '../utils/ingredients';
 
 // Which params are seeds (the server's rule) and a fresh seed inside a param's
 // bounds, kept in utils/seedParam.js and re-exported here for the booking form
@@ -57,24 +58,6 @@ export const clampToBounds = (raw, config = {}) => {
     if (Number.isFinite(min) && v < min) v = min;
     if (Number.isFinite(max) && v > max) v = max;
     return v;
-};
-
-// A field is greyed out while its `disabledWhen` toggle holds the given value.
-export const isParamDisabled = (config, values = {}) => {
-    const dw = config?.disabledWhen;
-    return !!dw && values[dw.param] === dw.equals;
-};
-
-// Does the booking need an upload for this media param? Media is mandatory
-// unless the meta says `required: false`. An optional upload gated by
-// `disabledWhen` is needed only while its toggle switches it on (a gate whose
-// toggle isn't in the form counts as off) — same rule as the server's
-// optionalMedia.js, which stages a placeholder for the ones left empty.
-export const isMediaNeeded = (config, values = {}, paramMap = {}) => {
-    if (isParamDisabled(config, values)) return false;
-    if (config?.required !== false) return true;
-    const dw = config.disabledWhen;
-    return !!dw && Object.prototype.hasOwnProperty.call(paramMap, dw.param);
 };
 
 // Prompt boxes open tall enough for a long prompt and can be dragged taller or
@@ -447,9 +430,20 @@ const DynamicParamFields = ({
                         )}
                     </div>
                 );
-            })}
+            // `data-param`: how the booking form's checklist finds a field (focusParam).
+            }).map(field => <div key={field.key} data-param={field.key}>{field}</div>)}
         </div>
     );
+};
+
+// Bring a field of the form into view and put the keyboard in it. In one that holds a file
+// the first button takes the file away: there, the field itself gets the keyboard.
+export const focusParam = (root, key) => {
+    const box = root?.querySelector(`[data-param="${CSS.escape(key)}"]`);
+    if (!box) return;
+    box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    box.tabIndex = -1;
+    (box.querySelector('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([data-removes])') || box).focus({ preventScroll: true });
 };
 
 export default DynamicParamFields;

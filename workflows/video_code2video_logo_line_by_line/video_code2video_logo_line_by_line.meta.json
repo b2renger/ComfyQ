@@ -12,6 +12,25 @@
     "branding",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "source_image": {
+        "label": "Your logo as a picture",
+        "hint": "On a transparent or a plain background, in flat colours, best 1000 pixels wide or more. A photo is refused."
+      },
+      "line": {
+        "label": "A line of text under the logo",
+        "hint": "A web address or a date, for example. It comes at the end."
+      }
+    },
+    "does": "Traces the outlines of your logo, draws them line by line, then shows your own file in their place.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film of the logo being drawn (no sound)"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

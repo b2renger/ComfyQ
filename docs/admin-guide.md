@@ -44,7 +44,7 @@ The **Running** card says how many times ComfyUI started in the last 24 hours, a
 - **The admin password** protects every action that changes something. The panel's address is not a secret, so the password is what protects it.
 - **A student access password** keeps the machine for one group: the page, booking, uploads and the job list. It needs an admin password beside it; without one, everybody is an admin and can remove it.
 - **Neither covers ComfyUI's own page** (port 8188, and 8189 and up for more cards). With **Expose ComfyUI to the LAN** on, anyone on the network can use the graphics card there. Turn it off to reserve the machine. The change applies when ComfyUI next starts: in admin mode press **Restart ComfyUI**; while serving, it waits for the next change of card or restart of ComfyQ.
-- **Discovery** shows the name and the start of the prompt of each waiting job, on a reserved machine too.
+- **Discovery** shows the name and the start of the prompt of each waiting job, on a reserved machine too. Its Gallery shows everybody's results, with their names and prompts, but none from a reserved machine.
 - **A name is not a login.** Someone who types another person's name can manage that person's jobs. Until an admin password exists, nobody can cancel another person's job. The names `examples` and `storyboard` are reserved.
 
 ### The buttons at the top

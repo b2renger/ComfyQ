@@ -323,3 +323,6 @@ if (skipped.length) {
     for (const s of skipped) console.log('              - ' + s);
 }
 if (DRY) console.log('\n(dry run - nothing written)');
+// The pictures of the showcase's 3D models, for Discovery's cards. Without a browser on this
+// computer it says so, and the examples are made all the same.
+else if (!SPECIALITY) require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'example_stills.cjs')], { stdio: 'inherit' });

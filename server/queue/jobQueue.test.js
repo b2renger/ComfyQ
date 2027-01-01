@@ -8,7 +8,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { JobQueue } = require('./jobQueue');
+const { JobQueue, specialityOf } = require('./jobQueue');
 const sm = require('./jobStateMachine');
 
 let pass = 0;
@@ -75,6 +75,10 @@ ok('each lane walks only its own queue', q.nextFreeSlot(T, MIN, 'lane_b') === T 
     ok('only the job that reached ComfyUI leaves a prompt to cancel', q.staleBootPrompts.length === 1 && q.staleBootPrompts[0] === 'prompt-1');
     ok('the job reads failed', q.get(running.id).errorReason === 'server-restart' || q.get(running.id).error_reason === 'server-restart');
 }
+
+// Which field of study an example is for: only on the example maker's own jobs.
+ok('an example of a speciality says which', specialityOf({ userId: 'examples', createdBy: 'speciality:interior' }) === 'interior');
+ok('the showcase and a person\'s job say none', specialityOf({ userId: 'examples', createdBy: 'library-sweep' }) === null && specialityOf({ userId: 'ana', createdBy: 'speciality:interior' }) === null);
 
 q.db.close();
 fs.rmSync(dir, { recursive: true, force: true });

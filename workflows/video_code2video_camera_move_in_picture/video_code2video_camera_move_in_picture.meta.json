@@ -14,6 +14,21 @@
     "camera",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "source_image": {
+        "label": "A picture with some depth",
+        "hint": "A photo, a drawing or a rendering. Best with something near, something in the middle and something far."
+      }
+    },
+    "does": "Measures what is near and what is far, cuts the picture into layers and moves a camera slowly through them. No AI redraws your picture.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film of the camera move"
+      }
+    ]
+  },
   "requirements": {
     "minVRAM": 8,
     "models": [

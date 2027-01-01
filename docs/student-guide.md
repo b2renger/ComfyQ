@@ -5,12 +5,12 @@ For anyone who books jobs. You need a browser and the address your teacher gives
 ## Book a job
 
 1. **Type your name.** It is shown on the timeline and on your results. It is not a login: everyone in the room can see every job, its prompt and its files. On a shared computer, press *not you?* beside the name to type your own.
-2. **Read the card** at the top of the page: what it does, and what to give it. **See an example** opens a finished result and says what to notice in it. *How it works* has the technical details.
+2. **Read the card** at the top of the page: what it does, what you give and what you get. **See an example** opens a finished result and says what to notice in it. *How it works* has the technical details.
 3. Press **Schedule a job**. Choose *as soon as possible*, which takes the next free place, or pick a time.
-4. **Fill in the form.** Each card asks for different things: a text, a picture, a clip, a few settings. A setting you do not understand can stay as it is.
+4. **Fill in the form.** *You give*, at the top, lists what the card needs and what you may add; a line ticks when you have given it, and a click on it goes to its field. A box that holds an example runs with that example until you write yours over it. While something is missing, the button at the end says what (*Still needed: a clip*). A setting you do not understand can stay as it is.
 5. **Follow it** on the page: *scheduled* while it waits, then the progress and the time left, which comes from real measurements of that card. Open **Live schedule** to see what runs before it.
 
-<img src="images/booking-form.webp" width="420" alt="The booking form: what the card does and how to write for it, when to run, then the card's own fields">
+<img src="images/booking-form.webp" width="420" alt="The booking form: what the card needs from you, what it does with it and what you get, then when to run and the card's own fields">
 
 Some cards have a tool in the form:
 
@@ -37,7 +37,7 @@ Open your job when it is done. Pictures, videos, sounds, 3D models and splats ea
 
 ## Learn from the examples
 
-In the **All jobs** tab, choose the user `examples`. There is a finished example for almost every card, with its prompt, its settings and a caption that says what to look at. The model filter shows one card only. If the example is for the card being served, **Use these settings** is the quickest way to start.
+The **Examples** tab, beside *My Generations* and *All Jobs*, holds a finished example for almost every card, with its prompt, its settings and a caption that says what to look at. Press your field of study (*Scenography*, *Interior architecture*, *UX/UI design*…) to see a whole project of that field, in the order it was made; the page remembers your choice. The model filter shows one card only. If the example is for the card being served, **Use these settings** is the quickest way to start.
 
 ## Good to know
 

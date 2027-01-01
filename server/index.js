@@ -35,6 +35,7 @@ const previewRoutes = require('./routes/preview');
 const { TrainingService } = require('./training/trainingService');
 const { detectSystemInfo, lanAddresses } = require('./federation/systemInfo');
 const { StatusBeacon } = require('./federation/beacon');
+const { openExampleInputs } = require('./federation/cardList');
 const { PeerList } = require('./federation/peers');
 const { createLocal: createMcpLocal } = require('./mcp/local');
 const { createNetwork: createMcpNetwork } = require('./mcp/network');
@@ -290,7 +291,9 @@ async function main() {
     });
     app.use((req, res, next) => {
         const p = req.path || '';
-        if (!p.startsWith('/federation') && !p.startsWith('/socket.io')) {
+        // Discovery left open on its gallery asks by itself, every minute: nobody is at work.
+        const watching = String(req.headers['user-agent'] || '').startsWith('ComfyQ-Discovery');
+        if (!watching && !p.startsWith('/federation') && !p.startsWith('/socket.io')) {
             runtime.activity.lastTs = Date.now();
             const ip = String(req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
             if (ip) runtime.activity.clients.set(ip, Date.now());
@@ -563,7 +566,10 @@ async function main() {
     // A few-second look at a card's guide (face dots) before booking: the card's
     // own graph cut down to the guide, on its lane, only while that lane is idle.
     app.use('/preview', access, previewRoutes.makeRouter({ lanes, registry, comfyConfig: config.comfy_ui }));
-    app.use(access, uploadRoutes.makeRouter({ comfyConfig: config.comfy_ui, registry }));
+    // One exception to `access`: the input files of the showcase examples, which
+    // GET /federation/cards lists for Discovery (federation/cardList.js).
+    const inputAccess = openExampleInputs(access, { configManager, config, registry, runtime });
+    app.use(inputAccess, uploadRoutes.makeRouter({ comfyConfig: config.comfy_ui, registry }));
     // (media serving is mounted earlier, for both modes — see the note there)
 
     // Periodic input dir sweep.

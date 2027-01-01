@@ -34,13 +34,19 @@ const DROP_MS = 120_000;
 const MAX_PEERS = 256;          // cards kept; a flood of made-up machines stops there
 const ADDED_DROP_MS = 600_000; // a manually added machine stays listed (as "not responding") longer, but not forever
 
+const RESULTS_MAX = 2000;       // the Gallery keeps the newest results of a machine
+const JOBS_PAGE = 500;
+const JOBS_ASKS = 40;           // questions for one machine's results, however it answers
+const DAY_MS = 86_400_000;
+const JOBS_SPANS = [1, 7, 30, 120, 400, Infinity];   // days back, see readJobs()
+
 let win = null;
 let autoUpdater = null;          // electron-updater, lazily loaded (see initAutoUpdater)
 const RELEASES_URL = 'https://github.com/b2renger/ComfyQ/releases/latest';
 let socket = null;
 let socketError = null;
 const joined = new Set();        // local addresses the beacon group is joined on
-const peers = new Map();         // id -> { snap, host, hostSeen, lastSeen, source, entry }
+const peers = new Map();         // id -> { snap, host, hostSeen, lastSeen, source, entry, kept }
 const answered = new Map();      // an added machine as typed -> when it last answered
 const discovered = new Map();    // host -> lastResponseTs
 let scanning = false;
@@ -237,31 +243,43 @@ function scanCandidates() {
     return [...set];
 }
 
-function fetchSelf(host, port, timeoutMs) {
+// How this app names itself when it looks at a machine by itself (its lists, its pictures),
+// so that the machine does not take that for a person at work (server/index.js, activity).
+// The pages in the tabs keep the browser's own name: there, somebody is.
+const OWN_AGENT = 'ComfyQ-Discovery';
+
+// One JSON answer of a machine: { status, json, from }, with status 0 when none came
+// whole. Three limits: silence, the whole time, the size.
+function getJson(host, port, path, { silenceMs = ANSWER_MS, wholeMs = ANSWER_MS, maxBytes = 1_000_000 } = {}) {
     return new Promise((settle) => {
         let deadline = null;
-        const resolve = (v) => { clearTimeout(deadline); settle(v); };
-        const req = http.get({ host, port, path: '/federation/self', timeout: timeoutMs }, (res) => {
-            if (res.statusCode !== 200) { res.resume(); return resolve(null); }
-            // The address that answered: a machine added by its name is known by it.
+        const resolve = (status, json = null, from = host) => { clearTimeout(deadline); settle({ status, json, from }); };
+        const req = http.get({ host, port, path, timeout: silenceMs, headers: { 'User-Agent': OWN_AGENT } }, (res) => {
+            if (res.statusCode !== 200) { res.resume(); return resolve(res.statusCode); }
             const from = String(res.socket.remoteAddress || '').replace(/^::ffff:/, '');
             let b = '';
             res.setEncoding('utf8');     // an accent cut between two packets stays whole
-            res.on('data', (c) => { b += c; if (b.length > 1_000_000) req.destroy(); });
-            res.on('end', () => { try { const s = JSON.parse(b); resolve(s && s.v != null ? { ...s, _from: isIPv4(from) ? from : host } : null); } catch { resolve(null); } });
+            res.on('data', (c) => { b += c; if (b.length > maxBytes) req.destroy(); });
+            res.on('end', () => { try { resolve(200, JSON.parse(b), from); } catch { resolve(0); } });
         });
         // `timeout` counts silence only: an answer sent one letter at a time never
         // ended, and the search stayed "searching".
-        deadline = setTimeout(() => req.destroy(), ANSWER_MS);
+        deadline = setTimeout(() => req.destroy(), wholeMs);
         req.on('timeout', () => req.destroy());
-        req.on('error', () => resolve(null));
-        // A response cut off after its headers (body over 1 MB, an idle stall
+        req.on('error', () => resolve(0));
+        // A response cut off after its headers (body over the limit, an idle stall
         // past the timeout, a dropped connection) ends with 'close' and no
         // 'end' or 'error' — without this the probe never settled and the
         // sweep stayed "searching" until the app restarted. On a normal reply
         // 'close' comes after 'end', and a second resolve() is a no-op.
-        req.on('close', () => resolve(null));
+        req.on('close', () => resolve(0));
     });
+}
+
+async function fetchSelf(host, port, timeoutMs) {
+    const { json: s, from } = await getJson(host, port, '/federation/self', { silenceMs: timeoutMs });
+    // The address that answered: a machine added by its name is known by it.
+    return s && s.v != null ? { ...s, _from: isIPv4(from) ? from : host } : null;
 }
 
 const isIPv4 = (s) => typeof s === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split('.').every(n => Number(n) <= 255);
@@ -275,7 +293,7 @@ function cleanSnap(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v == null) return null;
     const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
     const list = (x, max) => (Array.isArray(x) ? x.filter(obj).slice(0, max) : undefined);
-    const port = Number(raw.uiPort);
+    const port = (x, usual) => { const n = Number(x); return Number.isInteger(n) && n >= 1 && n <= 65535 ? n : usual; };
     const jobs = obj(raw.jobs) || {};
     const { _from, ...snap } = raw;
     return {
@@ -284,11 +302,184 @@ function cleanSnap(raw) {
         name: typeof raw.name === 'string' ? raw.name.slice(0, 120) : '',
         hostname: typeof raw.hostname === 'string' ? raw.hostname.slice(0, 120) : '',
         ips: (Array.isArray(raw.ips) ? raw.ips : []).filter(isIPv4).slice(0, 16),
-        uiPort: Number.isInteger(port) && port >= 1 && port <= 65535 ? port : DEFAULT_UI_PORT,
+        uiPort: port(raw.uiPort, DEFAULT_UI_PORT),
+        apiPort: port(raw.apiPort, DEFAULT_API_PORT),
         comfy: obj(raw.comfy), usage: obj(raw.usage), activeWorkflow: obj(raw.activeWorkflow),
         servedWorkflows: list(raw.servedWorkflows, 32),
         jobs: { ...jobs, running: obj(jobs.running), scheduled: list(jobs.scheduled, 200) || [], runningAll: list(jobs.runningAll, 32) },
     };
+}
+
+// ---- what a machine shows: its cards, and the results made on it ----
+// Read like a status: into a fixed shape, every text cut, nothing else let through. A
+// picture is a file NAME here, never an address; the page adds the address the machine
+// was heard from (`_media`), and mediaAllowed() stops anything else.
+const objects = (x, max) => (Array.isArray(x) ? x.filter(o => o && typeof o === 'object').slice(0, max) : []);
+const words = (x, max) => (typeof x === 'string' ? x.slice(0, max) : '');
+const seconds = (x) => (typeof x === 'number' && x > 0 && x < 1e6 ? x : null);
+const cardId = (x) => (typeof x === 'string' && /^[\w.-]{1,160}$/.test(x) ? x : '');
+
+// "3d/chair~v2_00001_.glb": plain names, a folder allowed (ComfyQ folds one into a
+// result's name), never a way up or out. Null for anything else.
+function fileName(x) {
+    const part = '[\\w~-][\\w~. ()+,@=-]*';
+    return typeof x === 'string' && x.length <= 300 && new RegExp(`^${part}(/${part})*$`).test(x) ? x : null;
+}
+
+// What the page shows a file with. Read from its name: what the machine calls it
+// ("binary" for a .txt) does not say what a window can draw.
+const FILE_KINDS = {
+    image: 'png jpg jpeg webp gif bmp avif svg', video: 'mp4 webm mov mkv avi', audio: 'mp3 wav flac ogg opus aac m4a',
+    model3d: 'glb gltf obj fbx ply stl usdz spz splat ksplat', text: 'txt srt md csv json py'
+};
+function kindOf(file) {
+    const ext = file.split('.').pop().toLowerCase();
+    return Object.keys(FILE_KINDS).find(k => FILE_KINDS[k].split(' ').includes(ext)) || 'file';
+}
+
+// One thing of an example or of a job: a file, or a text. Null for neither.
+function cleanThing(o) {
+    const file = fileName(o.file || o.filename);
+    if (file) return { kind: kindOf(file), file, text: '' };
+    const text = words(o.text, 200_000).trim();      // the subtitles of a long film are whole
+    return text ? { kind: 'text', file: null, text } : null;
+}
+
+// GET /federation/cards: what each card served needs, does and gives, and its example.
+const CARD_KINDS = ['image', 'video', 'audio', 'model3d', 'splat', 'mask', 'text', 'table'];
+const cardKind = (x) => (CARD_KINDS.includes(x) ? x : 'file');
+function cleanCards(raw) {
+    const example = (e) => {
+        if (!e || typeof e !== 'object') return null;
+        const things = (x) => objects(x, 24).map((o) => {
+            const t = cleanThing(o);
+            // The machine's picture of a 3D model, a result file like any other.
+            const still = t && t.kind === 'model3d' && fileName((o.still || {}).file);
+            return t && { ...t, key: words(o.key, 120), from: o.from === 'input' ? 'input' : 'output', ...(still && kindOf(still) === 'image' ? { still } : {}) };
+        }).filter(Boolean);
+        const gets = things(e.gets);
+        return gets.length ? { caption: words(e.caption, 600), needs: things(e.needs), gets } : null;
+    };
+    return objects(raw && raw.cards, 32).filter(c => cardId(c.id)).map((c) => {
+        const ing = c.ingredients && typeof c.ingredients === 'object' ? c.ingredients : {};
+        return {
+            id: c.id, name: words(c.name, 200), title: words(c.title, 200), summary: words(c.summary, 600),
+            description: words(c.description, 8000), category: words(c.category, 40), estimatedDurationSec: seconds(c.estimatedDurationSec),
+            promptGuides: objects(c.promptGuides, 12).filter(g => webLink(g.url)).map(g => ({ label: words(g.label, 160), url: webLink(g.url), tip: words(g.tip, 600) })),
+            needs: objects(ing.needs, 24).map(n => ({ key: words(n.key, 120), kind: cardKind(n.kind), label: words(n.label, 160), hint: words(n.hint, 400), required: n.required !== false })),
+            does: words(ing.does, 1200),
+            gets: objects(ing.gets, 12).map(g => ({ kind: cardKind(g.kind), label: words(g.label, 160) })),
+            example: example(c.example),
+        };
+    });
+}
+
+// A link of the web, or null.
+function webLink(url) {
+    try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
+}
+
+// The results of one row of GET /jobs, one per file or text it gave. Only `outputs`: the
+// names of the files a person sent (`input_files`, `params`) go no further than here.
+function cleanJob(j) {
+    if (typeof j.id !== 'string' || !/^[\w.:-]{1,120}$/.test(j.id) || (j.status && j.status !== 'completed')) return [];
+    const slot = Number(j.time_slot) || 0, example = j.user_id === 'examples';
+    // Of an example: the field of study it was made for, if any, and what to look at in it.
+    const speciality = example && /^[a-z][a-z-]{0,40}$/.test(words(j.speciality, 99)) ? j.speciality : '';
+    const made = objects(j.outputs, 64).map(o => ({ node: o.nodeId, size: Number(o.sizeBytes) || 0, thing: o.type === 'input' ? null : cleanThing(o) }));
+    // Words that one box of the card both shows and saves in a text file are one result.
+    for (const m of made) {
+        const saved = m.node && m.thing && !m.thing.file && made.find(s => s.node === m.node && s.thing && s.thing.file && s.thing.kind === 'text' && !s.thing.text);
+        if (saved) { saved.thing.text = m.thing.text; m.thing = null; }
+    }
+    return made.map(({ thing, size }, n) => {
+        return thing && {
+            ...thing, key: `${j.id}:${n}`, slot, at: Number(j.finished_at) || slot, size,
+            prompt: words(j.prompt, 4000), person: words(j.user_id, 80), example, speciality, caption: example ? words(j.batch_label, 600) : '',
+            card: cardId(j.workflow_id), title: '', model: ''
+        };
+    }).filter(Boolean);
+}
+
+// ★ /jobs gives its OLDEST rows first: a plain `limit` on a machine used all year leaves
+// out this morning. So it is asked in spans going back (a day, a week…) until there are
+// enough results, and a span that fills a page is read on from its last row.
+// `recent`: the last day only, to bring a list up to date without reading it all again.
+async function readJobs(ask, recent) {
+    const found = new Map();
+    const done = (state, whole, from) => ({ state, whole, from, items: [...found.values()].sort((a, b) => b.at - a.at).slice(0, RESULTS_MAX) });
+    const now = Date.now();
+    let asks = 0, until = '';
+    for (const days of recent ? [1] : JOBS_SPANS) {
+        const start = Math.max(0, now - days * DAY_MS);
+        for (let from = start; ;) {
+            if (asks++ >= JOBS_ASKS) return done('ok', false, start);
+            const { status, json } = await ask(`/jobs?status=completed&limit=${JOBS_PAGE}&since=${from}${until}`);
+            const rows = json && Array.isArray(json.jobs) ? json.jobs : null;
+            if (!rows) return found.size ? done('ok', false, start) : done({ 401: 'locked', 403: 'locked', 404: 'none' }[status] || 'silent', false, start);
+            for (const j of objects(rows, JOBS_PAGE)) for (const r of cleanJob(j)) found.set(r.key, r);
+            const last = Number((rows[JOBS_PAGE - 1] || {}).time_slot);
+            if (rows.length < JOBS_PAGE || !(last > from)) break;
+            from = last;                 // that one again: two jobs may share a time
+        }
+        until = `&until=${start - 1}`;
+        if (found.size > RESULTS_MAX) return done('ok', false, start);
+    }
+    return done('ok', true, now - DAY_MS);
+}
+
+async function readResults(key, recent) {
+    const rec = peers.get(key);
+    if (!rec) return { state: 'silent', items: [] };
+    const ask = (path) => getJson(rec.host, rec.snap.apiPort, path, { silenceMs: 8000, wholeMs: 30_000, maxBytes: 24_000_000 });
+    const got = await readJobs(ask, !!recent);
+    // /jobs names a card by its id only. The machine's library has the names; it is asked
+    // when a card is met for the first time, and one that left the library keeps its id.
+    const names = rec.kept.names || (rec.kept.names = new Map());
+    if (got.items.some(r => !names.has(r.card))) {
+        const { json } = await ask('/workflows');
+        if (json) {
+            for (const w of objects(json.workflows, 2000)) if (cardId(w.id)) names.set(w.id, { title: words(w.title || w.name, 200), model: words(w.name, 200) });
+            for (const r of got.items) if (!names.has(r.card)) names.set(r.card, null);
+        }
+    }
+    for (const r of got.items) Object.assign(r, names.get(r.card) || { title: r.card.replace(/[_-]+/g, ' ') || 'A result' });
+    return { ...got, recent: !!recent };
+}
+
+// Ask what the served cards look like: when the machine appears, when it serves another
+// card, and when it comes back from a silence, not at every announcement. An older
+// server has no such address: asked again later, it may have been updated.
+async function askCards(key) {
+    const rec = peers.get(key);
+    if (!rec) return;
+    const kept = rec.kept;
+    const served = JSON.stringify((rec.snap.servedWorkflows || [rec.snap.activeWorkflow || {}]).map(w => w.id || ''));
+    if (served === '[""]' || served === '[]' || (kept.served === served && Date.now() < kept.askAgain)) return;
+    kept.served = served;
+    kept.askAgain = Infinity;
+    const { status, json } = await getJson(rec.host, rec.snap.apiPort, '/federation/cards', { maxBytes: 4_000_000 });
+    if (kept.served !== served) return;          // it serves something else by now, and was asked again
+    // (every hour also when it answered: its examples are renewed now and then)
+    kept.askAgain = Date.now() + (status === 200 ? 3_600_000 : status ? 600_000 : 60_000);
+    if (!status) return;                         // no answer: what was known stays
+    kept.cards = json ? cleanCards(json) : null;
+    pushCards();
+}
+
+function pushCards() {
+    if (!win || win.isDestroyed()) return;
+    win.webContents.send('cards', Object.fromEntries([...peers].filter(([, rec]) => rec.kept.cards).map(([key, rec]) => [key, rec.kept.cards])));
+}
+
+// ★ The only addresses this window may load: a file of a machine in the list, from the
+// address the machine was heard from. Checked for every request, so that a machine
+// cannot send the window elsewhere by answering "it moved" (limitWindow).
+function mediaAllowed(url) {
+    let u;
+    try { u = new URL(url); } catch { return false; }
+    if (u.protocol !== 'http:' || !/^\/(images|input-media)\/./.test(u.pathname)) return false;
+    return [...peers.values()].some(rec => u.hostname === rec.host.toLowerCase() && Number(u.port || 80) === rec.snap.apiPort);
 }
 
 // Whether what came from `host` is the machine of this card. The same address, or
@@ -345,10 +536,13 @@ function mergeSnap(raw, host, source, entry = null) {
     const old = peers.get(key);
     if (!old && peers.size >= MAX_PEERS) return;
     const keep = old && old.host !== host && now - old.hostSeen <= STALE_MS;
+    const kept = (old && old.kept) || { cards: null, names: null, served: null, askAgain: 0 };
+    if (old && now - old.lastSeen > STALE_MS) kept.served = null;    // back from a silence, perhaps updated
     peers.set(key, {
-        snap, source, lastSeen: now, entry: entry || (old && old.entry) || null,
+        snap, source, lastSeen: now, entry: entry || (old && old.entry) || null, kept,
         host: keep ? old.host : host, hostSeen: keep ? old.hostSeen : now,
     });
+    askCards(key);
 }
 
 function staticHostSet() { return new Set(staticPeers.map(e => parseHost(e).host)); }
@@ -407,7 +601,7 @@ function pushToRenderer() {
         const age = now - rec.lastSeen;
         // _key, not id: two cloned machines can share an id, so the renderer
         // must address cards by the disambiguated map key.
-        list.push({ ...rec.snap, _key: key, _host: rec.host, _lastSeen: rec.lastSeen, _ageMs: age, _stale: age > STALE_MS, _source: rec.source });
+        list.push({ ...rec.snap, _key: key, _host: rec.host, _media: `http://${rec.host}:${rec.snap.apiPort}`, _lastSeen: rec.lastSeen, _ageMs: age, _stale: age > STALE_MS, _source: rec.source });
     }
     // Flag machines that broadcast an id another machine is also using, so the
     // card can warn instead of quietly showing one of two identical names.
@@ -506,7 +700,7 @@ function createWindow() {
     });
     win.removeMenu();
     win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-    win.webContents.on('did-finish-load', pushToRenderer);
+    win.webContents.on('did-finish-load', () => { pushToRenderer(); pushCards(); });
 }
 
 // ---- Auto-update (electron-updater, GitHub provider; see electron-builder.yml) ----
@@ -558,6 +752,13 @@ ipcMain.handle('copy-text', async (_e, text) => {
     await clipboard.writeText(text);
     return true;
 });
+ipcMain.handle('read-results', (_e, key, recent) => readResults(key, recent));
+ipcMain.handle('save-result', (_e, url) => {
+    if (!mediaAllowed(url)) return false;
+    win.webContents.downloadURL(`${url}?download=1`);      // Electron asks where to save it
+    return true;
+});
+ipcMain.handle('open-link', (_e, url) => { if (webLink(url)) shell.openExternal(webLink(url)); });
 ipcMain.handle('get-static-peers', () => staticPeers.slice());
 ipcMain.handle('add-static-peer', (_e, host) => {
     const h = normaliseHost(host);
@@ -597,6 +798,11 @@ ipcMain.handle('set-scan-range', (_e, r) => {
 // and its API are two ports of one host, and a download link goes to the second).
 const hostOf = (url) => { try { return new URL(url).hostname; } catch { return null; } };
 app.on('web-contents-created', (_e, contents) => {
+    // The app's own window stays on its own page: it holds the bridge to this file.
+    if (contents.getType && contents.getType() !== 'webview') {
+        contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+        contents.on('will-navigate', (e) => e.preventDefault());
+    }
     if (contents.getType && contents.getType() === 'webview') {
         contents.setWindowOpenHandler(({ url }) => {
             if (/^https?:\/\//i.test(url)) shell.openExternal(url);
@@ -620,6 +826,15 @@ function limitTabs() {
     ses.setPermissionCheckHandler((_wc, permission) => TAB_MAY.has(permission));
 }
 
+// The app's own window: its own files, and the media of the machines in the list.
+function limitWindow() {
+    session.defaultSession.setUserAgent(OWN_AGENT);
+    session.defaultSession.on('will-download', (_e, item) => item.once('done', (_e2, state) => {
+        if (state === 'interrupted' && win && !win.isDestroyed()) win.webContents.send('said', 'The file could not be downloaded.');
+    }));
+    session.defaultSession.webRequest.onBeforeRequest((d, answer) => answer({ cancel: !/^(file|devtools):/i.test(d.url) && !mediaAllowed(d.url) }));
+}
+
 // One copy at a time: two would each write their own list of machines over the other's.
 const firstCopy = app.requestSingleInstanceLock();
 if (!firstCopy) app.quit();
@@ -633,6 +848,7 @@ app.whenReady().then(() => {
     if (!firstCopy) return;
     loadConfig();
     limitTabs();
+    limitWindow();
     startSocket();
     pollKnown();
     setInterval(pollKnown, POLL_MS);

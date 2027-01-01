@@ -14,6 +14,21 @@
     "projection",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "prompt": {
+        "label": "The text of the screen or its time",
+        "hint": "A board, one line for each row: 14:05 | Strasbourg | 3. A ticker, one piece of news on each line. A clock or a countdown, a time: 20:30 or 5:00"
+      }
+    },
+    "does": "Draws what you choose, a departures board, a news ticker, a clock or a countdown, at the size of your screen.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film to play on the screen (no sound; the board and the ticker loop)"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

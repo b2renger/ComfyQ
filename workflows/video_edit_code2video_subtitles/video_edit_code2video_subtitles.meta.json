@@ -16,6 +16,33 @@
     "video",
     "accessibility"
   ],
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A clip where someone speaks",
+        "hint": "MP4 or MOV, with its sound, up to 30 minutes and 150 MB."
+      },
+      "names": {
+        "label": "The names and rare words said in it",
+        "hint": "Separated by commas. They come out right more often."
+      },
+      "prompt": {
+        "label": "Corrected subtitles for a second run",
+        "hint": "Paste the text you got the first time and change its words. Leave the lines of times as they are."
+      }
+    },
+    "does": "Listens to the clip, writes down what is said, in the language spoken, and draws the words over the film at the right moment.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "The clip with its subtitles"
+      },
+      {
+        "kind": "text",
+        "label": "The subtitles as text with their times (SRT)"
+      }
+    ]
+  },
   "requirements": {
     "minVRAM": 8,
     "models": [

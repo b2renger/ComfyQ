@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <!-- No CSP meta: this is a fully local file:// app (opaque origin, where a
-         `script-src 'self'` policy can block same-folder scripts in Chromium).
-         The renderer makes no network requests, what a machine sends is read into a
-         fixed shape first (cleanSnap() in main.js), and all of its text is HTML-escaped 
-         (esc() in renderer.js) or coerced to a number — pinned by
-         desktop/discovery.test.js; contextIsolation + nodeIntegration:false
-         (main.js) remain the real isolation boundary. -->
+    <!-- The page asks the network for one thing: the pictures, films and sounds of the
+         machines in its list. It never fetches data (main.js does, and reads it into a
+         fixed shape first: cleanSnap(), cleanCards(), cleanJob()); the policy below refuses
+         any fetch and any script inside an attribute (onerror=…), and main.js cancels a
+         request for any other address (mediaAllowed()). All text a machine sends is
+         HTML-escaped (esc() in renderer.js) or coerced to a number. Pinned by
+         desktop/discovery.test.js; contextIsolation + nodeIntegration:false (main.js)
+         remain the real isolation boundary.
+         No `script-src 'self'`: on file:// (an opaque origin) it can block the page's
+         own scripts in Chromium. -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; script-src-attr 'none'; img-src http:; media-src http:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <title>ComfyQ – Discovery</title>
     <link rel="stylesheet" href="styles.css" />
 </head>
@@ -42,7 +46,7 @@
         </div>
     </header>
 
-    <nav id="tabbar" class="tabbar hidden"></nav>
+    <nav id="tabbar" class="tabbar" aria-label="Views"></nav>
 
     <div id="machinesView">
     <div class="banner hidden" id="banner"></div>
@@ -88,6 +92,10 @@
     </section>
 
     <main id="app" class="grid"></main>
+    <section id="others" class="others hidden" aria-labelledby="othersTitle">
+        <h2 id="othersTitle">Nothing to book here right now</h2>
+        <div id="othersGrid" class="grid"></div>
+    </section>
 
     <div class="empty" id="empty">
         <p>No ComfyQ machines found yet.</p>
@@ -102,10 +110,61 @@
     </div>
     </div><!-- /#machinesView -->
 
+    <div id="galleryView" class="hidden">
+        <div class="g-bar">
+            <div class="g-row">
+                <input id="gWords" type="search" placeholder="Search a word, a person, a card or a model" aria-label="Search the results" spellcheck="false" />
+                <select id="gMachine" aria-label="Machine"></select>
+                <select id="gCard" aria-label="Card"></select>
+                <select id="gPerson" aria-label="Person"></select>
+            </div>
+            <div class="g-row">
+                <div id="gKinds" class="g-kinds" role="group" aria-label="Kind of result"></div>
+                <select id="gExamples" class="g-examples" aria-label="Examples"></select>
+                <button id="gRefresh" class="btn-ghost">Refresh</button>
+            </div>
+            <div class="g-row g-said">
+                <span id="gCount" role="status"></span>
+                <button id="gNew" class="btn-primary-sm hidden"></button>
+                <span id="gNotes" class="g-notes"></span>
+            </div>
+        </div>
+        <main id="gGrid" class="g-grid" aria-label="Results"></main>
+        <div id="gEmpty" class="empty hidden"></div>
+        <button id="gMore" class="btn-ghost hidden">Load more</button>
+    </div>
+
     <div id="webviews" class="webviews hidden"></div>
 
-    <div class="toast hidden" id="toast"></div>
+    <!-- "More information" on a card -->
+    <dialog id="info" class="sheet" closedby="any" aria-labelledby="infoTitle">
+        <div class="sheet-head">
+            <div id="infoHead"></div>
+            <button class="icon-btn" data-act="close" aria-label="Close" title="Close">✕</button>
+        </div>
+        <div id="infoMain" class="sheet-main"></div>
+        <div id="infoFoot" class="sheet-foot"></div>
+    </dialog>
 
+    <!-- One result of the Gallery, large -->
+    <dialog id="viewer" class="sheet viewer" closedby="any" aria-label="A result">
+        <div id="vMedia" class="v-media"></div>
+        <div class="v-side">
+            <div class="v-nav">
+                <button class="icon-btn" data-act="prev" aria-label="Previous result" title="Previous (left arrow)">←</button>
+                <span id="vPlace" role="status"></span>
+                <button class="icon-btn" data-act="next" autofocus aria-label="Next result" title="Next (right arrow)">→</button>
+                <button class="icon-btn v-close" data-act="close" aria-label="Close" title="Close">✕</button>
+            </div>
+            <div id="vText" class="v-text"></div>
+            <div id="vFoot" class="sheet-foot"></div>
+        </div>
+    </dialog>
+
+    <div class="toast hidden" id="toast" role="status" popover="manual"></div>
+
+    <!-- gallery.js first: renderer.js starts listening, and calls into it. -->
+    <script src="gallery.js"></script>
     <script src="renderer.js"></script>
 </body>
 </html>

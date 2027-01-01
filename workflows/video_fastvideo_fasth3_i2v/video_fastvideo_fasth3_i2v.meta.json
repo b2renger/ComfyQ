@@ -17,6 +17,22 @@
     "audio",
     "8-step"
   ],
+  "ingredients": {
+    "needs": {
+      "minimaxh3imagetovideo_prompt_105_104": {
+        "label": "What happens",
+        "hint": "The words name your pictures: the sample text is written for a first picture only."
+      },
+      "loadimage_image_136": {
+        "label": "The picture the film starts on",
+        "hint": "This one, the next one, or both. With neither, the film is made from your words alone."
+      },
+      "loadimage_image_300": {
+        "label": "The picture it ends on"
+      }
+    },
+    "does": "It makes a film that starts on your first picture, ends on your last one, or goes from one to the other, with its own sound."
+  },
   "promptGuides": [
     {
       "label": "MiniMax H3 — official video prompt guide",

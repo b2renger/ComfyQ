@@ -205,6 +205,26 @@ const WorkflowMeta = z.object({
         url: z.string().url(),
         tip: z.string().optional()
     })).default([]),
+    // What the card needs, does and gives, in a student's words: the checklist of the
+    // booking form and Discovery's card (server/workflows/cardIngredients.js, which works
+    // it out from the fields when this is missing). `needs` is keyed by parameter and,
+    // when given, is the whole list: what a person must bring or write, plus what they
+    // may add that changes the result a lot, never a setting with a good default.
+    // Labels are short names that also read inside a sentence ("A clip where someone
+    // speaks"). bundleCompleteness.test.js checks the keys.
+    ingredients: z.object({
+        needs: z.record(z.string(), z.object({
+            label: z.string().min(1),
+            hint: z.string().optional(),
+            required: z.boolean().optional(),
+            kind: z.enum(['table']).optional()     // a text that is a table; every other kind is the field's own
+        })).optional(),
+        does: z.string().min(1).optional(),
+        gets: z.array(z.object({
+            kind: z.enum(['image', 'video', 'audio', 'model3d', 'text', 'table']),
+            label: z.string().min(1)
+        })).optional()
+    }).optional(),
     thumbnail: z.string().nullable().default(null),
     author: z.string().default('Unknown'),
     version: z.string().default('1.0.0'),

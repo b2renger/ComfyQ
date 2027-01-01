@@ -111,7 +111,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
         !!mcpBook.error && /batch/i.test(mcpBook.error.message), mcpBook.error ? mcpBook.error.message : 'booked');
 
     // Discovery hides it.
-    const stub = new Proxy(function () {}, { get: (_t, k) => (typeof k === 'symbol' ? undefined : stub), apply: () => stub, set: () => true });
+    const stub = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.iterator ? () => [].values() : k === Symbol.toPrimitive ? () => '' : typeof k === 'symbol' ? undefined : stub), apply: () => stub, set: () => true });
     const ctx = vm.createContext({ document: stub, window: stub, localStorage: stub, setInterval: () => {}, console });
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'desktop', 'renderer', 'renderer.js'), 'utf8'), ctx, { filename: 'renderer.js' });
     const shown = typeof ctx.visiblePeers === 'function'

@@ -78,7 +78,7 @@
       "field": "image",
       "type": "image",
       "label": "Image 1 — your flat composite, OR (for two pictures) the BACKGROUND. ⚠ The result always follows this picture, so the background belongs here, never the object (<image1>)",
-      "required": false,
+      "required": true,
       "order": 1,
       "maxInputEdge": 2048,
       "whenEmpty": "unlink",

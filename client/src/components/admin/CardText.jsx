@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Marked from '../Marked';
 
 // How the batch feature names a card: the title students see, then the model
 // it runs (`name` in the meta). They are different layers of the card's text
@@ -37,7 +38,7 @@ export const CardAbout = ({ card }) => {
             {card.summary && <p className="text-foreground">{card.summary}</p>}
             {card.description && (
                 <div>
-                    <p className={`text-muted whitespace-pre-line ${long && !all ? 'line-clamp-3' : ''}`}>{card.description}</p>
+                    <p className={`text-muted whitespace-pre-line ${long && !all ? 'line-clamp-3' : ''}`}><Marked text={card.description} /></p>
                     {long && (
                         <button type="button" className="text-primary hover:underline" onClick={() => setAll(v => !v)}>
                             {all ? 'Show less' : 'Show the whole description'}

@@ -26,6 +26,12 @@ The admin's button hands a card's editable graph to ComfyUI ([useComfyOpener.js]
 - **Arrange layers** ([LayerComposer.jsx](../../client/src/components/LayerComposer.jsx), geometry in [layerCompose.js](../../client/src/utils/layerCompose.js)). ★ A click picks a visible pixel within 12 px, or the opaque box of an element that covers under 40% of the picture: a click between letters picks the title, not what is behind it.
 - *Examples by speciality*: [specialities.js](../../client/src/utils/specialities.js). Not yet seen rendered on a served page.
 
+## The booking form's checklist
+
+[Ingredients.jsx](../../client/src/components/Ingredients.jsx): what a card needs, does and gives ([cards.md](cards.md#words-on-a-card)), open on the cards whose meta says what ComfyQ does (`ingredients.does`: Code2Video, Stem Fission), folded to one line on the others. A line ticks when its field holds a file or a person's own words; a box that still holds the card's example says so and is not ticked. A click goes to the field (`data-param`, `focusParam`), never to the button that takes its file away (`data-removes`).
+
+★ One list says what is missing, `missingFields()` in [ingredients.js](../../client/src/utils/ingredients.js): the checklist, the button (*Still needed: a clip*) and the check before the upload read it. The button stays enabled, and pressing it goes to the first missing field.
+
 ## Text boxes
 
 A prompt box remembers the height a student drags it to (`comfyq.promptBoxHeight.…`, per browser). Keep `transition-colors` on it, not `transition-all`: animating the height makes the drag lag.

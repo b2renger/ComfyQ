@@ -18,7 +18,7 @@ const { sleep } = rig;
 const { encode, decodeRgba, RGBA } = rig.need('./media/maskPng');
 
 const T2I = 'image_flux3_klein_t2i', EDIT = 'image_edit_flux3_klein_image_edit';
-const FACE = 'video_ltx2_5_systms_face_keyframes', LAYERS = 'image_edit_ming_image_0_2_design_layer', STEMS = 'audio_stem_fission_split_song', COMPOSER = 'image_ideogram4_t2i', SCREENS = 'video_code2video_screens_in_device', CHART = 'video_code2video_chart_from_table', WORDS = 'video_code2video_words_in_motion';
+const FACE = 'video_ltx2_5_systms_face_keyframes', LAYERS = 'image_edit_ming_image_0_2_design_layer', STEMS = 'audio_stem_fission_split_song', COMPOSER = 'image_ideogram4_t2i', SCREENS = 'video_code2video_screens_in_device', CHART = 'video_code2video_chart_from_table', WORDS = 'video_code2video_words_in_motion', IN_PICTURE = 'video_code2video_words_in_picture';
 const FILE = 'form input[type=file]', FORM = "!!document.querySelector('form textarea')";
 const MINUTE = 60e3;
 
@@ -75,6 +75,69 @@ const GROUPS = {
         check('the next form is not closed by the first one', /SECOND/.test(await p.ev("document.querySelector('form textarea')?.value || ''")));
         check('and it can be sent', await p.ev("document.querySelector('form button[type=submit]')?.disabled === false"));
         await p.close();
+    },
+
+    // The examples have a tab of their own: a field's alone, in the order of its project.
+    async examples() {
+        server.set({ active: T2I });
+        const at = Date.now() - 60 * MINUTE;
+        for (const [n, prompt, createdBy, userId = 'examples'] of [[1, 'SHOWCASE', 'library-sweep'], [2, 'ROOM ONE', 'speciality:interior'], [3, 'ROOM TWO', 'speciality:interior'], [4, 'LAMP', 'speciality:industrial'], [5, 'OF BEA', null, 'bea']])
+            server.job({ userId, workflowId: T2I, prompt, createdBy, scheduledAt: at + n * 1000 }, { status: 'completed' });
+        const p = await open();
+        const seen = () => p.ev("['SHOWCASE', 'ROOM ONE', 'ROOM TWO', 'LAMP', 'OF BEA'].map(w => [document.body.innerText.indexOf(w), w]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).map(([, w]) => w).join(', ')");
+        const press = async (text) => { await p.ev(`[...document.querySelectorAll('button[aria-pressed]')].find(b => b.textContent.startsWith(${JSON.stringify(text)})).click()`); await sleep(400); };
+        await p.until("[...document.querySelectorAll('button')].some(b => b.textContent === 'Examples')");
+        await press('Examples');
+        check('the Examples tab holds the examples alone, the newest first', await seen() === 'LAMP, ROOM TWO, ROOM ONE, SHOWCASE', await seen());
+        await press('Interior architecture');
+        check("a field's examples stand alone, in the order they were made", await seen() === 'ROOM ONE, ROOM TWO', await seen());
+        check('each field says how many it has, and one without examples is not offered', await p.ev("[...document.querySelectorAll('[aria-label=\"Examples by speciality\"] button')].map(b => b.innerText.trim()).join(' | ')") === 'Every example 4 | Interior architecture 2 | Industrial design 1');
+        await shot(p, 'examples');
+        await press('All Jobs');
+        check('the field does not hide anything in All Jobs', await seen() === 'OF BEA, LAMP, ROOM TWO, ROOM ONE, SHOWCASE', await seen());
+        check('no script error', p.errors.length === 0, p.errors);
+        await p.close();
+    },
+
+    // What a card needs, at the top of its form: ticked as it is filled, and the button says what is left.
+    async ingredients() {
+        server.set({ active: IN_PICTURE, uploadDelay: 0 });
+        let p = await open();
+        check('the page says what the card needs and gives, before the form', await p.ev("/You give: a picture with one clear subject, .* You get: a short film/.test(document.body.innerText)"));
+        await form(p);
+        const states = () => p.ev("[...document.querySelectorAll('form [data-need]')].map(b => `${b.dataset.need} ${b.dataset.state}`).join()");
+        const button = () => p.ev("document.querySelector('form button[type=submit]').innerText.trim()");
+        const inField = (key) => p.ev(`!!document.activeElement.closest('[data-param="${key}"]')`);
+        check('the form lists them, with what is needed in words', await states() === 'source_image missing,prompt example,subject example,front optional' && await p.ev("/needed/.test(document.querySelector('[data-need=source_image]').innerText)"), await states());
+        check('once, and with what comes out', await p.ev("(() => { const t = document.querySelector('form').innerText; return !/You give:/.test(t) && /you get/i.test(t) && /The finished picture/.test(t); })()"));
+        check('the button names what is missing', await button() === 'Still needed: a picture with one clear subject', await button());
+        await p.click('form [data-need=source_image]'); await sleep(500);
+        check('a click on a line goes to its field', await inField('source_image'));
+        await p.files(FILE, [picture('red')]); await sleep(600);
+        await p.click('form [data-need=source_image]'); await sleep(500); await p.enter(); await sleep(300);
+        check('a click on it then goes to the field, not to the button that takes the file away', /source_image given/.test(await states()), await states());
+        check('the line ticks when its file is there', /source_image given/.test(await states()) && await button() === 'Start ASAP', `${await states()} | ${await button()}`);
+        const type = (key, v) => p.ev(`(() => { const t = document.querySelector('[data-param="${key}"] textarea, [data-param="${key}"] input'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(t), 'value').set.call(t, ${JSON.stringify(v)}); t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+        await type('prompt', ''); await sleep(200);
+        check('an emptied text is named too', await button() === 'Still needed: the words that stand behind', await button());
+        const before = jobs().length;
+        await p.click('form button[type=submit]'); await sleep(700);
+        check('pressing it then books nothing and goes to that field', jobs().length === before && await inField('prompt'));
+        await type('prompt', 'ENTRANCE'); await sleep(200);
+        check('a person\'s own words tick the line', /prompt given/.test(await states()), await states());
+        await shot(p, 'ingredients');
+        check('no script error', p.errors.length === 0, p.errors);
+        await p.close();
+
+        // On a phone, on a card served in a lane, and folded to a line on the other cards.
+        for (const [card, want] of [[CHART, /You give\s+A table of names and numbers/i], [T2I, /^You give: a prompt\. You get: a picture\.$/]]) {
+            await server.lanes._open(card, { primary: true });
+            p = await open(`/user?workflow=${card}`, { width: 390, height: 844 }); await form(p);
+            const [text, wide] = await p.ev("(() => { const e = document.querySelector('[data-ingredients]'), w = document.querySelector('form').parentElement; return [(e?.querySelector('summary') || e)?.innerText.trim() || '', w.scrollWidth - w.clientWidth]; })()");
+            check(`${card}: its ingredients on a phone`, want.test(text), text.slice(0, 200));
+            check('nothing is wider than the screen', wide <= 0, `${wide} px`);
+            await p.close(); await server.lanes.closeAll();
+        }
     },
 
     async guide() {

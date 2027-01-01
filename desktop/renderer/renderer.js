@@ -1,5 +1,6 @@
 // ComfyQ Fleet Monitor — renderer.
-// Receives machine snapshots over the `fleet` bridge and renders one card each.
+// Receives machine snapshots over the `fleet` bridge and draws one card for each model
+// served, the window that explains a card, and the tabs. The Gallery is in gallery.js.
 // No inline handlers (CSP) — listeners are attached after render.
 
 // Every model a machine is serving. `servedWorkflows` is the current shape;
@@ -12,6 +13,13 @@ function servedOf(p) {
 const cardKey = (p, wf) => `${p._key || p.id || ''}${wf && wf.id ? `::${wf.id}` : ''}`;
 
 const appEl = document.getElementById('app');
+const othersEl = document.getElementById('others');
+const othersGridEl = document.getElementById('othersGrid');
+const infoEl = document.getElementById('info');
+const infoHeadEl = document.getElementById('infoHead');
+const infoMainEl = document.getElementById('infoMain');
+const infoFootEl = document.getElementById('infoFoot');
+const galleryViewEl = document.getElementById('galleryView');
 const emptyEl = document.getElementById('empty');
 const emptyBatchEl = document.getElementById('emptyBatch');
 const countEl = document.getElementById('count');
@@ -79,10 +87,17 @@ const ICON = {
     brush: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
     type: '<path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/><path d="M12 4v16"/>',
-    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    picture: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    computer: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
 };
-// Inline lock glyph for the "Password required" chip (see cardHtml).
-const LOCK_SVG = `<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON.lock}</svg>`;
+const svg = (name) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.grid}</svg>`;
+// What a file or an ingredient is, as an icon and as a word.
+const KIND_ICON = { image: 'picture', video: 'film', audio: 'music', model3d: 'box', splat: 'box', mask: 'brush', text: 'type', table: 'grid', file: 'file' };
+const KIND_WORD = { image: 'Picture', video: 'Film', audio: 'Sound', model3d: '3D model', splat: '3D model', mask: 'Painted area', text: 'Text', table: 'Table', file: 'File' };
 // fine-grained category → group (mirrors WorkflowSelector's CATEGORY_GROUP).
 // Generation and editing are separate groups; i2v is generation, not an edit.
 const CATEGORY_GROUP = {
@@ -127,24 +142,109 @@ function groupOfWf(wf) {
     return CATEGORY_GROUP[wf.category] || groupFromId(wf.id) || 'other';
 }
 function catIconSvg(wf) {
-    const body = ICON[GROUP_ICON[groupOfWf(wf)]] || ICON.grid;
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    return svg(GROUP_ICON[groupOfWf(wf)]);
 }
 
 let toastTimer = null;
 function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.remove('hidden');
+    // On top of an open window (a <dialog>) too: shown again, it is the last one opened.
+    if (toastEl.showPopover) { toastEl.hidePopover(); toastEl.showPopover(); }
     clearTimeout(toastTimer);
     // Long enough to read: two short words, or two sentences.
     toastTimer = setTimeout(() => toastEl.classList.add('hidden'), Math.max(1800, String(msg).length * 80));
 }
 
+// The three marks the cards' explanations are written with, as the student page draws them
+// (client/src/utils/marks.js). The text is made safe first.
+const marked = (s) => esc(s).replace(/\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*[^*\s])\*|`([^`\n]+)`/g,
+    (all, b, i, c) => (b ? `<b>${b}</b>` : i ? `<i>${i}</i>` : `<code>${c}</code>`));
 function esc(s) {
     return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+
+// Put HTML in an element only when it is another HTML: a film that plays, a sound, an
+// opened "Machine and queue" and the button under the pointer live in there, and an
+// update comes every few seconds. The button that had the focus gets it back.
+function setHtml(el, html) {
+    if (el.drawn === html) return;
+    const had = document.activeElement && el.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') : null;
+    el.drawn = html;
+    el.innerHTML = html;
+    for (const v of el.querySelectorAll('video[data-src]')) onScreen.observe(v);
+    const again = had && el.querySelector(`[data-act="${cssAttr(had)}"]`);
+    if (again) again.focus();
+}
+
+// The elements of a list, in this order, and no other. One already in its place is not
+// touched, and moveBefore moves without stopping what plays inside.
+function place(parent, els) {
+    const wanted = new Set(els);
+    for (const c of [...parent.children]) if (!wanted.has(c)) c.remove();
+    els.forEach((el, i) => {
+        const there = parent.children[i];
+        if (there === el) return;
+        if (el.isConnected && parent.moveBefore) parent.moveBefore(el, there || null);
+        else parent.insertBefore(el, there || null);
+    });
+}
+
+// ---- pictures, films, sounds: files of a machine, by name ---------------------
+// The address is made here and nowhere else: the one the machine was heard from
+// (`_media`, main.js) and a file name main.js has checked.
+function mediaUrl(p, m) {
+    return `${p._media}/${m.from === 'input' ? 'input-media' : 'images'}/${m.file.split('/').map(encodeURIComponent).join('/')}`;
+}
+// What to call a file nobody can see: the end ComfyQ gives a name when a card saves several
+// ("…~2-drums_00001.flac"), else its kind.
+function calledOf(m) {
+    const own = /~([^/]+?)_*\d*_*\.\w+$/.exec(m.file || '');
+    return own ? own[1] : ['image', 'video', 'audio'].includes(m.kind) ? KIND_WORD[m.kind] : String(m.file || '').split('.').pop().toUpperCase();
+}
+
+// One file or text, drawn. The icon lies under a picture or a film, and shows when that
+// does not come: cleaned from the machine, or kept behind its password. A 3D model is
+// drawn by its `still`, when the machine has one.
+// `auto`: a film that plays by itself; `controls`: one with its buttons.
+function thingHtml(p, m, { label = '', auto = false, controls = false } = {}) {
+    if (m.kind === 'text' && m.text) return `<span class="m-text">${esc(controls ? m.text : m.text.slice(0, 600))}</span>`;
+    const icon = `<span class="m-none">${svg(KIND_ICON[m.kind])}<b>${esc(calledOf(m))}</b></span>`;
+    const name = esc(label || KIND_WORD[m.kind]), src = esc(mediaUrl(p, m.still ? { file: m.still } : m));
+    if (m.kind === 'image' || m.still) return `${icon}<img class="m" loading="lazy" decoding="async" src="${src}" alt="${name}">`;
+    if (m.kind === 'video') return `${icon}<video class="m" data-src="${src}" muted loop playsinline preload="metadata"${auto ? ' data-auto' : ''}${controls ? ' controls' : ''} aria-label="${name}"></video>`;
+    if (m.kind === 'audio') return `${icon}${controls ? `<audio controls preload="none" src="${src}" aria-label="${name}"></audio>` : ''}`;
+    return icon;
+}
+
+// A film has a source only while it is on the screen, and one without buttons plays
+// only then, never in a window nobody sees nor for somebody who asked for less motion.
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+const onScreen = new window.IntersectionObserver((list) => {
+    for (const e of list) { e.target.seen = e.isIntersecting; tendFilm(e.target); }
+});
+function tendFilm(v) {
+    const loaded = !!v.getAttribute('src'), auto = v.getAttribute('data-auto') !== null;
+    if (v.seen && !loaded) v.setAttribute('src', v.getAttribute('data-src'));
+    if (v.getAttribute('controls') !== null) {              // its buttons decide, after the start
+        if (v.seen && !loaded && auto && !calm.matches) Promise.resolve(v.play()).catch(() => {});
+        return;
+    }
+    if (!v.seen && loaded) { v.removeAttribute('src'); v.load(); }
+    if (v.seen && !document.hidden && !calm.matches && (auto || v.wanted)) Promise.resolve(v.play()).catch(() => {});
+    else v.pause();
+}
+function tendFilms() { for (const v of document.querySelectorAll('video[data-src]')) tendFilm(v); }
+document.addEventListener('visibilitychange', tendFilms);
+calm.addEventListener('change', tendFilms);
+document.addEventListener('error', (e) => { if (e.target.classList && e.target.classList.contains('m')) e.target.classList.add('gone'); }, true);
+for (const ev of ['load', 'loadeddata']) document.addEventListener(ev, (e) => { if (e.target.classList) e.target.classList.remove('gone'); }, true);
+// One that did not come is asked again now and then: its machine may have been starting again.
+setInterval(() => {
+    if (!document.hidden) for (const m of document.querySelectorAll('.m.gone[src]')) m.setAttribute('src', m.getAttribute('src'));
+}, 30_000);
 
 function clock(ts) {
     if (!ts) return '—';
@@ -160,6 +260,15 @@ function ago(ms) {
     if (s < 60) return `${s}s ago`;
     if (s < 3600) return `${Math.floor(s / 60)} min ago`;
     return `${Math.floor(s / 3600)} h ago`;
+}
+// "about 15 s", "about 3 min": how long one result takes, as somebody would say it.
+function aboutTime(sec) {
+    const s = Number(sec);
+    if (!(s > 0)) return '';
+    if (s < 8) return 'a few seconds';
+    if (s < 55) return `about ${Math.round(s / 5) * 5} s`;
+    if (s < 5400) return `about ${Math.max(1, Math.round(s / 60))} min`;
+    return `about ${Math.round(s / 3600)} h`;
 }
 function idleText(sec) {
     if (sec == null) return 'unknown';
@@ -194,9 +303,7 @@ function jobRow(j, running) {
     // the card's HTML is escaped or coerced to a number, never put in raw.
     const startedAt = Number(j.startedAt);
     const isTimer = running && Number.isFinite(startedAt) && startedAt > 0;
-    const time = running
-        ? (isTimer ? `running · ${mmss(Date.now() - startedAt)}` : 'running')
-        : `at ${clock(j.scheduledAt)}`;
+    const time = running ? 'running' : `at ${clock(j.scheduledAt)}`;      // tickTimes() adds for how long
     return `
         <div class="job${running ? ' running' : ''}">
             <div class="job-top">
@@ -223,11 +330,20 @@ function jobsFor(p, wf) {
     return { running: jobs.runningAll.filter(mine), scheduled: scheduled.filter(mine) };
 }
 
+// Whether one can start now, in a few words. A status names 25 waiting jobs of a card
+// at most, and 60 of a machine: at that number there may be more.
+function waitText(p, wf) {
+    const { running, scheduled } = jobsFor(p, wf);
+    const n = scheduled.length;
+    if (!n) return running.length ? 'Busy, nobody waiting' : 'Free now';
+    const more = n >= 25 || p.jobs.scheduled.length >= 60 ? ' or more' : '';
+    return `${running.length ? 'Busy, ' : ''}${n}${more} waiting`;
+}
+
 // "Title · Model", the way a card is named everywhere in ComfyQ (cardLabel in the
 // client): students pick by use case, but the model is always named too.
 function wfLabel(wf) {
-    const title = (wf && (wf.title || wf.name)) || 'a workflow';
-    return wf && wf.name && wf.name !== title ? `${title} · ${wf.name}` : title;
+    return [titleOf(wf), modelOf(wf)].filter(Boolean).join(' · ');
 }
 
 // The address a card shows first and links to: the one the machine was heard from
@@ -242,138 +358,192 @@ function isSelf(p, selfIps) {
         : (p.ips || []).some(x => (selfIps || []).includes(x));
 }
 
-// One card per served model. A machine can run several at once (each in its own
-// lane with its own queue), and the model is chosen HERE — clicking a card opens
-// the scheduler for that model alone (…/user?workflow=<id>), so the booking form
-// on the other side never has to ask which one.
-function cardHtml(p, selfIps, wf) {
-    const kind = classify(p);
+// The student page of one served model (a machine can run several at once, each in its
+// own lane with its own queue): the model is chosen HERE, so the booking form on the
+// other side never has to ask which one. Older servers send no workflow id — then the
+// plain address opens whatever that machine is serving. Never the admin panel (owner,
+// 2026-11-17); a machine that serves nothing has no student page: ''.
+function pageOf(p, wf) {
     const ip = hostOf(p);
-    const uiPort = p.uiPort || 5173;
-    // Scope the tab to this card's model. Older servers send no workflow id —
-    // then the plain URL opens whatever that machine is serving.
-    const wfQuery = wf && wf.id ? `/user?workflow=${encodeURIComponent(wf.id)}` : '';
-    const url = ip ? `http://${ip}:${uiPort}${wfQuery}` : '';
-    const isServing = kind === 'serving';
-    // The link to hand out is the student page of THIS card's lane, the same URL
-    // a click opens, never the admin panel (owner, 2026-11-17). A machine that
-    // serves nothing has no student page, so it gets no link.
-    const studentUrl = isServing ? url : '';
-    const label = wfLabel(wf);
-    const isAdmin = p.mode === 'admin';
-    const self = isSelf(p, selfIps);
+    if (classify(p) !== 'serving' || !ip) return '';
+    return `http://${ip}:${p.uiPort || 5173}${wf && wf.id ? `/user?workflow=${encodeURIComponent(wf.id)}` : ''}`;
+}
+const titleOf = (wf) => (wf && (wf.title || wf.name)) || 'a workflow';
+const modelOf = (wf) => (wf && wf.name && wf.name !== titleOf(wf) ? wf.name : '');
 
-    const hw = [];
-    if (p.gpu) hw.push(`<span class="chip">${esc(p.gpu)}${p.vramGb ? ` · ${esc(p.vramGb)} GB` : ''}</span>`);
-    if (p.ramGb) hw.push(`<span class="chip">${esc(p.ramGb)} GB RAM</span>`);
-    // Reserved by its admin: you need the access password to book on it.
-    // Older servers don't send accessLocked at all — absent simply means open.
-    if (p.accessLocked) hw.push(`<span class="chip chip-lock" title="This machine is reserved — you need its access password to book a job">${LOCK_SVG} Password required</span>`);
+// What the machine said its card needs, gives, and shows as an example (main.js,
+// cleanCards), or null from an older server.
+let cardInfos = {};
+const infoOf = (p, wf) => (cardInfos[p._key] || []).find(c => wf && c.id === wf.id) || null;
 
-    const u = p.usage || {};
-    const usageHtml = `
-        <div class="usage">
-            <span class="usage-item"><b>${Number(u.usersConnected) || 0}</b> connected</span>
-            <span class="dotsmall">·</span>
-            <span class="usage-item">${esc(idleText(u.idleSec))}</span>
-        </div>`;
-
-    // Serving banner — prominent, right under the IP: category icon + workflow name.
-    const servingBanner = isServing ? `
-        <div class="serving-banner">
-            <span class="wf-icon" title="${esc(GROUP_LABEL[groupOfWf(wf)] || 'Workflow')}">${catIconSvg(wf)}</span>
-            <div class="serving-text">
-                <div class="wf-label">Now serving</div>
-                <div class="wf-name">${esc(wf.title || wf.name || 'a workflow')}</div>
-                ${wf.title && wf.name && wf.title !== wf.name ? `<div class="wf-tech">${esc(wf.name)}</div>` : ''}
-            </div>
-        </div>` : '';
-
-    // Lower block: description + queue + schedule (serving) or standby note.
-    let workHtml = '';
-    if (isServing) {
-        const jobs = jobsFor(p, wf);
-        const parts = [];
-        for (const j of jobs.running) parts.push(jobRow(j, true));
-        for (const j of jobs.scheduled) parts.push(jobRow(j, false));
-        workHtml = `
-            ${(wf.summary || wf.description) ? `<div class="wf-desc">${esc(wf.summary || wf.description)}</div>` : ''}
-            <div class="jobs">
-                <div class="jobs-label">Queue${jobs.scheduled.length ? ` · ${jobs.scheduled.length} waiting` : ''}</div>
-                ${parts.length ? parts.join('') : '<div class="no-jobs">Nothing queued</div>'}
-            </div>
-            <div class="open-hint">${p.accessLocked ? `${LOCK_SVG} Click to schedule — you'll be asked for this machine's password` : 'Click this card to schedule a job ↗'}</div>`;
-    } else {
-        workHtml = `<div class="standby">${kind === 'stale' ? 'It has stopped answering. It may be off, asleep or restarting.'
-            : isAdmin ? 'Not serving a workflow right now.' : 'Ready — no workflow active.'}</div>`;
+// What goes in → what comes out. Small in a card: three things at most, and the one
+// result that can be looked at; in the information window: all of them, with their names.
+// A card without an example shows the kinds, and one of an older server its category.
+const LOOKABLE = { image: 0, video: 0, audio: 1, text: 2, model3d: 3, file: 4 };
+function flowHtml(p, wf, big) {
+    const info = infoOf(p, wf), ex = info && info.example;
+    if (!ex && !(info && info.gets.length)) return `<div class="flow"><span class="flow-out box"><span class="m-none">${catIconSvg(wf)}<b>${esc(GROUP_LABEL[groupOfWf(wf)])}</b></span></span></div>`;
+    const box = (m, label, cls, say, opts) => {
+        const drawn = m.file || m.text ? thingHtml(p, m, { label, ...opts }) : `<span class="m-none">${svg(KIND_ICON[m.kind])}<b>${esc(label || KIND_WORD[m.kind] || '')}</b></span>`;
+        return `<span class="${cls} box k-${m.still ? 'image' : esc(m.kind)}" title="${esc(label)}">${drawn}${say ? `<i class="tag">${esc(say)}</i>` : ''}</span>`;
+    };
+    const named = (m) => (info.needs.find(n => n.key && n.key === m.key) || {}).label || '';
+    const needs = ex ? ex.needs.map(m => [m, named(m) || KIND_WORD[m.kind]]) : info.needs.filter(n => n.required).map(n => [{ kind: n.kind }, n.label]);
+    const gets = (ex ? ex.gets : info.gets.map(g => ({ kind: g.kind })))
+        .map((m, i, all) => [m, (all.length === info.gets.length && info.gets[i].label) || KIND_WORD[m.kind] || '']);
+    const fig = (m, label, opts) => `<figure>${box(m, label, '', m.still ? '3D' : '', opts)}<figcaption>${esc(label)}</figcaption></figure>`;
+    const arrow = `<span class="flow-arrow">${svg('arrow')}</span>`;
+    if (big) {
+        return `<div class="flow big">${needs.length ? `<div class="flow-in">${needs.map(([m, l]) => fig(m, l, { auto: true, controls: true })).join('')}</div>${arrow}` : ''}
+            <div class="flow-outs">${gets.map(([m, l]) => fig(m, l, { auto: true, controls: true })).join('')}</div></div>`;
     }
+    const rank = ([m]) => (m.still ? LOOKABLE.image + 0.5 : LOOKABLE[m.kind] ?? 4);   // a card's own film goes before a still of its 3D file
+    const [best, bestLabel] = [...gets].sort((a, b) => rank(a) - rank(b))[0];
+    const is3d = gets.some(([m]) => m.kind === 'model3d' || m.kind === 'splat') && (best.still || best.kind !== 'model3d');
+    const tag = (threeD, more) => [threeD ? '3D' : '', more > 0 ? `+ ${more}` : ''].filter(Boolean).join(' · ');
+    return `<div class="flow">${needs.length ? `<div class="flow-in n${Math.min(3, needs.length)}">${needs.slice(0, 3)
+        .map(([m, l], i) => box(m, l, '', tag(m.still, i === 2 ? needs.length - 3 : 0), { auto: true })).join('')}</div>${arrow}` : ''}
+        ${box(best, bestLabel, 'flow-out', tag(is3d, gets.length - 1), { auto: true, controls: best.kind === 'audio' })}</div>`;
+}
 
-    const copyBtn = studentUrl
-        ? `<button class="copy-btn" data-copy="${esc(studentUrl)}" data-label="${esc(label)}" title="${esc(`Copy the student link for ${label}`)}">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-           </button>` : '';
-
-    // The computer's real name, shown when the displayed label differs (the
-    // admin gave it a custom one) so a card is never ambiguous about which box
-    // it is. Older servers don't send `hostname` — then there's nothing to add.
-    const host = p.hostname && p.hostname !== p.name ? `<div class="machine-host" title="Computer name">${esc(p.hostname)}</div>` : '';
-    // Two machines broadcasting the same instance id (a config.json copied with
-    // a cloned drive image). They're shown as separate cards, but say why the
-    // names may look identical. Renaming under Network presence does NOT change
-    // the id: only a missing instance.id or a different Windows hostname makes
-    // the server mint a new one at boot (server/federation/systemInfo.js).
-    const clash = p._idClash
+// Whether one can book, how long it takes, and on which machine.
+function factsHtml(p, wf, selfIps) {
+    const stale = classify(p) === 'stale', wait = waitText(p, wf);
+    const time = aboutTime(wf.estimatedDurationSec || (infoOf(p, wf) || {}).estimatedDurationSec);
+    return `<div class="card-facts">
+            <span class="fact${stale ? ' off' : wait === 'Free now' ? ' free' : ' busy'}"><span class="dot"></span>${stale ? 'Not responding' : esc(wait)}</span>
+            ${time ? `<span class="fact">${svg('clock')}${esc(time)}</span>` : ''}
+            <span class="fact">${svg('computer')}${esc(p.name || 'Unknown machine')}${isSelf(p, selfIps) ? '<span class="self-tag">This machine</span>' : ''}</span>
+            ${lockHtml(p)}
+        </div>${clashHtml(p)}`;
+}
+// Reserved by its admin: you need the access password to book on it.
+// Older servers don't send accessLocked at all — absent simply means open.
+function lockHtml(p) {
+    return p.accessLocked ? `<span class="chip-lock" title="This machine is reserved: you need its access password to book a job">${svg('lock')}Password required</span>` : '';
+}
+// Two machines broadcasting the same instance id (a config.json copied with
+// a cloned drive image). They're shown as separate cards, but say why the
+// names may look identical. Renaming under Network presence does NOT change
+// the id: only a missing instance.id or a different Windows hostname makes
+// the server mint a new one at boot (server/federation/systemInfo.js).
+function clashHtml(p) {
+    return p._idClash
         ? `<div class="id-clash" title="Two machines report the same ComfyQ instance id. On one of them, close ComfyQ, delete instance.id from ComfyQ\\config.json (or give the computer a different Windows name), and start ComfyQ again. Renaming under Network presence does not change the id.">⚠ Shares its identity with another machine</div>`
         : '';
+}
+function openHtml(p, wf) {
+    const url = pageOf(p, wf), title = titleOf(wf), machine = p.name || 'Machine';
+    return url ? `<button class="btn" data-act="open" data-url="${esc(url)}" aria-label="${esc(`Open ${title} on ${machine}`)}">Open</button>` : '';
+}
 
+// One card, in the parts that are drawn again on their own when they change (drawCard).
+// `wf` null: a machine that serves nothing, a small card with its name and its state.
+function cardParts(p, selfIps, wf) {
+    const kind = classify(p);
+    const machine = machineHtml(p, selfIps, wf, kind);
+    if (!wf) {
+        return { media: '', actions: '', machine, main: `
+            <h2 class="card-title">${esc(p.name || 'Unknown machine')}${isSelf(p, selfIps) ? '<span class="self-tag">This machine</span>' : ''}</h2>
+            <div class="card-facts"><span class="fact ${kind === 'stale' ? 'off' : ''}"><span class="dot"></span>${esc(stateLabel(p, kind))}</span>${lockHtml(p)}</div>
+            <p class="card-sum">${kind === 'stale' ? 'It has stopped answering. It may be off, asleep or restarting.'
+                : p.mode === 'admin' ? 'A teacher is setting it up.' : 'It is on, but serves no card.'}</p>${clashHtml(p)}` };
+    }
+    const info = infoOf(p, wf) || {}, sum = wf.summary || info.summary || wf.description;
+    return {
+        media: flowHtml(p, wf, false),
+        main: `
+            <h2 class="card-title">${esc(titleOf(wf))}</h2>
+            ${modelOf(wf) ? `<div class="card-model" title="${esc(modelOf(wf))}">${esc(modelOf(wf))}</div>` : ''}
+            ${sum ? `<p class="card-sum">${esc(sum)}</p>` : ''}
+            ${factsHtml(p, wf, selfIps)}`,
+        actions: `${openHtml(p, wf)}<button class="btn btn-quiet" data-act="info" aria-label="${esc(`More information about ${titleOf(wf)}`)}">More information</button>`,
+        machine,
+    };
+}
+
+// "Machine and queue", folded away under the card.
+function machineHtml(p, selfIps, wf, kind) {
+    const u = p.usage || {};
+    // The computer's real name, when the admin gave it another one to show: which box it is.
+    const host = p.hostname && p.hostname !== p.name ? ` <span class="machine-host" title="Computer name">${esc(p.hostname)}</span>` : '';
+    const hw = [];
+    if (p.gpu) hw.push(`${esc(p.gpu)}${p.vramGb ? ` · ${esc(p.vramGb)} GB` : ''}`);
+    if (p.ramGb) hw.push(`${esc(p.ramGb)} GB RAM`);
+    // The link to hand out is the student page of THIS card's lane, the one Open opens.
+    const link = wf ? pageOf(p, wf) : '';
+    const label = wf ? wfLabel(wf) : '';
+    const { running, scheduled } = jobsFor(p, wf);
+    const rows = [...running.map(j => jobRow(j, true)), ...scheduled.map(j => jobRow(j, false))];
     return `
-        <div class="card ${kind === 'stale' ? 'stale' : ''}${self ? ' self' : ''}${isServing && url ? ' clickable' : ''}"
-             data-id="${esc(cardKey(p, wf))}" data-peer="${esc(p._key || p.id || '')}"
-             ${isServing && url ? `data-url="${esc(url)}" data-name="${esc(wf.title || wf.name || 'a workflow')}" data-machine="${esc(p.name || 'Machine')}"` : ''}>
-            <div class="card-head">
-                <div class="head-main">
-                    <div class="machine-name">${esc(p.name || 'Unknown machine')}${self ? '<span class="self-tag">This machine</span>' : ''}</div>
-                    ${host}
-                    <div class="machine-ip">${esc([...new Set([ip, ...(p.ips || [])])].filter(Boolean).join(', ') || '—')}${copyBtn}</div>
-                </div>
-                <span class="dot ${kind}" title="${esc(stateLabel(p, kind))}"></span>
-            </div>
-            ${clash}
+        <dl class="machine-facts">
+            <dt>Machine</dt><dd>${esc(p.name || 'Unknown machine')}${host}</dd>
+            <dt>Address</dt><dd class="machine-ip">${esc([...new Set([hostOf(p), ...(p.ips || [])])].filter(Boolean).join(', ') || '—')}</dd>
+            ${hw.length ? `<dt>Hardware</dt><dd>${hw.join('<br>')}</dd>` : ''}
+            <dt>State</dt><dd class="state-line ${kind}">${esc(stateLabel(p, kind))}</dd>
+            <dt>People</dt><dd><b>${Number(u.usersConnected) || 0}</b> connected · ${esc(idleText(u.idleSec))}</dd>
+        </dl>
+        ${link ? `<button class="copy-btn" data-act="copy" data-copy="${esc(link)}" data-label="${esc(label)}" title="${esc(`Copy the student link for ${label}`)}">${svg('copy')}Copy the student link</button>` : ''}
+        ${wf ? `<div class="jobs-label">Queue${scheduled.length ? ` · ${scheduled.length} waiting` : ''}</div>
+            ${rows.join('') || '<div class="no-jobs">Nothing queued</div>'}` : ''}`;
+}
 
-            ${servingBanner}
-
-            ${hw.length ? `<div class="hw">${hw.join('')}</div>` : ''}
-
-            <div class="state-line ${kind}">${esc(stateLabel(p, kind))}</div>
-            ${usageHtml}
-
-            ${workHtml}
-
-            <div class="footer"><span class="updated" data-ts="${p._lastSeen || Date.now()}" data-src="${esc(sourceTag(p))}">Updated ${esc(ago(p._ageMs || 0))}${esc(sourceTag(p))}</span></div>
-        </div>`;
+// The cards on the page, by key: { el, media, main, actions, machine, updated, p, wf }.
+const views = new Map();
+function makeCard(key, small) {
+    const add = (parent, tag, cls, text = '') => { const d = document.createElement(tag); d.className = cls; if (text) d.textContent = text; parent.appendChild(d); return d; };
+    const el = document.createElement('article');
+    el.setAttribute('data-id', key);
+    const v = { el, media: add(el, 'div', 'card-media'), main: add(el, 'div', 'card-main'), actions: add(el, 'div', 'card-actions') };
+    const more = add(el, 'details', 'card-machine');       // its own element: open, it stays open
+    add(more, 'summary', '', small ? 'About this machine' : 'Machine and queue');
+    v.machine = add(more, 'div', 'machine-body');
+    v.updated = add(more, 'div', 'updated');
+    return v;
+}
+function drawCard(key, p, selfIps, wf) {
+    const parts = cardParts(p, selfIps, wf);
+    const v = views.get(key) || makeCard(key, !wf);
+    views.set(key, v);
+    Object.assign(v, { p, wf });
+    v.el.className = `card${classify(p) === 'stale' ? ' stale' : ''}${isSelf(p, selfIps) ? ' self' : ''}${pageOf(p, wf) && wf ? ' clickable' : ''}${wf ? '' : ' small'}`;
+    for (const part of Object.keys(parts)) setHtml(v[part], parts[part]);
+    return v.el;
 }
 
 function sourceTag(p) {
     return p._source === 'added' ? ' · added by IP' : p._source === 'scan' ? ' · found by search' : '';
 }
 
-// One machine's cards. What it sent may still hold something no card can be made of:
-// then that card is missing, and the others are drawn.
-function cardsOf(p, selfIps) {
-    return servedOf(p).map((wf) => {
-        try { return cardHtml(p, selfIps, wf || {}); }
-        catch (e) { console.warn('[Discovery] a card could not be drawn:', e.message); return ''; }
-    }).join('');
+// Every card, in two lists: what can be booked (and what could until the machine went
+// silent), then the machines that serve nothing. What a machine sent may still hold
+// something no card can be made of: then that card is missing, and the others are drawn.
+function drawCards(peers, selfIps) {
+    const book = new Map(), rest = new Map();
+    for (const p of peers) {
+        const kind = classify(p);
+        const served = kind === 'serving' || (kind === 'stale' && p.mode === 'student') ? servedOf(p).filter(w => w && w.id) : [];
+        for (const wf of served.length ? served : [null]) {
+            const key = cardKey(p, wf);
+            try { (wf ? book : rest).set(key, drawCard(key, p, selfIps, wf)); }
+            catch (e) { console.warn('[Discovery] a card could not be drawn:', e.message); }
+        }
+    }
+    for (const key of [...views.keys()]) if (!book.has(key) && !rest.has(key)) views.delete(key);
+    place(appEl, [...book.values()]);
+    place(othersGridEl, [...rest.values()]);
+    othersEl.classList.toggle('hidden', !rest.size);
 }
 
 // Between press and release the cards stay as they are: one rebuilt under the
 // pointer loses the click. (Not ended by `blur`: a window can lose the focus while the
-// button is down, and the release still comes.)
+// button is down, and the release still comes.) What the click itself changed is drawn
+// then too: a filter of the Gallery, the information window.
 let pressing = false;
 function released() {
-    if (pressing) setTimeout(() => { pressing = false; render(last); }, 0);   // after the click itself
+    if (pressing) setTimeout(() => { pressing = false; render(last); renderGallery(); }, 0);   // after the click itself
 }
-appEl.addEventListener('pointerdown', () => { pressing = true; });
+for (const el of [appEl, othersGridEl, galleryViewEl]) el.addEventListener('pointerdown', () => { pressing = true; });
 window.addEventListener('pointerup', released);
 window.addEventListener('pointercancel', released);
 window.addEventListener('pointermove', (e) => { if (!e.buttons) released(); });   // a release that never came
@@ -413,70 +583,73 @@ function render(data) {
     emptyBatchEl.style.display = hidden && !peers.length ? 'block' : 'none';
     const selfIps = data.selfIps || [];
 
-    // Rebuild the card DOM ONLY when the material content changes. A constant
-    // 1s innerHTML rebuild used to destroy buttons mid-click (the small copy
-    // button especially). Time-only fields (last-seen, running timer) are
-    // refreshed in place by tickTimes(); per-push freshness (data-ts, stale) is
-    // patched onto existing cards below without a rebuild.
-    const sig = cardsSignature(peers, selfIps);
-    if (sig !== lastCardsSig && !pressing) {
-        lastCardsSig = sig;
-        appEl.innerHTML = peers.map(p => cardsOf(p, selfIps)).join('');
-    } else {
-        for (const p of peers) {
-            const cards = appEl.querySelectorAll(`.card[data-peer="${cssAttr(p._key || p.id)}"]`);
-            for (const card of cards) {
-                const upd = card.querySelector('.updated');
-                if (upd) {
-                    upd.setAttribute('data-ts', p._lastSeen || Date.now());
-                    upd.setAttribute('data-src', sourceTag(p));
-                }
-                card.classList.toggle('stale', !!p._stale);
-            }
-        }
-    }
+    if (!pressing) drawCards(peers, selfIps);
+    renderInfo();
+    galleryPeers();
     tickTimes();
 
     if (data.staticPeers) renderStaticChips(data.staticPeers, data.staticLive);
     if (data.scan) renderScan(data.scan);
 }
 
-// Stable signature of everything that affects how cards render — excludes
-// time-volatile fields (_ageMs/_lastSeen/ts, and _source: a machine heard both by
-// its announcements and by the search changes it every few seconds) and uses a coarse 30s idle bucket,
-// so heartbeats with no real change don't trigger a rebuild.
-function cardsSignature(peers, selfIps) {
-    return JSON.stringify(peers.map(p => [
-        p._key, p.id, p.name, p.hostname, p._idClash, hostOf(p), (p.ips || []).join(','), p.gpu, p.vramGb, p.ramGb, p.mode,
-        !!(p.comfy && p.comfy.running),
-        p.activeWorkflow && [p.activeWorkflow.id, p.activeWorkflow.name, p.activeWorkflow.title, p.activeWorkflow.summary, p.activeWorkflow.description, p.activeWorkflow.category],
-        servedOf(p).map(w => [w.id, w.name, w.title, w.summary, w.description, w.category, w.busy]),
-        p.usage && p.usage.usersConnected, !!p.accessLocked,
-        Math.floor(((p.usage && p.usage.idleSec) || 0) / 30),
-        p._stale,
-        // Each card's own queue (see jobsFor): a job moving between models, or
-        // starting on one lane while another is busy, rebuilds the right card.
-        servedOf(p).map(w => {
-            const j = jobsFor(p, w || {});
-            return [j.running.map(r => [r.id, r.user, r.prompt, r.startedAt]), j.scheduled.map(s => [s.id, s.user, s.prompt, s.scheduledAt])];
-        }),
-        isSelf(p, selfIps)
-    ]));
-}
 function cssAttr(s) { return String(s == null ? '' : s).replace(/["\\]/g, '\\$&'); }
 
-// Update only relative-time text in place (no DOM rebuild → never interrupts a click).
+// The two texts that change with the time alone, outside of what drawCard compares.
 function tickTimes() {
     const now = Date.now();
-    for (const el of appEl.querySelectorAll('.updated[data-ts]')) {
-        const ts = Number(el.getAttribute('data-ts')) || now;
-        el.textContent = `Updated ${ago(now - ts)}${el.getAttribute('data-src') || ''}`;
-    }
-    for (const el of appEl.querySelectorAll('.job-timer[data-start]')) {
-        const st = Number(el.getAttribute('data-start')) || now;
-        el.textContent = `running · ${mmss(now - st)}`;
+    for (const v of views.values()) v.updated.textContent = `Updated ${ago(now - (v.p._lastSeen || now))}${sourceTag(v.p)}`;
+    for (const el of document.querySelectorAll('.job-timer[data-start]')) {
+        el.textContent = `running · ${mmss(now - Number(el.getAttribute('data-start')))}`;
     }
 }
+
+// ---- "More information": one card explained, in a window over the list ---------
+let infoCard = null;             // the card's entry of `views`; it outlives the card itself
+let infoKey = '';
+function openInfo(key) {
+    infoCard = views.get(infoKey = key) || null;
+    if (!infoCard) return;
+    renderInfo();
+    infoEl.showModal();
+    infoMainEl.scrollTop = 0;
+}
+function infoHtml(p, wf) {
+    const info = infoOf(p, wf) || { needs: [], gets: [], promptGuides: [] };
+    const list = (rows, one) => `<ul class="ing">${rows.map(one).join('')}</ul>`;
+    const cols = [
+        info.needs.length ? `<section><h3>You give</h3>${list(info.needs, n => `<li>${svg(KIND_ICON[n.kind])}<div><b>${esc(n.label || KIND_WORD[n.kind])}</b>${n.required ? '' : ' <span class="opt">if you like</span>'}${n.hint ? `<p>${esc(n.hint)}</p>` : ''}</div></li>`)}</section>` : '',
+        info.does ? `<section><h3>ComfyQ does</h3><p>${esc(info.does)}</p></section>` : '',
+        info.gets.length ? `<section><h3>You get</h3>${list(info.gets, g => `<li>${svg(KIND_ICON[g.kind])}<div><b>${esc(g.label || KIND_WORD[g.kind])}</b></div></li>`)}</section>` : '',
+    ].join('');
+    const text = wf.description || info.description, sum = wf.summary || info.summary;
+    return `${info.example ? flowHtml(p, wf, true) : ''}
+        ${info.example && info.example.caption ? `<p class="caption"><b>This example.</b> ${esc(info.example.caption)}</p>` : ''}
+        ${sum ? `<p class="lead">${esc(sum)}</p>` : ''}
+        ${cols ? `<div class="cols">${cols}</div>` : ''}
+        ${text ? `<section><h3>In more depth</h3><p class="long">${marked(text)}</p></section>` : ''}
+        ${info.promptGuides.length ? `<section><h3>How to write for it</h3><ul class="guides">${info.promptGuides.map(g => `<li><a href="${esc(g.url)}" data-link title="${esc(g.url)}">${esc(g.label || 'Prompt guide')} ↗</a>${g.tip ? `<p>${esc(g.tip)}</p>` : ''}</li>`).join('')}</ul></section>` : ''}`;
+}
+function renderInfo() {
+    if (!infoCard || pressing) return;
+    infoCard = views.get(infoKey) || infoCard;            // a card that went and came back has a new entry
+    const { p, wf, el } = infoCard, here = el.isConnected !== false;
+    setHtml(infoHeadEl, `<h2 id="infoTitle" class="card-title">${esc(titleOf(wf))}</h2>
+        ${modelOf(wf) ? `<div class="card-model">${esc(modelOf(wf))}</div>` : ''}${here ? factsHtml(p, wf, last.selfIps) : '<p class="card-facts">This machine has left the list.</p>'}`);
+    setHtml(infoMainEl, infoHtml(p, wf));
+    setHtml(infoFootEl, `${here ? openHtml(p, wf) : ''}${p.accessLocked ? '<span class="foot-note">You will be asked for this machine\'s password.</span>' : ''}`);
+}
+infoEl.addEventListener('close', () => {                  // told a moment later: another card may be open by then
+    if (!infoEl.open) { infoCard = null; setHtml(infoMainEl, ''); }     // its films and sounds stop
+});
+infoEl.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-link]');
+    if (link) { e.preventDefault(); window.fleet.openLink(link.getAttribute('href')); return; }
+    const act = (e.target.closest('[data-act]') || infoEl).getAttribute('data-act');
+    if (!act) return;
+    const v = infoCard;
+    infoEl.close();
+    if (act === 'open') openCard(v);
+});
 
 function renderScan(scan) {
     if (autoScanChk && document.activeElement !== autoScanChk) autoScanChk.checked = !!scan.enabled;
@@ -533,7 +706,10 @@ addPeerForm.addEventListener('submit', (e) => {
     });
 });
 settingsBtn.addEventListener('click', () => {
-    controlsEl.classList.toggle('hidden');
+    // The settings are above the list of machines: from another tab, go there and open them.
+    const away = activeTabKey !== MACHINES_KEY;
+    if (away) switchTab(MACHINES_KEY);
+    controlsEl.classList.toggle('hidden', !away && !controlsEl.classList.contains('hidden'));
     if (controlsEl.classList.contains('hidden')) rangeEdited = false;   // closed without Apply
 });
 // Once an update is downloaded the button becomes "Restart to update"; the same
@@ -579,35 +755,34 @@ rangeApply.addEventListener('click', () => {
 });
 
 // ---- In-app machine tabs (embedded webviews) -------------------------------
-// "Schedule a job" opens the rig's web UI inside the app as a named, closable
-// tab; a persistent "Machines" home chip is the clear way back to the list.
+// "Open" shows the rig's web UI inside the app as a named, closable tab;
+// "Machines" and "Gallery" are always there before them.
 const MACHINES_KEY = '__machines__';
+const GALLERY_KEY = '__gallery__';
 const tabs = new Map();          // key -> { key, name, url, wv }
 let activeTabKey = MACHINES_KEY;
 
 function renderTabbar() {
-    const open = tabs.size > 0;
-    tabbarEl.classList.toggle('hidden', !open);
-    if (!open) { tabbarEl.innerHTML = ''; return; }
-    const homeActive = activeTabKey === MACHINES_KEY ? ' active' : '';
-    let html = `<div class="tab tab-home${homeActive}" data-key="${MACHINES_KEY}" title="Back to the machine list">`
-        + `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Machines</div>`;
+    const on = (key) => (key === activeTabKey ? ' active' : '');
+    const said = (key) => (key === activeTabKey ? ' aria-current="page"' : '');
+    let html = [[MACHINES_KEY, 'Machines', 'computer'], [GALLERY_KEY, 'Gallery', 'picture']].map(([key, name, icon]) =>
+        `<button class="tab tab-home${on(key)}" data-key="${key}" data-act="${key}"${said(key)}>${svg(icon)}${name}</button>`).join('');
     for (const t of tabs.values()) {
-        const active = t.key === activeTabKey ? ' active' : '';
         const tip = t.machine ? `${t.name} · on ${t.machine}` : t.name;
-        html += `<div class="tab${active}" data-key="${esc(t.key)}" title="${esc(tip)}">`
-            + `<span class="tab-name">${esc(t.name)}</span>`
-            + `<button class="tab-close" data-close="${esc(t.key)}" title="Close tab">✕</button></div>`;
+        html += `<div class="tab${on(t.key)}" data-key="${esc(t.key)}" title="${esc(tip)}">`
+            + `<button class="tab-name" data-act="${esc(t.key)}"${said(t.key)}>${esc(t.name)}</button>`
+            + `<button class="tab-close" data-close="${esc(t.key)}" title="Close tab" aria-label="${esc(`Close ${t.name}`)}">✕</button></div>`;
     }
-    tabbarEl.innerHTML = html;
+    setHtml(tabbarEl, html);
 }
 
 function showActiveView() {
-    const onMachines = activeTabKey === MACHINES_KEY;
-    machinesViewEl.classList.toggle('hidden', !onMachines);
-    webviewsEl.classList.toggle('hidden', onMachines);
+    machinesViewEl.classList.toggle('hidden', activeTabKey !== MACHINES_KEY);
+    galleryViewEl.classList.toggle('hidden', activeTabKey !== GALLERY_KEY);
+    webviewsEl.classList.toggle('hidden', !tabs.has(activeTabKey));
     for (const t of tabs.values()) t.wv.classList.toggle('hidden', t.key !== activeTabKey);
     renderTabbar();
+    if (activeTabKey === GALLERY_KEY) galleryShown();
 }
 
 function openMachineTab(key, name, url, machine) {
@@ -673,7 +848,7 @@ function closeMachineTab(key) {
 }
 
 function switchTab(key) {
-    if (key !== MACHINES_KEY && !tabs.has(key)) return;
+    if (key !== MACHINES_KEY && key !== GALLERY_KEY && !tabs.has(key)) return;
     activeTabKey = key;
     showActiveView();
 }
@@ -685,32 +860,41 @@ tabbarEl.addEventListener('click', (e) => {
     if (tab) switchTab(tab.getAttribute('data-key'));
 });
 
+// The page of a card, in its tab: what the card, its button and the information window do.
+function openCard(v) {
+    if (v && pageOf(v.p, v.wf)) openMachineTab(cardKey(v.p, v.wf), titleOf(v.wf), pageOf(v.p, v.wf), v.p.name || 'Machine');
+}
+function copyText(text, said) {
+    Promise.resolve(window.fleet.copyText(text)).then(() => showToast(said)).catch(() => showToast('Could not copy'));
+}
 // Event delegation on stable parents — listeners attached ONCE, so a card/chip
 // rebuild can't drop them (and clicks aren't tied to per-render elements).
-appEl.addEventListener('click', (e) => {
-    const copy = e.target.closest && e.target.closest('.copy-btn[data-copy]');
-    if (copy) {
-        Promise.resolve(window.fleet.copyText(copy.getAttribute('data-copy')))
-            .then(() => showToast(`Student link copied: ${copy.getAttribute('data-label') || 'this workflow'}`))
-            .catch(() => showToast('Could not copy'));
-        return;
-    }
-    const sched = e.target.closest && e.target.closest('[data-url]');
-    if (sched && sched.getAttribute('data-url')) {
-        openMachineTab(sched.getAttribute('data-id'), sched.getAttribute('data-name'), sched.getAttribute('data-url'), sched.getAttribute('data-machine'));
-    }
-});
+// A click anywhere on a card opens it, except on what has a use of its own.
+function cardClicked(e) {
+    const card = e.target.closest('.card[data-id]');
+    const v = card && views.get(card.getAttribute('data-id'));
+    if (!v) return;
+    const own = e.target.closest('button, a, details, audio, video[controls]');
+    const act = own && own.getAttribute('data-act');
+    if (act === 'copy') copyText(own.getAttribute('data-copy'), `Student link copied: ${own.getAttribute('data-label') || 'this workflow'}`);
+    else if (act === 'info') openInfo(card.getAttribute('data-id'));
+    else if ((!own || act === 'open') && v.wf) openCard(v);
+}
+appEl.addEventListener('click', cardClicked);
+othersGridEl.addEventListener('click', cardClicked);
 peerChipsEl.addEventListener('click', (e) => {
     const x = e.target.closest && e.target.closest('.chip-x[data-host]');
     if (x) window.fleet.removeStaticPeer(x.getAttribute('data-host'));
 });
 
-// Latest payload + the card signature gate (declared before first render).
+// Latest payload (declared before first render).
 let last = { peers: [], staticPeers: [], scan: null };
-let lastCardsSig = '';
 let rangeEdited = false;        // the Search range holds something not applied yet
 window.fleet.onPeers((d) => { last = d; render(d); });
+window.fleet.onCards((d) => { cardInfos = d || {}; render(last); });
+window.fleet.onSaid(showToast);
 setInterval(tickTimes, 1000);   // refresh relative-time text only — no DOM rebuild
+renderTabbar();
 
 window.fleet.getStaticPeers().then((hosts) => renderStaticChips(hosts, last.staticLive));
 

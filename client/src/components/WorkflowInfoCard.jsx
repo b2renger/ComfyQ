@@ -2,6 +2,8 @@ import React from 'react';
 import { Sparkles, ChevronRight, Eye } from 'lucide-react';
 import Badge from './ui/Badge';
 import PromptGuideLinks from './PromptGuideLinks';
+import { IngredientsLine } from './Ingredients';
+import Marked from './Marked';
 
 // A workflow card as a student reads it (owner, 2026-11-04: "students just
 // don't get them"). In order of what a student needs:
@@ -9,10 +11,12 @@ import PromptGuideLinks from './PromptGuideLinks';
 //      words"), large;
 //   2. the full technical name, small, for anyone who knows the models;
 //   3. a one- or two-sentence summary with no jargon;
-//   4. the prompt guides;
-//   5. the technical description, folded away under "How it works".
+//   4. what they give and what they get, in one line (not in the booking form, where
+//      the checklist says it: `compact`);
+//   5. the prompt guides;
+//   6. the technical description, folded away under "How it works".
 // Shared by the scheduling page and the booking form so the two cannot drift.
-// `wf` = { name, title?, summary?, description?, category?, promptGuides?, busy? }.
+// `wf` = { name, title?, summary?, description?, category?, promptGuides?, ingredients?, busy? }.
 // `specialityExamples`: this card's examples made for a field of study, already
 // ordered and labelled (utils/specialities.js orderSpecialityExamples).
 const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compact = false, example = null, onOpenExample = null, specialityExamples = [] }) => {
@@ -31,7 +35,9 @@ const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compa
             </div>
             <h3 className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-foreground leading-snug`}>{title}</h3>
             {showName && <p className="text-[11px] text-muted leading-snug -mt-1">{wf.name}</p>}
-            {wf.summary && <p className="text-sm text-foreground/90 leading-relaxed">{wf.summary}</p>}
+            {/* In the form, "ComfyQ does" says it (Ingredients.jsx). */}
+            {wf.summary && !(compact && wf.ingredients?.does) && <p className="text-sm text-foreground/90 leading-relaxed">{wf.summary}</p>}
+            {!compact && <IngredientsLine ingredients={wf.ingredients} />}
             {/* The card's example: one result from the library's test suite,
                 chosen to show what this workflow does best, with a caption. */}
             {example && onOpenExample && (
@@ -54,7 +60,7 @@ const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compa
                         <button key={job.id} type="button" onClick={() => onOpenExample(job)}
                             title={job.batch_label || name}
                             className={`px-2 py-0.5 rounded-full border transition-colors ${mine
-                                ? 'border-primary bg-primary/15 text-primary font-semibold'
+                                ? 'border-primary bg-primary/15 text-foreground font-semibold'
                                 : 'border-border text-foreground hover:border-primary/50'}`}>
                             {name}
                         </button>
@@ -68,7 +74,7 @@ const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compa
                         <ChevronRight size={12} className="transition-transform group-open:rotate-90" />
                         How it works — technical details
                     </summary>
-                    <p className="mt-1.5 text-xs text-muted leading-relaxed whitespace-pre-wrap">{wf.description}</p>
+                    <p className="mt-1.5 text-xs text-muted leading-relaxed whitespace-pre-wrap"><Marked text={wf.description} /></p>
                 </details>
             )}
         </div>

@@ -13,6 +13,24 @@
     "route",
     "motion-graphics"
   ],
+  "ingredients": {
+    "needs": {
+      "prompt": {
+        "label": "The places of the journey",
+        "hint": "Two or more, one on each line, in order: Paris, then Lyon on the next line. For a place that is not a city: Studio @ 48.58, 7.75"
+      },
+      "title": {
+        "label": "A title"
+      }
+    },
+    "does": "Finds each place, frames the map around them and draws the line from one to the next. The line does not follow the roads.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "A film of the journey on a map (no sound)"
+      }
+    ]
+  },
   "thumbnail": null,
   "author": "Code2Video by jtydhr88, with nodes of our own copy (b2renger)",
   "version": "1.0.0",

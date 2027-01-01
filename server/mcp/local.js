@@ -79,7 +79,7 @@ const refuse = (msg) => { throw new PersonError(msg); };
 
 // --- what the booking form does, server side -------------------------------
 
-// Same rule as the form's isMediaNeeded (client/src/components/DynamicParamFields.jsx).
+// Same rule as the form's isMediaNeeded (client/src/utils/ingredients.js).
 function isMediaNeeded(config, values, paramMap) {
     const dw = config?.disabledWhen;
     if (dw && values[dw.param] === dw.equals) return false;
@@ -646,4 +646,8 @@ function createLocal({ runtime, registry, configManager, getSysInfo }) {
     return { machine, listCards, guide, upload, generate, jobState, waitFor, resultBytes, cancel };
 }
 
-module.exports = { createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, TEXT_MAX_CHARS, headlinePromptKey, sampleTextKeys, isMediaNeeded, pictureBox };
+module.exports = {
+    createLocal, PersonError, KIND_WORDS, MAX_WAIT_SEC, DEFAULT_GENERATE_WAIT_SEC, TEXT_MAX_CHARS, isMediaNeeded, pictureBox,
+    // What a card asks for, shared with the student page and Discovery (../workflows/cardIngredients.js).
+    MEDIA_KIND_FOR, headlinePromptKey, sampleTextKeys, promptOptional, orderedParams, defaultValues,
+};

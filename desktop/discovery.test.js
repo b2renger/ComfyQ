@@ -5,7 +5,7 @@
 //
 // What this pins (review of 2026-11-05):
 //   - a beacon field never reaches the card's HTML unescaped (any LAN host can
-//     send a beacon, and the page has no CSP);
+//     send a beacon);
 //   - on a big local network the Search range and the seeded ranges are still
 //     scanned (the local subnet used to fill the 4096-address cap first), and
 //     a Search range bigger than the cap never pushes out the machine's own /24;
@@ -26,6 +26,16 @@
 //     read as they meant it, or refused with words;
 //   - the saved list of machines survives a file that cannot be read.
 //
+// And of 2026-12-31 (pictures on the cards, "More information", the Gallery):
+//   - the window loads files of the machines in its list and nothing else, and asks for
+//     no data itself; what a machine answers is cut to a fixed shape in main.js, a file
+//     is a checked name and never an address, and an uploaded file is never passed on;
+//   - the cards are asked for once, and again when the machine serves another one;
+//   - the newest results are read although /jobs gives its oldest first;
+//   - an opened "Machine and queue", the button under the finger and a film are the same
+//     elements after an update, and only the card itself opens the machine;
+//   - the Gallery's filters combine, and a result that comes in does not push the page.
+//
 // Run with:  node desktop/discovery.test.js
 
 const assert = require('assert');
@@ -44,7 +54,9 @@ async function test(name, fn) {
 // ---- main.js in a vm ---------------------------------------------------------
 // `seen` collects what the app asked of Electron: its message handlers, its event
 // listeners, the links it opened, whether it quit.
-function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, clipboard = {}, setTimeout: later = () => {} } = {}) {
+// `net`: it may really ask. Without it every question gets no answer, and is written in
+// `__asked`: the addresses in these tests are somebody's.
+function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, clipboard = {}, net = false, setTimeout: later = () => {} } = {}) {
     const noop = () => {};
     const seen = { ipc: {}, on: {}, opened: [], quit: 0, session: {} };
     const electron = {
@@ -54,10 +66,13 @@ function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, clipboar
         },
         BrowserWindow: function () {}, ipcMain: { handle: (ch, fn) => { seen.ipc[ch] = fn; } },
         shell: { openExternal: (url) => { seen.opened.push(url); } }, clipboard, powerMonitor: { on: noop },
-        session: { fromPartition: (name) => ({
-            setPermissionRequestHandler: (fn) => { seen.session.request = fn; seen.session.name = name; },
-            setPermissionCheckHandler: (fn) => { seen.session.check = fn; }
-        }) }
+        session: {
+            fromPartition: (name) => ({
+                setPermissionRequestHandler: (fn) => { seen.session.request = fn; seen.session.name = name; },
+                setPermissionCheckHandler: (fn) => { seen.session.check = fn; }
+            }),
+            defaultSession: { webRequest: { onBeforeRequest: (fn) => { seen.session.before = fn; } }, setUserAgent: (a) => { seen.session.agent = a; }, on: (ev, fn) => { seen.session[ev] = fn; } }
+        }
     };
     const fakeOs = { ...os, networkInterfaces: () => ifaces };
     const ctx = vm.createContext({
@@ -70,27 +85,26 @@ function loadMain({ ifaces = {}, env = {}, userData = '.', only = true, clipboar
     ctx.__seen = seen;
     vm.runInContext(fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8'), ctx, { filename: 'main.js' });
     vm.runInContext('globalThis.__now = 0; Date.now = () => globalThis.__now;', ctx);
+    ctx.__asked = [];
+    if (!net) ctx.getJson = async (host, port, url) => { ctx.__asked.push(`${host}:${port}${url}`); return { status: 0, json: null, from: host }; };
     return ctx;
 }
 
-// ---- renderer.js in a vm (a DOM where every lookup returns a harmless stub) --
-function loadRenderer() {
-    const stub = new Proxy(function () {}, {
-        get: (_t, k) => (typeof k === 'symbol' ? undefined : stub),
-        apply: () => stub,
-        set: () => true
-    });
-    const ctx = vm.createContext({ document: stub, window: stub, localStorage: stub, setInterval: () => {}, console });
-    vm.runInContext(fs.readFileSync(path.join(__dirname, 'renderer', 'renderer.js'), 'utf8'), ctx, { filename: 'renderer.js' });
-    return ctx;
-}
-
-// ---- the page itself, on a small DOM: enough for what is typed, pressed and shown
+// ---- the page itself (gallery.js, renderer.js), on a small DOM: enough for what is
+// typed, pressed and shown. HTML stays text in it; elements put in a list are real.
 function openPage(answers = {}) {
     const el = () => {
         const classes = new Set(), on = {}, attrs = {};
         return {
-            value: '', textContent: '', innerHTML: '', style: {}, disabled: false, checked: false, on, attrs,
+            value: '', textContent: '', innerHTML: '', style: {}, disabled: false, checked: false, scrollTop: 0, on, attrs, children: [], isConnected: false,
+            insertBefore(c, before) {
+                c.remove(); c.parent = this; c.isConnected = true;
+                this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, c);
+            },
+            appendChild(c) { this.insertBefore(c, null); },
+            remove() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; this.isConnected = false; },
+            contains: () => false, focus: () => {}, scrollIntoView: () => {}, matches: () => false, closest: () => null,
+            showModal() { this.open = true; }, close() { this.open = false; if (on.close) on.close(); },
             classList: {
                 add: (...c) => c.forEach(x => classes.add(x)), remove: (...c) => c.forEach(x => classes.delete(x)),
                 contains: (c) => classes.has(c),
@@ -98,29 +112,40 @@ function openPage(answers = {}) {
             },
             addEventListener: (ev, fn) => { on[ev] = fn; },
             setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: (k) => (k in attrs ? attrs[k] : null),
-            querySelectorAll: () => [], querySelector: () => null, appendChild: () => {}, remove: () => {}
+            querySelectorAll: () => [], querySelector: () => null
         };
     };
     const els = {}, made = [], win = {}, bridge = {}, asked = {};
-    const fleet = new Proxy({}, { get: (_t, k) => (k === 'onPeers' || k === 'onUpdateStatus'
+    const fleet = new Proxy({}, { get: (_t, k) => (/^on[A-Z]/.test(k)
         ? (fn) => { bridge[k] = fn; }
-        : (...a) => { (asked[k] = asked[k] || []).push(a); return Promise.resolve(answers[k]); }) });
-    const window = { fleet, addEventListener: (ev, fn) => { win[ev] = fn; } };
+        : (...a) => { (asked[k] = asked[k] || []).push(a); return Promise.resolve(typeof answers[k] === 'function' ? answers[k](...a) : answers[k]); }) });
+    const window = {
+        fleet, addEventListener: (ev, fn) => { win[ev] = fn; },
+        matchMedia: () => ({ matches: false, addEventListener: () => {} }), IntersectionObserver: function () { this.observe = () => {}; }
+    };
     const document = {
-        documentElement: el(), activeElement: null,
+        documentElement: el(), activeElement: null, addEventListener: () => {}, querySelectorAll: () => [],
         getElementById: (id) => (els[id] = els[id] || el()),
         createElement: () => { const e = el(); e.loaded = []; e.loadURL = (u) => { e.loaded.push(u); return Promise.resolve(); }; made.push(e); return e; }
     };
     const ctx = vm.createContext({ document, window, localStorage: { getItem: () => 'dark', setItem: () => {} }, setInterval: () => {}, setTimeout, clearTimeout, console: { ...console, warn: () => {} } });
-    vm.runInContext(fs.readFileSync(path.join(__dirname, 'renderer', 'renderer.js'), 'utf8'), ctx, { filename: 'renderer.js' });
+    for (const name of ['gallery.js', 'renderer.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, 'renderer', name), 'utf8'), ctx, { filename: name });
     els.controls.classList.add('hidden');
-    return { ctx, els, made, win, asked, push: (d) => bridge.onPeers(d), update: (d) => bridge.onUpdateStatus(d) };
+    return {
+        ctx, els, made, win, asked, push: (d) => bridge.onPeers(d), cards: (d) => bridge.onCards(d), update: (d) => bridge.onUpdateStatus(d),
+        run: (code) => vm.runInContext(code, ctx), shown: () => textOf(els.app) + textOf(els.othersGrid)
+    };
 }
+const textOf = (e) => `${e.innerHTML} ${e.textContent} ${e.children.map(textOf).join(' ')}`;
+// A click on something inside `card`; `own`: the button, link or folded part it falls on.
+const clickOn = (card, own) => ({ target: { closest: (sel) => (sel.startsWith('.card') ? card : own || null) } });
+const button = (attrs) => ({ getAttribute: (k) => (k in attrs ? attrs[k] : null) });
 const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
 
 (async () => {
     // ------------------------------------------------------------------ renderer
-    const r = loadRenderer();
+    const r = openPage().ctx;
+    const cardHtml = (p, selfIps, wf) => Object.values(r.cardParts(p, selfIps, wf && wf.id ? wf : null)).join('');
     const serving = (over) => ({
         v: 1, id: 'm1', name: 'Rig', ips: ['10.10.17.9'], gpu: 'RTX 5090', vramGb: 32, ramGb: 64,
         mode: 'student', comfy: { running: true }, usage: { usersConnected: 3, idleSec: 5 },
@@ -135,14 +160,14 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
             vramGb: evil, usage: { usersConnected: evil, idleSec: evil },
             jobs: { running: { id: 'j', user: evil, prompt: evil, startedAt: evil }, scheduled: [{ id: 's', user: evil, prompt: evil, scheduledAt: evil }] }
         });
-        const html = r.cardHtml(p, [], p.servedWorkflows[0]);
+        const html = cardHtml(p, [], p.servedWorkflows[0]);
         assert.ok(!/<img/i.test(html), `raw markup in the card: ${html.match(/.{0,40}<img.{0,40}/i)}`);
         assert.ok(!/data-start=/.test(html), 'a non-numeric start time still got a live timer');
     });
 
     await test('renderer: normal values still render (GPU memory, users, running timer)', () => {
         const p = serving({});
-        const html = r.cardHtml(p, [], p.servedWorkflows[0]);
+        const html = cardHtml(p, [], p.servedWorkflows[0]);
         assert.ok(html.includes('RTX 5090 · 32 GB'), 'GPU memory missing');
         assert.ok(html.includes('<b>3</b> connected'), 'connected count missing');
         assert.ok(html.includes('data-start="1700000000000"'), 'running timer missing');
@@ -150,7 +175,7 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
 
     await test('renderer: an id clash points at the fix that changes the id, not at renaming', () => {
         const p = serving({ _idClash: true });
-        const html = r.cardHtml(p, [], p.servedWorkflows[0]);
+        const html = cardHtml(p, [], p.servedWorkflows[0]);
         const title = (html.match(/class="id-clash" title="([^"]*)"/) || [])[1] || '';
         assert.ok(title.includes('delete instance.id from ComfyQ\\config.json'), `tooltip lacks the config fix: ${title}`);
         assert.ok(title.includes('Renaming under Network presence does not change the id'), 'tooltip still implies renaming fixes it');
@@ -169,8 +194,8 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
             runningAll: [job('r1', 'ana', 'flux', { startedAt: 1_700_000_000_000 }), job('r2', 'bob', 'sam', { startedAt: 1_700_000_050_000 })],
             scheduled: [job('s1', 'cleo', 'flux'), job('s2', 'dan', 'sam'), job('s3', 'eve', 'sam')]
         });
-        const flux = r.cardHtml(p, [], p.servedWorkflows[0]);
-        const sam = r.cardHtml(p, [], p.servedWorkflows[1]);
+        const flux = cardHtml(p, [], p.servedWorkflows[0]);
+        const sam = cardHtml(p, [], p.servedWorkflows[1]);
         assert.ok(flux.includes('ana') && flux.includes('cleo'), 'the Flux card lost its own jobs');
         assert.ok(!flux.includes('bob') && !flux.includes('dan') && !flux.includes('eve'), 'the Flux card shows the SAM queue');
         assert.ok(flux.includes('Queue · 1 waiting'), 'the Flux card counts the other model\'s jobs');
@@ -186,7 +211,7 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
             scheduled: [{ id: 's1', user: 'cleo', prompt: 'q', scheduledAt: 1_700_000_100_000 }]
         });
         for (const wf of p.servedWorkflows) {
-            const html = r.cardHtml(p, [], wf);
+            const html = cardHtml(p, [], wf);
             assert.ok(html.includes('ana') && html.includes('cleo') && html.includes('Queue · 1 waiting'), `card ${wf.id} lost the queue`);
         }
     });
@@ -196,9 +221,9 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
             servedWorkflows: [{ id: 'flux', name: 'FLUX.3', title: 'Make a picture' }, { id: 'sam', name: 'SAM 3', title: 'Cut out an object' }],
             jobs: { scheduled: [] }
         });
-        const copied = (html) => (html.match(/class="copy-btn" data-copy="([^"]*)"/) || [])[1];
-        const flux = r.cardHtml(p, [], p.servedWorkflows[0]);
-        const sam = r.cardHtml(p, [], p.servedWorkflows[1]);
+        const copied = (html) => (html.match(/class="copy-btn" data-act="copy" data-copy="([^"]*)"/) || [])[1];
+        const flux = cardHtml(p, [], p.servedWorkflows[0]);
+        const sam = cardHtml(p, [], p.servedWorkflows[1]);
         assert.strictEqual(copied(flux), 'http://10.10.17.9:5173/user?workflow=flux');
         assert.strictEqual(copied(sam), 'http://10.10.17.9:5173/user?workflow=sam');
         for (const html of [flux, sam]) {
@@ -209,15 +234,16 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         assert.ok(flux.includes('title="Copy the student link for Make a picture · FLUX.3"'), 'the button does not name the card and its model');
         assert.ok(sam.includes('data-label="Cut out an object · SAM 3"'));
         const idle = serving({ mode: 'admin', servedWorkflows: [] });
-        assert.strictEqual(copied(r.cardHtml(idle, [], {})), undefined, 'a machine serving nothing still offers a link');
+        assert.strictEqual(copied(cardHtml(idle, [], {})), undefined, 'a machine serving nothing still offers a link');
     });
 
-    await test('renderer: a job starting on one model rebuilds the cards (signature changes)', () => {
+    await test('renderer: a job starting on one model redraws its card', () => {
         const before = twoLanes({ running: null, runningAll: [], scheduled: [job('s2', 'dan', 'sam')] });
         const after = twoLanes({ running: job('s2', 'dan', 'sam', { startedAt: 1 }), runningAll: [job('s2', 'dan', 'sam', { startedAt: 1 })], scheduled: [] });
-        assert.notStrictEqual(r.cardsSignature([before], []), r.cardsSignature([after], []));
+        const sam = (p) => cardHtml(p, [], p.servedWorkflows[1]);
+        assert.notStrictEqual(sam(before), sam(after));
         const moved = twoLanes({ running: null, runningAll: [], scheduled: [job('s2', 'dan', 'flux')] });
-        assert.notStrictEqual(r.cardsSignature([before], []), r.cardsSignature([moved], []), 'a job moving to the other model does not rebuild');
+        assert.notStrictEqual(sam(before), sam(moved), 'a job moving to the other model does not redraw');
     });
 
     // --------------------------------------------------- what somebody does in it
@@ -253,26 +279,27 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
     await test('page: the cards are not rebuilt between press and release', async () => {
         const g = openPage();
         g.push({ peers: [serving({ name: 'Before' })] });
-        assert.ok(g.els.app.innerHTML.includes('Before'));
+        assert.ok(g.shown().includes('Before'));
         if (g.els.app.on.pointerdown) g.els.app.on.pointerdown();
         if (g.win.blur) g.win.blur();                        // another window takes the focus meanwhile
         await soon();
         g.push({ peers: [serving({ name: 'After' })] });
-        assert.ok(g.els.app.innerHTML.includes('Before'), 'the card under the pointer was replaced: the click is lost');
+        assert.ok(g.shown().includes('Before'), 'the card under the pointer was replaced: the click is lost');
         g.win.pointerup();
         await soon();
-        assert.ok(g.els.app.innerHTML.includes('After'), 'the update never came');
+        assert.ok(g.shown().includes('After'), 'the update never came');
     });
 
-    await test('page: a machine heard two ways does not rebuild the cards each time', () => {
-        assert.strictEqual(r.cardsSignature([serving({ _source: 'beacon' })], []), r.cardsSignature([serving({ _source: 'scan' })], []));
+    await test('page: a machine heard two ways does not redraw its card each time', () => {
+        const wf = { id: 'wf', name: 'WF' };
+        assert.strictEqual(cardHtml(serving({ _source: 'beacon', _lastSeen: 1 }), [], wf), cardHtml(serving({ _source: 'scan', _lastSeen: 2 }), [], wf));
     });
 
     await test('page: a card that cannot be drawn does not take the others with it', () => {
         const g = openPage();
         const bad = serving({ _key: 'bad', name: 'Bad', servedWorkflows: [{ id: '\ud800', name: 'x' }] });   // no URL can hold it
         g.push({ peers: [bad, serving({ name: 'Good' })] });
-        assert.ok(g.els.app.innerHTML.includes('Good'));
+        assert.ok(g.shown().includes('Good'));
     });
 
     await test('page: every machine busy with a batch is not "none found"', () => {
@@ -285,14 +312,17 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
     });
 
     await test('page: a silent machine is not called ready', () => {
-        const html = r.cardHtml(serving({ _stale: true }), [], { id: 'wf', name: 'WF' });
-        assert.ok(html.includes('Not responding') && !/Ready/.test(html), 'a silent machine still says it is ready');
+        const { main, actions } = r.cardParts(serving({ _stale: true }), [], { id: 'wf', name: 'WF' });
+        assert.ok(main.includes('Not responding') && !/Ready|Free now/.test(main), 'a silent machine still says it is ready');
+        assert.ok(!actions.includes('data-act="open"'), 'it still offers to open it');
     });
 
-    await test('page: the padlock has a size wherever it is drawn', () => {
+    await test('page: an icon has a size wherever it is drawn, a scrolled list its own background', () => {
         const css = fs.readFileSync(path.join(__dirname, 'renderer', 'styles.css'), 'utf8');
-        assert.ok(/^\.lock-ico\s*\{[^}]*width/m.test(css), 'an <svg> without a size fills the card');
-        assert.strictEqual((r.cardHtml(serving({ accessLocked: true }), [], { id: 'wf', name: 'WF' }).match(/class="lock-ico"/g) || []).length, 2);
+        assert.ok(/^\.ico\s*\{[^}]*width/m.test(css), 'an <svg> without a size fills the card');
+        for (const id of ['machinesView', 'galleryView']) assert.ok(new RegExp(`^#${id} \\{[^}]*background`, 'm').test(css), `#${id} has no layer of its own: old tiles stay painted`);
+        const all = cardHtml(serving({ accessLocked: true }), [], { id: 'wf', name: 'WF' }).match(/<svg[^>]*>/g);
+        assert.ok(all.length > 2 && all.every(s => s.includes('class="ico"')), String(all));
     });
 
     await test('page: a tab whose page never came is loaded again by the next click on its card', () => {
@@ -323,6 +353,278 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         assert.strictEqual(g.els.updateBtn.textContent, 'Restart to update');
         g.els.updateBtn.on.click();
         assert.strictEqual(g.asked.quitAndInstall.length, 1);
+    });
+
+    // ------------------------------------------- pictures, "More information", Gallery
+    const evil = '"><img src=x onerror=alert(1)>';
+    const cardInfo = (over) => ({
+        id: 'wf', name: 'WF', title: '', summary: '', description: 'Long words.', category: 'image', estimatedDurationSec: 170, promptGuides: [{ label: 'Guide', url: 'https://example.org/g', tip: 'Short.' }],
+        needs: [{ key: 'a', kind: 'image', label: 'First picture', hint: '', required: true }, { key: 'b', kind: 'text', label: 'What happens', hint: 'Say it.', required: false }], does: 'It draws.', gets: [{ kind: 'video', label: 'A film' }],
+        example: { caption: 'About a kite.', needs: [{ key: 'a', kind: 'image', from: 'input', file: 'comfyq_kite 1.png', text: '' }, { key: 'b', kind: 'text', file: null, text: 'The wind rises.' }], gets: [{ key: 'x', kind: 'video', from: 'output', file: '3d/kite~v2.mp4', text: '' }] }, ...over
+    });
+    const seenAt = { _media: 'http://10.10.17.9:3000', _host: '10.10.17.9' };
+
+    await test('card: what goes in and what comes out are files of the address it was heard from', () => {
+        const g = openPage();
+        g.cards({ m1: [cardInfo()] });
+        g.push({ peers: [serving({ ...seenAt })] });
+        const html = g.shown();
+        assert.deepStrictEqual([...html.matchAll(/ (?:data-)?src="([^"]*)"/g)].map(m => m[1]),
+            ['http://10.10.17.9:3000/input-media/comfyq_kite%201.png', 'http://10.10.17.9:3000/images/3d/kite~v2.mp4']);
+        assert.ok(/<video[^>]* data-src=[^>]* muted loop[^>]* data-auto/.test(html), 'the film of a card has a source of its own, or a sound');
+        assert.ok(html.includes('The wind rises.') && html.includes('about 3 min') && html.includes('Busy, nobody waiting'));
+        // an older server: the icon of its category, and still both buttons
+        g.cards({});
+        assert.ok(!/<(img|video)/.test(g.shown()) && /data-act="open"/.test(g.shown()) && /data-act="info"/.test(g.shown()));
+    });
+
+    await test('card: a 3D model is drawn by its still, as a picture is; without one, by its icon', () => {
+        const model = (over) => ({ key: 'm', kind: 'model3d', from: 'output', file: '3d/chair.glb', text: '', ...over }), sound = { key: 's', kind: 'audio', from: 'output', file: 'a.mp3', text: '' };
+        const draw = (big, needs, gets) => { const g = openPage(); g.cards({ m1: [cardInfo({ needs: [], gets: [], example: { caption: '', needs, gets } })] }); return g.ctx.flowHtml(serving(seenAt), { id: 'wf' }, big); };
+        const still = model({ still: 'comfyq_stills/chair 1.glb.webp' }), at = 'src="http://10.10.17.9:3000/images/comfyq_stills/chair%201.glb.webp"';
+        const card = draw(false, [{ ...still, from: 'input' }], [sound, still]);
+        assert.strictEqual(card.split(at).length, 3, 'the one that goes in, or the one that comes out, is not drawn');
+        assert.ok(card.includes('<i class="tag">3D</i>') && card.includes('<i class="tag">3D · + 1</i>') && !card.includes('<audio'), 'the still does not come before a sound, or has no tag');
+        assert.ok(card.split('<b>GLB</b>').length === 3, 'nothing is under a still that does not load');
+        assert.ok(draw(true, [], [sound, still]).includes(at));
+        const bare = draw(false, [], [sound, model()]);
+        assert.ok(bare.includes('<audio') && !bare.includes('<img'));
+    });
+
+    await test('card: what one must know before booking is outside of the folded part', () => {
+        const parts = r.cardParts(serving({ name: 'Rig 7', gpu: 'RTX 5090', accessLocked: true, _idClash: true, _stale: true }), [], { id: 'wf', name: 'WF' });
+        for (const says of ['Rig 7', 'Password required', 'Not responding', 'Shares its identity']) assert.ok(parts.main.includes(says), `"${says}" is hidden`);
+        assert.ok(parts.machine.includes('RTX 5090') && !parts.main.includes('RTX 5090') && !parts.main.includes('10.10.17.9'));
+    });
+
+    await test('card: how long, and how many wait', () => {
+        assert.deepStrictEqual([null, 'x', 3, 17, 170, 7200].map(r.aboutTime), ['', '', 'a few seconds', 'about 15 s', 'about 3 min', 'about 2 h']);
+        const waits = (running, n) => r.waitText({ jobs: { running, scheduled: Array(n).fill({ id: 'j' }) } }, null);
+        assert.deepStrictEqual([waits(null, 0), waits({ id: 'j' }, 0), waits({ id: 'j' }, 3), waits(null, 25)], ['Free now', 'Busy, nobody waiting', 'Busy, 3 waiting', '25 or more waiting']);
+    });
+
+    await test('card: after an update the opened part and the film are the same elements', () => {
+        const g = openPage();
+        g.cards({ m1: [cardInfo()] });
+        g.push({ peers: [serving({ ...seenAt })] });
+        const card = g.els.app.children[0], [media, main, , more] = card.children;
+        more.open = true;
+        let filmDrawn = 0, html = media.innerHTML;
+        Object.defineProperty(media, 'innerHTML', { get: () => html, set: (v) => { html = v; filmDrawn++; } });
+        g.push({ peers: [serving({ ...seenAt, usage: { usersConnected: 9 }, jobs: { scheduled: [{ id: 's', user: 'zoe', prompt: 'p' }] } }), serving({ _key: 'a', name: 'A new one, first in the list' })] });
+        assert.strictEqual(g.els.app.children[1], card, 'the card was made again');
+        assert.ok(card.children[3] === more && more.open && textOf(more).includes('zoe'), 'the opened part was closed, or shows the old queue');
+        assert.ok(main.innerHTML.includes('1 waiting'));
+        assert.strictEqual(filmDrawn, 0, 'the film started again');
+        g.push({ peers: [] });
+        assert.strictEqual(g.els.app.children.length, 0);
+    });
+
+    await test('card: it opens as a whole, but not from its buttons, its folded part or a player', () => {
+        const g = openPage();
+        g.push({ peers: [serving({ ...seenAt })] });
+        const card = g.els.app.children[0], click = (own) => { g.els.app.on.click(clickOn(card, own)); return g.run('tabs.size'); };
+        assert.strictEqual(click(button({})), 0, 'the folded part or a player opened the machine');
+        assert.strictEqual(click(button({ 'data-act': 'copy', 'data-copy': 'http://x' })), 0);
+        assert.deepStrictEqual(g.asked.copyText[0], ['http://x']);
+        assert.strictEqual(click(button({ 'data-act': 'info' })), 0);
+        assert.ok(g.els.info.open);
+        assert.strictEqual(click(null), 1, 'a click on the card does nothing');
+        assert.strictEqual(g.made.find(e => e.className === 'tabview').attrs.src, 'http://10.10.17.9:5173/user?workflow=wf');
+    });
+
+    await test('more information: what one gives, what one gets, the guides; and it stays through an update', () => {
+        const g = openPage();
+        g.cards({ m1: [cardInfo()] });
+        g.push({ peers: [serving({ ...seenAt })] });
+        g.ctx.openInfo('m1::wf');
+        const main = g.els.infoMain, html = main.innerHTML;
+        for (const says of ['About a kite.', 'You give', 'First picture', 'What happens', 'if you like', 'ComfyQ does', 'It draws.', 'You get', 'A film', 'Long words.', 'href="https://example.org/g"']) assert.ok(html.includes(says), `"${says}" is missing`);
+        let drawn = 0;
+        Object.defineProperty(main, 'innerHTML', { get: () => html, set: () => { drawn++; } });
+        g.push({ peers: [serving({ ...seenAt, jobs: { scheduled: [{ id: 's' }] } })] });
+        assert.strictEqual(drawn, 0, 'its film started again');
+        assert.ok(g.els.infoHead.innerHTML.includes('1 waiting'));
+        let stopped = 0;
+        g.els.info.on.click({ preventDefault: () => { stopped++; }, target: { closest: (s) => (s === '[data-link]' ? button({ href: 'https://example.org/g' }) : null) } });
+        assert.deepStrictEqual([stopped, g.asked.openLink], [1, [['https://example.org/g']]], 'a guide opens in the window itself');
+    });
+
+    await test('more information: the marks of the explanation are drawn, and only those', () => {
+        assert.strictEqual(openPage().run("marked('**Time.** 2 * 3 * 4, `gap: 4`, *Edit a picture · FLUX.3* **<img>**')"),
+            '<b>Time.</b> 2 * 3 * 4, <code>gap: 4</code>, <i>Edit a picture · FLUX.3</i> <b>&lt;img&gt;</b>');
+        const ofPage = (f) => /\/(\\\*\\\*.*?)\/g/.exec(fs.readFileSync(path.join(__dirname, f), 'utf8'))[1];
+        assert.strictEqual(ofPage('renderer/renderer.js'), ofPage('../client/src/utils/marks.js'), 'the student page reads other marks');
+    });
+
+    await test('page: nothing a machine says of its cards or results becomes markup', () => {
+        const info = cardInfo({ description: evil, promptGuides: [{ label: evil, url: 'https://example.org/', tip: evil }], needs: [{ key: 'a', kind: 'image', label: evil, hint: evil, required: false }], does: evil, gets: [{ kind: 'text', label: evil }], example: { caption: evil, needs: [{ key: 'a', kind: 'text', text: evil }], gets: [{ kind: 'text', text: evil }] } });
+        const g = openPage();
+        const p = serving({ ...seenAt, name: evil, hostname: evil, servedWorkflows: [{ id: 'wf', name: evil, title: evil, summary: evil }] });
+        g.cards({ m1: [info] });
+        g.push({ peers: [p] });
+        g.ctx.openInfo('m1::wf');
+        const it = g.ctx.mergeResults(null, { state: 'ok', items: [{ kind: 'text', text: evil, file: null, key: 'j:0', at: 5, slot: 5, prompt: evil, person: evil, card: 'wf', title: evil, model: evil }] }, 'm1', 0).items[0];
+        g.ctx.view(it);
+        const all = [g.shown(), g.els.infoHead.innerHTML, g.els.infoMain.innerHTML, g.els.infoFoot.innerHTML, g.ctx.tileHtml(it, p), g.els.vMedia.innerHTML, g.els.vText.innerHTML, g.els.vFoot.innerHTML];
+        all.forEach((html, i) => { assert.ok(html.length > 20, `nothing drawn at ${i}`); assert.ok(!/<img/i.test(html), `raw markup at ${i}: ${html.match(/.{0,60}<img.{0,40}/i)}`); });
+    });
+
+    await test('tabs: Machines and Gallery are always there', () => {
+        const g = openPage();
+        const named = () => [...g.els.tabbar.innerHTML.matchAll(/<button class="tab tab-home[^>]*>.*?<\/svg>(\w+)</g)].map(m => m[1]);
+        assert.deepStrictEqual(named(), ['Machines', 'Gallery']);
+        g.push({ peers: [] });
+        assert.deepStrictEqual(named(), ['Machines', 'Gallery']);
+        assert.ok(!/id="tabbar"[^>]*hidden/.test(fs.readFileSync(path.join(__dirname, 'renderer', 'index.html'), 'utf8')));
+    });
+
+    const result = (n, over = {}) => ({ kind: 'image', file: `r${n}.png`, text: '', key: `j${n}:0`, slot: n * 1000, at: n * 1000, size: 0, prompt: `prompt ${n}`, person: 'Ana', example: false, card: 'wf', title: 'Make a picture', model: 'FLUX.3', ...over });
+
+    await test('gallery: the filters combine, and a word is found without its accent', () => {
+        const items = r.mergeResults(null, { state: 'ok', whole: true, items: [
+            result(1, { person: 'Éloïse', prompt: 'a red kite' }), result(2, { kind: 'video', prompt: 'a red boat' }), result(3, { card: 'sam', title: 'Cut out', model: 'SAM 3' }), result(4, { example: true, person: 'examples' }),
+            result(5, { example: true, person: 'examples', speciality: 'uxui' }), result(6, { example: true, person: 'examples', speciality: 'interior', caption: 'Look at the lamp.' })
+        ] }, 'm1', 0).items;
+        const all = { words: '', kind: '', machine: '', card: '', person: '', examples: '' };
+        const ids = (f) => [...r.pickResults(items, { ...all, ...f })].map(it => it.key[1]).join('');
+        assert.deepStrictEqual([ids({}), ids({ examples: '+' }), ids({ words: 'eloise RED' }), ids({ words: 'red', kind: 'video' }), ids({ words: 'sam' }), ids({ card: 'wf', person: 'Ana' }), ids({ machine: 'other' })], ['123', '123456', '1', '2', '3', '2', '']);
+        assert.deepStrictEqual([ids({ examples: '*' }), ids({ examples: 'uxui' }), ids({ examples: '+', words: 'architecture lamp' }), ids({ examples: 'uxui', words: 'lamp' })], ['56', '5', '6', '']);
+    });
+
+    await test("gallery: one field's examples read from the start of its project, the rest from the newest", async () => {
+        const g = openPage({ readResults: { state: 'ok', whole: true, items: [result(1, { example: true, speciality: 'uxui' }), result(2, { example: true, speciality: 'uxui' }), result(2, { key: 'j2:1', example: true, speciality: 'uxui' }), result(3)] } });
+        g.push({ peers: [serving({ ...seenAt })] });
+        g.ctx.switchTab('__gallery__');
+        await soon();
+        const order = (v) => { g.els.gExamples.value = v; g.els.gExamples.on.change(); return g.run('found.map(it => it.key).join()'); };
+        assert.deepStrictEqual([order('+'), order('uxui'), order('')], ['j3:0,j2:0,j2:1,j1:0', 'j1:0,j2:0,j2:1', 'j3:0']);
+    });
+
+    await test('gallery: the examples by speciality, in the words of the student page', async () => {
+        const g = openPage({ readResults: { state: 'ok', whole: true, items: [result(1), result(2, { example: true }), result(3, { example: true, speciality: 'uxui', caption: evil }), result(4, { example: true, speciality: 'new-field' })] } });
+        g.push({ peers: [serving({ ...seenAt })] });
+        g.ctx.switchTab('__gallery__');
+        await soon();
+        const menu = () => [...g.els.gExamples.innerHTML.matchAll(/value="([^"]*)">([^<]*)</g)].map(m => `${m[1]}=${m[2]}`);
+        const choose = (v) => { g.els.gExamples.value = v; g.els.gExamples.on.change(); return g.els.gGrid.children.length; };
+        assert.deepStrictEqual(menu(), ['=Examples: hidden', '+=Examples: shown too', '*=Examples: only the specialities', 'uxui=Examples: UX/UI design', 'new-field=Examples: new-field']);
+        assert.deepStrictEqual([choose(''), choose('+'), choose('*'), choose('uxui')], [1, 4, 2, 1]);
+        g.ctx.view(g.run('found[0]'));
+        assert.ok(g.els.vText.innerHTML.includes('An example for UX/UI design.</b> &quot;&gt;&lt;img') && !g.els.vText.innerHTML.includes('Made by'));
+        g.els.gEmpty.on.click({ target: { closest: () => button({ 'data-act': 'clear' }) } });
+        assert.strictEqual(g.els.gGrid.children.length, 1, 'cleared, the speciality is still chosen');
+        const theirs = [...fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'utils', 'specialities.js'), 'utf8').matchAll(/key: '([^']*)', label: '([^']*)'/g)].map(m => [m[1], m[2]]);
+        assert.ok(theirs.length > 5);
+        assert.deepStrictEqual(JSON.parse(g.run('JSON.stringify([...SPECIALITIES])')), theirs, 'the student page calls them something else');
+    });
+
+    await test('gallery: a day read again replaces that day only; silence keeps what was read, a password does not', () => {
+        const old = r.mergeResults(null, { state: 'ok', whole: true, items: [result(9), result(8), result(2)] }, 'm1', 0);
+        const keys = (x) => [...x.items].map(it => it.key[1]).join('');
+        const day = r.mergeResults(old, { state: 'ok', recent: true, from: 5000, items: [result(10, { key: 'A:0' }), result(9)] }, 'm1', 0);
+        assert.strictEqual(keys(day).slice(-2), '92', `a result deleted on the machine is still shown, or an old one is lost: ${keys(day)}`);
+        assert.strictEqual(day.items.length, 3);
+        assert.strictEqual(keys(r.mergeResults(old, { state: 'ok', recent: true, whole: false, from: 5000, items: [result(9)] }, 'm1', 0)), '982', 'a read that stopped half way took a result away');
+        assert.strictEqual(keys(r.mergeResults(old, { state: 'silent', items: [] }, 'm1', 0)), '982');
+        assert.strictEqual(keys(r.mergeResults(old, { state: 'locked', items: [] }, 'm1', 0)), '');
+    });
+
+    await test('gallery: asked when it is opened and not before; a page at a time; the reasons in words', async () => {
+        const answer = { m1: { state: 'ok', whole: true, items: Array.from({ length: 70 }, (_, i) => result(100 - i)) }, m2: { state: 'locked', items: [] }, m3: { state: 'silent', items: [] } };
+        const g = openPage({ readResults: (key) => answer[key] });
+        const peers = [serving({ ...seenAt }), serving({ _key: 'm2', name: 'Locked rig' }), serving({ _key: 'm3', name: 'Quiet rig' })];
+        g.push({ peers });
+        assert.strictEqual(g.asked.readResults, undefined);
+        g.ctx.switchTab('__gallery__');
+        assert.ok(/Reading the results/.test(g.els.gEmpty.innerHTML));
+        await soon();
+        assert.deepStrictEqual(g.asked.readResults, [['m1', false], ['m2', false], ['m3', false]]);
+        assert.strictEqual(g.els.gGrid.children.length, 60);
+        assert.strictEqual(g.els.gCount.textContent, '60 of 70 results shown');
+        assert.ok(/Locked rig: password required/.test(g.els.gNotes.innerHTML) && /Quiet rig did not answer/.test(g.els.gNotes.innerHTML));
+        // As a mouse does it: pressed, released, then the click, while redraws are held.
+        const press = async (then) => { g.els.galleryView.on.pointerdown(); g.win.pointerup(); then(); await soon(); return g.els.gGrid.children.length; };
+        assert.strictEqual(await press(() => g.els.gMore.on.click()), 70, 'Load more does nothing under a mouse');
+        const kind = (k) => g.els.gKinds.on.click({ target: { closest: () => button({ 'data-kind': k }) } });
+        assert.deepStrictEqual([await press(() => kind('video')), await press(() => kind(''))], [0, 60], 'a filter does nothing under a mouse');
+        await press(() => g.els.gMore.on.click());
+        // Scrolled down: a new result waits, and the tiles stay the same elements.
+        const first = g.els.gGrid.children[0];
+        g.els.galleryView.scrollTop = 500;
+        answer.m1 = { state: 'ok', recent: true, from: 90_000, items: [result(101), ...answer.m1.items.slice(0, 11)] };
+        g.ctx.askAll(false);
+        await soon();
+        assert.strictEqual(g.els.gGrid.children[0], first, 'the page moved under somebody who reads it');
+        assert.strictEqual(g.els.gNew.textContent, '1 new result: show');
+        g.els.gNew.on.click();
+        assert.ok(g.els.gGrid.children[0].innerHTML.includes('r101.png') && g.els.gGrid.children[1] === first);
+        // Nothing left: said, with the way back.
+        g.ctx.filterBy({ words: 'zebra' });
+        assert.ok(/Nothing matches/.test(g.els.gEmpty.innerHTML) && /data-act="clear"/.test(g.els.gEmpty.innerHTML));
+    });
+
+    await test('gallery: a machine that answers late moves nothing under a reader; after a day asleep the list is read whole', async () => {
+        let late;
+        const g = openPage({ readResults: (key) => (key === 'm1' ? { state: 'ok', whole: true, items: Array.from({ length: 70 }, (_, i) => result(2 * (100 - i))) } : new Promise((ok) => { late = ok; })) });
+        g.push({ peers: [serving({ ...seenAt }), serving({ _key: 'm2', name: 'Slow rig' })] });
+        g.ctx.switchTab('__gallery__');
+        await soon();
+        const before = [...g.els.gGrid.children];
+        g.els.galleryView.scrollTop = 500;
+        late({ state: 'ok', whole: true, items: Array.from({ length: 40 }, (_, i) => result(2 * (100 - i) - 1, { key: `s${i}:0` })) });
+        await soon();
+        assert.ok(before.every((el, i) => g.els.gGrid.children[i] === el), 'the tiles were shuffled');
+        assert.strictEqual(g.els.gNew.textContent, '40 new results: show');
+        g.asked.readResults.length = 0;
+        g.ctx.askAll(false);
+        await soon();
+        g.run("results.get('m1').at -= 25 * 3600e3");
+        g.ctx.askAll(false);
+        assert.deepStrictEqual(g.asked.readResults.filter(a => a[0] === 'm1').map(a => a[1]), [true, false], 'the last day only, after more than a day');
+    });
+
+    await test('gallery: a choice with nothing left keeps its name; a text tile is not read out whole', async () => {
+        const g = openPage({ readResults: { state: 'ok', whole: true, items: [result(1), result(2, { example: true, card: 'wan', title: 'Animate a picture' }), result(3, { kind: 'text', file: null, text: 'word '.repeat(900) })] } });
+        g.push({ peers: [serving({ ...seenAt })] });
+        g.ctx.switchTab('__gallery__');
+        await soon();
+        g.ctx.filterBy({ examples: '+' });
+        g.ctx.filterBy({ card: 'wan', examples: '' });
+        assert.ok(g.els.gCard.innerHTML.includes('Animate a picture (nothing now)'), g.els.gCard.innerHTML);
+        g.ctx.filterBy({ card: '' });
+        const tile = g.els.gGrid.children[0];
+        assert.ok(/^Text, Make a picture, Ana/.test(tile.getAttribute('aria-label')) && tile.innerHTML.length < 1500, 'the tile holds the whole text');
+        g.ctx.view(g.run('found[0]'));
+        assert.ok(g.els.vMedia.innerHTML.length > 4400, 'the text is cut in the large view');
+    });
+
+    await test('settings: opened from another tab, they are on the page', () => {
+        const g = openPage();
+        g.push({ peers: [] });
+        g.ctx.switchTab('__gallery__');
+        g.els.settingsBtn.on.click();
+        assert.ok(!g.els.controls.classList.contains('hidden') && !g.els.machinesView.classList.contains('hidden'));
+        g.els.settingsBtn.on.click();
+        assert.ok(g.els.controls.classList.contains('hidden'));
+    });
+
+    await test('more information: a card that went and came back is found again', () => {
+        const g = openPage();
+        g.push({ peers: [serving({ ...seenAt })] });
+        g.ctx.openInfo('m1::wf');
+        g.push({ peers: [] });
+        assert.ok(g.els.infoHead.innerHTML.includes('has left the list'));
+        g.push({ peers: [serving({ ...seenAt })] });
+        assert.ok(!g.els.infoHead.innerHTML.includes('has left the list') && g.els.infoFoot.innerHTML.includes('data-act="open"'));
+    });
+
+    await test('page file: it may load pictures and films, fetch nothing, and run no script written in it', () => {
+        const page = fs.readFileSync(path.join(__dirname, 'renderer', 'index.html'), 'utf8');
+        const policy = (page.match(/Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
+        for (const rule of ["connect-src 'none'", "script-src-attr 'none'", 'img-src http:', 'media-src http:', "object-src 'none'", "base-uri 'none'", "form-action 'none'"]) assert.ok(policy.split('; ').includes(rule), `the policy lost: ${rule}`);
+        assert.ok(!/<script(?![^>]*\ssrc=)/.test(page) && !/\son\w+=/.test(page.replace(/<!--[\s\S]*?-->/g, '')), 'a script inside the page');
+        for (const name of ['gallery.js', 'renderer.js']) assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource/.test(fs.readFileSync(path.join(__dirname, 'renderer', name), 'utf8')), `${name} asks the network itself`);
     });
 
     // ------------------------------------------------------------- scan ranges
@@ -379,7 +681,7 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
     await new Promise(ok => server.listen(0, '127.0.0.1', ok));
     const port = server.address().port;
     // Its long deadline is shortened, so that the test does not wait for it.
-    const m = loadMain({ setTimeout });
+    const m = loadMain({ setTimeout, net: true });
     m.setTimeout = (fn, ms) => setTimeout(fn, ms >= 5000 ? 600 : ms);
     const probe = (mode, timeoutMs = 300) => {
         server.mode = mode;
@@ -450,11 +752,11 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
     // ------------------------------------------------- what other devices may do
     // The page's own copy of the list, as the app sends it.
     const listOf = (k2) => {
-        vm.runInContext('win = { isDestroyed: () => false, webContents: { send: (_c, d) => { globalThis.__sent = d; } } }', k2);
+        vm.runInContext('win = { isDestroyed: () => false, webContents: { send: (c, d) => { globalThis[`__${c}`] = d; }, downloadURL: (u) => { globalThis.__saved = u; } } }', k2);
         k2.pushToRenderer();
-        return k2.__sent.peers;
+        return k2.__peers.peers;
     };
-    const linkOf = (p) => (r.cardHtml(p, [], p.servedWorkflows[0]).match(/data-url="([^"]*)"/) || [])[1];
+    const linkOf = (p) => (cardHtml(p, [], p.servedWorkflows[0]).match(/data-url="([^"]*)"/) || [])[1];
     const status = (over) => ({ v: 1, id: 'real', name: 'Rig', ips: ['10.10.17.9'], uiPort: 5173, mode: 'student', comfy: { running: true }, servedWorkflows: [{ id: 'wf', name: 'WF' }], jobs: { scheduled: [] }, ...over });
 
     await test('beacon: the link goes to the address it came from, whatever the message says', () => {
@@ -504,7 +806,7 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         const list = listOf(m2);
         assert.strictEqual(list.length, 1);
         assert.ok(linkOf(list[0]).startsWith('http://10.10.17.9:5173/'));
-        r.cardsSignature(list, []);
+        cardHtml(list[0], [], list[0].servedWorkflows[0]);
     });
 
     await test('beacon: a flood of made-up machines stops at 256 cards', () => {
@@ -561,6 +863,153 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         assert.deepStrictEqual(m2.__seen.opened, ['https://example.org/x']);
     });
 
+    await test('window: it stays on its own page and opens no other', () => {
+        const m2 = loadMain(), on = {};
+        let opens;
+        m2.__seen.on['web-contents-created'](null, { getType: () => 'window', setWindowOpenHandler: (fn) => { opens = fn; }, on: (ev, fn) => { on[ev] = fn; } });
+        let stopped = 0;
+        on['will-navigate']({ preventDefault: () => { stopped++; } }, 'http://10.10.17.9:5173/');
+        assert.deepStrictEqual([stopped, opens({ url: 'http://10.10.17.9:5173/' }).action, m2.__seen.opened.length], [1, 'deny', 0]);
+    });
+
+    await test('window: it may load the files of the machines in the list, and nothing else', async () => {
+        const m2 = loadMain();
+        m2.mergeSnap(status({ apiPort: 3000 }), '10.10.17.9', 'beacon');
+        m2.limitWindow();
+        // server/index.js knows it by this name, and does not count it as a person at work.
+        assert.ok(fs.readFileSync(path.join(__dirname, '..', 'server', 'index.js'), 'utf8').includes(`startsWith('${m2.__seen.session.agent}')`));
+        const may = (url) => { let a; m2.__seen.session.before({ url }, (x) => { a = !x.cancel; }); return a; };
+        for (const url of ['file:///C:/app/renderer/index.html', 'http://10.10.17.9:3000/images/a.png', 'http://10.10.17.9:3000/input-media/comfyq_a.png']) assert.strictEqual(may(url), true, url);
+        for (const url of ['http://10.10.17.66:3000/images/a.png', 'http://10.10.17.9:3001/images/a.png', 'http://10.10.17.9:3000/jobs', 'http://10.10.17.9:3000/images/../jobs', 'https://10.10.17.9:3000/images/a.png', 'http://10.10.17.9:3000@evil.example/images/a.png', 'http://evil.example/images/a.png']) assert.strictEqual(may(url), false, url);
+        listOf(m2);
+        const save = (url) => m2.__seen.ipc['save-result'](null, url);
+        assert.strictEqual(save('http://evil.example/images/a.exe'), false);
+        assert.strictEqual(save('http://10.10.17.9:3000/images/a.png'), true);
+        assert.strictEqual(m2.__saved, 'http://10.10.17.9:3000/images/a.png?download=1');
+        for (const url of ['file:///C:/Windows/notepad.exe', 'ms-settings:privacy', 'javascript:alert(1)', 5, 'https://example.org/guide']) await m2.__seen.ipc['open-link'](null, url);
+        assert.deepStrictEqual(m2.__seen.opened, ['https://example.org/guide']);
+    });
+
+    await test('files: a checked name, a folder allowed, never an address or a way out', () => {
+        const m2 = loadMain();
+        for (const ok of ['a.png', 'test 0.50~Ana_00001_.png', '3d/chair~v2_00001_.glb', 'comfyq_photo (1).jpg']) assert.strictEqual(m2.fileName(ok), ok);
+        for (const bad of ['../config.json', 'a/../../x.png', '..\\x.png', 'a\\b.png', '/etc/x.png', 'http://evil.example/a.png', '//evil.example/a.png', 'a.png?x=1', 'a.png#x', '%2e%2e/a.png', 'a"b.png', 'a<b.png', '', null, 7, {}, 'x'.repeat(400)]) assert.strictEqual(m2.fileName(bad), null, String(bad));
+        assert.deepStrictEqual(['a.PNG', 'a.mp4', 'a.flac', 'a.glb', 'a.srt', 'a.exr', 'noend'].map(m2.kindOf), ['image', 'video', 'audio', 'model3d', 'text', 'file', 'file']);
+    });
+
+    await test('cards: read into a fixed shape, whatever a machine sends', () => {
+        const m2 = loadMain();
+        const plain = (x) => JSON.parse(JSON.stringify(x));
+        for (const junk of [null, 5, 'x', {}, { cards: 'x' }, { cards: [null, 4, {}, { id: '../x' }] }]) assert.deepStrictEqual(plain(m2.cleanCards(junk)), []);
+        const [bare] = plain(m2.cleanCards({ cards: [{ id: 'wf', ingredients: 'x', example: { gets: [{ kind: 'image', file: 'http://evil.example/a.png' }] } }] }));
+        assert.deepStrictEqual([bare.example, bare.needs, bare.gets, bare.promptGuides, bare.title, bare.estimatedDurationSec], [null, [], [], [], '', null]);
+        const [c] = plain(m2.cleanCards({ cards: [{
+            id: 'wf', extra: 'x', title: { a: 1 }, summary: 'x'.repeat(9999), estimatedDurationSec: '9e99', promptGuides: [{ label: 'a', url: 'javascript:alert(1)' }, { label: 'b', url: 'https://example.org/' }],
+            ingredients: { needs: [{ kind: '__proto__', label: 5 }, { kind: 'audio', label: 'Song', required: false }], does: 7, gets: [{ kind: 'constructor' }] },
+            example: { needs: [{ key: 'a', kind: 'image', from: 'input', file: 'comfyq_a.png' }, { from: 'input', file: '../secret' }], gets: [{ kind: 'image', from: 'evil', file: 'a.mp4', url: 'http://evil.example', still: { file: 'x.webp' } }, ...['comfyq_stills/a.glb.webp', '../a.webp', 'http://evil.example/a.webp', 'a.mp4', 7].map(file => ({ kind: 'model3d', file: 'a/b.glb', still: { file, from: 'input' } })), { file: 'c.glb', still: 'x.webp' }] }
+        }] }));
+        assert.deepStrictEqual([c.extra, c.title, c.summary.length, c.estimatedDurationSec, c.promptGuides.map(g => g.url)], [undefined, '', 600, null, ['https://example.org/']]);
+        assert.deepStrictEqual([c.needs.map(n => [n.kind, n.label, n.required]), c.does, c.gets], [[['file', '', true], ['audio', 'Song', false]], '', [{ kind: 'file', label: '' }]]);
+        assert.deepStrictEqual(c.example, { caption: '', needs: [{ kind: 'image', file: 'comfyq_a.png', text: '', key: 'a', from: 'input' }], gets: [
+            { kind: 'video', file: 'a.mp4', text: '', key: '', from: 'output' }, { kind: 'model3d', file: 'a/b.glb', text: '', key: '', from: 'output', still: 'comfyq_stills/a.glb.webp' },
+            ...Array(4).fill({ kind: 'model3d', file: 'a/b.glb', text: '', key: '', from: 'output' }), { kind: 'model3d', file: 'c.glb', text: '', key: '', from: 'output' }
+        ] });
+    });
+
+    await test('cards: asked when a machine appears and when it serves another card, not at every announcement', async () => {
+        const m2 = loadMain(), asked = [];
+        let answer = { status: 200, json: { cards: [{ id: 'wf', title: 'T' }] } };
+        m2.getJson = async (host, port, url) => { asked.push(`${host}:${port}${url}`); return answer; };
+        listOf(m2);
+        const heard = async (over, now = 0) => { m2.__now = now; m2.mergeSnap(status(over), '10.10.17.9', 'beacon'); await soon(0); return asked.length; };
+        m2.mergeSnap(status(), '10.10.17.9', 'beacon');       // twice before the first answer
+        assert.deepStrictEqual([await heard(), await heard({}, 5000), await heard({ name: 'Renamed' }, 9000)], [1, 1, 1]);
+        assert.strictEqual(asked[0], '10.10.17.9:3000/federation/cards');
+        assert.strictEqual(m2.__cards.real[0].title, 'T');
+        assert.strictEqual(await heard({ servedWorkflows: [{ id: 'other' }] }, 12_000), 2);
+        answer = { status: 0, json: null };
+        assert.strictEqual(await heard({ servedWorkflows: [{ id: 'other' }] }, 60_000), 3, 'it came back from a silence, perhaps updated');
+        assert.strictEqual(m2.__cards.real[0].title, 'T', 'no answer took the pictures away');
+        answer = { status: 404, json: null };                 // an older server
+        assert.deepStrictEqual([await heard({ servedWorkflows: [{ id: 'x' }] }, 65_000), await heard({ servedWorkflows: [{ id: 'x' }] }, 70_000)], [4, 4], 'an older server is asked at every announcement');
+        assert.strictEqual(m2.__cards.real, undefined);
+        assert.strictEqual(loadMain().cleanSnap(status({ apiPort: '80@evil.example' })).apiPort, 3000);
+    });
+
+    // A machine's /jobs, as the server answers it: the oldest first, `limit` rows.
+    const jobsOf = (rows, asked = []) => async (url) => {
+        asked.push(url);
+        const q = new URL(url, 'http://x').searchParams, n = (k, none) => Number(q.get(k) ?? none);
+        return { status: 200, json: { jobs: rows.filter(j => j.time_slot >= n('since', 0) && j.time_slot <= n('until', Infinity)).sort((a, b) => a.time_slot - b.time_slot).slice(0, n('limit', 1000)) } };
+    };
+    const DAY = 86_400_000, NOW = 1000 * DAY;
+    const row = (i, ago, over = {}) => ({ id: `j${i}`, status: 'completed', time_slot: NOW - ago, finished_at: NOW - ago + 1000, user_id: 'Ana', prompt: 'p', workflow_id: 'wf', outputs: [{ kind: 'image', type: 'output', filename: `r${i}.png`, sizeBytes: 5 }], ...over });
+    const reads = async (ask, recent) => { const m2 = loadMain(); m2.__now = NOW; return JSON.parse(JSON.stringify(await m2.readJobs(ask, recent))); };
+
+    await test('results: a card met for the first time is asked its name, one that left the library only once', async () => {
+        const m2 = loadMain(), asked = [];
+        let rows = [row(1, 5)], library = [{ id: 'wf', title: 'Make a picture', name: 'FLUX.3' }];
+        m2.__now = NOW;
+        m2.mergeSnap(status(), '10.10.17.9', 'beacon');
+        m2.getJson = async (host, port, url) => { if (url === '/workflows') { asked.push(url); return { status: 200, json: { workflows: library } }; } return jobsOf(rows)(url); };
+        const titles = async () => [(await m2.readResults('real', true)).items.map(i => i.title).join(), asked.length];
+        assert.deepStrictEqual([await titles(), await titles()], [['Make a picture', 1], ['Make a picture', 1]]);
+        rows = [row(2, 4, { workflow_id: 'new_card' }), row(3, 6, { workflow_id: 'gone' })];
+        library = [{ id: 'new_card', title: 'Make a film', name: 'Wan' }];
+        assert.deepStrictEqual([await titles(), await titles()], [['Make a film,gone', 2], ['Make a film,gone', 2]]);
+    });
+
+    await test('results: the newest are read, however many there are, in a bounded number of questions', async () => {
+        const asked = [];
+        const many = await reads(jobsOf(Array.from({ length: 30_000 }, (_, i) => row(i, i * DAY / 50)), asked));
+        assert.deepStrictEqual([many.items[0].file, many.items[1999].file, many.items.length, many.whole], ['r0.png', 'r1999.png', 2000, false]);
+        assert.ok(asked.length <= 40, `${asked.length} questions`);
+        const few = await reads(jobsOf([row(1, 5), row(2, 3 * DAY), row(3, 900 * DAY)]));
+        assert.deepStrictEqual([few.items.map(i => i.file), few.whole], [['r1.png', 'r2.png', 'r3.png'], true]);
+        const today = await reads(jobsOf([row(1, 5), row(2, 3 * DAY)]), true);
+        assert.deepStrictEqual([today.items.map(i => i.file), today.from], [['r1.png'], NOW - DAY]);
+        const stuck = [];                                       // one that gives the same full page for ever
+        await reads(async (url) => { stuck.push(url); return { status: 200, json: { jobs: Array.from({ length: 500 }, (_, i) => row(i, i, { time_slot: Number(new URL(url, 'http://x').searchParams.get('since')) + 1 })) } }; });
+        assert.ok(stuck.length <= 40);
+    });
+
+    await test('gallery: words a card shows and saves in a file are one result, with both', async () => {
+        const words = (nodeId, text) => ({ type: 'text', nodeId, text }), saved = (nodeId, filename) => ({ type: 'output', nodeId, filename });
+        const got = await reads(jobsOf([row(1, 5, { outputs: [saved('3', 'film.mp4'), saved('5', 'said.txt'), words('5', 'Good morning.'), words('6', 'a prompt'), saved('7', 'other.txt'), words('3', 'about the film')] })]));
+        assert.deepStrictEqual(got.items.map(it => [it.key, it.file, it.text]), [['j1:0', 'film.mp4', ''], ['j1:1', 'said.txt', 'Good morning.'], ['j1:3', null, 'a prompt'], ['j1:4', 'other.txt', ''], ['j1:5', null, 'about the film']]);
+    });
+
+    await test('results: a file somebody uploaded is never passed on, nor anything else of the job', async () => {
+        const { items } = await reads(jobsOf([row(1, 5, {
+            params: { image: 'comfyq_face.png' }, input_files: [{ name: 'face.png' }], error: 'x',
+            outputs: [{ type: 'input', filename: 'comfyq_face.png' }, { type: 'output', filename: 'ok.png', url: 'http://evil.example' }, { type: 'output', filename: '../../config.json' }, { type: 'text', text: ' words ' }, null, 7]
+        }), row(2, 6, { status: 'failed' }), row(3, 7, { id: '"><img>' }), row(4, 8, { outputs: 'x', user_id: 9 })]));
+        assert.deepStrictEqual(items.map(i => [i.kind, i.file, i.text]), [['image', 'ok.png', ''], ['text', null, 'words']]);
+        assert.ok(!/face|evil|config/.test(JSON.stringify(items)), JSON.stringify(items));
+    });
+
+    await test('results: the speciality and the caption of an example are kept, those of a booking are not', async () => {
+        const ex = (i, over) => row(i, i, { user_id: 'examples', batch_label: 'Look at the light.', ...over });
+        const { items } = await reads(jobsOf([ex(1, { speciality: 'graphic-motion' }), ex(2, { speciality: null }), ex(3, { speciality: '"><img>' }), ex(4, { speciality: ['uxui'] }), ex(5, { batch_label: { a: 1 } }), row(6, 6, { speciality: 'uxui', batch_label: 'my batch' })]));
+        assert.deepStrictEqual(items.map(i => [i.example, i.speciality, i.caption]), [[true, 'graphic-motion', 'Look at the light.'], ...Array(3).fill([true, '', 'Look at the light.']), [true, '', ''], [false, '', '']]);
+    });
+
+    await test('results: a machine with a password, one being set up and one that is silent are told apart', async () => {
+        const states = [];
+        for (const status of [401, 404, 0, 500]) states.push((await reads(async () => ({ status, json: null }))).state);
+        assert.deepStrictEqual(states, ['locked', 'none', 'silent', 'silent']);
+        assert.strictEqual((await reads(async () => ({ status: 200, json: { jobs: 'x' } }))).state, 'silent');
+        const m2 = loadMain();
+        assert.strictEqual((await m2.__seen.ipc['read-results'](null, 'nobody', false)).state, 'silent');
+        // The names of the cards come from the machine's library, asked once.
+        const asked = [];
+        m2.mergeSnap(status(), '10.10.17.9', 'beacon');
+        m2.getJson = async (_h, _p, url) => { asked.push(url.split('?')[0]); return url === '/workflows' ? { status: 200, json: { workflows: [{ id: 'wf', name: 'FLUX.3', title: 'Make a picture' }] } } : { status: 200, json: { jobs: [row(1, NOW - 5)] } }; };
+        const got = await m2.__seen.ipc['read-results'](null, 'real', true);
+        await m2.__seen.ipc['read-results'](null, 'real', true);
+        assert.deepStrictEqual([got.items[0].title, got.items[0].model, asked.filter(u => u === '/workflows').length], ['Make a picture', 'FLUX.3', 1]);
+    });
+
     // ------------------------------------------------- what the operator types
     await test('add a machine: a pasted page address is understood, what is no address is refused', async () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'comfyq-disco-'));
@@ -587,7 +1036,7 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         await m2.__seen.ipc['add-static-peer'](null, '192.168.9.9');
         await soon();
         assert.strictEqual(listOf(m2).length, 1);
-        assert.deepStrictEqual([...(m2.__sent.staticLive || [])], ['192.168.9.9'], 'an added machine that answered is not said to');
+        assert.deepStrictEqual([...(m2.__peers.staticLive || [])], ['192.168.9.9'], 'an added machine that answered is not said to');
         m2.__seen.ipc['remove-static-peer'](null, '192.168.9.9');
         assert.strictEqual(listOf(m2).length, 0, 'the card stays for ten minutes');
         fs.rmSync(dir, { recursive: true, force: true });
