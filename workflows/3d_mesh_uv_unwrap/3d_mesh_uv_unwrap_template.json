@@ -1,8 +1,8 @@
 {
   "id": "3d2uv-unwrapmesh-v01",
   "revision": 0,
-  "last_node_id": 13,
-  "last_link_id": 14,
+  "last_node_id": 17,
+  "last_link_id": 19,
   "nodes": [
     {
       "id": 1,
@@ -441,7 +441,7 @@
           "links": [
             4,
             5,
-            6
+            15
           ]
         }
       ],
@@ -619,7 +619,7 @@
         {
           "name": "mesh",
           "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
-          "link": 6
+          "link": 19
         }
       ],
       "outputs": [],
@@ -791,6 +791,210 @@
       },
       "color": "#233",
       "bgcolor": "#355"
+    },
+    {
+      "id": 14,
+      "type": "EmptyImage",
+      "pos": [
+        920,
+        860
+      ],
+      "size": [
+        290,
+        130
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "title": "🎨 Couleur neutre (argile claire)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        64,
+        64,
+        1,
+        13223358
+      ],
+      "widgets_values_named": {
+        "width": 64,
+        "height": 64,
+        "batch_size": 1,
+        "color": 13223358
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 15,
+      "type": "EmptyImage",
+      "pos": [
+        1240,
+        860
+      ],
+      "size": [
+        290,
+        130
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "title": "🎨 Métal : aucun",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        64,
+        64,
+        1,
+        0
+      ],
+      "widgets_values_named": {
+        "width": 64,
+        "height": 64,
+        "batch_size": 1,
+        "color": 0
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 16,
+      "type": "EmptyImage",
+      "pos": [
+        1560,
+        860
+      ],
+      "size": [
+        290,
+        130
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "title": "🎨 Rugosité : mate",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        64,
+        64,
+        1,
+        11776947
+      ],
+      "widgets_values_named": {
+        "width": 64,
+        "height": 64,
+        "batch_size": 1,
+        "color": 11776947
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 17,
+      "type": "ApplyTextureToMesh",
+      "pos": [
+        1900,
+        860
+      ],
+      "size": [
+        290,
+        130
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 15
+        },
+        {
+          "name": "base_color",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "metallic",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 17
+        },
+        {
+          "name": "roughness",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 18
+        },
+        {
+          "name": "occlusion",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "normal_map",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "title": "🎨 Matière neutre sur le modèle",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "ApplyTextureToMesh"
+      },
+      "widgets_values": [],
+      "color": "#322",
+      "bgcolor": "#533"
     }
   ],
   "links": [
@@ -831,14 +1035,6 @@
       8,
       0,
       10,
-      0,
-      "MESH"
-    ],
-    [
-      6,
-      8,
-      0,
-      11,
       0,
       "MESH"
     ],
@@ -905,6 +1101,46 @@
       10,
       4,
       "FLOAT"
+    ],
+    [
+      16,
+      14,
+      0,
+      17,
+      1,
+      "IMAGE"
+    ],
+    [
+      17,
+      15,
+      0,
+      17,
+      2,
+      "IMAGE"
+    ],
+    [
+      18,
+      16,
+      0,
+      17,
+      3,
+      "IMAGE"
+    ],
+    [
+      15,
+      8,
+      0,
+      17,
+      0,
+      "MESH"
+    ],
+    [
+      19,
+      17,
+      0,
+      11,
+      0,
+      "MESH"
     ]
   ],
   "groups": [
@@ -954,6 +1190,18 @@
         790
       ],
       "color": "#355",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "🎨 MATIÈRE NEUTRE : le modèle sort en argile claire, prêt à être peint",
+      "bounding": [
+        900,
+        800,
+        1310,
+        210
+      ],
+      "color": "#533",
       "flags": {}
     }
   ],

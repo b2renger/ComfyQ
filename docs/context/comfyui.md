@@ -5,8 +5,10 @@ Read before updating ComfyUI, touching a node pack, a Python package, a model fo
 ## Now
 
 - **ComfyUI 0.50.0**, since 2026-12-31. Python 3.12, **torch 2.8.0+cu128**, comfy-kitchen 0.2.45, comfy-aimdo 0.6.2, frontend 1.62.3, templates 0.11.145. The log's yellow "PyTorch CUDA below 13.0" is expected. Keep this line true: the nightly run updates it. What each version changed, and its regression run: PROJECT-HISTORY, by version number.
+- **What 0.50.0 changed for us** (2027-01-01, every card run on it): Pixal3D and the Direct3D refine take 12 to 14 % longer, on purpose (ComfyUI #18506, less memory). After hours without a restart one ComfyUI held about 140 GB of the memory Windows promises: restart it between two long uses. One black film (*Wan 2.2, four key frames*), once, cause unknown: twelve repeats were right. A result the sweep flags SUSPECT is run again before anything is blamed, and the card's `disabledPerfFlags` read first ([serving.md](serving.md#comfyui-outlives-comfyq-on-purpose)). The Dust pack must be at 06ab31c or later.
 - Nothing is waited for from upstream (`tools/maintenance/comfyui-waiting.json` is empty).
 - **Stable releases only** (owner): never master, never a stand-in pack.
+- **Every call to ComfyUI goes to `/api/…`** (0.50.0 warns that the addresses without it "will be removed"; every version in use has both). Not `/internal/…`, nor the websocket `/ws`. [comfyRestClient.test.js](../../server/workers/comfyRestClient.test.js) fails on a call that forgets it.
 
 ## What must not move
 

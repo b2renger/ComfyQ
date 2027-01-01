@@ -39,6 +39,7 @@ const JOBS_PAGE = 500;
 const JOBS_ASKS = 40;           // questions for one machine's results, however it answers
 const DAY_MS = 86_400_000;
 const JOBS_SPANS = [1, 7, 30, 120, 400, Infinity];   // days back, see readJobs()
+const LONG_LIST = { silenceMs: 8000, wholeMs: 30_000, maxBytes: 24_000_000 };   // getJson() for a machine's jobs
 
 let win = null;
 let autoUpdater = null;          // electron-updater, lazily loaded (see initAutoUpdater)
@@ -248,6 +249,10 @@ function scanCandidates() {
 // The pages in the tabs keep the browser's own name: there, somebody is.
 const OWN_AGENT = 'ComfyQ-Discovery';
 
+// What a machine sends, read. An object in it can have a `toString` that is no function: every
+// Number() and every `${}` made of it throws then. Left out here, once, for all that follows.
+const parseJson = (text) => JSON.parse(text, (k, v) => (k === 'toString' || k === 'valueOf' ? undefined : v));
+
 // One JSON answer of a machine: { status, json, from }, with status 0 when none came
 // whole. Three limits: silence, the whole time, the size.
 function getJson(host, port, path, { silenceMs = ANSWER_MS, wholeMs = ANSWER_MS, maxBytes = 1_000_000 } = {}) {
@@ -260,7 +265,7 @@ function getJson(host, port, path, { silenceMs = ANSWER_MS, wholeMs = ANSWER_MS,
             let b = '';
             res.setEncoding('utf8');     // an accent cut between two packets stays whole
             res.on('data', (c) => { b += c; if (b.length > maxBytes) req.destroy(); });
-            res.on('end', () => { try { resolve(200, JSON.parse(b), from); } catch { resolve(0); } });
+            res.on('end', () => { try { resolve(200, parseJson(b), from); } catch { resolve(0); } });
         });
         // `timeout` counts silence only: an answer sent one letter at a time never
         // ended, and the search stayed "searching".
@@ -348,18 +353,18 @@ function cleanThing(o) {
 // GET /federation/cards: what each card served needs, does and gives, and its example.
 const CARD_KINDS = ['image', 'video', 'audio', 'model3d', 'splat', 'mask', 'text', 'table'];
 const cardKind = (x) => (CARD_KINDS.includes(x) ? x : 'file');
+function cleanExample(e) {
+    if (!e || typeof e !== 'object') return null;
+    const things = (x) => objects(x, 24).map((o) => {
+        const t = cleanThing(o);
+        // The machine's picture of a 3D model, a result file like any other.
+        const still = t && t.kind === 'model3d' && fileName((o.still || {}).file);
+        return t && { ...t, key: words(o.key, 120), from: o.from === 'input' ? 'input' : 'output', ...(still && kindOf(still) === 'image' ? { still } : {}) };
+    }).filter(Boolean);
+    const gets = things(e.gets);
+    return gets.length ? { caption: words(e.caption, 600), needs: things(e.needs), gets } : null;
+}
 function cleanCards(raw) {
-    const example = (e) => {
-        if (!e || typeof e !== 'object') return null;
-        const things = (x) => objects(x, 24).map((o) => {
-            const t = cleanThing(o);
-            // The machine's picture of a 3D model, a result file like any other.
-            const still = t && t.kind === 'model3d' && fileName((o.still || {}).file);
-            return t && { ...t, key: words(o.key, 120), from: o.from === 'input' ? 'input' : 'output', ...(still && kindOf(still) === 'image' ? { still } : {}) };
-        }).filter(Boolean);
-        const gets = things(e.gets);
-        return gets.length ? { caption: words(e.caption, 600), needs: things(e.needs), gets } : null;
-    };
     return objects(raw && raw.cards, 32).filter(c => cardId(c.id)).map((c) => {
         const ing = c.ingredients && typeof c.ingredients === 'object' ? c.ingredients : {};
         return {
@@ -369,8 +374,52 @@ function cleanCards(raw) {
             needs: objects(ing.needs, 24).map(n => ({ key: words(n.key, 120), kind: cardKind(n.kind), label: words(n.label, 160), hint: words(n.hint, 400), required: n.required !== false })),
             does: words(ing.does, 1200),
             gets: objects(ing.gets, 12).map(g => ({ kind: cardKind(g.kind), label: words(g.label, 160) })),
-            example: example(c.example),
+            example: cleanExample(c.example),
         };
+    });
+}
+
+// What a card needs, read from its booking form (GET /workflows/<id>/parameters): the
+// files it takes, its prompt, and the words it insists on. For a server older than
+// /federation/cards, which says it better (server/workflows/cardIngredients.js).
+const FILE_FIELDS = ['image', 'mask', 'video', 'audio', 'model3d'];
+function formNeeds(raw) {
+    const fields = objects(raw && raw.parameters, 200).filter(f => f.enabled !== false).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+    const isFile = (f) => FILE_FIELDS.includes(f.type);
+    const prompt = fields.find(f => f.type === 'textarea' && !/negative/i.test(`${f.key} ${f.label}`));
+    return fields.filter(f => isFile(f) || f === prompt || (['text', 'textarea'].includes(f.type) && f.required === true))
+        .map(f => ({ key: f.key, kind: isFile(f) ? f.type : 'text', label: words(f.label, 400).replace(/^optional:\s*/i, '').split(/ \u2014 |: | \(/)[0], required: isFile(f) ? f.required !== false : f.required === true }))
+        .sort((a, b) => b.required - a.required);
+}
+
+// The examples of a machine, one for each card, one without a speciality first: what went
+// into each field and what came out.
+// ★ `params` names the files that went in, so whose job it is, is checked here as well: a
+// server that does not understand `user_id` answers with everybody's. And the name `examples`
+// could be taken by anybody before it was kept for them: a file counts only under the name
+// the example maker gives it (an upload carries a time in place of the 0).
+function cleanExamples(raw) {
+    const out = new Map();
+    for (const j of objects(raw && raw.jobs, 5000)) {
+        const made = j.user_id === 'examples' ? cleanJob(j) : [];
+        const { card, speciality, caption } = made[0] || {};
+        if (!card || (out.has(card) && (speciality || !out.get(card).speciality))) continue;
+        out.set(card, { speciality, caption, made, params: new Map(Object.entries(j.params && typeof j.params === 'object' ? j.params : {})) });
+    }
+    return out;
+}
+// One of those, told like the example of /federation/cards.
+function exampleOf(ex, card) {
+    if (!ex) return null;
+    const seen = ex.made.filter(m => m.kind !== 'text');    // the text some cards save beside their picture is not what they are for
+    return cleanExample({
+        caption: ex.caption,
+        needs: card.needs.map(({ key, kind }) => {
+            const v = ex.params.get(key);
+            return kind === 'text' || kind === 'table' ? { key, text: v, from: 'input' }
+                : { key, file: /^comfyq_session__0_\d+__[^/\\]+$/.test(words(v, 300)) ? v : null, from: 'input' };
+        }),
+        gets: seen.length ? seen : ex.made.map(m => (m.text ? { text: m.text } : m)),
     });
 }
 
@@ -393,8 +442,10 @@ function cleanJob(j) {
         if (saved) { saved.thing.text = m.thing.text; m.thing = null; }
     }
     return made.map(({ thing, size }, n) => {
+        // The 3D models of the examples have a picture (tools/maintenance/example_stills.cjs). None there: the sign stays.
+        const still = example && thing && /\.(glb|gltf)$/i.test(thing.file || '') && { still: `comfyq_stills/${thing.file.split('/').pop()}.webp` };
         return thing && {
-            ...thing, key: `${j.id}:${n}`, slot, at: Number(j.finished_at) || slot, size,
+            ...thing, ...still, key: `${j.id}:${n}`, slot, at: Number(j.finished_at) || slot, size,
             prompt: words(j.prompt, 4000), person: words(j.user_id, 80), example, speciality, caption: example ? words(j.batch_label, 600) : '',
             card: cardId(j.workflow_id), title: '', model: ''
         };
@@ -431,7 +482,7 @@ async function readJobs(ask, recent) {
 async function readResults(key, recent) {
     const rec = peers.get(key);
     if (!rec) return { state: 'silent', items: [] };
-    const ask = (path) => getJson(rec.host, rec.snap.apiPort, path, { silenceMs: 8000, wholeMs: 30_000, maxBytes: 24_000_000 });
+    const ask = (path) => getJson(rec.host, rec.snap.apiPort, path, LONG_LIST);
     const got = await readJobs(ask, !!recent);
     // /jobs names a card by its id only. The machine's library has the names; it is asked
     // when a card is met for the first time, and one that left the library keeps its id.
@@ -449,27 +500,63 @@ async function readResults(key, recent) {
 
 // Ask what the served cards look like: when the machine appears, when it serves another
 // card, and when it comes back from a silence, not at every announcement. An older
-// server has no such address: asked again later, it may have been updated.
+// server has no such address: its cards are put together from their forms, and it is
+// asked again later, for it may have been updated.
 async function askCards(key) {
     const rec = peers.get(key);
     if (!rec) return;
-    const kept = rec.kept;
-    const served = JSON.stringify((rec.snap.servedWorkflows || [rec.snap.activeWorkflow || {}]).map(w => w.id || ''));
-    if (served === '[""]' || served === '[]' || (kept.served === served && Date.now() < kept.askAgain)) return;
+    const kept = rec.kept, ids = (rec.snap.servedWorkflows || [rec.snap.activeWorkflow || {}]).map(w => w.id).filter(cardId);
+    const served = JSON.stringify([rec.snap.mode, ids]);        // in admin mode it has no example to give
+    if (!ids.length || (kept.served === served && Date.now() < kept.askAgain)) return;
     kept.served = served;
     kept.askAgain = Infinity;
     const { status, json } = await getJson(rec.host, rec.snap.apiPort, '/federation/cards', { maxBytes: 4_000_000 });
     if (kept.served !== served) return;          // it serves something else by now, and was asked again
     // (every hour also when it answered: its examples are renewed now and then)
-    kept.askAgain = Date.now() + (status === 200 ? 3_600_000 : status ? 600_000 : 60_000);
-    if (!status) return;                         // no answer: what was known stays
-    kept.cards = json ? cleanCards(json) : null;
+    kept.askAgain = Date.now() + (status === 200 ? 3_600_000 : status === 404 ? 600_000 : 60_000);
+    if (status !== 200 && status !== 404) return;      // no answer, or not now: what was known stays
+    kept.current = status === 200;
+    if (kept.current) { kept.cards = cleanCards(json); pushCards(); }
+    const ask = (path) => getJson(rec.host, rec.snap.apiPort, path, LONG_LIST);
+    const [made, forms] = await Promise.all([
+        ask('/jobs?status=completed&user_id=examples&limit=5000'),
+        kept.current ? [] : Promise.all(ids.map(async id => ({ id, ...await ask(`/workflows/${id}/parameters`) }))),
+    ]);
+    if (kept.served !== served) return;
+    // A question that came to nothing says nothing: what was known stays, and it is asked again soon.
+    const heard = (a) => [200, 401, 403, 404].includes(a.status);
+    if (heard(made)) kept.examples = cleanExamples(made.json);
+    if (!kept.current && (forms.every(heard) || !kept.cards)) kept.cards = cleanCards({ cards: forms.map(f => ({ id: f.id, ingredients: { needs: formNeeds(f.json) } })) });
+    if (![made, ...forms].every(heard)) kept.askAgain = Date.now() + 60_000;
     pushCards();
 }
 
+// The cards as the page shows them. One without an example to look at (none, or a 3D file
+// nobody drew) shows one of the same card, made on this machine or on another: `at` is the
+// machine that has the files. Only ever an example, never a person's job.
+function shownCards() {
+    const now = Date.now();
+    const all = [...peers].map(([key, rec]) => ({
+        key, cards: rec.kept.cards, current: rec.kept.current, examples: !rec.snap.accessLocked && rec.kept.examples,
+        here: now - rec.lastSeen <= STALE_MS && rec.snap.mode !== 'admin',
+    }));
+    const canBeSeen = (ex) => ex.gets.some(g => g.still || !['model3d', 'file'].includes(g.kind));
+    const show = (m, card) => {
+        const found = [m, ...all.filter(x => x !== m && x.here)].flatMap((x) => {
+            const same = (x.cards || []).find(c => c.id === card.id);
+            // What a machine says of a card it serves comes before its history: it looks whether the files are still there.
+            const ex = same && x.current ? same.example : x.examples && exampleOf(x.examples.get(card.id), card);
+            return !ex ? [] : x === m ? [ex] : [{ ...ex, at: x.key }];
+        });
+        const example = found.find(canBeSeen) || found[0] || null;
+        // What comes out, when the machine does not say: the kinds its example has.
+        const gets = card.gets.length || !example ? card.gets : [...new Set(example.gets.map(g => g.kind))].map(kind => ({ kind, label: '' }));
+        return { ...card, example, gets };
+    };
+    return Object.fromEntries(all.filter(m => m.cards).map(m => [m.key, m.cards.map(c => show(m, c))]));
+}
 function pushCards() {
-    if (!win || win.isDestroyed()) return;
-    win.webContents.send('cards', Object.fromEntries([...peers].filter(([, rec]) => rec.kept.cards).map(([key, rec]) => [key, rec.kept.cards])));
+    if (win && !win.isDestroyed()) win.webContents.send('cards', shownCards());
 }
 
 // ★ The only addresses this window may load: a file of a machine in the list, from the
@@ -536,7 +623,7 @@ function mergeSnap(raw, host, source, entry = null) {
     const old = peers.get(key);
     if (!old && peers.size >= MAX_PEERS) return;
     const keep = old && old.host !== host && now - old.hostSeen <= STALE_MS;
-    const kept = (old && old.kept) || { cards: null, names: null, served: null, askAgain: 0 };
+    const kept = (old && old.kept) || { cards: null, current: false, examples: null, names: null, served: null, askAgain: 0 };
     if (old && now - old.lastSeen > STALE_MS) kept.served = null;    // back from a silence, perhaps updated
     peers.set(key, {
         snap, source, lastSeen: now, entry: entry || (old && old.entry) || null, kept,
@@ -593,6 +680,7 @@ function scanNow() {
     if (scanning) scanAgain = autoScan; else scanRange_sweep();
 }
 
+let lentFor = '';                // the machines there when the cards were last sent
 function pushToRenderer() {
     if (!win || win.isDestroyed()) return;
     const now = Date.now();
@@ -625,6 +713,9 @@ function pushToRenderer() {
             total: scanTotal
         }
     });
+    // An example can be another machine's: who is there has changed, so may what is shown.
+    const there = JSON.stringify(list.map(p => [p._key, p._stale, p.mode, !!p.accessLocked]));
+    if (there !== lentFor) { lentFor = there; pushCards(); }
 }
 
 function startSocket() {
@@ -637,7 +728,7 @@ function startSocket() {
     });
     socket.on('message', (msg, rinfo) => {
         let snap;
-        try { snap = JSON.parse(msg.toString()); } catch { return; }
+        try { snap = parseJson(msg.toString()); } catch { return; }
         mergeSnap(snap, rinfo.address, 'beacon');
         pushToRenderer();
     });

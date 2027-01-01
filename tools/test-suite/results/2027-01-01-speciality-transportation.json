@@ -1,0 +1,2139 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-01T21:10:38.840Z",
+ "finishedAt": "2027-01-01T21:11:15.095Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-01T21:10:38.905Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "54dee65",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-transportation",
+  "file": "./tools/test-suite/speciality-transportation.suite.csv",
+  "description": "Transportation design: a small electric car for the old streets of a town. An old car of standard/layout-look.jpg becomes a sketch, a render, a colourway, other views and a 3D model; then the new car takes its place in that street, and the grey 3D layout film of standard/layout.mp4 becomes the finished shot. Every row but the route on the map starts from a file of tools/test-suite/standard, directly or through a row above it, so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality transportation)."
+ },
+ "summary": {
+  "ran": 14,
+  "succeeded": 14,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 9,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "3d_trellis2_turbo_image_to_model@car-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "car-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:27:54.722Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb",
+     "bytes": 19465928,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — Around the car",
+    "note": "DRAFT: the three-quarter view turned into a textured 3D model: spin it, four wheels, the cream roof, the windows.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_edit_qwen_2511_multiple_angles@front-quarter",
+      "source": "output/bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png",
+      "path": "output/bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_edit_qwen_2511_multiple_angles@front-quarter",
+     "value": "comfyq__babfd018__bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png",
+     "sourcePath": "output/bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png",
+     "staged": "comfyq__babfd018__bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the graph default",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the graph default",
+     "value": 2048
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 55,
+   "coldSec": 62,
+   "modelLoadSec": 7,
+   "vramPeakGb": 8.02,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:29:05.986Z",
+   "wallSec": 71
+  },
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@colourway",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "colourway",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:20:41.619Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png",
+     "bytes": 1354331,
+     "kind": "image",
+     "width": 1360,
+     "height": 752,
+     "mode": "RGB",
+     "mean": 137.57,
+     "std": 64.35,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "flux2-vae.safetensors",
+    "flux3_image_klein_sd_int8_convrot.safetensors",
+    "qwen3vl_4b_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — From an old car to a new one",
+    "note": "DRAFT: a second colourway and a place, in one request: saffron yellow with a black roof, on a quay at sunrise; the body, the windows and the side view have not moved.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_control_canny@render",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "output of image_qwen_image_2_1_control_canny@render",
+     "value": "comfyq__b0ea77c1__bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "staged": "comfyq__b0ea77c1__bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, repaint the body of the car in saffron yellow with a gloss black roof, and place it on an empty stone quay by the sea at sunrise, with long soft shadows, calm water and a pale orange sky behind it. Keep the shape of the car, every line of its body, its windows, its wheels, its size and the side view exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 12,
+   "coldSec": 24,
+   "modelLoadSec": 13,
+   "vramPeakGb": 11.3,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:21:15.653Z",
+   "wallSec": 34
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@in-the-street",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "in-the-street",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:29:27.739Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+     "bytes": 1614733,
+     "kind": "image",
+     "width": 1376,
+     "height": 752,
+     "mode": "RGB",
+     "mean": 116.2,
+     "std": 67.49,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Replace the red vintage car in image 1 with the sage green car from image 2, preserving the street scene and wet asphalt reflections.\",\"content_change_instructions\":[{\"type\":\"object_reference:object_modify\",\"desc\":\"Replace the red vintage car in the center of image 1 with the sage green car with a cream roof from image 2, viewed from behind, scaled to match the vehicle size and road perspective of image 1, and add its reflection in the wet asphalt below.\"}],\"content_that_stay_the_same\":[{\"type\":\"background_reference\",\"desc\":\"The wet asphalt road, stone and stucco buildings, blue and white shutters, sidewalks, and overcast sky from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The realistic photographic style, natural overcast lighting, and wet surface reflections from image 1.\"}]}}",
+     "chars": 901,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — In its street",
+    "note": "DRAFT: the new car in the place of the old red one, at its size, reflected in the wet road; the houses are the photo itself.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/layout-look.jpg"
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_64": {
+      "from": "image_edit_qwen_2511_multiple_angles@from-behind",
+      "source": "output/bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png",
+      "path": "output/bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b0a79845__layout-look.jpg",
+     "sourcePath": "./tools/test-suite/standard/layout-look.jpg",
+     "staged": "comfyq__b0a79845__layout-look.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Replace the red car with the sage green car with a cream roof from image 2, seen from behind, at the same place on the road and at the same size, with its own reflection in the wet asphalt. Keep the street, the stone houses, the shutters, the pavements, the sky and the framing unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "output of image_edit_qwen_2511_multiple_angles@from-behind",
+     "value": "comfyq__b0a79845__bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png",
+     "sourcePath": "output/bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png",
+     "staged": "comfyq__b0a79845__bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png"
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 60,
+   "coldSec": 73,
+   "modelLoadSec": 13,
+   "vramPeakGb": 18.36,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:30:48.730Z",
+   "wallSec": 81
+  },
+  {
+   "id": "image_edit_qwen_2511_multiple_angles@from-behind",
+   "variantOf": "image_edit_qwen_2511_multiple_angles",
+   "variant": "from-behind",
+   "name": "Qwen Image-Edit 2511 - reshoot from another angle (place the camera)",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:27:20.588Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png",
+     "bytes": 777948,
+     "kind": "image",
+     "width": 1392,
+     "height": 752,
+     "mode": "RGB",
+     "mean": 153.17,
+     "std": 32.23,
+     "min": 0,
+     "max": 254,
+     "flags": [],
+     "file": "bench_image_edit_qwen_2511_multiple_angles_1798835246990_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — Around the car",
+    "note": "DRAFT: the car from behind, same seed as the view before, so the two agree. It is the view the street needs further down.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_canny@render",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "The subject to reshoot - one clear photo",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@render",
+     "value": "comfyq__bfc084fb__bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "staged": "comfyq__bfc084fb__bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+    },
+    {
+     "key": "cameraangle_221",
+     "label": "Where the camera stands",
+     "type": "camera",
+     "node": "221.horizontal_angle",
+     "from": "the test suite",
+     "value": "{\"horizontal\": 180, \"vertical\": 0, \"zoom\": 5}"
+    },
+    {
+     "key": "primitiveboolean_value_219_168",
+     "label": "Fast mode (4-step adapter - seconds instead of over two minutes)",
+     "type": "checkbox",
+     "node": "219:168.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_219_220",
+     "label": "Adapter strength (lower it if the subject drifts)",
+     "type": "number",
+     "node": "219:220.strength_model",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_seed_219_169",
+     "label": "Seed - keep it fixed across angles to build a consistent turnaround",
+     "type": "number",
+     "node": "219:169.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 5,
+   "coldSec": 23,
+   "modelLoadSec": 18,
+   "vramPeakGb": 27.31,
+   "steps": 4,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [
+     "use_sage_attention"
+    ],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:27:54.719Z",
+   "wallSec": 34
+  },
+  {
+   "id": "image_edit_qwen_2511_multiple_angles@front-quarter",
+   "variantOf": "image_edit_qwen_2511_multiple_angles",
+   "variant": "front-quarter",
+   "name": "Qwen Image-Edit 2511 - reshoot from another angle (place the camera)",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:26:25.576Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png",
+     "bytes": 798904,
+     "kind": "image",
+     "width": 1392,
+     "height": 752,
+     "mode": "RGB",
+     "mean": 149.55,
+     "std": 37.79,
+     "min": 2,
+     "max": 250,
+     "flags": [],
+     "file": "bench_image_edit_qwen_2511_multiple_angles_1798835190951_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — Around the car",
+    "note": "DRAFT: the car from the front at three-quarters, from the side render alone: the colours, the roof line and the wheels follow; the face of the car is invented.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_canny@render",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "The subject to reshoot - one clear photo",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@render",
+     "value": "comfyq__bb681a9d__bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "staged": "comfyq__bb681a9d__bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+    },
+    {
+     "key": "cameraangle_221",
+     "label": "Where the camera stands",
+     "type": "camera",
+     "node": "221.horizontal_angle",
+     "from": "the test suite",
+     "value": "{\"horizontal\": 315, \"vertical\": 0, \"zoom\": 5}"
+    },
+    {
+     "key": "primitiveboolean_value_219_168",
+     "label": "Fast mode (4-step adapter - seconds instead of over two minutes)",
+     "type": "checkbox",
+     "node": "219:168.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_219_220",
+     "label": "Adapter strength (lower it if the subject drifts)",
+     "type": "number",
+     "node": "219:220.strength_model",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_seed_219_169",
+     "label": "Seed - keep it fixed across angles to build a consistent turnaround",
+     "type": "number",
+     "node": "219:169.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 6,
+   "coldSec": 45,
+   "modelLoadSec": 39,
+   "vramPeakGb": 27.36,
+   "steps": 4,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [
+     "use_sage_attention"
+    ],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:27:20.583Z",
+   "wallSec": 55
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@render",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "render",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:20:06.028Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png",
+     "bytes": 863859,
+     "kind": "image",
+     "width": 1376,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 158.73,
+     "std": 38.01,
+     "min": 2,
+     "max": 254,
+     "alpha": {
+      "mean": 254.33,
+      "std": 0.47,
+      "min": 253,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798831210920_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "qwen-image-2.1-fun-controlnet-union.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — From an old car to a new one",
+    "note": "DRAFT: the sketch as a studio photograph that keeps its lines: lay the two side by side and the roof, the windows, the wheel arches and the tail match.",
+    "inputs": {
+     "loadimage_image_900": {
+      "from": "image_qwen_image_2_1_image_edit@sketch",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Studio photograph of a small electric city car in side view, following the drawing exactly: a smooth upright body in pale sage green paint, a cream white roof, large clear windows, round lamps, flat cream wheel covers on dark tyres, thin black window seals, standing on a light grey studio floor with a soft shadow under it, one large softbox above, a plain light grey background. Crisp detail, no lettering."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "output of image_qwen_image_2_1_image_edit@sketch",
+     "value": "comfyq__b3888f66__bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png",
+     "staged": "comfyq__b3888f66__bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "16:9 (Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 13,
+   "coldSec": 26,
+   "modelLoadSec": 13,
+   "vramPeakGb": 22.92,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:20:41.615Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@sketch",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "sketch",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:18:36.866Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png",
+     "bytes": 1393988,
+     "kind": "image",
+     "width": 1312,
+     "height": 736,
+     "mode": "RGBA",
+     "mean": 209.6,
+     "std": 70.92,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.94,
+      "std": 0.24,
+      "min": 246,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798831167906_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "qwen_image_2.1_vae_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — From an old car to a new one",
+    "note": "DRAFT: a side-view marker sketch of a small electric car on grey paper, drawn from the old red hatchback of a street photo: the short body, the steep tail, the round lamps.",
+    "inputs": {
+     "loadimage_image_470": {
+      "from": "asset:standard/layout-look.jpg",
+      "source": "./tools/test-suite/standard/layout-look.jpg",
+      "path": "./server/data/specialities/transportation/suite-inputs/2027-01-01T19-18-36-829Z/image_qwen_image_2_1_image_edit--sketch__loadimage_image_470.png",
+      "derive": [
+       {
+        "op": "crop",
+        "box": [
+         0.36,
+         0.39,
+         0.76,
+         0.802
+        ]
+       },
+       {
+        "op": "scale",
+        "factor": 2.4
+       }
+      ]
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Design sketch on plain light grey marker paper by a car designer who starts from the small red hatchback in <image1>: one new small electric city car, drawn alone in pure side view, facing left, the whole car in the frame, both wheels on one level line. Keep from <image1> the short upright two-box body, the steep tailgate, the large windows and the round lamps; make it smoother, with short overhangs and big wheels near the corners. Confident black fineliner lines, construction ellipses around the wheels, soft grey marker shading and deep red marker on the body. No street, no houses, no number plate, no lettering."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "the asset standard/layout-look.jpg (crop + scale)",
+     "value": "comfyq__bc444ed3__image_qwen_image_2_1_image_edit--sketch__loadimage_image_470.png",
+     "sourcePath": "./server/data/specialities/transportation/suite-inputs/2027-01-01T19-18-36-829Z/image_qwen_image_2_1_image_edit--sketch__loadimage_image_470.png",
+     "staged": "comfyq__bc444ed3__image_qwen_image_2_1_image_edit--sketch__loadimage_image_470.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 33,
+   "modelLoadSec": 20,
+   "vramPeakGb": 18.67,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:20:06.020Z",
+   "wallSec": 89
+  },
+  {
+   "id": "utility_seedvr2_4k_upscale@street-print",
+   "variantOf": "utility_seedvr2_4k_upscale",
+   "variant": "street-print",
+   "name": "SeedVR2 — image upscale to 4K",
+   "category": "i2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:30:48.734Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_seedvr2_4k_upscale_1798835453393_00001_.png",
+     "bytes": 18517298,
+     "kind": "image",
+     "width": 4096,
+     "height": 2238,
+     "mode": "RGBA",
+     "mean": 115.81,
+     "std": 69.23,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.83,
+      "std": 4,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_utility_seedvr2_4k_upscale_1798835453393_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — In its street",
+    "note": "DRAFT: that picture rebuilt at 4096 pixels wide for a presentation board: zoom to 100% on the stones, the shutters and the car.",
+    "inputs": {
+     "source_image_16": {
+      "from": "image_edit_ideogram4_6_image_edit@in-the-street",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image_16",
+     "label": "Source image",
+     "type": "image",
+     "node": "16.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@in-the-street",
+     "value": "comfyq__b2ca1fb2__bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+     "staged": "comfyq__b2ca1fb2__bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png"
+    },
+    {
+     "key": "resolution_10",
+     "label": "Detail level - target size of the SHORTEST edge in pixels",
+     "type": "number",
+     "node": "10.resolution",
+     "from": "the graph default",
+     "value": 4096
+    },
+    {
+     "key": "max_resolution_10",
+     "label": "Cap on the LONGEST edge - raise it for wide or tall pictures, or the setting above is ignored",
+     "type": "number",
+     "node": "10.max_resolution",
+     "from": "the graph default",
+     "value": 4096
+    },
+    {
+     "key": "seed_10",
+     "label": "Seed",
+     "type": "number",
+     "node": "10.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 39,
+   "coldSec": 42,
+   "modelLoadSec": 3,
+   "vramPeakGb": 3.65,
+   "steps": 100,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:31:40.196Z",
+   "wallSec": 51
+  },
+  {
+   "id": "video_code2video_3d_model_shot@turntable",
+   "variantOf": "video_code2video_3d_model_shot",
+   "variant": "turntable",
+   "name": "Code2Video · camera move round a 3D model",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:57:48.517Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798837072150~code2video_3d_shot_00001_.mp4",
+     "bytes": 1055263,
+     "kind": "video",
+     "frames": 192,
+     "fps": 24,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 202.68,
+       "std": 63.07,
+       "min": 0,
+       "max": 244,
+       "at": 0
+      },
+      {
+       "mean": 194.66,
+       "std": 69.18,
+       "min": 0,
+       "max": 247,
+       "at": 96
+      },
+      {
+       "mean": 203.42,
+       "std": 62.33,
+       "min": 0,
+       "max": 249,
+       "at": 190
+      }
+     ],
+     "mean": 200.25,
+     "std": 69.18,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798837072150~code2video_3d_shot_00001_.mp4"
+    },
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798837072150~code2video_3d_shot_first_frame_00001_.png",
+     "bytes": 193003,
+     "kind": "image",
+     "width": 1080,
+     "height": 1080,
+     "mode": "RGB",
+     "mean": 202.04,
+     "std": 64.04,
+     "min": 0,
+     "max": 244,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798837072150~code2video_3d_shot_first_frame_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — Around the car",
+    "note": "DRAFT: the 3D car filmed in one full turn of eight seconds with its shadow; the end meets the start, so it can loop.",
+    "inputs": {
+     "model_3d": {
+      "from": "3d_trellis2_turbo_image_to_model@car-3d",
+      "source": "output/bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb",
+      "path": "output/bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "model_3d",
+     "label": "3D model (GLB, GLTF, OBJ or STL)",
+     "type": "model3d",
+     "node": "1.model_file",
+     "from": "output of 3d_trellis2_turbo_image_to_model@car-3d",
+     "value": "comfyq__b6fe9db0__bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb",
+     "sourcePath": "output/bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb",
+     "staged": "comfyq__b6fe9db0__bench_3d_trellis2_turbo_image_to_model_1798835279318_00001_.glb"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "select",
+     "node": "2.move",
+     "from": "the test suite",
+     "value": "full turn"
+    },
+    {
+     "key": "side",
+     "label": "Where it begins, in degrees round the model (0 = in front)",
+     "type": "number",
+     "node": "2.side",
+     "from": "the test suite",
+     "value": 30
+    },
+    {
+     "key": "height",
+     "label": "How high the camera is, in degrees (from outside)",
+     "type": "number",
+     "node": "2.height",
+     "from": "the test suite",
+     "value": 12
+    },
+    {
+     "key": "look",
+     "label": "Look of the model",
+     "type": "select",
+     "node": "2.look",
+     "from": "the test suite",
+     "value": "its own materials"
+    },
+    {
+     "key": "up",
+     "label": "Which way is up in your file",
+     "type": "select",
+     "node": "2.up",
+     "from": "the graph default",
+     "value": "Y"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 8
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#e6e8e3"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 7,
+   "coldSec": 13,
+   "modelLoadSec": 6,
+   "vramPeakGb": 0.35,
+   "steps": 192,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:58:10.123Z",
+   "wallSec": 22
+  },
+  {
+   "id": "video_code2video_route_on_map@test-tour",
+   "variantOf": "video_code2video_route_on_map",
+   "variant": "test-tour",
+   "name": "Code2Video · a route drawn on a map",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:39:38.898Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_route_on_map_1798835983447_00001_.mp4",
+     "bytes": 198338,
+     "kind": "video",
+     "frames": 240,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 56.66,
+       "std": 36.12,
+       "min": 16,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 57.15,
+       "std": 37.64,
+       "min": 16,
+       "max": 255,
+       "at": 120
+      },
+      {
+       "mean": 57.53,
+       "std": 38.81,
+       "min": 14,
+       "max": 255,
+       "at": 238
+      }
+     ],
+     "mean": 57.11,
+     "std": 38.81,
+     "flags": [],
+     "file": "bench_video_code2video_route_on_map_1798835983447_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "4 — Presenting it",
+    "note": "DRAFT: the test tour of the car on a map, from five names typed one a line, with the yellow of the car for the line.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt",
+     "label": "The places, one a line, in order",
+     "type": "textarea",
+     "node": "2.stops",
+     "from": "the test suite",
+     "value": "Nantes\nRennes\nParis\nLille\nBruxelles"
+    },
+    {
+     "key": "title",
+     "label": "Title (optional)",
+     "type": "textarea",
+     "node": "2.title",
+     "from": "the test suite",
+     "value": "Tournée d'essai\nNantes - Bruxelles"
+    },
+    {
+     "key": "line",
+     "label": "Line",
+     "type": "select",
+     "node": "2.line",
+     "from": "the test suite",
+     "value": "curved"
+    },
+    {
+     "key": "marker",
+     "label": "What travels along it",
+     "type": "select",
+     "node": "2.marker",
+     "from": "the test suite",
+     "value": "dot"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 8
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "land",
+     "label": "Colour of the land",
+     "type": "text",
+     "node": "2.land",
+     "from": "the graph default",
+     "value": "#2b3648"
+    },
+    {
+     "key": "sea",
+     "label": "Colour of the sea",
+     "type": "text",
+     "node": "2.sea",
+     "from": "the graph default",
+     "value": "#141a24"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the graph default",
+     "value": "#ffffff"
+    },
+    {
+     "key": "accent",
+     "label": "Colour of the line",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#e8702a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the graph default",
+     "value": "Inter"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 9,
+   "coldSec": 10,
+   "modelLoadSec": 1,
+   "vramPeakGb": 0.35,
+   "steps": 240,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.07 to 0.35 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:39:57.825Z",
+   "wallSec": 19
+  },
+  {
+   "id": "video_edit_code2video_words_behind_person@film-title",
+   "variantOf": "video_edit_code2video_words_behind_person",
+   "variant": "film-title",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a person, in a clip",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T21:10:38.910Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_code2video_words_behind_person_1798837842503_00001_.mp4",
+     "bytes": 2022819,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1280,
+     "height": 704,
+     "samples": [
+      {
+       "mean": 131.25,
+       "std": 62.56,
+       "min": 0,
+       "max": 241,
+       "at": 0
+      },
+      {
+       "mean": 120.9,
+       "std": 68.33,
+       "min": 1,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 124.87,
+       "std": 69.55,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 125.67,
+     "std": 69.55,
+     "flags": [],
+     "file": "bench_video_edit_code2video_words_behind_person_1798837842503_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "sam3.1_multiplex_fp16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "4 — Presenting it",
+    "note": "The same clip with the name of the project. LUCIOLE stands behind the car, so the roof hides the foot of the letters, and the second line stands in front. Dark letters: white ones vanished in the sun.",
+    "inputs": {
+     "source_video": {
+      "from": "video_ltx2_5_i2v@roll-off",
+      "source": "output/bench_video_ltx2_5_i2v_1798835857344_00001_.mp4",
+      "path": "output/bench_video_ltx2_5_i2v_1798835857344_00001_.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video",
+     "label": "Your clip (best when the camera does not move)",
+     "type": "video",
+     "node": "1.file",
+     "from": "output of video_ltx2_5_i2v@roll-off",
+     "value": "comfyq__bba1f36d__bench_video_ltx2_5_i2v_1798835857344_00001_.mp4",
+     "sourcePath": "output/bench_video_ltx2_5_i2v_1798835857344_00001_.mp4",
+     "staged": "comfyq__bba1f36d__bench_video_ltx2_5_i2v_1798835857344_00001_.mp4"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "LUCIOLE"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "Petite voiture de ville"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "car"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#14242e"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 900
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 28,
+   "modelLoadSec": 7,
+   "vramPeakGb": 2.44,
+   "steps": 121,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:11:15.094Z",
+   "wallSec": 36
+  },
+  {
+   "id": "video_edit_ltx2_5_iclora_canny_control@night-delivery",
+   "variantOf": "video_edit_ltx2_5_iclora_canny_control",
+   "variant": "night-delivery",
+   "name": "LTX 2.5 IC-LoRA — video to video (canny edges + audio)",
+   "category": "video-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:34:51.183Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_ltx2_5_iclora_canny_control_1798835697251_00001_.mp4",
+     "bytes": 3096608,
+     "kind": "video",
+     "frames": 113,
+     "fps": 24,
+     "width": 1792,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 63.15,
+       "std": 50.37,
+       "min": 0,
+       "max": 238,
+       "at": 0
+      },
+      {
+       "mean": 63.9,
+       "std": 50.87,
+       "min": 0,
+       "max": 227,
+       "at": 56
+      },
+      {
+       "mean": 62.34,
+       "std": 50.89,
+       "min": 0,
+       "max": 229,
+       "at": 111
+      }
+     ],
+     "mean": 63.13,
+     "std": 50.89,
+     "flags": [],
+     "file": "bench_video_edit_ltx2_5_iclora_canny_control_1798835697251_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — In its street",
+    "note": "DRAFT: the same grey layout from its outlines and words alone: a snowy night, lit windows, a boxy delivery van where the block was; the camera move is the layout's.",
+    "inputs": {
+     "loadvideo_file_5001": {
+      "asset": "standard/layout.mp4"
+     },
+     "loadimage_image_2004": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadvideo_file_5001",
+     "label": "Source video (outlines + motion to follow)",
+     "type": "video",
+     "node": "5001.file",
+     "from": "named by the test suite",
+     "value": "comfyq__b3f752e1__layout.mp4",
+     "sourcePath": "./tools/test-suite/standard/layout.mp4",
+     "staged": "comfyq__b3f752e1__layout.mp4"
+    },
+    {
+     "key": "loadimage_image_2004",
+     "label": "Start image, optional (first frame / look)",
+     "type": "image",
+     "node": "2004.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "primitivestringmultiline_value_5508",
+     "label": "Prompt (scene / style / action / sound)",
+     "type": "textarea",
+     "node": "5508.value",
+     "from": "the test suite",
+     "value": "A photorealistic cinematic shot of a narrow old town street on a snowy winter night: two rows of tall stone houses with warm yellow light in their windows, snow on the sills and on the pavements, slim dark street lamps, fresh tyre tracks on the white road. A small boxy white electric delivery van with two red tail lights drives ahead of the camera down the middle of the street as light snow falls. The camera follows it smoothly. Sound: a soft electric hum, tyres crunching on snow and a quiet winter wind."
+    },
+    {
+     "key": "comfyswitchnode_switch_5014_5556",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "5014:5556.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "ltxaddvideoicloraguide_strength_9002_5012",
+     "label": "Control strength (how strictly the source's outlines are followed)",
+     "type": "number",
+     "node": "9002:5012.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "primitiveint_value_9910",
+     "label": "Working resolution (short side, multiple of 64 — the final video is 2× this)",
+     "type": "number",
+     "node": "9910.value",
+     "from": "the graph default",
+     "value": 512
+    },
+    {
+     "key": "video_slice_duration_9900",
+     "label": "Clip length used (seconds, max 10 — only the start of your video is processed)",
+     "type": "number",
+     "node": "9900.duration",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "randomnoise_noise_seed_5516_4832",
+     "label": "Seed",
+     "type": "number",
+     "node": "5516:4832.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 145,
+   "coldSec": 149,
+   "modelLoadSec": 4,
+   "vramPeakGb": 29.77,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:37:30.719Z",
+   "wallSec": 160
+  },
+  {
+   "id": "video_edit_ltx2_5_layout_to_render@street-film",
+   "variantOf": "video_edit_ltx2_5_layout_to_render",
+   "variant": "street-film",
+   "name": "LTX 2.5 Layout to Render — 3D layout to finished shot (two passes + audio)",
+   "category": "video-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:31:40.200Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_ltx2_5_layout_to_render_1798835503701_00001_.mp4",
+     "bytes": 6114376,
+     "kind": "video",
+     "frames": 113,
+     "fps": 24,
+     "width": 1920,
+     "height": 1088,
+     "samples": [
+      {
+       "mean": 114.47,
+       "std": 65.76,
+       "min": 0,
+       "max": 252,
+       "at": 0
+      },
+      {
+       "mean": 118.12,
+       "std": 62.73,
+       "min": 0,
+       "max": 253,
+       "at": 56
+      },
+      {
+       "mean": 123.6,
+       "std": 59.48,
+       "min": 0,
+       "max": 255,
+       "at": 111
+      }
+     ],
+     "mean": 118.73,
+     "std": 65.76,
+     "flags": [],
+     "file": "bench_video_edit_ltx2_5_layout_to_render_1798835503701_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — In its street",
+    "note": "DRAFT: the grey 3D layout of a street turned into the finished shot, with the new car in it: the camera and the car move as in the layout, the look is the picture above.",
+    "inputs": {
+     "loadvideo_file_5001": {
+      "asset": "standard/layout.mp4"
+     },
+     "loadimage_image_2004": {
+      "from": "image_edit_ideogram4_6_image_edit@in-the-street",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadvideo_file_5001",
+     "label": "Layout video (a grey clay render or blocky playblast from Blender, Unreal…; 24 fps is best)",
+     "type": "video",
+     "node": "5001.file",
+     "from": "named by the test suite",
+     "value": "comfyq__bca8b115__layout.mp4",
+     "sourcePath": "./tools/test-suite/standard/layout.mp4",
+     "staged": "comfyq__bca8b115__layout.mp4"
+    },
+    {
+     "key": "loadimage_image_2004",
+     "label": "Look still (the first frame as it should look: make it from the layout's first frame with an image card, never the grey frame itself)",
+     "type": "image",
+     "node": "2004.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@in-the-street",
+     "value": "comfyq__bca8b115__bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png",
+     "staged": "comfyq__bca8b115__bench_image_edit_ideogram4_6_image_edit_1798835371147_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_5508",
+     "label": "Prompt (one or two sentences describing the finished shot, matching the look still)",
+     "type": "textarea",
+     "node": "5508.value",
+     "from": "the test suite",
+     "value": "A small sage green electric city car with a cream roof drives slowly away along a quiet old European street after the rain, the wet asphalt reflecting the stone houses and their pale blue shutters, soft overcast morning light, natural textures and smooth motion. Sound: the faint hum of an electric motor, tyres on wet asphalt and a distant church bell."
+    },
+    {
+     "key": "comfyswitchnode_switch_5556",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "5556.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "ltxaddvideoicloraguide_strength_5012",
+     "label": "Layout strength (how strictly the layout's camera and placement are followed)",
+     "type": "number",
+     "node": "5012.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "resizeimagemasknode_resize_type_shorter_size_5026",
+     "label": "Working size (shorter side of the first pass; the result is twice this)",
+     "type": "number",
+     "node": "5026.resize_type.shorter_size",
+     "from": "the graph default",
+     "value": 544
+    },
+    {
+     "key": "video_slice_duration_9900",
+     "label": "Clip length used (seconds, max 10 — only the start of your video is processed)",
+     "type": "number",
+     "node": "9900.duration",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "randomnoise_noise_seed_4832",
+     "label": "Seed",
+     "type": "number",
+     "node": "4832.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 122,
+   "coldSec": 182,
+   "modelLoadSec": 61,
+   "vramPeakGb": 29.73,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 29.69 to 29.73 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:34:51.180Z",
+   "wallSec": 191
+  },
+  {
+   "id": "video_ltx2_5_i2v@roll-off",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "roll-off",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:37:30.723Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798835857344_00001_.mp4",
+     "bytes": 1762800,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1280,
+     "height": 704,
+     "samples": [
+      {
+       "mean": 132.49,
+       "std": 62.67,
+       "min": 0,
+       "max": 242,
+       "at": 0
+      },
+      {
+       "mean": 142.12,
+       "std": 63.92,
+       "min": 1,
+       "max": 254,
+       "at": 60
+      },
+      {
+       "mean": 147.84,
+       "std": 64.6,
+       "min": 1,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 140.82,
+     "std": 64.6,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798835857344_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "4 — Presenting it",
+    "note": "DRAFT: the yellow car on the quay, in motion: the lamps come on and it rolls forward, the camera does not move; an electric hum, water and gulls.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_flux3_klein_distilled_image_edit@colourway",
+      "source": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_flux3_klein_distilled_image_edit@colourway",
+     "value": "comfyq__bda5b889__bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png",
+     "staged": "comfyq__bda5b889__bench_image_edit_flux3_klein_distilled_image_edit_1798831246572_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. The camera is locked off and does not move. The round headlamps of the orange car light up, then the car rolls slowly forward to the left along the quay, its wheels turning, and comes to a gentle stop still inside the frame. The sea glitters behind it in the low sun and its long shadow slides over the stones. Sound: the quiet hum of an electric motor, tyres rolling over stone, small waves against the quay and a few gulls. No text, no black frames."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the graph default",
+     "value": 1280
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the graph default",
+     "value": 704
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 48,
+   "coldSec": 82,
+   "modelLoadSec": 34,
+   "vramPeakGb": 29.61,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:39:04.888Z",
+   "wallSec": 94
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}

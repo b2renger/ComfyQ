@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2027-01-01: what FreeDirector does, and how to make our video edits faster and more exact</title>
+<meta name="date" content="2027-01-01">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, a study. <time datetime="2027-01-01">Friday 1 January 2027</time>, the evening</p>
+<h1>What FreeDirector does, and how to make our video edits faster and more exact</h1>
+<p>FreeDirector is not a better video model. It is a careful way of working: find the thing, reuse the film’s own pixels, draw only what is missing, and lay the result over the original. We can do the same on our computers, mostly with what is installed. Nothing is built yet, and no video model ran for this report.</p>
+<nav><a href="#done">The answer</a> <a href="#questions">To answer (four)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>The answer</h2>
+
+<article id="ranking">
+<h3>What to build, in this order</h3>
+<ol>
+<li><strong>Settings of the cards we have.</strong> No download. Two Bernini-R cards work on far more pixels than they need, and four MiniMax H3 cards have their fast mode off. Expected: about two to four times faster on those six (<b>estimate</b>).</li>
+<li><strong>A restyle card: one picture repainted, then the film follows it.</strong> You see the repainted picture first. One to two and a half minutes (<b>estimate</b>, from cards we have timed).</li>
+<li><strong>The edit card we have, made exact.</strong> Name the thing; only the thing changes, and the original film comes back everywhere else. For a material, a pattern, a garment. No download. It is not faster.</li>
+<li><strong>A card that changes a colour.</strong> No video model, so nothing is drawn again. 40 to 75 seconds for a small film (<b>estimate</b>), against 203 to 493 today.</li>
+<li><strong>A card that removes or replaces a thing.</strong> One file to download, 1.3 GB.</li>
+</ol>
+<p>A node pack is worth publishing for number 4, and a small one: one node to begin with. The others need none.</p>
+</article>
+
+<article id="how">
+<h3>How FreeDirector edits, and how our cards would</h3>
+<div class="pair" style="margin-bottom:1rem">
+<figure><svg viewBox="0 0 320 450" role="img" aria-label="FreeDirector: words, mask, reuse the pixels, draw the missing part, lay over the original, original sound" style="display:block;width:100%;max-width:26rem;height:auto;font:14px 'Segoe UI',system-ui,sans-serif"><rect x="4" y="6" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--line);stroke-width:1"/><text x="16" y="26" style="font-weight:650;fill:var(--ink)">Your words</text><text x="16" y="45" style="fill:var(--soft);font-size:12.5px">An AI assistant reads them, chooses the</text><text x="16" y="62" style="fill:var(--soft);font-size:12.5px">tools, looks at the result and tries again.</text><path d="M160 78 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="91" width="312" height="53" rx="8" style="fill:var(--page);stroke:var(--line);stroke-width:1"/><text x="16" y="111" style="font-weight:650;fill:var(--ink)">Find the thing in every frame</text><text x="16" y="130" style="fill:var(--soft);font-size:12.5px">Two detection models draw a mask.</text><path d="M160 146 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="159" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--link);stroke-width:2"/><text x="16" y="179" style="font-weight:650;fill:var(--ink)">Reuse the film’s own pixels first</text><text x="16" y="198" style="fill:var(--soft);font-size:12.5px">New colour: tint the cloth. Object to remove:</text><text x="16" y="215" style="fill:var(--soft);font-size:12.5px">take the wall behind it from other frames.</text><path d="M160 231 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="244" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--link);stroke-width:2"/><text x="16" y="264" style="font-weight:650;fill:var(--ink)">Draw only what is missing</text><text x="16" y="283" style="fill:var(--soft);font-size:12.5px">The video model (a fast MiniMax H3) works in</text><text x="16" y="300" style="fill:var(--soft);font-size:12.5px">the mask; the rest is held still at each step.</text><path d="M160 316 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="329" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--link);stroke-width:2"/><text x="16" y="349" style="font-weight:650;fill:var(--ink)">Lay the edit over the original film</text><text x="16" y="368" style="fill:var(--soft);font-size:12.5px">Everything outside the mask is the original.</text><text x="16" y="385" style="fill:var(--soft);font-size:12.5px">The step of colour at the edge is measured.</text><path d="M160 401 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="414" width="312" height="30" rx="8" style="fill:var(--page);stroke:var(--line);stroke-width:1"/><text x="16" y="434" style="font-weight:650;fill:var(--ink)">Put the original sound back</text></svg><figcaption>FreeDirector, for a filmed video.</figcaption></figure>
+<figure><svg viewBox="0 0 320 433" role="img" aria-label="The ComfyQ cards proposed: choose, mask, tint or draw in the mask, lay over the original, original sound" style="display:block;width:100%;max-width:26rem;height:auto;font:14px 'Segoe UI',system-ui,sans-serif"><rect x="4" y="6" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--line);stroke-width:1"/><text x="16" y="26" style="font-weight:650;fill:var(--ink)">Your words</text><text x="16" y="45" style="fill:var(--soft);font-size:12.5px">You pick the card, name the thing (“the</text><text x="16" y="62" style="fill:var(--soft);font-size:12.5px">hoodie”) and the colour. No assistant.</text><path d="M160 78 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="91" width="312" height="53" rx="8" style="fill:var(--page);stroke:var(--line);stroke-width:1"/><text x="16" y="111" style="font-weight:650;fill:var(--ink)">Find the thing in every frame</text><text x="16" y="130" style="fill:var(--soft);font-size:12.5px">SAM 3.1, already in ComfyUI and on the drive.</text><path d="M160 146 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="159" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--link);stroke-width:2"/><text x="16" y="179" style="font-weight:650;fill:var(--ink)">A colour: tint the cloth</text><text x="16" y="198" style="fill:var(--soft);font-size:12.5px">A small node of ours. No video model, so the</text><text x="16" y="215" style="fill:var(--soft);font-size:12.5px">face is not drawn again.</text><path d="M160 231 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="244" width="312" height="70" rx="8" style="fill:var(--page);stroke:var(--link);stroke-width:2"/><text x="16" y="264" style="font-weight:650;fill:var(--ink)">Anything else: draw, for the mask only</text><text x="16" y="283" style="fill:var(--soft);font-size:12.5px">Bernini-R for a material or a garment. LTX 2.5</text><text x="16" y="300" style="fill:var(--soft);font-size:12.5px">to remove or replace a thing.</text><path d="M160 316 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="329" width="312" height="53" rx="8" style="fill:var(--page);stroke:var(--link);stroke-width:2"/><text x="16" y="349" style="font-weight:650;fill:var(--ink)">Lay the edit over the original film</text><text x="16" y="368" style="fill:var(--soft);font-size:12.5px">A node we already have.</text><path d="M160 384 v9 m-4 -4 l4 4 l4 -4" style="fill:none;stroke:var(--soft);stroke-width:1.5"/><rect x="4" y="397" width="312" height="30" rx="8" style="fill:var(--page);stroke:var(--line);stroke-width:1"/><text x="16" y="417" style="font-weight:650;fill:var(--ink)">Put the original sound back</text></svg><figcaption>Our exact cards. The steps with a coloured frame are the ones that make an edit exact.</figcaption></figure>
+</div>
+<p>Its authors say it themselves: <q>There is no need to train a video editing model.</q> They take a general one and leave it unchanged. And for a filmed video: <q>we also reuse before we redraw</q> (<a href="https://freedirector-ai.github.io/">their page</a>).</p>
+<p>So the surprise is this: <strong>to change a colour, FreeDirector does not begin with its video model.</strong> It tints the cloth and keeps its folds and shadows. The model comes in only to repair, if needed. A colour is the very test where our card drew another face.</p>
+</article>
+
+<article id="tint">
+<h3>The idea tried on our dancer</h3>
+<p>I wrote a short script of my own to see if the idea holds. It recolours the hoodie in the nine-second test film, on the processor, without the graphics card.</p>
+<figure><img src="assets/2027-01-01/freedirector-tint.webp" alt="Four moments of the dancer's film in three rows: the original orange hoodie, the same frames with a red hoodie, and the same frames with a blue hoodie. The face, the hands and the city are the same in the three rows" width="1200" height="889"><figcaption>Top: the original. Middle and bottom: tinted red, then blue. The folds are the film’s own. Look at the blue row for the faults: a thin orange line around the cloth and some orange by the hands.</figcaption></figure>
+<p><b>Measured:</b> 14 to 20 seconds for 225 frames of 704 × 704, without reading and saving the file. A film in 1080p has four times as many pixels, so about a minute or more (<b>estimate</b>): the real node should use the graphics card.</p>
+<figure><img src="assets/2027-01-01/freedirector-tint-face.webp" alt="The face enlarged at two moments, in the original, in the red version and in the blue version. The eyes, the nose and the mouth are the same. In the second moment the neck has taken some of the new colour" width="916" height="608"><figcaption>The face enlarged: original, red, blue. Eyes, nose and mouth are his own. Below, the neck has taken the colour: my mask is too loose there.</figcaption></figure>
+<p><b>To know:</b> I set this rough mask by hand, for this one film. The real card would use SAM 3.1, which I could not run tonight.</p>
+<figure><img src="assets/2027-01-01/edit-hoodie.webp" alt="The same dancer edited by Bernini-R: the hoodie is red and the scene stays, but enlarged, the eyes and the mouth are those of another face" width="1500" height="775"><figcaption>The same request to our card of today (Bernini-R). The hoodie is right; enlarged, the face is another one.</figcaption></figure>
+<p>Its limits: it changes a colour, not a shape and not a material. Black and white clothes are harder, and I did not try them.</p>
+</article>
+
+<article id="claims">
+<h3>What its authors show, and what they do not</h3>
+<ul>
+<li><b>Speed:</b> four edits took 9 minutes each on average, all tries counted, against 23 for Seedance 2.6, an online service. Their page puts these four under <q>Failure cases</q> and shows what Seedance missed: they are not ordinary edits. I did not find on which graphics card. On our fastest card, only two of our 25 cards take longer.</li>
+<li><b>Exactness:</b> on three films, the part outside the object is closer to the original than with Seedance. In decibels, where higher is closer: 29.3 against 22.4 when a car is removed, 18.5 against 14.9 and 24.2 against 17.8 for two birds. Three films are few, and they chose them.</li>
+<li><b>Not found on their page:</b> a measure of faces or of flicker, a blind comparison by people, and their own failed edits. Their documentation is careful: <q>Neither exact pixel equality nor perfect tracking is guaranteed.</q></li>
+<li><b>Price:</b> $2.45 an edit for the AI assistant that drives it, graphics card not counted.</li>
+<li><b>Its video model alone:</b> 90 seconds on one H200 and 51 on one B200, for 14.4 seconds of film at 768p, drawing only (<a href="https://huggingface.co/OpenVDN/vdn-minimax-h3">its page</a>). Those are data-centre cards.</li>
+</ul>
+<p>We cannot run it as a card: it is made for Linux, with one graphics card of 96 GB or several. Its video model is also a MiniMax H3, whose licence excludes the EU, the United Kingdom, South Korea and the USA.</p>
+</article>
+
+<article id="wrong">
+<h3>What the first plan had wrong</h3>
+<p>The plan of this evening (docs/video-editing-plan.md) was first written after a quick read. Five points changed, and the plan is corrected:</p>
+<ul>
+<li><b>It missed the main idea.</b> The plan says FreeDirector holds the picture still while it draws. True, but it also lays the edit over the original film, and a new colour may need no drawing at all.</li>
+<li><b>The 96 GB come from its program, not from its method.</b> It loads the model uncompressed. The same family of model already runs on our 24 GB cards.</li>
+<li><b>Holding the picture still is already in ComfyUI</b>, and others have published the nodes that prepare the mask. There is no code of ours to write for it.</li>
+<li><b>The four-step files for Bernini-R are not a big speed gain.</b> The card already works in six steps. Its size costs more.</li>
+<li><b>Two files it lists under “smaller things” deserve more:</b> the inpainting file of LTX, for which a ready workflow is already on our drive, and LTX Ripple.</li>
+</ul>
+<p>What it had right: no card of ours puts the original pixels back, so its step 2 stays (number 3 here), and the fast modes are off.</p>
+</article>
+
+<article id="pack">
+<h3>The node pack: one node first, free and documented</h3>
+<p>Name proposed: <strong>ComfyUI-PreciseVideoEdit</strong>. One search on GitHub found no pack of that name.</p>
+<dl>
+<dt>Recolour a surface</dt><dd>Takes the film, the mask of the thing and a colour. Gives the film with the thing in that colour, with its own folds and light. One light level for the whole film, so the colour does not pulse.</dd>
+<dt>Later, if needed: keep only what changed</dt><dd>Takes the original and the edited film. Finds what the model really changed, keeps that, and puts the original back everywhere else. Only useful where nobody names the thing.</dd>
+</dl>
+<p><b>Not needed in it</b>, because it exists: finding a thing by its name, laying one film over another with a mask, holding a part still while drawing, and measuring the difference between two films.</p>
+<p>We would publish it only if the node clearly beats the same work done with ComfyUI’s own colour nodes. I have not compared them.</p>
+</article>
+<p class="proof">Checked by: reading the code of FreeDirector and FreeVideo at a fixed version, the graphs and the time files of our 25 cards, ComfyUI 0.50.0’s own code, and the page of each model named. The recolour test is the only thing that ran. Every gain marked “estimate” is still to be measured.</p>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. Shall I build the five in this order?</h3>
+<p>Settings, restyle, exact edit, colour, remove or replace. The settings come first because they cost nothing and serve several cards at once. Numbers 1 to 3 can be made with what is on the drive.</p>
+<dl><dt>Recommended</dt><dd>Yes.</dd><dt>If no answer</dt><dd>Only the settings are tried and measured, side by side. No card changes before you have seen the films.</dd></dl>
+</article>
+<article id="q2">
+<h3>2. May I download two files for LTX 2.5, 2 GB in all?</h3>
+<p>LTX Ripple (0.65 GB) carries a change of the first picture through the film. The inpainting file of Lightricks (1.31 GB) fills a masked part; it asks you to accept its licence on its page, with your account. Both licences are free under 10 million dollars of yearly revenue, and worldwide.</p>
+<dl><dt>Recommended</dt><dd>Yes to both. You accept the page of the second one.</dd><dt>If no answer</dt><dd>No download. The restyle card is made with the files we have; the remove-or-replace card waits.</dd></dl>
+</article>
+<article id="q3">
+<h3>3. May the small node pack be public, under your GitHub account?</h3>
+<p>Written by us, with FreeDirector named as the source of the idea. Licence Apache 2.0: anyone may use it, also for paid work. It adds no dependency: ComfyUI already brings what it needs.</p>
+<dl><dt>Recommended</dt><dd>Yes, once the colour card has passed its test.</dd><dt>If no answer</dt><dd>It is written and tested here, and not published.</dd></dl>
+</article>
+<article id="q4">
+<h3>4. Do we keep new edit cards off MiniMax H3?</h3>
+<p>H3 is good at edits, and fast at four steps. Its licence excludes the EU, among others, for its films too. You have accepted the H3 cards we have. Numbers 2 to 5 do not use it.</p>
+<dl><dt>Recommended</dt><dd>Yes: make the existing H3 cards faster, and build no new one.</dd><dt>If no answer</dt><dd>The same.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="n1">
+<h3>1. Settings of seven cards</h3>
+<p><i>Copy an outfit onto a video</i> and <i>Move a video into a picture</i> take the film’s own shape at 0.4 megapixel. So does <i>Change one thing in a video</i>: not to go faster, but to stop cropping. The four H3 cards (<i>Edit a video, sound and all</i>, and the three that follow outlines, shapes or moves) are run with the fast mode on and off.</p>
+<dl><dt>Gain</dt><dd>The outfit card: 575 s to about 210–350 s, plus the work on its picture. The H3 cards: 380 s to about 100 s, and 148–226 s to about 40–70 s. All <b>estimates</b>, on the PRO 6000. Our person-replacing card is the clue: same model, 4 steps, 60 s, and 20 steps gave the same film.</dd>
+<dt>Needs</dt><dd>No download. The H3 licence, for its four cards.</dd>
+<dt>Risk</dt><dd>Four steps may cost detail. That is for your eyes to judge.</dd>
+<dt>Done when</dt><dd>No film is cropped, whatever its shape; each fast film stands beside the slow one on three films, and you cannot tell or you accept the difference; the times are written down.</dd></dl>
+</article>
+<article id="n2">
+<h3>2. A restyle card: one picture repainted, the film follows</h3>
+<p>FLUX.3 Klein repaints the film’s first frame, and the person sees it. LTX 2.5 carries it through the film. Two ways are compared on the same picture. The depth way follows the depth of the film: it gave the steadiest result on 1 January, and it is on the drive. The Ripple way sees the film itself, and was made for this. We have never run it.</p>
+<dl><dt>Gain</dt><dd>Quality first: no border, no glasses copied from the style picture. Time, once warm, by the Ripple way: about 65 s on an RTX 5090, 75 on the PRO 6000, 110 on a 4090, 135 on the 6000 Ada. By the depth way: 140, 120, 115 and 140. First run: 125 to 205 s. <b>Estimates</b>: two timed cards added together. Both models in one card may have to take turns in memory.</dd>
+<dt>Needs</dt><dd>Ripple, 0.65 GB, LTX-2.x licence. Klein is on the drive; its licence limits commercial use.</dd>
+<dt>Risk</dt><dd>Ripple’s page warns about very large changes, hidden parts and fast moves. The depth way is the fallback.</dd>
+<dt>Done when</dt><dd>Three styles on the three standard films; nothing of the style picture’s content in them; same people, same moves, original sound. Warm, on an RTX 5090: under 100 s by the Ripple way, under 150 s by the depth way.</dd></dl>
+</article>
+<article id="n3">
+<h3>3. The edit card we have, made exact</h3>
+<p><i>Change one thing in a video</i> gets one more field: the name of the thing. SAM 3.1 finds it, Bernini-R makes the edit, and ComfyUI’s own node lays the original film back outside the mask. This is step 2 of the first plan.</p>
+<dl><dt>Gain</dt><dd>Quality: the face, the hands and the city stay the original. It is the only proposal for a material, a pattern or another garment. Time: that of today plus the mask, so about 220 s on the PRO 6000, 240 on an RTX 5090, 370 on a 4090, for five seconds of film (<b>estimates</b>).</dd>
+<dt>Needs</dt><dd>Number 1 first: a cropped film cannot be laid over the original. No download, no pack.</dd>
+<dt>Risk</dt><dd>What grows past the mask is cut, so the card offers a margin. Light can differ a little at the edge. The picture inside the mask stays as fine as 0.4 megapixel allows.</dd>
+<dt>Done when</dt><dd>The dancer’s hoodie in wool, and two other edits. Before saving, every pixel outside the mask and its soft edge is the original; in the saved file the difference there is 40 dB or more (about 1 %). No edge seen when it plays. Original sound.</dd></dl>
+</article>
+<article id="n4">
+<h3>4. Change a colour, without a video model</h3>
+<p>SAM 3.1 finds the thing by its name, our node tints it, and the film keeps its size, its frame rate and its sound.</p>
+<dl><dt>Gain</dt><dd>40 to 75 s for nine seconds of film at 704 × 704, saving not counted (<b>estimate</b>: SAM took 19 to 54 s for 225 frames, and the tint up to 20 s on the processor). Our card takes 203 to 493 s for five seconds.</dd>
+<dt>Needs</dt><dd>No download: SAM 3.1 is on the drive (SAM licence). The node pack.</dd>
+<dt>Risk</dt><dd>The mask decides everything: a loose one colours the neck and leaves an edge, as in the pictures above. Black and white things.</dd>
+<dt>Done when</dt><dd>Three things on three films, one of them in 1080p. The same measure as number 3 outside the mask. No colour on the skin, no edge and no flicker when it plays. On an RTX 5090, under 60 s for the dancer, and under two minutes in 1080p.</dd></dl>
+</article>
+<article id="n5">
+<h3>5. Remove or replace a thing</h3>
+<p>Lightricks’ own inpainting workflow for LTX 2.5 is already in a pack we have. It fills the mask, then lays the original film back around it. We add the mask by name, and the card.</p>
+<dl><dt>Gain</dt><dd>A thing that disappears, or another in its place, with the film intact around it. Time: one and a half to three minutes (<b>estimate</b>: a mask, and passes like those of the restyle card).</dd>
+<dt>Needs</dt><dd>The inpainting file, 1.31 GB, LTX-2 licence, after accepting its page. It was made for LTX 2.3; Lightricks uses it with 2.5.</dd>
+<dt>Risk</dt><dd>Its notes speak of green marks left at times. A removed person’s shadow stays if the mask does not cover it. If it disappoints for removing: VOID, Apache 2.0, about 32 GB to download, whose nodes are already in ComfyUI.</dd>
+<dt>Done when</dt><dd>One thing removed, one replaced, one person removed, on three films: no green, no visible edge, the original outside the mask by the same measure as number 3, original sound.</dd></dl>
+</article>
+<h3>Then, as tests only</h3>
+<ol id="queue">
+<li><b>A faster attention</b> (the part of the model that compares every piece of the film with every other). Two switches of ComfyUI, off in all our edit cards. Gain unknown: to be measured on the Bernini-R cards first, which have the most pieces.</li>
+<li><b>Bernini-R’s four-step files</b>, 2.5 GB, Apache 2.0. Their author promises better hands and livelier moves.</li>
+<li><b>The original pixels put back where nobody names the thing</b> (the outfit card, the H3 edit card). This is the test that would need the second node.</li>
+<li><b>Drawing in a mask with MiniMax H3</b>, FreeDirector’s own way. ComfyUI has the inputs. Under the H3 licence, so only if number 5 disappoints.</li>
+</ol>
+<h3>What to leave alone</h3>
+<ul id="leave">
+<li><b>Bernini v2 and MoBack-Turbo</b> (both Apache 2.0), for now: about 40 and 52 GB to download, and a new node pack each. Worth a trial if the five proposals leave a gap: the second changes a background and its light.</li>
+<li><b>FreeDirector itself:</b> Linux, 96 GB, and a paid online assistant in its authors’ tests.</li>
+<li><b>Its video model (VDN-H3):</b> not found in ComfyUI 0.50.0’s own code; others publish conversions I did not study. H3 licence, and its page recommends a newer PyTorch (2.13) than the one we keep.</li>
+<li><b>Its tools to move, mirror or enlarge an object while drawing:</b> clever, but tied to H3 and to its assistant.</li>
+<li><b>JoyAI-Video-Edit:</b> it claims real time on one RTX 5090 (Apache 2.0). Its makers support Linux only; the one Windows pack I found is unofficial and goes through a Linux layer. Worth a new look if that changes.</li>
+<li><b>Viggle Remake, H3 Vanish Anything, ReFrame:</b> all H3, and the first says 28 minutes for 14 seconds on a 32 GB card.</li>
+<li><b>Lucy-Edit 1.1:</b> its licence forbids commercial use. <b>ID-V2V:</b> you removed it, after it lost the graphics card three times.</li>
+</ul>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<p>“Read” is from code or a page. “Measured” is from our own time files. “Estimate” is my arithmetic.</p>
+
+<details><summary>Every video edit card: what it does, and what to try</summary>
+<p>Seconds once the model is loaded, measured, on three graphics cards. A dash: not timed there. The PRO 6000 was held to 32 GB and was doing other work at times. The RTX 6000 Ada takes about twice the PRO 6000’s time on most cards. Steps, sizes and switches are read in the graphs.</p>
+<div class="scroll"><table>
+<tr><th>Card</th><th>To try</th><th>Today</th><th>PRO 6000</th><th>5090</th><th>4090</th></tr>
+<tr style="vertical-align:top"><td>Change one thing in a video <small>(Bernini-R)</small></td><td>Keep the film’s own shape; then proposal 3. Four-step files (2.5 GB, Apache 2.0): at most a third less time.</td><td>6 steps. Crops to 832 × 480 unless the person types another size: a square film loses 42 % of its height. Redraws everything, the face too.</td><td>203</td><td>231</td><td>349</td></tr><tr style="vertical-align:top"><td>Copy an outfit onto a video <small>(Bernini-R)</small></td><td>The film’s shape at 0.4 megapixel: about 210 to 350 s on the PRO 6000, plus the reference picture (<b>estimate</b>).</td><td>6 steps at 832 × 832, so 1.73 times the pixels of the card above.</td><td>575</td><td>626</td><td>2814</td></tr><tr style="vertical-align:top"><td>Move a video into a picture <small>(Bernini-R)</small></td><td>The same change.</td><td>As above, with an AI prompt writer before.</td><td>756</td><td>822</td><td>4605</td></tr><tr style="vertical-align:top"><td>Repaint a video after a style picture <small>(LTX 2.3)</small></td><td>Leave: to be replaced by proposal 2.</td><td>8 steps, 0.4 megapixel. Copies objects of the style picture.</td><td>22</td><td>22</td><td>37</td></tr><tr style="vertical-align:top"><td>… the same, sharper <small>(LTX 2.5)</small></td><td>Put the film’s own first frame there, repainted (proposal 2).</td><td>8 + 3 steps. The style picture itself is put in place of the first frame: that is where the borders and the glasses come from.</td><td>64</td><td>53</td><td>90</td></tr><tr style="vertical-align:top"><td>Restyle a video, keep its layout <small>(LTX 2.5)</small></td><td>Proposal 2 makes its first picture. Offer the original sound.</td><td>8 + 3 steps. Sees only the depth of the film, not its outlines. New sound.</td><td>110</td><td>130</td><td>94</td></tr><tr style="vertical-align:top"><td>Restyle a video, keep its outlines <small>(LTX 2.5)</small></td><td>The same two changes.</td><td>As above, on outlines.</td><td>70</td><td>187</td><td>132</td></tr><tr style="vertical-align:top"><td>Keep the moves, change everything else <small>(LTX 2.5)</small></td><td>The same two changes.</td><td>As above, on the pose.</td><td>83</td><td>123</td><td>100</td></tr><tr style="vertical-align:top"><td>Turn a rough 3D render photoreal <small>(LTX 2.3)</small></td><td>Nothing found that is better. Leave.</td><td>One purpose, one trained file.</td><td>49</td><td>79</td><td>100</td></tr><tr style="vertical-align:top"><td>Turn a 3D layout animation into a finished shot <small>(LTX 2.5)</small></td><td>Leave.</td><td>One purpose, one trained file.</td><td>120</td><td>186</td><td>173</td></tr><tr style="vertical-align:top"><td>Turn a video into a stereo pair <small>(LTX 2.5)</small></td><td>Leave.</td><td>One purpose, one trained file.</td><td>66</td><td>–</td><td>83</td></tr><tr style="vertical-align:top"><td>Replace a person … from a picture <small>(MiniMax H3)</small></td><td>Original pixels outside the person, as a test.</td><td>4 steps, keeps the sound and the frame rate. The example to follow.</td><td>60</td><td>–</td><td>–</td></tr><tr style="vertical-align:top"><td>Edit a video, sound and all <small>(MiniMax H3)</small></td><td>Fast mode: about 100 s (<b>estimate</b>). Offer the original sound and frame rate.</td><td>20 steps, fast mode off. Always 24 frames a second, new sound.</td><td>380</td><td>411</td><td>570</td></tr><tr style="vertical-align:top"><td>Redraw a video over its outlines <small>(MiniMax H3)</small></td><td>Fast mode: about 40 to 70 s (<b>estimate</b>). Keep the frame rate. Then the second version of its control file (4.5 GB).</td><td>20 steps, fast mode off. A film at 30 frames a second comes out 25 % slower.</td><td>148</td><td>154</td><td>228</td></tr><tr style="vertical-align:top"><td>Restyle a video, keep its shapes <small>(MiniMax H3)</small></td><td>The same.</td><td>The same.</td><td>176</td><td>182</td><td>256</td></tr><tr style="vertical-align:top"><td>Copy someone’s moves onto anyone <small>(MiniMax H3)</small></td><td>The same.</td><td>The same.</td><td>226</td><td>204</td><td>291</td></tr><tr style="vertical-align:top"><td>Restyle a video from a style picture <small>(MiniMax H3)</small></td><td>Try 4 steps, side by side.</td><td>8 steps, with a file made for 4.</td><td>174</td><td>104</td><td>275</td></tr><tr style="vertical-align:top"><td>Repaint a loop, keep it seamless <small>(MiniMax H3)</small></td><td>Only the faster attention (below).</td><td>8 steps at 1024 × 576.</td><td>158</td><td>–</td><td>236</td></tr><tr style="vertical-align:top"><td>Make a video in the style of a picture <small>(MiniMax H3)</small></td><td>Try a fast file at 8 steps.</td><td>28 steps, 3 seconds, small picture. Makes a new film; edits nothing.</td><td>76</td><td>74</td><td>112</td></tr><tr style="vertical-align:top"><td>Replace a person in a video <small>(SCAIL-2)</small></td><td>Leave: the card without H3 for this job.</td><td>Two passes of 81 frames, 6 steps each.</td><td>273</td><td>215</td><td>401</td></tr><tr style="vertical-align:top"><td>Give a character a video’s moves <small>(Wan Animate 2)</small></td><td>Leave.</td><td>10 steps.</td><td>136</td><td>142</td><td>203</td></tr><tr style="vertical-align:top"><td>Test a restyle side by side <small>(ID-V2V)</small></td><td>Leave. You removed its larger version: it is not a base to build on.</td><td>4 steps, 640 × 640. A comparison only.</td><td>86</td><td>77</td><td>99</td></tr><tr style="vertical-align:top"><td>The three Code2Video cards (subtitles, titles, words behind a person) <small>(no video model)</small></td><td>Nothing to gain. They already work the way this report recommends.</td><td>They draw over the film. No model redraws it.</td><td colspan="3">3, 3 and 24 s, on the PRO 6000</td></tr>
+</table></div>
+</details>
+
+<details><summary>FreeDirector step by step, with the code (read)</summary>
+<p>Version fe05fc6. Nothing of it was run.</p>
+<ol>
+<li><b>Length and grid.</b> Films are cut to 17n+5 frames, which the model packs into 5n+2 steps of time, with 24 values for each square of 16 pixels. The model decides by squares of 32 pixels: that is the finest mask it can follow. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/sampler.py#L28">sampler.py:28</a>, <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/sampler.py#L41">sampler.py:41</a>.</li>
+<li><b>Mask.</b> Grounding DINO finds the thing by name; SAM 3.1 (or 2.1) follows it. A square counts as soon as a small part of it is covered, and the mask can be grown. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/edit/region.py#L30">region.py:30</a>.</li>
+<li><b>Held still.</b> The part to keep enters each step almost clean (0.999) and with its own clock. Their comment explains why: kept as noisy as the rest, it is only 1 to 5 % picture in the first steps, and what is drawn beside it <q>cannot join</q> it. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/sampler.py#L180">sampler.py:180</a>.</li>
+<li><b>Late start.</b> A restyle starts from the original film with some noise, not from nothing: of 8 steps, it skips 3 to 7, depending on the edit. This is why a light change is quick. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/film/patch.py#L205">patch.py:205</a>.</li>
+<li><b>FlowEdit.</b> The model is asked twice at each step, for the old description and for the new one, and only the difference is applied. Two to three times the work. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/sampler.py#L261">sampler.py:261</a>.</li>
+<li><b>Words tied to places.</b> The words of the edit are pushed towards the mask in the model’s attention. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/edits.py#L558">edits.py:558</a>.</li>
+<li><b>Tint.</b> The brightness of each pixel, compared with the bright level of the whole surface, multiplies the new colour. Two colours kept apart by their hue. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/layers/paint.py#L244">paint.py:244</a>.</li>
+<li><b>Background from other frames.</b> For each pixel, the median of the frames where the place is visible; with a moving camera, the movement is followed first. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/layers/plates.py#L55">plates.py:55</a>.</li>
+<li><b>Laid over the original.</b> Mask grown by 4 pixels, soft edge, colour spill removed. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/harness/composition/layertools.py#L2474">layertools.py:2474</a>. What the model only redrew is given back to the original. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/vision/seams.py#L253">seams.py:253</a>.</li>
+<li><b>Sound.</b> The film comes in without it. The original track is put back when the film is saved. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/film/soundtrack.py">soundtrack.py</a>.</li>
+<li><b>Speed.</b> 8 steps (a distilled model), and blocks of the model can be read from the computer’s memory: <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/model.py">model.py</a>. A cache keeps pictures already encoded: <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/inference/import_reuse.py">import_reuse.py</a>. I found no cache that skips steps. Several cards for one film: written, off, and by their own words not validated: <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/docs/single-request.md#L3">single-request.md:3</a>.</li>
+</ol>
+</details>
+
+<details><summary>Model, method or engineering: where each part stands for us</summary>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Kind</th><th>For us</th></tr>
+<tr><td>VDN-H3, 8 steps</td><td>Model</td><td>H3 licence. Its page says 22 GB at peak for 345 frames when the blocks are streamed, so memory is not what stops it. ComfyUI support is, and the PyTorch 2.13 it recommends.</td></tr>
+<tr><td>Mask by name</td><td>Model</td><td>In core: <code>SAM3_Detect</code>, <code>SAM3_VideoTrack</code>, <code>SAM3_TrackToMask</code> (<code>comfy_extras/nodes_sam3.py</code>).</td></tr>
+<tr><td>Held still, almost clean</td><td>Method</td><td>In core for H3: <code>SetLatentNoiseMask</code> (<code>nodes.py</code>) with <code>comfy/ldm/minimax/model.py</code>, which uses the same 0.999. Also the <code>mask</code> and <code>source_video</code> inputs of <code>MiniMaxH3FunControlNetApply</code> (<code>nodes_minimax_h3.py</code>): none of our cards connects them.</td></tr>
+<tr><td>Mask in H3’s uneven time steps</td><td>Engineering</td><td>Core spreads it evenly, so it can be off by up to two frames (<b>estimate</b>). Public packs do it: <a href="https://github.com/nuvulabs/ComfyUI-MiniMaxH3-Inpaint">ComfyUI-MiniMaxH3-Inpaint</a> (MIT), <a href="https://github.com/panghea/ComfyUI-MiniMax-H3-Inpaint-Tools">ComfyUI-MiniMax-H3-Inpaint-Tools</a> (GPL 3.0).</td></tr>
+<tr><td>Laying over the original</td><td>Method</td><td>In core: <code>ImageCompositeMasked</code> (<code>nodes_mask.py</code>), frame by frame. Installed: <code>LTXVLaplacianPyramidBlend</code> (ComfyUI-LTXVideo), softer.</td></tr>
+<tr><td>Tint</td><td>Method</td><td>Not found as a node for films. Core could do it roughly with <code>ImageRGBToYUV</code> and back (<code>nodes_morphology.py</code>): the comparison our node must win.</td></tr>
+<tr><td>Keep only what changed</td><td>Method</td><td>Not found as a node. Our second node, if a test needs it.</td></tr>
+<tr><td>Background from other frames</td><td>Method</td><td>Not found as a node. Try LTX inpainting first; it also fills what no frame shows.</td></tr>
+<tr><td>FlowEdit</td><td>Method</td><td>Installed for Wan only (ComfyUI-WanVideoWrapper). It doubles the work: not for speed.</td></tr>
+<tr><td>Words tied to places</td><td>Method</td><td>Would need a patch of each model. Not worth it once the original pixels come back.</td></tr>
+<tr><td>Streaming, several cards, CUDA 13 kernels</td><td>Engineering</td><td>Not for us. ComfyUI has its own way to move a model in and out.</td></tr>
+</table></div>
+</details>
+
+<details><summary>Memory, in figures</summary>
+<ul>
+<li><b>FreeDirector (read):</b> uncompressed weights, about 66 GB for the video model and 62 GB for the one that reads the words. Hence 92 GB free on the card and 156 GB in the computer, when there is one card.</li>
+<li><b>Ours (file sizes):</b> H3 21.0 GB, LTX 2.5 21.5 GB, Bernini-R two times 15.6 GB used one after the other, FLUX.3 Klein 5.8 GB. All compressed to 8 bits.</li>
+<li><b>The picture being drawn is tiny.</b> H3 at 864 × 480, 124 frames: 24 × 37 × 30 × 54 numbers, 5.8 MB. The weights fill the card, not the film.</li>
+<li><b>The time comes from the number of pieces compared</b> (<b>estimates</b>). H3, same film: 37 × 15 × 27 = 14,985 pieces, twice that with the original film beside it. Bernini-R at 832 × 480, 125 frames: 1,560 × 32 = 49,920, twice that with the original. At 832 × 832: 86,528, and twice that too.</li>
+<li>So the outfit card handles 1.73 times the pieces. If every piece is compared with every other, that is up to 3 times the work. We measured 2.8 times on the PRO 6000 (575 against 203 s). On the 4090 it is 8 times: memory must play a part there, and I did not verify how.</li>
+<li><b>Peaks measured:</b> LTX 2.5 restyle 30.3 GB on the PRO 6000, 21.6 GB on a 4090; H3 video edit 29.7 and 21.4 GB. ComfyUI takes what it finds and still fits in 24 GB.</li>
+</ul>
+</details>
+
+<details><summary>The node pack, for whoever builds it</summary>
+<div class="scroll"><table>
+<tr><th>Node</th><th>Inputs</th><th>Outputs</th><th>What it does</th></tr>
+<tr><td>Recolour a surface</td><td>images; mask (one per frame); colour; keep (optional mask of things in front); part (whole, main colour); even out a pattern, 0 to 1; edge in pixels</td><td>images; mask used</td><td>Brightness of each pixel over the surface’s 90 % level, one level for the whole film, times the new colour. Selects by hue inside the mask, so a zip keeps its colour. Skin is close to orange: a hand in front needs the “keep” mask. Pixels of weight 0 are copied, not computed.</td></tr>
+<tr><td>Keep only what changed</td><td>original; edited (same size and count); search area (optional mask); sensitivity; soft edge</td><td>images; mask found</td><td>Colour difference averaged over small squares; a threshold found from the film itself; holes closed, specks removed, held one frame each way against flicker; shadows fade.</td></tr>
+</table></div>
+<ul>
+<li><b>Relies on:</b> the image and mask types of ComfyUI; before it, <code>SAM3_TrackToMask</code> and <code>GrowMask</code>; for size, <code>ResizeImageMaskNode</code>.</li>
+<li><b>Dependencies:</b> none to add. PyTorch, NumPy and Kornia come with ComfyUI.</li>
+<li><b>Licence:</b> our own code, Apache 2.0, FreeDirector thanked for the idea. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/layers/paint.py">paint.py</a> is Apache 2.0. <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/vision/seams.py">seams.py</a> and <a href="https://github.com/FlashML-org/FreeDirector/blob/fe05fc66b40b908b4608bc9fd63f200c85c8e174/freedirector/layers/plates.py">plates.py</a> say <q>Adapted for FreeDirector. See THIRD_PARTY_NOTICES.md</q>, and that file names no origin for them: so we write ours from the idea and copy no line.</li>
+<li><b>Serves:</b> the first node, the colour card; the second, <i>Copy an outfit onto a video</i> and <i>Edit a video, sound and all</i>.</li>
+<li><b>How we check it:</b> difference outside the mask before saving (none) and in the saved file (40 dB); step of colour across the edge (under 5, FreeDirector’s own limit for “visible”); the distance between the faces before and after; the same two numbers frame by frame, for flicker; seconds. This script goes in our test suite, not in the pack: a public one exists (<a href="https://github.com/NobutakaKuroki/comfyui-image-metrics">comfyui-image-metrics</a>, MIT).</li>
+</ul>
+</details>
+
+<details><summary>Points to watch when building</summary>
+<ul>
+<li><b>Size.</b> Bernini-R’s node crops to the centre (<code>nodes_bernini.py</code>). The LTX cards resize the film to a multiple of 32 pixels, then double it. To lay an edit over the original, resize without cropping and go back to the exact size.</li>
+<li><b>Ripple’s own workflow is one frame late.</b> It puts the repainted picture <em>before</em> the whole film, then cuts the end (read in its file). Our restyle card <em>replaces</em> the first frame, as Ripple’s page says to do. Keep ours, or the sound and the overlay shift by one frame.</li>
+<li><b>Ripple runs in one pass at full size;</b> our card draws small, then doubles the size without looking at the film again. Compare both: the second may lose likeness.</li>
+<li><b>Ripple’s strength is 1.35</b>, 8 steps, no second prompt.</li>
+<li><b>Ripple redraws the whole picture.</b> For an exact edit it still needs the mask and the original pixels.</li>
+<li><b>The inpainting file does not see what was under the mask:</b> good to remove or replace, wrong to recolour. Its prompt describes the new part, not an order.</li>
+<li><b>The sparse attention</b> (<code>BlockSparseAttention</code>: <code>spark-attn</code> or <code>sol-attn</code>) needs no special model, but <code>vsa</code> does. It goes back to normal silently: switch its log on. The other switch is <code>ModelAttentionBackend</code>.</li>
+<li><b>FreeDirector’s scores cannot be compared with our 40 dB.</b> Theirs count shadows and reflections that had to change as faults.</li>
+</ul>
+</details>
+
+<details><summary>Every file named, its size and its licence</summary>
+<div class="scroll"><table>
+<tr><th>What</th><th>Size</th><th>Licence</th><th>Here?</th></tr>
+<tr><td><a href="https://huggingface.co/WepeNerd/LTX-Ripple">LTX Ripple 1.1</a></td><td>0.65 GB</td><td>LTX-2.x Community: free under $10 million a year</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-In-Outpainting">LTX In-Outpainting 0.9</a></td><td>1.31 GB</td><td>LTX-2 Community; page to accept</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/Lightricks/LTX-2.5">LTX 2.5</a></td><td>21.5 GB</td><td>LTX-2.x Community</td><td>Yes</td></tr>
+<tr><td><a href="https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy">FLUX.3 Klein</a></td><td>5.8 GB</td><td>FLUX Kommunity: non-commercial, with exceptions</td><td>Yes</td></tr>
+<tr><td><a href="https://huggingface.co/facebook/sam3.1">SAM 3.1</a></td><td>1.75 GB</td><td>SAM License</td><td>Yes</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/Bernini-R">Bernini-R</a></td><td>2 × 15.6 GB</td><td>Apache 2.0</td><td>Yes</td></tr>
+<tr><td><a href="https://huggingface.co/rzgar/Bernini-R-LightX2V-4step-loras">Bernini-R four-step files</a></td><td>2 × 1.24 GB</td><td>Apache 2.0</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo">H3 fast files (4 and 8 steps)</a></td><td>about 2 GB each</td><td>MiniMax H3 Community: excludes EU, UK, South Korea, USA</td><td>Yes</td></tr>
+<tr><td><a href="https://huggingface.co/alibaba-pai/MiniMax-H3-Fun-Controlnet-Union-2.0">H3 control file, version 2.0</a></td><td>4.5 GB compressed</td><td>MiniMax H3 Community</td><td>Version 1 only</td></tr>
+<tr><td><a href="https://huggingface.co/OpenVDN/vdn-minimax-h3">VDN-H3</a></td><td>66 GB for H3, and 4.3 GB of its own</td><td>Code Apache 2.0; weights MiniMax H3 Community</td><td>No</td></tr>
+<tr><td><a href="https://github.com/FlashML-org/FreeDirector">FreeDirector</a>, <a href="https://github.com/FlashML-org/FreeVideo">FreeVideo</a></td><td>code</td><td>Apache 2.0</td><td>Read only</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/void-model">VOID</a></td><td>2 × 11.1 GB, and 9.8 GB to read the words</td><td>Apache 2.0</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/rzgar/Bernini-v2-ComfyUI">Bernini v2</a></td><td>2 × 14.5 GB, and 9.4 GB if its planner is used</td><td>Apache 2.0</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo">MoBack-Turbo</a></td><td>52 GB in all</td><td>Apache 2.0</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/jdopensource/JoyAI-Video-Edit">JoyAI-Video-Edit</a></td><td>32.5 GB</td><td>Apache 2.0</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/decart-ai/Lucy-Edit-1.1-Dev">Lucy-Edit 1.1</a></td><td>20.0 GB</td><td>Non-commercial</td><td>No</td></tr>
+<tr><td><a href="https://huggingface.co/Cseti/LTX2.3-22B_ReStyle_IC-LoRA">The style file of our two LTX restyle cards</a></td><td>0.81 GB</td><td><b>None stated</b>; the page asks to respect the terms of its training data</td><td>Yes</td></tr>
+</table></div>
+<p>The last line is worth a look: two cards rest on a file whose page gives no licence of its own. Proposal 2 would do without it.</p>
+</details>
+
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li><b>No model ran,</b> as asked: the graphics card was busy. All the new times are estimates.</li>
+<li><b>SAM 3.1 on a moving hoodie</b> was not tried, nor the recolour in 1080p or on black, white or patterned things.</li>
+<li><b>“Not found”</b> means one or two searches, not a proof.</li>
+<li><b>The packs of other people</b> named here were read on their page, not tried.</li>
+</ul>
+</section>
+
+</main>
+<footer><a href="index.html">Every report, newest first</a>. The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

@@ -242,7 +242,7 @@ class ScriptRunner {
         const cfg = this._config() || {};
         const host = cfg.comfy_ui?.api_host || '127.0.0.1';
         const port = cfg.comfy_ui?.api_port || 8188;
-        const url = `http://${host}:${port}/object_info`;
+        const url = `http://${host}:${port}/api/object_info`;
         this._log(`fetching ${url}`, run);
         try {
             const res = await fetch(url, { signal: AbortSignal.timeout(60000) });

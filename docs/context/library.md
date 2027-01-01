@@ -37,7 +37,7 @@ Every other card runs on ComfyUI's own nodes. *Enlarge a picture 2× or 4×, in 
 ## The examples students see
 
 - One captioned example a card (user `examples`), from the last full run of the library: 2026-12-11, on ComfyUI 0.48.0, 140 of 140 clean. The cards added since have theirs from their own first run. Archives: `tools/test-suite/results/`.
-- **82 examples by speciality**, one suite per field the school teaches (scenography, interior, industrial, transportation, UX/UI, graphic and motion): `tools/test-suite/speciality-<key>.suite.csv`. ★ Their seeds are fixed, so they are the regression test of a ComfyUI update.
+- **89 examples by speciality**, one project per field the school teaches (scenography, interior, industrial, transportation, UX/UI, graphic and motion): `tools/test-suite/speciality-<key>.suite.csv`. Made again on 2027-01-01 on ComfyUI 0.50.0 (owner), from [the standard test files](../../tools/test-suite/standard/README.md): they need nothing from the assets folder. ★ Their seeds are fixed, so they are the regression test of a ComfyUI update. ⚠ One row, *portals* of scenography, comes from MiniMax H3: never in the public repository.
 - A release can change what a seed draws, at the same quality: 0.48 did, for FLUX.3 Klein, Ideogram 4.0, MOSS-Image, Pika H3, Bernini-R and Pixal3D. *Use these settings* on an older example then gives another picture.
 - ComfyUI's order of outputs can change with a release, which changes an example's thumbnail.
 - The owner's listening pass goes in [showcase-feedback-2026-11-09.md](../showcase-feedback-2026-11-09.md). The research behind the prompts: [showcase-research/](../showcase-research/README.md).

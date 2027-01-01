@@ -1,120 +1,35 @@
-id,workflow,stage,caption,keepRuntime,prompt,image,image2,model3d,seed,aspect_ratio,resolutionselector_aspect_ratio_13,aspect_ratio_37,primitiveint_value_75_68,primitiveint_value_75_69,aspect_ratio_19,primitiveint_value_251_215,primitiveint_value_251_216,screen_2,device,line,captions,change,ground,each
-"# UX/UI design: a paper wireframe turned into a screen, an app screen with exact text, its dark mode and theme animation, the screen on a phone, alt text, a dashboard and a user test. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality uxui)."
-image_flux3_klein_distilled_t2i@wireframe,image_flux3_klein_distilled_t2i,1 — From wireframe to screen,"A paper wireframe of a bike-sharing app, felt tip on dotted paper, made from words as a stand-in for a photo of your own sketch. The next example turns it into a screen.",yes,"Hand-drawn low-fidelity wireframe of one mobile app screen on white dotted paper, black felt-tip pen: the outline of a phone in portrait, inside it a header bar with a menu icon and the title 'Bike Share', a large rounded rectangle for a map with three location pins, a search field, two big rounded buttons side by side labelled 'Scan' and 'Rent', and a bottom navigation bar with four simple icons. Clean confident lines, light grey shading on the buttons, flat lay, evenly lit.",,,,7,3:4 (Portrait Standard),,,,,,,
-image_qwen_image_2_1_control_canny@hi-fi,image_qwen_image_2_1_control_canny,,"From wireframe to high-fidelity screen in one step: the title 'Bike Share', the map with its three pins, the search field, the 'Scan' and 'Rent' buttons and the bottom bar are exactly where the sketch put them, now in a clean teal design. Lay it beside the wireframe and compare.",yes,"High-fidelity mobile app screen of a bike-sharing app following the wireframe exactly: a white header with a menu icon and the title 'Bike Share' in bold dark sans-serif, a large rounded map card in soft greens and greys with three teal location pins, a rounded search field with a magnifier icon, two large rounded teal buttons labelled 'Scan' and 'Rent' in white, and a bottom navigation bar with four line icons, the first one active in teal. Flat modern interface, crisp edges, generous spacing, light theme, shown flat on a white background.",image_flux3_klein_distilled_t2i@wireframe,,,7,,3:4 (Portrait Standard),,,,,,
-image_ideogram4_t2i@onboarding,image_ideogram4_t2i,,"An onboarding screen designed with every element placed in a box: the status bar '9:41', the plant illustration, the headline 'Water at the right time', the line 'Bloom reminds you when each plant is thirsty.', three dots and a 'Get started' button. Every word is spelled exactly as asked.",yes,"{
-    ""high_level_description"": ""A clean, friendly onboarding screen of a plant-care mobile app in light mode: a large flat illustration of a monstera plant in a terracotta pot, a bold headline, a short line of body text, three pagination dots and a wide green button, shown flat as a screen design."",
-    ""style_description"": {
-        ""aesthetics"": ""Modern flat mobile UI design, rounded corners, generous white space, crisp vector illustration with soft organic shapes."",
-        ""lighting"": ""Flat, even screen lighting with no shadows except a soft shadow under the button."",
-        ""photo"": ""A flat screen design export, pixel-sharp, no device frame."",
-        ""medium"": ""Digital user interface design"",
-        ""color_palette"": [
-            ""#FFFFFF"",
-            ""#1F7A4D"",
-            ""#E8F3EC"",
-            ""#C8643B"",
-            ""#1A1A1A""
-        ]
-    },
-    ""compositional_deconstruction"": {
-        ""background"": ""A plain white screen background with a very pale green rounded blob behind the illustration."",
-        ""elements"": [
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    30,
-                    60,
-                    70,
-                    940
-                ],
-                ""desc"": ""A thin status bar at the very top with the time '9:41' on the left and battery and signal icons on the right, in dark grey."",
-                ""color_palette"": [
-                    ""#1A1A1A""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    120,
-                    150,
-                    520,
-                    850
-                ],
-                ""desc"": ""A large flat illustration of a monstera plant with three big split leaves in deep green, standing in a terracotta pot, with two small water drops floating beside it."",
-                ""color_palette"": [
-                    ""#1F7A4D"",
-                    ""#C8643B"",
-                    ""#E8F3EC""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    580,
-                    90,
-                    680,
-                    910
-                ],
-                ""desc"": ""The headline 'Water at the right time' in a bold rounded sans-serif, dark grey, centred, on two lines."",
-                ""color_palette"": [
-                    ""#1A1A1A""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    690,
-                    120,
-                    760,
-                    880
-                ],
-                ""desc"": ""Body text 'Bloom reminds you when each plant is thirsty.' in a regular grey sans-serif, centred."",
-                ""color_palette"": [
-                    ""#6B6B6B""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    790,
-                    440,
-                    810,
-                    560
-                ],
-                ""desc"": ""Three small pagination dots, the first one filled green and wider, the other two pale grey."",
-                ""color_palette"": [
-                    ""#1F7A4D"",
-                    ""#D9D9D9""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    850,
-                    90,
-                    920,
-                    910
-                ],
-                ""desc"": ""A wide rounded green button with the label 'Get started' in white bold sans-serif, centred."",
-                ""color_palette"": [
-                    ""#1F7A4D"",
-                    ""#FFFFFF""
-                ]
-            }
-        ]
-    }
-}",,,,7,,,9:16 (Portrait Widescreen),,,,,
-image_edit_flux3_klein_distilled_image_edit@dark-mode,image_edit_flux3_klein_distilled_image_edit,2 — Variants and mockups,"The same screen converted to dark mode by asking: a near-black background and light text, with every word, position and size unchanged. The illustration keeps its light background shape, which a designer would probably darken too.",yes,"In <ref_image_0>, convert the app screen to dark mode: a near-black background, the headline and body text in off-white, the status bar in light grey, the button in the same green with white text, the illustration kept in its colours but slightly brighter so it reads well on dark. Keep every text, its position, its size and the layout exactly the same.",image_ideogram4_t2i@onboarding,,,7,,,,,,,,
-image_flux2_klein_9b_t2i@phone-in-hand,image_flux2_klein_9b_t2i,,"A photograph of a hand holding a phone with a blank white screen in a café: a blank mockup, made to receive the app screen in the next example.",yes,"Photograph of a person's hand holding a modern smartphone upright over a wooden café table, the phone's screen bright and plain white, a cup of coffee and a notebook blurred in the background, soft natural window light, shallow depth of field.",,,,7,,,,832,1216,,,
-image_qwen_image_2_1_image_edit@screen-on-phone,image_qwen_image_2_1_image_edit,,"A mockup in seconds: the onboarding screen placed on the phone in the hand photo, fitted to the glass with the right perspective, the hand and the café unchanged. Write <image1> and <image2> in the instruction to say which picture is which.",yes,"Put the app screen from <image2> on the screen of the phone in <image1>, fitted exactly to the screen with the same perspective and a slight glass reflection. Keep the hand, the phone, the café table and the light of <image1> unchanged.",image_flux2_klein_9b_t2i@phone-in-hand,image_ideogram4_t2i@onboarding,,7,,2:3 (Portrait Photo),,,,,,
-image_moss_image_t2i@dashboard,image_moss_image_t2i,,"A desktop dashboard from one description: the logo 'VOLTA', the chart 'Energy use this week' and the cards '312 kWh', '-18 %' and '46 EUR' are exactly as asked. The small menu and table labels are invented words: generated interfaces get large text right and small text wrong, so treat them as layout studies.",yes,"Desktop web dashboard design for an energy-monitoring app, light theme, shown flat: a left sidebar with the logo 'VOLTA' and five menu items, a top bar with a search field and a round user avatar, a large line chart titled 'Energy use this week', three summary cards reading '312 kWh', '-18 %' and '46 EUR', and a table of devices on the right. Clean flat design, rounded cards, teal and coral accents, crisp sans-serif type.",,,,7,,,,,,16:9 (Widescreen),,
-video_ltx2_5_flf2v@theme-switch,video_ltx2_5_flf2v,"3 — Motion, accessibility and testing","An animation between the light and the dark screens. The prompt said the dark background should wipe down 'like a curtain', and the model drew a real fabric curtain falling over the screen: a video model reads a comparison literally. The pagination dots flicker on the way, and the click asked for came out silent.",yes,"Use the provided start image as the first frame and the provided end image as the final frame anchor. A smooth interface animation of the app switching from light mode to dark mode: the dark background wipes down from the top of the screen like a curtain, the text and the button stay perfectly still and change colour as the wipe passes them, the illustration dims gently. A flat screen recording with no camera movement and no hand, one soft click when the switch happens. No text changes, no black frames.",image_ideogram4_t2i@onboarding,image_edit_flux3_klein_distilled_image_edit@dark-mode,,7,,,,,,,704,1280
-describe_gemma4_image_description@alt-text,describe_gemma4_image_description,,"Gemma reads the onboarding screen as an accessibility reviewer: alt text a screen reader could speak, every piece of text copied exactly ('9:41', the headline, the line, 'Get started'), and a short check of contrast, tap size and colour use. Its review is generic; the transcription is the reliable part.",yes,"You are an accessibility reviewer for a mobile app. Look at this screen and answer in three numbered sections.
+id,workflow,stage,caption,keepRuntime,prompt,image,image2,image3,image4,video,seed,resolutionselector_aspect_ratio_13,primitivestring_value_20,language,look,follow,size,place,accent,table,chart,source,seconds,ground,ink,image5,device,line,captions,change,each
+"# UX/UI design: the app and the website of a design school's open day, from its poster: paper wireframe, screens, dark mode, French version, mock-up, icon, layers, accessibility and user tests, two presentation films. Every project starts from the standard files (tools/test-suite/standard), so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality uxui)."
+image_qwen_image_2_1_image_edit@wireframe,image_qwen_image_2_1_image_edit,1 — From the poster to the app,"The poster of a school's open day turned into the wireframe of its app, drawn by hand in felt tip: the header, the sign of the poster, the date, three workshops, one button.",yes,"Turn the poster <image1> into the wireframe of one screen of a mobile app, drawn by hand in black felt-tip pen on white paper. The screen is the whole picture: the boxes reach almost to the left and right edges, and the bottom bar lies along the bottom edge. Above the header there is a strip of empty white paper, about as tall as the header. From top to bottom: a header with a small menu icon and the title ""ATELIER""; a large box holding the circle, the triangle and the stool of the poster, in simple outlines; the line ""Open day 14 March""; three wide rows, each with a small empty square and one word, ""Draw"", ""Build"", ""Print""; one wide rounded button with the words ""Book a place""; a bottom bar with four simple icons. Clean confident black lines on plain white, light grey marker on the button, no other colour, no photograph, no line around the screen, no phone.","file:standard/poster.jpg | crop(0.159, 0.17, 0.841, 1)",,,,,7,,,,,,,,,,,,,,,,,,,,
+image_qwen_image_2_1_control_canny@home-screen,image_qwen_image_2_1_control_canny,,"The wireframe turned into the home screen, line for line, in the poster's red, blue, yellow and cream, with its words.",yes,"High-fidelity home screen of a mobile app for a design school's open day, following the wireframe exactly. It is a screenshot: the cream background runs to all four edges of the picture. A header with a dark menu icon and the title ""ATELIER"" in bold red capitals; a large picture card with a flat blue circle, a yellow triangle and a stool drawn in black lines; the line ""Open day 14 March"" in bold black sans-serif; three white rounded rows, each with a small coloured square and one word, ""Draw"", ""Build"", ""Print""; one wide rounded red button with the words ""Book a place"" in white; along the bottom edge a white bar with four line icons, the first one red. Flat modern interface, crisp edges, generous spacing, light theme, no phone, no frame, no shadow around the screen.",image_qwen_image_2_1_image_edit@wireframe,,,,,7,9:16 (Portrait Widescreen),,,,,,,,,,,,,,,,,,,
+image_qwen_image_2_1_image_edit@workshop-screen,image_qwen_image_2_1_image_edit,,"The next screen of the same app, asked with two pictures: the home screen for the style, the photo of a chair for the content. The title, the time and the button are as typed.",yes,"Design the next screen of the mobile app shown in <image1>. It is a screenshot that fills the whole picture, with the same size, the same cream background running to all four edges, the same header with the red title ""ATELIER"", the same typeface and the same bottom bar along the bottom edge. Above the header there is only the cream background. The upper half is one large white rounded card with the armchair of <image2> on it, whole and unchanged, with its oak frame and its red seat. Under the card, from top to bottom: the title ""Build this chair"" in large bold black letters, the line ""14 March, 10:00 to 12:00"" in grey, and one wide rounded red button with the words ""Book a place"" in white. Flat modern interface, crisp edges, generous spacing, nothing else, no phone, no frame, no hand.",image_qwen_image_2_1_control_canny@home-screen,file:standard/chair.jpg,,,,11,,,,,,,,,,,,,,,,,,,,
+image_qwen_image_2_1_image_edit@website,image_qwen_image_2_1_image_edit,,"The website of the same event, from two pictures: the photo of the workshop fills the page, the poster gives the red, the cream and the lettering. The title stands on the empty wall.",yes,"Design the home page of the website of a design school, shown flat as a landscape screenshot. The photo <image1> fills the whole page behind the interface and stays as it is: the same room, the same table, the same windows. The colours and the lettering come from the poster <image2>. Across the top, a cream navigation bar with ""ATELIER"" in bold red capitals on the left and three links in black on the right, ""Workshops"", ""Rooms"", ""Contact"". On the empty white wall at the right of the photo, the large title ""Open day"" in bold red letters, under it ""14 March"" in black, then one rounded red button with the words ""Book a place"" in white. Flat modern web design, crisp text, nothing else, no browser window, no device.",file:standard/room.jpg,file:standard/poster.jpg,,,,7,,,,,,,,,,,,,,,,,,,,
+image_edit_flux3_klein_distilled_image_edit@dark-mode,image_edit_flux3_klein_distilled_image_edit,2 — Variants and mock-ups,"The same screen in dark mode: every word and every button stays in its place, and the chair keeps its colours. The line with the hours has become hard to read: always check the contrast.",yes,"In <ref_image_0>, convert the app screen to dark mode: the cream background becomes near-black, the white card becomes dark charcoal grey, the title ""Build this chair"" becomes off-white, the small line under it becomes light grey, the icons of the header and of the bottom bar become off-white on near-black. The red title of the header and the red button with its white words stay red. The armchair keeps its oak wood and its red seat. Keep every word, its position, its size and the whole layout exactly the same.",image_qwen_image_2_1_image_edit@workshop-screen,,,,,7,,,,,,,,,,,,,,,,,,,,
+image_edit_ideogram4_6_image_edit@in-french,image_edit_ideogram4_6_image_edit,,"The same screen in French: the three lines of text are replaced in the same typeface and at the same places, the rest stays as it was.",yes,"Translate the text of this app screen into French, in the same typeface, sizes, colours and places. ""Build this chair"" becomes ""Fabriquez cette chaise"". ""14 March, 10:00 to 12:00"" becomes ""14 mars, de 10 h à 12 h"". ""Book a place"" becomes ""Réserver"". Keep the title ""ATELIER"", the photo of the chair, the button, the icons and the layout unchanged.",image_qwen_image_2_1_image_edit@workshop-screen,empty,empty,,,42,,,,,,,,,,,,,,,,,,,,
+image_qwen_image_2_1_image_edit@in-the-workshop,image_qwen_image_2_1_image_edit,,"The app where it will be used: the screen and the photo of the room go in, and a hand holds the phone in front of it, with every word still sharp.",yes,"In <image1>, add a visitor's hand in the foreground on the left, holding a modern black smartphone upright towards the camera; the phone is almost as tall as the picture. Its screen shows exactly the app screen of <image2>, sharp, straight and complete, with all its words. The room of <image1> stays the same behind it, its table, its shelves and its windows, slightly out of focus. The light on the hand comes from the windows on the left. Realistic photograph.",file:standard/room.jpg,image_qwen_image_2_1_image_edit@workshop-screen,,,,7,,,,,,,,,,,,,,,,,,,,
+utility_unlimited_svg_image_to_svg@app-icon,utility_unlimited_svg_image_to_svg,,"The sign of the poster, cut out of it and redrawn as a vector drawing of 3 KB, to be the icon of the app: 12 shapes to recolour and to enlarge without limit.",yes,,"file:standard/poster.jpg | crop(0.2, 0.26, 0.8, 0.8)",,,,,42,,,,,,,,,,,,,,,,,,,,
+image_edit_ming_image_0_2_design_layer@screen-layers,image_edit_ming_image_0_2_design_layer,,"The same screen in six transparent layers: the words of the button, the title, the chair with its shadow, the button and the bottom bar, the name, the ground. Press Arrange layers, or take them to Figma.",yes,"Layer 1: The small white words ""Book a place"" of the button, alone.
+Layer 2: The bold black title ""Build this chair"" with the small grey line ""14 March, 10:00 to 12:00"" under it.
+Layer 3: The wooden armchair with the red seat, cut out.
+Layer 4: The plain wide red rectangle of the button, without any word.
+Layer 5: The small bold red word ""ATELIER"" at the top of the screen, alone.
+Layer 6: The cream background of the screen with the menu icon, the empty white rounded card and the bottom bar with its four icons, with no word and no chair.",image_qwen_image_2_1_image_edit@workshop-screen,,,,,42,,6,,,,,,,,,,,,,,,,,,
+describe_gemma4_image_description@accessibility,describe_gemma4_image_description,3 — Testing and accessibility,"Gemma reads the same screen as an accessibility reviewer: a text for a screen reader, every word copied right, and points to check. The third part stays general: measure the contrast and the size of the buttons yourself.",yes,"You are an accessibility reviewer for a mobile app. Look at this screen and answer in three numbered sections.
 1. Alt text: one or two sentences a screen reader would say for this screen.
 2. Text on screen: copy every piece of text exactly as written, in reading order.
-3. Accessibility: list any text that may be too small or too low in contrast, any button that may be too small to tap, and anything a colour-blind user could miss, each with a one-line fix.",image_ideogram4_t2i@onboarding,,,0,,,,,,,,
-video_minimax_h3_t2v_turbo@user-test,video_minimax_h3_t2v_turbo,,"A usability test acted out in five seconds, with sound: a participant frowns at her phone, taps, then smiles, while a researcher takes notes. Listen for her line about the hidden Rent button: a quick way to storyboard a test session or a persona scenario.",yes,"[Shot 1] Medium shot in a bright usability lab, static camera. A young woman sits at a white table holding a smartphone, trying a new app while thinking aloud; she frowns, taps the screen twice, then smiles. A researcher beside her takes notes on a laptop. She says: 'Oh, the Rent button was hidden at the bottom. Now I see it.' We hear her voice, soft taps on the glass, typing on the laptop and a quiet office ambience.",,,,7,,,,,,,,
-video_code2video_screens_in_device@light-and-dark,video_code2video_screens_in_device,4 — Films drawn by a program,"The light screen and the dark one, made earlier in this list, shown on one phone in a six-second film with your own title and labels. A program places the two pictures and fades from one to the other, so every word on the screen stays exactly as it was. Compare it with the curtain film above, where a video model draws the change itself.",yes,"Clair le jour, sombre la nuit",image_ideogram4_t2i@onboarding,,,,,,,,,,,,image_edit_flux3_klein_distilled_image_edit@dark-mode,phone,"Le même écran, deux thèmes","Thème clair
-Thème sombre",fade,#e9ecf2,
-video_code2video_screens_in_device@dashboard-laptop,video_code2video_screens_in_device,,"The dashboard from this list on a laptop, for a portfolio page: one picture, the choice 'laptop' and a background colour. The laptop comes slightly closer, then holds still, and the screen is your picture, not a new drawing of it.",yes,,image_moss_image_t2i@dashboard,,,,,,,,,,,,,laptop,,,,#dfe5df,5
+3. Accessibility: list any text that may be too small or too low in contrast, any button that may be too small to tap, and anything a colour-blind user could miss, each with a one-line fix.",image_qwen_image_2_1_image_edit@workshop-screen,,,,,0,,,,,,,,,,,,,,,,,,,,
+describe_gemma4_video_description@audio-description,describe_gemma4_video_description,,"Gemma watches a film of the website and writes its audio description for blind visitors, in English and in French. Read it aloud over the film to check the length, and correct it before you publish it.",yes,"Write the audio description of this film, for the blind visitors of a school's website. Answer in three numbered sections.
+1. Place: one sentence that says where we are and who is there.
+2. Action: what moves, in the order in which it happens, in the present tense, in at most 30 words in all, so that it can be read aloud while the film plays.
+3. The same two parts in French.
+Say only what can be seen. Do not describe any sound or feeling, and do not write ""we see"" or ""the video shows"".",,,,,file:standard/clip.mp4,0,,,,,,,,,,,,,,,,,,,,
+video_edit_code2video_subtitles@interview,video_edit_code2video_subtitles,,"An interview with its subtitles, each word lit as it is said. Nobody typed them: ComfyQ wrote them from the sound, and gives them as a subtitle file too.",yes,,,,,,file:standard/talk.mp4,,,,English,box,yes,medium,bottom,#ffd60a,,,,,,,,,,,,
+video_code2video_chart_from_table@test-results,video_code2video_chart_from_table,,"The results of two rounds of user tests, typed as a table: four tasks, before and after, each figure as typed. The line at the bottom says that the figures are invented.",yes,"Tâches réussies, sur 8 personnes",,,,,,,,,,,,,,#c4161c,"Tâche;Version 1;Version 2
+Trouver la date;6;8
+Choisir un atelier;4;7
+Réserver;3;8
+Annuler;2;6",rows,Chiffres inventés pour l'exemple,6,#fff7e0,#1a1a1a,,,,,,
+video_code2video_screens_in_device@app-tour,video_code2video_screens_in_device,4 — Presenting it,"Three screens of the app on a phone, one after the other, each with its line. The phone's camera covers the end of ATELIER here: leave an empty strip at the top of your screens.",yes,Une journée portes ouvertes,image_qwen_image_2_1_control_canny@home-screen,image_qwen_image_2_1_image_edit@workshop-screen,image_edit_flux3_klein_distilled_image_edit@dark-mode,empty,,,,,,,,,,,,,,,#f3ead2,,empty,phone,L'application de l'atelier,"L'accueil et les trois ateliers
+Un atelier, une heure, un bouton
+Le même écran, en thème sombre",slide,3
+video_code2video_screens_in_device@website-laptop,video_code2video_screens_in_device,,"The website on a laptop, for a portfolio: one picture and a background colour go in.",yes,,image_qwen_image_2_1_image_edit@website,empty,empty,empty,,,,,,,,,,,,,,,#dfe5ea,,empty,laptop,,,,5

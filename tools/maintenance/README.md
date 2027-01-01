@@ -68,7 +68,7 @@ tools\maintenance\
   laneResidue.cjs / exampleRules.cjs
                              the tested rules behind wipe_for_clone.cjs and
                              seed_examples.cjs (each with a *.test.cjs)
-  example_stills.cjs         one picture of each 3D model of the showcase, for Discovery's cards
+  example_stills.cjs         one picture of each 3D model of the examples, for Discovery
                              (seed_examples.cjs runs it; it needs Chrome, Edge or Chromium)
   localConfig.cjs            config.json as the server reads it, for these scripts
   testMachine.cjs            an invented machine in a temporary folder: their tests run

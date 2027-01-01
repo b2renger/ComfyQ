@@ -1,0 +1,2483 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-01T20:25:32.328Z",
+ "finishedAt": "2027-01-01T20:26:18.620Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-01T20:25:32.397Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "54dee65",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-scenography",
+  "file": "./tools/test-suite/speciality-scenography.suite.csv",
+  "description": "Scenography: one show, DEBOUT, a solo for a dancer and a chair, from the photo of a room to the set, the costume, the projections and the evening itself. Every project of this kind starts from the standard files (tools/test-suite/standard), so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality scenography)."
+ },
+ "summary": {
+  "ran": 15,
+  "succeeded": 15,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 24,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "audio_yue2_music_cover@score",
+   "variantOf": "audio_yue2_music_cover",
+   "variant": "score",
+   "name": "YuE2 music cover - re-sing a song in a new style",
+   "category": "audio",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:19:35.712Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_audio_yue2_music_cover_1798834780246_00001.flac",
+     "bytes": 3014963,
+     "kind": "audio",
+     "seconds": 37.68,
+     "sampleRate": 48000,
+     "channels": 2,
+     "peak": 0.80908,
+     "rms": 0.13029,
+     "flags": [],
+     "file": "bench_audio_yue2_music_cover_1798834780246_00001.flac"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "sheetsage2_bf16.safetensors",
+    "yue2_3b_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 - The show",
+    "note": "DRAFT: the pop song sung again as slow chamber music for the solo: same tune, same words.",
+    "inputs": {
+     "loadaudio_audio_45": {
+      "asset": "standard/song.mp3"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadaudio_audio_45",
+     "label": "Reference song (the tune to cover)",
+     "type": "audio",
+     "node": "45.audio",
+     "from": "named by the test suite",
+     "value": "comfyq__bd418eb2__song.mp3",
+     "sourcePath": "./tools/test-suite/standard/song.mp3",
+     "staged": "comfyq__bd418eb2__song.mp3"
+    },
+    {
+     "key": "yue2generatemusic_style_33_25",
+     "label": "Style - language, genre, voice, tempo, instruments",
+     "type": "textarea",
+     "node": "33:25.style",
+     "from": "the test suite",
+     "value": "English, intimate chamber folk for a dance piece, soft breathy female lead vocal, slow 72 BPM, solo cello, sparse felt piano, brushed snare, the long reverb of an empty theatre, warm live recording"
+    },
+    {
+     "key": "yue2generatemusic_lyrics_33_25",
+     "label": "Lyrics (tag sections [Verse] / [Chorus] / [Bridge])",
+     "type": "textarea",
+     "node": "33:25.lyrics",
+     "from": "the test suite",
+     "value": "[Verse]\nPaper on the table, morning on the wall\nI draw a little window, I draw it very small\n\n[Chorus]\nAnd the light comes in, the light comes in\nEvery line I make lets the light come in"
+    },
+    {
+     "key": "sheetsage2audiotoabc_mode_33_41",
+     "label": "What to follow from the song",
+     "type": "select",
+     "node": "33:41.mode",
+     "from": "the test suite",
+     "value": "melody"
+    },
+    {
+     "key": "yue2generatemusic_max_duration_33_25",
+     "label": "Maximum length (seconds)",
+     "type": "number",
+     "node": "33:25.max_duration",
+     "from": "the graph default",
+     "value": 360
+    },
+    {
+     "key": "yue2generatemusic_temperature_33_25",
+     "label": "Temperature (higher = more adventurous)",
+     "type": "number",
+     "node": "33:25.temperature",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "seednode_seed_33_34",
+     "label": "Seed",
+     "type": "number",
+     "node": "33:34.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 55,
+   "coldSec": 58,
+   "modelLoadSec": 3,
+   "vramPeakGb": 5.13,
+   "steps": 32,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:20:42.991Z",
+   "wallSec": 67
+  },
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@cue-night",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "cue-night",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:05:42.208Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798833947228_00001_.png",
+     "bytes": 841203,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 14.24,
+     "std": 30.68,
+     "min": 0,
+     "max": 251,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798833947228_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 - The set",
+    "note": "DRAFT: the same set under its night cue: windows nearly out, one white spot on the table, nothing moved.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_control_depth@set",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "output of image_qwen_image_2_1_control_depth@set",
+     "value": "comfyq__b29297b4__bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "staged": "comfyq__b29297b4__bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, play the night cue of the show: the orange light boxes of the windows go out to a faint deep blue glow, one narrow hard white spotlight falls from above on the middle of the table and draws a bright circle with a soft edge, and the rest of the set sinks into dark indigo shadow. Keep the set, the table, the stools, the crates, the glossy floor and the camera exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 12,
+   "coldSec": 25,
+   "modelLoadSec": 13,
+   "vramPeakGb": 11.34,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:06:16.498Z",
+   "wallSec": 34
+  },
+  {
+   "id": "image_edit_krea2_quadview@costume-four-sides",
+   "variantOf": "image_edit_krea2_quadview",
+   "variant": "costume-four-sides",
+   "name": "Krea 2 Turbo — QuadView character turnaround (4 panels)",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:07:57.220Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_krea2_quadview_1798834081830_00001_.png",
+     "bytes": 1895503,
+     "kind": "image",
+     "width": 1536,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 157.17,
+     "std": 89.66,
+     "min": 0,
+     "max": 252,
+     "flags": [],
+     "file": "bench_image_edit_krea2_quadview_1798834081830_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "krea2_turbo_convrot_int8mixed.safetensors",
+    "quadview_krea2_v1.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "2 - Costume, prop and movement",
+    "note": "DRAFT: the costume on one sheet for the workshop: face, front, side and back.",
+    "inputs": {
+     "loadimage_image_72": {
+      "from": "image_qwen_image_2_1_image_edit@costume",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_72",
+     "label": "Character image (one character, whole body visible if possible)",
+     "type": "image",
+     "node": "72.image",
+     "from": "output of image_qwen_image_2_1_image_edit@costume",
+     "value": "comfyq__b9e71665__bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+     "staged": "comfyq__b9e71665__bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png"
+    },
+    {
+     "key": "krea2editgroundedencode_prompt_119",
+     "label": "Instruction (pre-filled with the phrase the LoRA was trained on — add details, keep the sentence)",
+     "type": "textarea",
+     "node": "119.prompt",
+     "from": "the test suite",
+     "value": "Convert the character in the image to a Character Sheet showing a face close-up, front full body, side full body and back full body views"
+    },
+    {
+     "key": "krea2editmodelpatch_ref_boost_120",
+     "label": "Likeness strength (1 = normal, 3–4 = copy face & outfit more closely)",
+     "type": "number",
+     "node": "120.ref_boost",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_53",
+     "label": "Steps (8 = follows the layout more strictly, 12 = more face detail)",
+     "type": "number",
+     "node": "53.steps",
+     "from": "the graph default",
+     "value": 10
+    },
+    {
+     "key": "ksampler_seed_53",
+     "label": "Seed",
+     "type": "number",
+     "node": "53.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 46,
+   "modelLoadSec": 25,
+   "vramPeakGb": 20.02,
+   "steps": 10,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:08:51.844Z",
+   "wallSec": 55
+  },
+  {
+   "id": "image_edit_qwen_2511_multiple_angles@balcony",
+   "variantOf": "image_edit_qwen_2511_multiple_angles",
+   "variant": "balcony",
+   "name": "Qwen Image-Edit 2511 - reshoot from another angle (place the camera)",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:06:16.502Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_qwen_2511_multiple_angles_1798833981063_00001_.png",
+     "bytes": 888759,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 48.27,
+     "std": 66,
+     "min": 0,
+     "max": 241,
+     "flags": [],
+     "file": "bench_image_edit_qwen_2511_multiple_angles_1798833981063_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "qwen-image-edit-2511-lightning-4steps-v1.0-bf16.safetensors",
+    "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+    "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "qwen_image_edit_2511_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 - The set",
+    "note": "DRAFT: the set from a balcony seat, above and to one side, from the one straight-on picture.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_depth@set",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "The subject to reshoot - one clear photo",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_depth@set",
+     "value": "comfyq__b4d74858__bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "staged": "comfyq__b4d74858__bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+    },
+    {
+     "key": "cameraangle_221",
+     "label": "Where the camera stands",
+     "type": "camera",
+     "node": "221.horizontal_angle",
+     "from": "the test suite",
+     "value": "{\"horizontal\": 30, \"vertical\": 45, \"zoom\": 5}"
+    },
+    {
+     "key": "primitiveboolean_value_219_168",
+     "label": "Fast mode (4-step adapter - seconds instead of over two minutes)",
+     "type": "checkbox",
+     "node": "219:168.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_219_220",
+     "label": "Adapter strength (lower it if the subject drifts)",
+     "type": "number",
+     "node": "219:220.strength_model",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_seed_219_169",
+     "label": "Seed - keep it fixed across angles to build a consistent turnaround",
+     "type": "number",
+     "node": "219:169.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 5,
+   "coldSec": 44,
+   "modelLoadSec": 39,
+   "vramPeakGb": 27.53,
+   "steps": 4,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [
+     "use_sage_attention"
+    ],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:07:10.026Z",
+   "wallSec": 54
+  },
+  {
+   "id": "image_krea2_turbo_style_reference@backdrop",
+   "variantOf": "image_krea2_turbo_style_reference",
+   "variant": "backdrop",
+   "name": "Krea 2 Turbo — generate in the style of 1–2 pictures",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:10:41.268Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_krea2_turbo_style_reference_1798834247388_00001_.png",
+     "bytes": 1759154,
+     "kind": "image",
+     "width": 1368,
+     "height": 768,
+     "mode": "RGB",
+     "mean": 137.29,
+     "std": 75.91,
+     "min": 5,
+     "max": 248,
+     "flags": [],
+     "file": "bench_image_krea2_turbo_style_reference_1798834247388_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "krea2_style_reference.safetensors",
+    "krea2_turbo_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "3 - Backdrop and projections",
+    "note": "DRAFT: a backdrop of city rooftops cut in the style of the linocut of a lake.",
+    "inputs": {
+     "loadimage_image_69": {
+      "asset": "standard/style.jpg"
+     },
+     "loadimage_image_77": {
+      "empty": true
+     },
+     "loadimage_image_78": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "primitivestringmultiline_value_30_19",
+     "label": "Prompt — what to draw (the style comes from the references)",
+     "type": "textarea",
+     "node": "30:19.value",
+     "from": "the test suite",
+     "value": "a wide view over the rooftops and chimneys of a city at sunset, a huge low sun behind them, three swallows in the sky"
+    },
+    {
+     "key": "loadimage_image_69",
+     "label": "Style reference 1",
+     "type": "image",
+     "node": "69.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bb81894b__style.jpg",
+     "sourcePath": "./tools/test-suite/standard/style.jpg",
+     "staged": "comfyq__bb81894b__style.jpg"
+    },
+    {
+     "key": "loadimage_image_77",
+     "label": "Style reference 2 — optional",
+     "type": "image",
+     "node": "77.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_78",
+     "label": "Style reference 3 — optional, beyond the 1–2 the LoRA was trained on",
+     "type": "image",
+     "node": "78.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_30_15",
+     "label": "Style strength (1.0 tested; lower if the subject distorts)",
+     "type": "number",
+     "node": "30:15.strength_model",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "primitiveboolean_value_30_24",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "30:24.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_71",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "71.aspect_ratio",
+     "from": "the test suite",
+     "value": "16:9 (Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_71",
+     "label": "Size in megapixels (1 = 1024×1024)",
+     "type": "number",
+     "node": "71.megapixels",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "basicscheduler_steps_30_60",
+     "label": "Steps (8 is the Turbo setting)",
+     "type": "number",
+     "node": "30:60.steps",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "randomnoise_noise_seed_30_63",
+     "label": "Seed",
+     "type": "number",
+     "node": "30:63.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 38,
+   "modelLoadSec": 24,
+   "vramPeakGb": 20.48,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:11:29.534Z",
+   "wallSec": 48
+  },
+  {
+   "id": "image_qwen_image_2_1_control_depth@set",
+   "variantOf": "image_qwen_image_2_1_control_depth",
+   "variant": "set",
+   "name": "Qwen Image 2.1 - draw from depth (ControlNet depth)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:04:54.172Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "bytes": 890773,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 27.28,
+     "std": 42.29,
+     "min": 0,
+     "max": 242,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.2,
+      "min": 254,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 - The set",
+    "note": "DRAFT: the photo of a workshop (room.jpg) rebuilt as a theatre set: windows, table, stools and shelves at the same place, now in indigo, orange and cream.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/room.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Production photograph of a theatre set on a real stage during a technical rehearsal, seen from the stalls. On the left, tall windows made as light boxes of painted gauze glow burnt orange. The side wall on the right is a huge plain flat painted deep indigo. Centre stage stands a long heavy table of raw cream plywood with a few plywood stools around it, and a low wall of cream plywood crates closes the back. The stage floor is black and glossy and reflects the table. Warm light rakes in low from the left through a thin haze; above the walls the lighting grid and its lanterns disappear in the dark. Only three colours: deep indigo, burnt orange and cream. Photorealistic, sharp, 24 mm lens."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b43472e7__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__b43472e7__room.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "3:2 (Photo)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 31,
+   "coldSec": 39,
+   "modelLoadSec": 8,
+   "vramPeakGb": 23.68,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:05:42.204Z",
+   "wallSec": 48
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@costume",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "costume",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:07:10.031Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+     "bytes": 1290628,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGBA",
+     "mean": 181.98,
+     "std": 49.49,
+     "min": 0,
+     "max": 250,
+     "alpha": {
+      "mean": 254.97,
+      "std": 0.18,
+      "min": 248,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "2 - Costume, prop and movement",
+    "note": "DRAFT: the woman in overalls dressed in a long coat printed with the linocut; face, glasses, shoes and pose kept.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/person.jpg"
+     },
+     "loadimage_image_475": {
+      "asset": "standard/style.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Dress the woman in <image1> in a stage costume: a long wide-sleeved coat of heavy cotton, worn open over a plain cream shirt and plain cream trousers, and printed all over with the linocut of <image2>: its mountains and pine trees in deep indigo, orange and cream, with bold carved lines. Remove the overalls and the tool belt. Keep her face, her glasses, her curly black hair, her red shoes, her pose, the full-length framing and the plain grey background exactly as they are."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b497c641__person.jpg",
+     "sourcePath": "./tools/test-suite/standard/person.jpg",
+     "staged": "comfyq__b497c641__person.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b497c641__style.jpg",
+     "sourcePath": "./tools/test-suite/standard/style.jpg",
+     "staged": "comfyq__b497c641__style.jpg"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 16,
+   "coldSec": 37,
+   "modelLoadSec": 21,
+   "vramPeakGb": 20.73,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:07:57.216Z",
+   "wallSec": 47
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@production-photo",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "production-photo",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:25:32.402Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798835135989_00001.png",
+     "bytes": 1122871,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 31.14,
+     "std": 47,
+     "min": 0,
+     "max": 250,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.2,
+      "min": 251,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798835135989_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 - The show",
+    "note": "DRAFT: set, costume and chair in one production photo, from three pictures.",
+    "inputs": {
+     "loadimage_image_476": {
+      "asset": "standard/chair.jpg"
+     },
+     "loadimage_image_470": {
+      "from": "image_qwen_image_2_1_control_depth@set",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+     },
+     "loadimage_image_475": {
+      "from": "image_qwen_image_2_1_image_edit@costume",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Make one production photograph of the show, sharp and clean. Keep the theatre set, its light and the camera of <image1>. In the foreground on the right, on the empty floor in front of the blue wall, the woman from <image2> stands full length, about two thirds of the picture high, with her face, her glasses, her hair and her long printed coat. The armchair with the red seat from <image3> stands on the floor beside her, alone, clear of the table and of the stools, and she rests one hand on its back. The warm light from the left falls on both. The blue wall is smooth and even, the floor is plain black with a soft reflection."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "output of image_qwen_image_2_1_control_depth@set",
+     "value": "comfyq__bb7f5087__bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png",
+     "staged": "comfyq__bb7f5087__bench_image_qwen_image_2_1_control_depth_1798833898779_00001.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "output of image_qwen_image_2_1_image_edit@costume",
+     "value": "comfyq__bb7f5087__bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png",
+     "staged": "comfyq__bb7f5087__bench_image_qwen_image_2_1_image_edit_1798834036314_00001.png"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bb7f5087__chair.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair.jpg",
+     "staged": "comfyq__bb7f5087__chair.jpg"
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 17,
+   "coldSec": 38,
+   "modelLoadSec": 21,
+   "vramPeakGb": 22.79,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:26:18.619Z",
+   "wallSec": 46
+  },
+  {
+   "id": "video_code2video_3d_model_shot@chair-prop",
+   "variantOf": "video_code2video_3d_model_shot",
+   "variant": "chair-prop",
+   "name": "Code2Video · camera move round a 3D model",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:08:51.845Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798834137229~code2video_3d_shot_00001_.mp4",
+     "bytes": 1200473,
+     "kind": "video",
+     "frames": 192,
+     "fps": 24,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 191.73,
+       "std": 48.32,
+       "min": 5,
+       "max": 226,
+       "at": 0
+      },
+      {
+       "mean": 186.68,
+       "std": 57.01,
+       "min": 1,
+       "max": 251,
+       "at": 96
+      },
+      {
+       "mean": 191.61,
+       "std": 48.37,
+       "min": 4,
+       "max": 225,
+       "at": 190
+      }
+     ],
+     "mean": 190.01,
+     "std": 57.01,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798834137229~code2video_3d_shot_00001_.mp4"
+    },
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798834137229~code2video_3d_shot_first_frame_00001_.png",
+     "bytes": 245899,
+     "kind": "image",
+     "width": 1920,
+     "height": 1080,
+     "mode": "RGB",
+     "mean": 192.76,
+     "std": 47.98,
+     "min": 7,
+     "max": 226,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798834137229~code2video_3d_shot_first_frame_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "2 - Costume, prop and movement",
+    "note": "DRAFT: the only prop, the 3D chair, filmed in one full turn on a cream ground.",
+    "inputs": {
+     "model_3d": {
+      "asset": "standard/chair.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "model_3d",
+     "label": "3D model (GLB, GLTF, OBJ or STL)",
+     "type": "model3d",
+     "node": "1.model_file",
+     "from": "named by the test suite",
+     "value": "comfyq__be1af43e__chair.glb",
+     "sourcePath": "./tools/test-suite/standard/chair.glb",
+     "staged": "comfyq__be1af43e__chair.glb"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "select",
+     "node": "2.move",
+     "from": "the test suite",
+     "value": "full turn"
+    },
+    {
+     "key": "side",
+     "label": "Where it begins, in degrees round the model (0 = in front)",
+     "type": "number",
+     "node": "2.side",
+     "from": "the test suite",
+     "value": 30
+    },
+    {
+     "key": "height",
+     "label": "How high the camera is, in degrees (from outside)",
+     "type": "number",
+     "node": "2.height",
+     "from": "the test suite",
+     "value": 12
+    },
+    {
+     "key": "look",
+     "label": "Look of the model",
+     "type": "select",
+     "node": "2.look",
+     "from": "the test suite",
+     "value": "its own materials"
+    },
+    {
+     "key": "up",
+     "label": "Which way is up in your file",
+     "type": "select",
+     "node": "2.up",
+     "from": "the test suite",
+     "value": "Y"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 8
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#d9d2c3"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 9,
+   "coldSec": 13,
+   "modelLoadSec": 4,
+   "vramPeakGb": 0.02,
+   "steps": 192,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:09:14.866Z",
+   "wallSec": 23
+  },
+  {
+   "id": "video_code2video_camera_move_in_picture@backdrop-drift",
+   "variantOf": "video_code2video_camera_move_in_picture",
+   "variant": "backdrop-drift",
+   "name": "Code2Video + Depth Anything 3 · slow camera move in a still picture",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:11:29.538Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_camera_move_in_picture_1798834294273_00001_.mp4",
+     "bytes": 5006766,
+     "kind": "video",
+     "frames": 360,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 125.37,
+       "std": 71.75,
+       "min": 7,
+       "max": 249,
+       "at": 0
+      },
+      {
+       "mean": 125.16,
+       "std": 71.72,
+       "min": 5,
+       "max": 246,
+       "at": 180
+      },
+      {
+       "mean": 125.42,
+       "std": 71.76,
+       "min": 7,
+       "max": 249,
+       "at": 358
+      }
+     ],
+     "mean": 125.32,
+     "std": 71.76,
+     "flags": [],
+     "file": "bench_video_code2video_camera_move_in_picture_1798834294273_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "3 - Backdrop and projections",
+    "note": "DRAFT: the backdrop ready to project: a slow move there and back that loops, no model redraws it.",
+    "inputs": {
+     "source_image": {
+      "from": "image_krea2_turbo_style_reference@backdrop",
+      "source": "output/bench_image_krea2_turbo_style_reference_1798834247388_00001_.png",
+      "path": "output/bench_image_krea2_turbo_style_reference_1798834247388_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_krea2_turbo_style_reference@backdrop",
+     "value": "comfyq__b8d510af__bench_image_krea2_turbo_style_reference_1798834247388_00001_.png",
+     "sourcePath": "output/bench_image_krea2_turbo_style_reference_1798834247388_00001_.png",
+     "staged": "comfyq__b8d510af__bench_image_krea2_turbo_style_reference_1798834247388_00001_.png"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "select",
+     "node": "2.move",
+     "from": "the test suite",
+     "value": "to the right"
+    },
+    {
+     "key": "strength",
+     "label": "Strength",
+     "type": "select",
+     "node": "2.strength",
+     "from": "the test suite",
+     "value": "gentle"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 12
+    },
+    {
+     "key": "loop",
+     "label": "There and back, to play as a loop",
+     "type": "checkbox",
+     "node": "2.loop",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 7,
+   "coldSec": 8,
+   "modelLoadSec": 1,
+   "vramPeakGb": 0.79,
+   "steps": 360,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:11:47.299Z",
+   "wallSec": 18
+  },
+  {
+   "id": "video_code2video_screen_for_set@foyer-board",
+   "variantOf": "video_code2video_screen_for_set",
+   "variant": "foyer-board",
+   "name": "Code2Video · a screen for a set: departures board, ticker, clock",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:20:42.995Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_screen_for_set_1798834847539_00001_.mp4",
+     "bytes": 878475,
+     "kind": "video",
+     "frames": 360,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 29.29,
+       "std": 28.44,
+       "min": 17,
+       "max": 243,
+       "at": 0
+      },
+      {
+       "mean": 29.01,
+       "std": 27.48,
+       "min": 19,
+       "max": 238,
+       "at": 180
+      },
+      {
+       "mean": 29.3,
+       "std": 28.45,
+       "min": 20,
+       "max": 235,
+       "at": 358
+      }
+     ],
+     "mean": 29.2,
+     "std": 28.45,
+     "flags": [],
+     "file": "bench_video_code2video_screen_for_set_1798834847539_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 - The show",
+    "note": "DRAFT: a split-flap board for the foyer: three times and rooms, then the doors opening; it loops.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "kind",
+     "label": "What the screen shows",
+     "type": "select",
+     "node": "2.kind",
+     "from": "the test suite",
+     "value": "board"
+    },
+    {
+     "key": "prompt",
+     "label": "Its text, or its time",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "19:30 | PORTES | FOYER\n20:00 | DEBOUT | SALLE 1\n21:15 | RENCONTRE | BAR\n\n20:00 | DEBOUT | SALLE 1\n21:15 | RENCONTRE | BAR\n22:00 | FERMETURE | FOYER"
+    },
+    {
+     "key": "seconds",
+     "label": "Seconds (a page stays / a word crosses / the clock runs)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 6
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "width",
+     "label": "Width, for my own size",
+     "type": "number",
+     "node": "2.width",
+     "from": "the graph default",
+     "value": 1920
+    },
+    {
+     "key": "height",
+     "label": "Height, for my own size",
+     "type": "number",
+     "node": "2.height",
+     "from": "the graph default",
+     "value": 1080
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#14183a"
+    },
+    {
+     "key": "card",
+     "label": "Colour of the flaps, or of the ticker band",
+     "type": "text",
+     "node": "2.card",
+     "from": "the test suite",
+     "value": "#1f2552"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the letters",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#f3e3c0"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Inter"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 700
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 7,
+   "coldSec": 7,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.36,
+   "steps": 360,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:20:59.181Z",
+   "wallSec": 16
+  },
+  {
+   "id": "video_edit_code2video_words_behind_person@title",
+   "variantOf": "video_edit_code2video_words_behind_person",
+   "variant": "title",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a person, in a clip",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:18:48.882Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_code2video_words_behind_person_1798834734930_00001_.mp4",
+     "bytes": 2132553,
+     "kind": "video",
+     "frames": 225,
+     "fps": 25,
+     "width": 704,
+     "height": 704,
+     "samples": [
+      {
+       "mean": 161.78,
+       "std": 59.94,
+       "min": 0,
+       "max": 251,
+       "at": 0
+      },
+      {
+       "mean": 144.27,
+       "std": 68.68,
+       "min": 0,
+       "max": 250,
+       "at": 112
+      },
+      {
+       "mean": 143.3,
+       "std": 69.63,
+       "min": 0,
+       "max": 250,
+       "at": 223
+      }
+     ],
+     "mean": 149.78,
+     "std": 69.63,
+     "flags": [],
+     "file": "bench_video_edit_code2video_words_behind_person_1798834734930_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 - The show",
+    "note": "DRAFT: the title of the show stands behind the dancer, the second line passes in front of him.",
+    "inputs": {
+     "source_video": {
+      "asset": "standard/dancer.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video",
+     "label": "Your clip (best when the camera does not move)",
+     "type": "video",
+     "node": "1.file",
+     "from": "named by the test suite",
+     "value": "comfyq__b0889e92__dancer.mp4",
+     "sourcePath": "./tools/test-suite/standard/dancer.mp4",
+     "staged": "comfyq__b0889e92__dancer.mp4"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "DEBOUT"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "Solo pour un danseur\net une chaise"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "person"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#b3121d"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Bebas Neue"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 400
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 30,
+   "coldSec": 36,
+   "modelLoadSec": 6,
+   "vramPeakGb": 2.45,
+   "steps": 225,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 2.43 to 2.45 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:19:35.708Z",
+   "wallSec": 47
+  },
+  {
+   "id": "video_edit_ltx2_5_iclora_pose_control@on-stage",
+   "variantOf": "video_edit_ltx2_5_iclora_pose_control",
+   "variant": "on-stage",
+   "name": "LTX 2.5 IC-LoRA — video to video (pose control + audio)",
+   "category": "video-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:16:36.761Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_ltx2_5_iclora_pose_control_1798834601359_00001_.mp4",
+     "bytes": 2663495,
+     "kind": "video",
+     "frames": 121,
+     "fps": 25,
+     "width": 1024,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 46.67,
+       "std": 41.7,
+       "min": 0,
+       "max": 250,
+       "at": 0
+      },
+      {
+       "mean": 51.1,
+       "std": 36.67,
+       "min": 0,
+       "max": 232,
+       "at": 60
+      },
+      {
+       "mean": 49.71,
+       "std": 37.1,
+       "min": 0,
+       "max": 245,
+       "at": 119
+      }
+     ],
+     "mean": 49.16,
+     "std": 41.7,
+     "flags": [],
+     "file": "bench_video_edit_ltx2_5_iclora_pose_control_1798834601359_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 - The show",
+    "note": "DRAFT: the rooftop dance with the same moves, on a stage, in the costume, before the backdrop.",
+    "inputs": {
+     "loadvideo_file_5001": {
+      "asset": "standard/dancer.mp4"
+     },
+     "loadimage_image_2004": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadvideo_file_5001",
+     "label": "Source video (the people whose movements to copy)",
+     "type": "video",
+     "node": "5001.file",
+     "from": "named by the test suite",
+     "value": "comfyq__bbace437__dancer.mp4",
+     "sourcePath": "./tools/test-suite/standard/dancer.mp4",
+     "staged": "comfyq__bbace437__dancer.mp4"
+    },
+    {
+     "key": "loadimage_image_2004",
+     "label": "Start image, optional (first frame / look)",
+     "type": "image",
+     "node": "2004.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "primitivestringmultiline_value_5508",
+     "label": "Prompt (scene / style / action / sound)",
+     "type": "textarea",
+     "node": "5508.value",
+     "from": "the test suite",
+     "value": "A dancer in a long wide-sleeved coat printed with indigo, orange and cream linocut shapes dances alone on a theatre stage. Behind him hangs a huge painted backdrop of orange city rooftops under a low sun; under his feet a glossy black floor reflects him. One warm side light from the left cuts through a thin haze, and the coat swings and flares with every move. Static wide shot from the stalls, full body in the frame, cinematic lighting. Sound: a slow piano and brushed drums in a large hall, and his steps on the wooden floor."
+    },
+    {
+     "key": "comfyswitchnode_switch_5014_5556",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "5014:5556.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "ltxaddvideoicloraguide_strength_9002_5012",
+     "label": "Control strength (how strictly the source's movements are followed)",
+     "type": "number",
+     "node": "9002:5012.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "primitiveint_value_9910",
+     "label": "Working resolution (short side, multiple of 64 — the final video is 2× this)",
+     "type": "number",
+     "node": "9910.value",
+     "from": "the graph default",
+     "value": 512
+    },
+    {
+     "key": "video_slice_duration_9900",
+     "label": "Clip length used (seconds, max 10 — only the start of your video is processed)",
+     "type": "number",
+     "node": "9900.duration",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "randomnoise_noise_seed_5516_4832",
+     "label": "Seed",
+     "type": "number",
+     "node": "5516:4832.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 117,
+   "coldSec": 123,
+   "modelLoadSec": 6,
+   "vramPeakGb": 30.07,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:18:48.881Z",
+   "wallSec": 132
+  },
+  {
+   "id": "video_edit_minimax_h3_loop_restyle@portals",
+   "variantOf": "video_edit_minimax_h3_loop_restyle",
+   "variant": "portals",
+   "name": "MiniMax H3 — restyle a seamless loop (ControlNet) with sound",
+   "category": "video-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:11:47.303Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_minimax_h3_loop_restyle_1798834311834_00001_.mp4",
+     "bytes": 2452517,
+     "kind": "video",
+     "frames": 204,
+     "fps": 48,
+     "width": 1024,
+     "height": 576,
+     "samples": [
+      {
+       "mean": 38.34,
+       "std": 41.91,
+       "min": 0,
+       "max": 248,
+       "at": 0
+      },
+      {
+       "mean": 35.81,
+       "std": 38.93,
+       "min": 0,
+       "max": 251,
+       "at": 102
+      },
+      {
+       "mean": 38.33,
+       "std": 41.68,
+       "min": 0,
+       "max": 251,
+       "at": 202
+      }
+     ],
+     "mean": 37.49,
+     "std": 41.91,
+     "flags": [],
+     "file": "bench_video_edit_minimax_h3_loop_restyle_1798834311834_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "minimax_h3_audio_vae_fp32.safetensors",
+    "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors",
+    "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "3 - Backdrop and projections",
+    "note": "DRAFT: a grey depth loop repainted as an endless row of stage portals with orange curtains, to project and repeat.",
+    "inputs": {
+     "control_video_34": {
+      "asset": "standard/loop.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "control_video_34",
+     "label": "Control loop — a video that already loops seamlessly (depth, edges or a rough render)",
+     "type": "video",
+     "node": "34.file",
+     "from": "named by the test suite",
+     "value": "comfyq__bae13fa9__loop.mp4",
+     "sourcePath": "./tools/test-suite/standard/loop.mp4",
+     "staged": "comfyq__bae13fa9__loop.mp4"
+    },
+    {
+     "key": "prompt_8",
+     "label": "Prompt — describe the geometry the control shows, then the look",
+     "type": "textarea",
+     "node": "8.value",
+     "from": "the test suite",
+     "value": "Smooth camera gliding forward at a slow, perfectly constant speed through an endless row of identical square theatre portals spaced at exactly even intervals, centered and level, the far end fading into darkness. Every portal is a stage frame of deep indigo painted wood, edged with a thin line of small warm light bulbs, and inside every one heavy burnt-orange velvet curtains hang drawn open to both sides, so that pools of warm light repeat in a steady rhythm along a black glossy stage floor. A thin haze hangs between the portals and catches the light. The camera stays centered and level: no turns, no change in speed. Nothing appears, opens or changes. Continuous, smooth, unbroken forward motion throughout.\n\noverall_soundscape: the quiet air of a large empty theatre, a soft constant electric hum of the light bulbs, a faint steady rustle of velvet.\n\nnon_diegetic_music: N/A"
+    },
+    {
+     "key": "strength_33",
+     "label": "Control strength — how closely the result follows the control loop",
+     "type": "number",
+     "node": "33.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "length_40",
+     "label": "Loop length in frames (107 = 4.25 s, 158 = 6.4 s, 209 = 8.5 s, 260 = 10.6 s, 311 = 12.75 s) — longer takes proportionally longer",
+     "type": "select",
+     "node": "40.value",
+     "from": "the graph default",
+     "value": 107
+    },
+    {
+     "key": "cycles_32",
+     "label": "Times the control loop plays in the result (0 = keep it closest to its own speed)",
+     "type": "number",
+     "node": "32.cycles",
+     "from": "the graph default",
+     "value": 0
+    },
+    {
+     "key": "width_9",
+     "label": "Width (px)",
+     "type": "number",
+     "node": "9.width",
+     "from": "the graph default",
+     "value": 1024
+    },
+    {
+     "key": "height_9",
+     "label": "Height (px)",
+     "type": "number",
+     "node": "9.height",
+     "from": "the graph default",
+     "value": 576
+    },
+    {
+     "key": "multiplier_23",
+     "label": "Smoothing — frame interpolation across the whole loop: 2 = 48 fps, 3 = 72 fps, 4 = 96 fps",
+     "type": "select",
+     "node": "23.multiplier",
+     "from": "the graph default",
+     "value": 2
+    },
+    {
+     "key": "seed_10",
+     "label": "Seed — the seed decides a lot on loops; try several",
+     "type": "number",
+     "node": "10.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 165,
+   "coldSec": 230,
+   "modelLoadSec": 66,
+   "vramPeakGb": 28.22,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:15:47.052Z",
+   "wallSec": 240
+  },
+  {
+   "id": "video_wan22_4_key_frames@choreography",
+   "variantOf": "video_wan22_4_key_frames",
+   "variant": "choreography",
+   "name": "Wan 2.2 — key-frame animation (4 frames to video)",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:09:14.866Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_wan22_4_key_frames_1798834158785_00001_.mp4",
+     "bytes": 1376331,
+     "kind": "video",
+     "frames": 76,
+     "fps": 16,
+     "width": 720,
+     "height": 720,
+     "samples": [
+      {
+       "mean": 211.08,
+       "std": 17.66,
+       "min": 5,
+       "max": 244,
+       "at": 0
+      },
+      {
+       "mean": 215.12,
+       "std": 21.79,
+       "min": 6,
+       "max": 251,
+       "at": 38
+      },
+      {
+       "mean": 222.01,
+       "std": 20.64,
+       "min": 6,
+       "max": 254,
+       "at": 74
+      }
+     ],
+     "mean": 216.07,
+     "std": 21.79,
+     "flags": [],
+     "file": "bench_video_wan22_4_key_frames_1798834158785_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "wan2.2_i2v_high_noise_14b_fp8_scaled.safetensors",
+    "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+    "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+    "wan2.2_i2v_low_noise_14b_fp8_scaled.safetensors",
+    "wan_2.1_vae.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "2 - Costume, prop and movement",
+    "note": "DRAFT: four ink drawings of poses become one drawn movement: the choreography before the rehearsal.",
+    "inputs": {
+     "loadimage_image_62": {
+      "asset": "standard/pose-1.jpg"
+     },
+     "loadimage_image_122": {
+      "asset": "standard/pose-2.jpg"
+     },
+     "loadimage_image_124": {
+      "asset": "standard/pose-3.jpg"
+     },
+     "loadimage_image_126": {
+      "asset": "standard/pose-4.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_62",
+     "label": "Key frame 1 (start)",
+     "type": "image",
+     "node": "62.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9d4587c__pose-1.jpg",
+     "sourcePath": "./tools/test-suite/standard/pose-1.jpg",
+     "staged": "comfyq__b9d4587c__pose-1.jpg"
+    },
+    {
+     "key": "loadimage_image_122",
+     "label": "Key frame 2",
+     "type": "image",
+     "node": "122.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9d4587c__pose-2.jpg",
+     "sourcePath": "./tools/test-suite/standard/pose-2.jpg",
+     "staged": "comfyq__b9d4587c__pose-2.jpg"
+    },
+    {
+     "key": "loadimage_image_124",
+     "label": "Key frame 3",
+     "type": "image",
+     "node": "124.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9d4587c__pose-3.jpg",
+     "sourcePath": "./tools/test-suite/standard/pose-3.jpg",
+     "staged": "comfyq__b9d4587c__pose-3.jpg"
+    },
+    {
+     "key": "loadimage_image_126",
+     "label": "Key frame 4 (end)",
+     "type": "image",
+     "node": "126.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9d4587c__pose-4.jpg",
+     "sourcePath": "./tools/test-suite/standard/pose-4.jpg",
+     "staged": "comfyq__b9d4587c__pose-4.jpg"
+    },
+    {
+     "key": "cliptextencode_text_140_6",
+     "label": "Motion: key frame 1 → 2 (optional)",
+     "type": "textarea",
+     "node": "140:6.text",
+     "from": "the test suite",
+     "value": "Red ink line art animation of a street dancer on plain beige paper. From a low wide stance with both arms down, he rises on one leg, crosses the other leg in front of it and opens both arms wide to the sides. Thin clean red ink lines, fluid motion, the beige paper stays still."
+    },
+    {
+     "key": "cliptextencode_text_228_225",
+     "label": "Motion: key frame 2 → 3 (optional)",
+     "type": "textarea",
+     "node": "228:225.text",
+     "from": "the test suite",
+     "value": "Red ink line art animation of the same dancer on plain beige paper. He brings his legs together, turns slightly to the side, and lifts both open hands up beside his shoulders. Thin clean red ink lines, fluid motion, the beige paper stays still."
+    },
+    {
+     "key": "cliptextencode_text_245_242",
+     "label": "Motion: key frame 3 → 4 (optional)",
+     "type": "textarea",
+     "node": "245:242.text",
+     "from": "the test suite",
+     "value": "Red ink line art animation of the same dancer on plain beige paper. He lowers his arms, lifts one knee in front of him and leans into the next step, one arm swinging forward. Thin clean red ink lines, fluid motion, the beige paper stays still."
+    },
+    {
+     "key": "primitiveint_value_283",
+     "label": "Width (px — your pictures are center-cropped to width × height)",
+     "type": "number",
+     "node": "283.value",
+     "from": "the test suite",
+     "value": 720
+    },
+    {
+     "key": "primitiveint_value_284",
+     "label": "Height (px)",
+     "type": "number",
+     "node": "284.value",
+     "from": "the test suite",
+     "value": 720
+    },
+    {
+     "key": "ksampleradvanced_noise_seed_140_57",
+     "label": "Seed (segment 1 → 2)",
+     "type": "number",
+     "node": "140:57.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "ksampleradvanced_noise_seed_228_222",
+     "label": "Seed (segment 2 → 3)",
+     "type": "number",
+     "node": "228:222.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "ksampleradvanced_noise_seed_245_239",
+     "label": "Seed (segment 3 → 4)",
+     "type": "number",
+     "node": "245:239.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 49,
+   "coldSec": 78,
+   "modelLoadSec": 28,
+   "vramPeakGb": 30.15,
+   "steps": 2,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 30.14 to 30.15 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:10:41.268Z",
+   "wallSec": 86
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}

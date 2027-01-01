@@ -3,7 +3,9 @@ const axios = require('axios');
 class ComfyRestClient {
     constructor({ host, port }) {
         this.base = `http://${host}:${port}`;
-        this.http = axios.create({ baseURL: this.base, timeout: 30000 });
+        // ★ /api: without it ComfyUI 0.50 answers and warns that it will stop. Older versions
+        // have it too. Only /internal has no such twin.
+        this.http = axios.create({ baseURL: `${this.base}/api`, timeout: 30000 });
     }
 
     async ping() {
@@ -28,7 +30,7 @@ class ComfyRestClient {
     // { queue_running: [[number, promptId, …], …], queue_pending: [...] }
     // The folders this ComfyUI reads (models, custom_nodes, …): its install.
     async getFolderPaths() {
-        const r = await this.http.get('/internal/folder_paths');
+        const r = await this.http.get(`${this.base}/internal/folder_paths`);
         return r.data;
     }
 

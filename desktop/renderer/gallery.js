@@ -6,7 +6,7 @@
 // last day after that.
 
 const G = {};
-for (const id of ['gWords', 'gMachine', 'gCard', 'gPerson', 'gKinds', 'gExamples', 'gRefresh', 'gCount', 'gNew', 'gNotes', 'gGrid', 'gEmpty', 'gMore',
+for (const id of ['gWords', 'gMachine', 'gCard', 'gPerson', 'gKinds', 'gEx', 'gExSaid', 'gExamples', 'gFields', 'gRefresh', 'gCount', 'gNew', 'gNotes', 'gGrid', 'gEmpty', 'gMore',
     'viewer', 'vMedia', 'vPlace', 'vText', 'vFoot']) G[id] = document.getElementById(id);
 
 const PAGE = 60;                 // tiles drawn at a time
@@ -17,8 +17,9 @@ const KINDS = [['', 'All'], ['image', 'Pictures'], ['video', 'Films'], ['audio',
 
 const results = new Map();       // machine -> { state, whole, wholeAt, at, items }
 const reading = new Set();       // machines asked and not answered yet
-// `examples`: '' none of them, '+' with them, '*' only those of a speciality, or the key of one.
-const filters = { words: '', kind: '', machine: '', card: '', person: '', examples: '' };
+// `examples`: '' none of them, '+' with the rest, '!' only them. `field`: of them, those of one speciality.
+const filters = { words: '', kind: '', machine: '', card: '', person: '', examples: '', field: '' };
+const SHOW = [['', 'Hidden', 'hidden'], ['+', 'With the rest', 'shown with the rest'], ['!', 'Only examples', 'nothing else is shown']];
 // The school's fields of study, as on the student page (client/src/utils/specialities.js).
 const SPECIALITIES = new Map([['scenography', 'Scenography'], ['interior', 'Interior architecture'], ['industrial', 'Industrial design'],
     ['transportation', 'Transportation design'], ['uxui', 'UX/UI design'], ['graphic-motion', 'Graphic & motion design']]);
@@ -46,11 +47,11 @@ function mergeResults(old, got, machine, now) {
     return { ...old, state: 'ok', at: got.whole === false ? old.at : now, items: [...items, ...before.filter(it => it.slot < got.from || (got.whole === false && !named.has(it.id)))] };
 }
 
-const withExamples = (it, choice) => (!choice ? !it.example : choice === '+' || (choice === '*' ? !!it.speciality : it.speciality === choice));
+const withExamples = (it, f) => (it.example ? !!f.examples && (!f.field || it.speciality === f.field) : f.examples !== '!');
 // The filters combine; every word typed must be somewhere.
 function pickResults(items, f) {
     const asked = fold(f.words).split(/\s+/).filter(Boolean);
-    return items.filter(it => withExamples(it, f.examples) && (!f.kind || it.kind === f.kind) && (!f.machine || it.machine === f.machine)
+    return items.filter(it => withExamples(it, f) && (!f.kind || it.kind === f.kind) && (!f.machine || it.machine === f.machine)
         && (!f.card || it.card === f.card) && (!f.person || it.person === f.person) && asked.every(w => it.hay.includes(w)));
 }
 
@@ -94,6 +95,9 @@ function fillSelect(el, all, options, chosen) {
     setHtml(el, [['', all], ...rows].map(([v, name]) => `<option value="${esc(v)}">${esc(name)}</option>`).join(''));
     el.value = chosen;
 }
+// The machines to choose from; two of one name with their addresses.
+const machineChoices = (peers) => peers.map(p => [p._key, `${p.name || 'Unknown machine'}${peers.filter(x => x.name === p.name).length > 1 ? ` (${hostOf(p)})` : ''}`])
+    .sort((a, b) => a[1].localeCompare(b[1]));
 function distinct(items, value, name) {
     const seen = new Map();
     for (const it of items) if (value(it) && !seen.has(value(it))) seen.set(value(it), name(it));
@@ -101,7 +105,7 @@ function distinct(items, value, name) {
 }
 
 function tileHtml(it, p) {
-    return `<span class="t-media box k-${esc(it.kind)}">${thingHtml(p, it, { label: it.title })}</span>
+    return `<span class="t-media box k-${it.still ? 'image' : esc(it.kind)}">${thingHtml(p, it, { label: it.title })}${it.still ? '<i class="tag">3D</i>' : ''}</span>
         <span class="t-title">${esc(it.title)}</span>
         <span class="t-by">${esc([personOf(it), whenOf(it)].filter(Boolean).join(' · '))}</span>`;
 }
@@ -111,16 +115,19 @@ function renderGallery() {
     const peers = new Map((last.peers || []).filter(Boolean).map(p => [p._key, p]));
     for (const key of [...results.keys()]) if (!peers.has(key)) results.delete(key);
     const all = [...results.values()].flatMap(r => r.items).sort((a, b) => b.at - a.at);
-    const some = all.filter(it => withExamples(it, filters.examples));
+    const some = all.filter(it => withExamples(it, filters));
 
     // ---- the filters: what there is to choose from
-    const names = [...peers.values()].map(p => p.name);
-    fillSelect(G.gMachine, 'All machines', [...peers.values()].map(p => [p._key, `${p.name || 'Unknown machine'}${names.filter(n => n === p.name).length > 1 ? ` (${hostOf(p)})` : ''}`]).sort((a, b) => a[1].localeCompare(b[1])), filters.machine);
+    fillSelect(G.gMachine, 'All machines', machineChoices([...peers.values()]), filters.machine);
     fillSelect(G.gCard, 'All cards', distinct(some, it => it.card, it => it.title), filters.card);
     fillSelect(G.gPerson, 'Everyone', distinct(some.filter(it => !it.example), it => it.person, it => it.person), filters.person);
-    const made = new Set([...all.map(it => it.speciality), filters.examples].filter(k => k && k !== '+' && k !== '*'));
-    const fields = [...new Set([...SPECIALITIES.keys(), ...made])].filter(k => made.has(k)).map(k => [k, `Examples: ${specialityName(k)}`]);
-    fillSelect(G.gExamples, 'Examples: hidden', [['+', 'Examples: shown too'], ...(fields.length || filters.examples === '*' ? [['*', 'Examples: only the specialities']] : []), ...fields], filters.examples);
+    // ---- the examples: how to show them, then of which field of study. Every field is
+    // named, also one without an example now.
+    const button = (what, v, name, on, n) => `<button data-act="${what}-${esc(v)}" data-${what}="${esc(v)}" aria-pressed="${on}"${n === 0 && !on ? ' class="none"' : ''}>${esc(name)}${n === undefined ? '' : ` <span>${n}</span>`}</button>`;
+    const fields = ['', ...new Set([...SPECIALITIES.keys(), ...all.map(it => it.speciality), filters.field].filter(Boolean))];
+    setHtml(G.gExamples, SHOW.map(([v, name]) => button('examples', v, name, v === filters.examples)).join(''));
+    setHtml(G.gFields, fields.map(v => button('field', v, specialityName(v) || 'All', v === filters.field && !!filters.examples, pickResults(all, { ...filters, examples: '!', field: v }).length)).join(''));
+    G.gExSaid.textContent = [filters.examples && specialityName(filters.field), SHOW.find(([v]) => v === filters.examples)[2]].filter(Boolean).join(' · ');
     const ofKind = pickResults(all, { ...filters, kind: '' });
     setHtml(G.gKinds, KINDS.map(([kind, name]) => {
         const n = kind ? ofKind.filter(it => it.kind === kind).length : ofKind.length;
@@ -134,7 +141,7 @@ function renderGallery() {
     const top = galleryViewEl.scrollTop < 40 && !G.viewer.open;
     const picked = pickResults(all, filters);
     // The examples of one field are a project: they read from its start, machine by machine.
-    const project = !['', '+', '*'].includes(filters.examples);
+    const project = filters.examples === '!' && !!filters.field;
     const shows = top || project ? picked : picked.filter(it => known.has(it.id)), waiting = picked.length - shows.length;
     found = project ? [...picked].sort((a, b) => a.machine.localeCompare(b.machine) || a.at - b.at) : shows;
     if (top || project) known = new Set(picked.map(it => it.id));
@@ -178,6 +185,9 @@ function renderGallery() {
 function emptyHtml(machines, some, examples) {
     if (!machines) return '<p>No ComfyQ machines found yet.</p><p class="hint">Their results appear here as soon as one is found.</p>';
     if (reading.size && !some) return '<p>Reading the results…</p>';
+    if (filters.examples === '!' && filters.field && !reading.size && ![...results.values()].some(r => r.items.some(it => it.speciality === filters.field))) {
+        return `<p>None of these machines shows an example for ${esc(specialityName(filters.field))} right now.</p><button class="btn btn-quiet" data-act="clear">Clear the filters</button>`;
+    }
     if (some) return '<p>Nothing matches these filters.</p><button class="btn btn-quiet" data-act="clear">Clear the filters</button>';
     return `<p>Nothing to show yet.</p><p class="hint">What people make on these machines appears here.</p>${examples
         ? `<button class="btn btn-quiet" data-act="examples">Show the examples (${examples})</button>` : ''}`;
@@ -193,7 +203,17 @@ G.gWords.addEventListener('input', () => filterBy({ words: G.gWords.value }));
 G.gMachine.addEventListener('change', () => filterBy({ machine: G.gMachine.value }));
 G.gCard.addEventListener('change', () => filterBy({ card: G.gCard.value }));
 G.gPerson.addEventListener('change', () => filterBy({ person: G.gPerson.value }));
-G.gExamples.addEventListener('change', () => filterBy({ examples: G.gExamples.value }));
+G.gExamples.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-examples]'), examples = b && b.getAttribute('data-examples');
+    if (b) filterBy({ examples, field: examples ? filters.field : '' });
+});
+G.gFields.addEventListener('click', (e) => {                  // one of a hidden kind is asked for: they are shown
+    const b = e.target.closest('[data-field]');
+    if (b) filterBy({ field: b.getAttribute('data-field'), examples: filters.examples || '!' });
+});
+// Folded or not, as it was left.
+try { G.gEx.open = localStorage.getItem('comfyq-fleet-examples') !== 'folded'; } catch { /* open */ }
+G.gEx.addEventListener('toggle', () => { try { localStorage.setItem('comfyq-fleet-examples', G.gEx.open ? 'open' : 'folded'); } catch { /* next time */ } });
 G.gKinds.addEventListener('click', (e) => {
     const b = e.target.closest('[data-kind]');
     if (b) filterBy({ kind: b.getAttribute('data-kind') });
@@ -203,7 +223,8 @@ G.gEmpty.addEventListener('click', (e) => {
     if (!act) return;
     if (act.getAttribute('data-act') === 'examples') { filterBy({ examples: '+' }); return; }
     G.gWords.value = '';
-    filterBy({ words: '', kind: '', machine: '', card: '', person: '', examples: filters.examples === '+' ? '+' : '' });
+    const any = [...results.values()].some(r => r.items.some(it => it.example));
+    filterBy({ words: '', kind: '', machine: '', card: '', person: '', examples: any ? filters.examples : '', field: '' });
 });
 G.gRefresh.addEventListener('click', () => { askAll(true); renderGallery(); });
 G.gNew.addEventListener('click', () => { galleryViewEl.scrollTop = 0; renderGallery(); });
@@ -236,7 +257,7 @@ function view(it) {
     const at = found.findIndex(x => x.id === it.id);
     setHtml(G.vPlace, at < 0 ? '' : `${at + 1} of ${found.length}<span class="for-readers">: ${esc(it.title)}</span>`);
     const drawn = p ? thingHtml(p, it, { label: it.title, auto: true, controls: true }) : '';
-    if (p || !same) setHtml(G.vMedia, `<div class="box k-${esc(it.kind)}">${drawn}${it.kind === 'model3d'
+    if (p || !same) setHtml(G.vMedia, `<div class="box k-${it.still ? 'image' : esc(it.kind)}">${drawn}${it.kind === 'model3d'
         ? '<p>Download it, or open it on its machine to turn it around.</p>' : it.kind === 'file' ? '<p>This kind of file cannot be shown here. Download it.</p>' : ''}</div>`);
     const row = (name, value) => (value ? `<dt>${name}</dt><dd>${esc(value)}</dd>` : '');
     setHtml(G.vText, `<h2 class="card-title">${esc(it.title)}</h2>${it.model && it.model !== it.title ? `<div class="card-model">${esc(it.model)}</div>` : ''}

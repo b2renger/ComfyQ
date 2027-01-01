@@ -167,6 +167,19 @@ class LibrarySweep {
         return true;
     }
 
+    /**
+     * The one line a result gets in the log. It names what is wrong: "ok … 1 flagged" was
+     * read as a clean run, and a completely black film was reported as good (2027-01-01).
+     */
+    static logLine(rec) {
+        const what = [...new Set(rec.flagged.flatMap(f => (f.flags.length ? f.flags : ['unreadable'])))];
+        return `[Sweep] ${!rec.ok ? 'FAIL' : what.length ? 'SUSPECT' : 'ok '} ${rec.id} — ${rec.wallSec}s`
+            + `${rec.outputs.length ? `, ${rec.outputs.length} output(s)` : ', NO OUTPUT'}`
+            + `${what.length ? `, ${what.join(' + ').toUpperCase()}` : ''}`
+            + `${rec.observedModels.length ? `, opened ${rec.observedModels.length} model file(s)` : ''}`
+            + `${rec.error ? ` — ${rec.error}` : ''}`;
+    }
+
     static summarize(results, recorderAvailable) {
         const ok = results.filter(x => x.ok);
         const flagged = results.filter(x => (x.flagged || []).length);
@@ -658,11 +671,7 @@ class LibrarySweep {
             // The first bundle may be what started ComfyUI: before it there was none to describe.
             if (!this._run.machine?.comfyui) this._run.machine = await this._machine();
             try { fs.appendFileSync(this._run.reportPath, JSON.stringify({ type: 'bundle', ...rec }) + '\n'); } catch { /* keep going */ }
-            console.log(`[Sweep] ${rec.ok ? 'ok ' : 'FAIL'} ${entry.id} — ${rec.wallSec}s`
-                + `${rec.outputs.length ? `, ${rec.outputs.length} output(s)` : ', NO OUTPUT'}`
-                + `${rec.flagged.length ? `, ${rec.flagged.length} flagged` : ''}`
-                + `${rec.observedModels.length ? `, opened ${rec.observedModels.length} model file(s)` : ''}`
-                + `${rec.error ? ` — ${rec.error}` : ''}`);
+            console.log(LibrarySweep.logLine(rec));
         }
 
         this._run.state = this._cancelled ? 'stopped' : 'done';
@@ -901,7 +910,7 @@ class LibrarySweep {
         const port = cfg.comfy_ui?.api_port || 8188;
         let hist;
         try {
-            const r = await fetch(`http://${host}:${port}/history?max_items=1`, { signal: AbortSignal.timeout(8000) });
+            const r = await fetch(`http://${host}:${port}/api/history?max_items=1`, { signal: AbortSignal.timeout(8000) });
             if (!r.ok) return [];
             hist = await r.json();
         } catch { return []; }
@@ -1070,7 +1079,7 @@ class LibrarySweep {
         const host = cfg.comfy_ui?.api_host || '127.0.0.1';
         const port = cfg.comfy_ui?.api_port || 8188;
         try {
-            const r = await fetch(`http://${host}:${port}/system_stats`, { signal: AbortSignal.timeout(8000) });
+            const r = await fetch(`http://${host}:${port}/api/system_stats`, { signal: AbortSignal.timeout(8000) });
             if (!r.ok) return null;
             const j = await r.json();
             const dev = (j.devices || []).find(d => d?.type === 'cuda') || j.devices?.[0] || {};

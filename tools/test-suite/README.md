@@ -34,7 +34,7 @@ them into the `examples` jobs students can browse in the **Examples** tab.
 | file | what it is |
 |---|---|
 | [`library.suite.csv`](library.suite.csv) | every workflow in the library, in five stages with a showcase example each, then the comparisons and the options (rebuilt 2026-11-04 from per-family research). Since 2026-11-09 a batch table ([docs/batch-format.md](../../docs/batch-format.md)): open, edit, save and run it from the admin panel's **Batches** tab, nothing to upload. One row per run; its id is the card, or `card@variant`; the suite's own columns are `stage`, `caption` and `keepRuntime`; an input is `file:NAME`, with steps when it is prepared (`file:clip.mp4 \| frame(0) \| crop(0, 0.16, 1, 0.91)`), or `empty` to leave it empty on purpose. The JSON it replaced is in git history |
-| `speciality-<key>.suite.csv` | one suite per field the school teaches (2026-11-16): [scenography](speciality-scenography.suite.csv), [interior architecture](speciality-interior.suite.csv), [industrial design](speciality-industrial.suite.csv), [transportation design](speciality-transportation.suite.csv), [UX/UI design](speciality-uxui.suite.csv), [graphic and motion design](speciality-graphic-motion.suite.csv). Not every card, but the projects a student of that field would do: see *Speciality suites* below |
+| `speciality-<key>.suite.csv` | one suite per field the school teaches (2026-11-16, made again on 2027-01-01 from the standard files): [scenography](speciality-scenography.suite.csv), [interior architecture](speciality-interior.suite.csv), [industrial design](speciality-industrial.suite.csv), [transportation design](speciality-transportation.suite.csv), [UX/UI design](speciality-uxui.suite.csv), [graphic and motion design](speciality-graphic-motion.suite.csv). Not every card, but the projects a student of that field would do: see *Speciality suites* below |
 | [`standard/`](standard/README.md) | the standard test files: what every card is measured and swept on, made by machine, published with the repository. [`standard.test.cjs`](standard.test.cjs) holds the rule that every input of every card names one |
 | [`standard.suite.csv`](standard.suite.csv) | the recipe of the standard files, not a test of the library: run it only to make them again (see [their page](standard/README.md)) |
 | [`archive_report.cjs`](archive_report.cjs) | keeps a run's REPORT in the repo, not its media: `node tools/test-suite/archive_report.cjs` writes the library report and every speciality report to [`results/`](results/) as `<date>-<suite>.json` (settings, seeds, inputs, timings, VRAM, output sizes), absolute paths rewritten as `output/`, `input/`, `assets/`; it never overwrites an archive. The pictures, videos and 3D files stay on the drive (about 1 GB a full run) |
@@ -114,18 +114,23 @@ randomises every seed.
 The library suite shows what each card is best at; a speciality suite shows the
 cards on the projects of one field of study, so a scenography student opens a
 model box relit for a cue and a UX student a paper wireframe turned into a screen.
-Each is a short project told in stages: a starting picture made from words, then
-the edits, the other views, the 3D model and the video made FROM it.
+Each is a short project told in stages: one of the [standard files](standard/README.md)
+(the chair, the room, the poster, the dancer, the street), then the edits, the other
+views, the 3D model and the films made FROM it.
 
-- **A row may take an earlier row's result** (`image: image_flux3_klein_distilled_t2i@model-box`,
+- **They start from the committed files** (owner, 2027-01-01), so any machine can run
+  them after a `git pull`: an input is a standard file or the result of a row above
+  (`suitePlan.test.js`). At most two rows of a field start from words alone, where the
+  card takes no file.
+- **A row may take an earlier row's result** (`image: image_edit_flux2_klein_9b_image_edit@marker-sketch`,
   `#2` for its second output): the row it names must be above it, because a suite
   runs in the order written. The library suite does not chain, so each of its runs
   stands alone; a speciality is a chain on purpose.
 - **Rows are `card@topic`**, so one card can appear twice, and **every row keeps the
   card's timings** (`keepRuntime`, checked by `suitePlan.test.js`): the library suite
   owns calibration. Only the graphics memory figure can go up.
-- **Every row needs a caption**, written after looking at its result
-  (`suitePlan.test.js` fails until then): each run becomes an example.
+- **Every row needs a caption**, written after looking at its result: each run becomes
+  an example. Begin it with `DRAFT` until then (`suitePlan.test.js` fails on that word).
 - **An option a row leaves empty takes the card's `warmupParams`**, the values a timed
   run uses, where a booking would leave it empty. Give the row its own words: the title
   of a show once came out with a second word, DAYS, that belonged to the measurement.
@@ -135,6 +140,8 @@ the edits, the other views, the 3D model and the video made FROM it.
 node tools/test-suite/run-suite.cjs speciality-scenography --data-dir server/data/specialities/scenography
 node tools/maintenance/seed_examples.cjs --speciality scenography --replace
 ```
+
+- **The table decides what is shown, and in what order**: a run whose row is no longer in the table is left out, and a row run again keeps its place (`seed_examples.cjs`). A table that cannot be read whole stops the seeding, and no example is lost.
 
 The examples are seeded BESIDE the cards' showcase (`created_by` = `speciality:<key>`),
 and the showcase's own `--replace` never removes them. Students see them as

@@ -153,7 +153,7 @@ The full list: [troubleshooting](docs/troubleshooting.md).
 | For | Guide |
 |---|---|
 | Students | [Student guide](docs/student-guide.md) |
-| Teachers and technicians | [Admin guide](docs/admin-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Discovery](docs/discovery.md) · [Copying a prepared drive](docs/cloning-the-drive.md) |
+| Teachers and technicians | [Admin guide](docs/admin-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Discovery](docs/discovery.md) · [Bringing another machine up to date](docs/updating-a-machine.md) · [Copying a prepared drive](docs/cloning-the-drive.md) |
 | Choosing a card | [Which workflow for which job](docs/workflow-assessment.md) (measured in November 2026) |
 | Many jobs at once | [Batch tables](docs/batch-format.md) · [Storyboards](docs/storyboard-format.md) (experimental) |
 | Chat tools | [The MCP server](docs/mcp.md) |

@@ -114,7 +114,7 @@ if (-not (Test-Path $models)) {
 }
 
 function Test-ComfyRunning {
-    try { $null = Invoke-WebRequest "http://127.0.0.1:$comfyPort/system_stats" -TimeoutSec 3 -UseBasicParsing; return $true }
+    try { $null = Invoke-WebRequest "http://127.0.0.1:$comfyPort/api/system_stats" -TimeoutSec 3 -UseBasicParsing; return $true }
     catch { return $false }
 }
 function Show-Size([double]$bytes) { '{0,9:N1} GB' -f ($bytes / 1GB) }

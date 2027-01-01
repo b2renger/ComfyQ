@@ -1,112 +1,27 @@
-id,workflow,stage,caption,keepRuntime,prompt,image,image2,model3d,seed,aspect_ratio_37,resolutionselector_aspect_ratio_71,aspect_ratio_19,resolutionselector_aspect_ratio_13,aspect_ratio_14,primitiveint_value_410,primitiveint_value_411,aspect_ratio,width_9,height_9,duration_seconds_52_36,description_52_31,style,ground,accent,font,seconds,shape
-"# Graphic and motion design: a typographic poster and its campaign, a translated version, a magazine cover, an infographic, a billboard, print upscaling, a motion poster, a social loop and an ident with its sound. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality graphic-motion)."
-image_ideogram4_t2i@festival-poster,image_ideogram4_t2i,1 — Print,"A typographic festival poster where every element was placed in a box: 'FESTIVAL', 'LUMIÈRE' with its grave accent, '12—14 JUIN 2027' in gold and 'LYON · ENTRÉE LIBRE', over beams of coloured light. All the words are exact; it split LUMIÈRE over two lines on its own. The rest of this speciality starts from this poster.",yes,"{
-    ""high_level_description"": ""A bold typographic poster for a light festival in Lyon: huge stacked white letters spelling 'LUMIÈRE' over a deep night-blue background crossed by beams of coloured light, with the dates and the place in a smaller sans-serif."",
-    ""style_description"": {
-        ""aesthetics"": ""Swiss-style typographic poster, strict grid, oversized condensed sans-serif lettering, flat colour with luminous gradient beams."",
-        ""lighting"": ""Glowing light beams in magenta, cyan and gold crossing the dark background like stage spotlights."",
-        ""photo"": ""Flat printed poster, offset print texture, slight grain."",
-        ""medium"": ""Typographic poster design"",
-        ""color_palette"": [
-            ""#0B1640"",
-            ""#FFFFFF"",
-            ""#FF3D8B"",
-            ""#2BD9FE"",
-            ""#FFC23D""
-        ]
-    },
-    ""compositional_deconstruction"": {
-        ""background"": ""A deep night-blue background with three diagonal beams of coloured light, magenta, cyan and gold, crossing from the bottom corners towards the top."",
-        ""elements"": [
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    60,
-                    70,
-                    120,
-                    930
-                ],
-                ""desc"": ""Small white capitals 'FESTIVAL' in a wide-tracked sans-serif at the top left."",
-                ""color_palette"": [
-                    ""#FFFFFF""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    130,
-                    60,
-                    640,
-                    940
-                ],
-                ""desc"": ""The word 'LUMIÈRE' in enormous bold condensed white capitals, stacked and filling the width, the accent on the È clearly visible."",
-                ""color_palette"": [
-                    ""#FFFFFF""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    700,
-                    70,
-                    800,
-                    930
-                ],
-                ""desc"": ""The dates '12—14 JUIN 2027' in bold gold capitals."",
-                ""color_palette"": [
-                    ""#FFC23D""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    820,
-                    70,
-                    880,
-                    930
-                ],
-                ""desc"": ""The line 'LYON · ENTRÉE LIBRE' in white capitals."",
-                ""color_palette"": [
-                    ""#FFFFFF""
-                ]
-            },
-            {
-                ""type"": ""obj"",
-                ""bbox"": [
-                    900,
-                    70,
-                    950,
-                    400
-                ],
-                ""desc"": ""A small white logo of a stylised lightbulb made of three lines at the bottom left."",
-                ""color_palette"": [
-                    ""#FFFFFF""
-                ]
-            }
-        ]
-    }
-}",,,,7,2:3 (Portrait Photo),,,,,,,,,,,
-image_edit_flux3_klein_distilled_image_edit@english,image_edit_flux3_klein_distilled_image_edit,,"The poster translated by asking: 'JUIN' became 'JUNE' and 'ENTRÉE LIBRE' became 'FREE ENTRY', while the typefaces, the colours, the sizes and the light beams stay exactly as they were. A fast way to adapt a design to another language.",yes,"In <ref_image_0>, translate the French text into English: '12—14 JUIN 2027' becomes '12—14 JUNE 2027' and 'LYON · ENTRÉE LIBRE' becomes 'LYON · FREE ENTRY'. Keep 'FESTIVAL' and 'LUMIÈRE', the typefaces, the colours, the sizes, the light beams and the layout exactly the same.",image_ideogram4_t2i@festival-poster,,,7,,,,,,,,,,,,
-image_krea2_turbo_style_reference@campaign,image_krea2_turbo_style_reference,,"A second poster for the same campaign, a night market by the river, drawn in the style of the first one. The colours and the glow carry over, but the lettering of the reference was copied too: a large LUMIÈRE in odd letterforms runs across the night market. Ask for the style only, and set the type yourself.",yes,"a poster for a summer night market by the river, paper lanterns floating over a crowd of stalls",image_ideogram4_t2i@festival-poster,,,7,,2:3 (Portrait Photo),,,,,,,,,,
-utility_pid_image_upscale@poster-print,utility_pid_image_upscale,,The poster enlarged four times (3392×5056) for printing at large size. Zoom to 100% on the edges of the letters and the light beams: they stay sharp rather than blurry.,yes,,image_ideogram4_t2i@festival-poster,,,7,,,,,,,,,,,,
-image_moss_image_t2i@magazine-cover,image_moss_image_t2i,,"A magazine cover from one description: the masthead 'FORMA', a portrait of a ceramicist, the cover line 'THE NEW CRAFT', the smaller lines 'Clay, code and the hand' and 'Issue 12 · Spring 2027', and a barcode. Every line of text is spelled as asked.",yes,"Cover of a design magazine: the masthead 'FORMA' in huge black serif capitals across the top, a portrait photograph of a young ceramicist holding a bowl in soft window light filling the page, the cover line 'THE NEW CRAFT' in bold white sans-serif on the left, the smaller lines 'Clay, code and the hand' and 'Issue 12 · Spring 2027' below it, and a small barcode in the bottom right corner. Clean editorial layout, generous margins.",,,,7,,,3:4 (Portrait Standard),,,,,,,,,
-image_qwen_image_2_1_t2i@infographic,image_qwen_image_2_1_t2i,,"An infographic on the recycling of a glass bottle: the title 'WHERE DOES A BOTTLE GO?', a circle of steps with icons, labels and arrows in green and sand. Check the numbering: it added a sixth, unlabelled step of bottles and gave two steps the number 4. Generated diagrams need checking before they are printed.",yes,"Flat vector infographic poster titled 'WHERE DOES A BOTTLE GO?' at the top, explaining the recycling of a glass bottle in five numbered steps arranged in a circle: '1 COLLECT' with a green bottle bank, '2 SORT' with a conveyor belt, '3 CRUSH' with a crusher and glass shards, '4 MELT' with a glowing furnace, '5 SHAPE' with new bottles. Thick arrows join the steps. A limited palette of deep green, sand beige and black on off-white, bold geometric sans-serif type, generous margins.",,,,7,,,,3:4 (Portrait Standard),,,,,,,,
-image_flux3_klein_t2i@billboard,image_flux3_klein_t2i,,"A 21:9 billboard for a city campaign: a photo looking straight up between old stone buildings at a flight of swifts, and a warm yellow panel with 'SLOW DOWN. LOOK UP.' in heavy condensed capitals and 'Lyon Architecture Days · 3–5 October' below, inside a thin black frame. Every word is spelled right and the type is crisp.",yes,"A large outdoor billboard design for a city campaign encouraging people to look up at the architecture around them. On the left two thirds, a photograph looking straight up between old stone buildings with ornate cornices towards a bright blue sky, a flock of swifts crossing it. On the right third, a solid warm yellow panel with the headline 'SLOW DOWN. LOOK UP.' in heavy black condensed sans-serif capitals on two lines, and below it the smaller line 'Lyon Architecture Days · 3—5 October' in black. A thin black frame around the whole design. Crisp print quality, no billboard structure visible, the design fills the image.",,,,7,,,,,,,,21:9 (Ultrawide),,,,
-video_ltx2_5_i2v@motion-poster,video_ltx2_5_i2v,2 — Motion,The festival poster turned into a motion poster: the beams of light sweep slowly across the background while the lettering stays still and sharp for all five seconds. The sound starts at once and fades out over the five seconds. Ready for a screen in a station or on social media.,yes,"Use the provided start image as the first frame. The poster comes alive as a motion poster: the camera stays perfectly still, the beams of coloured light sweep slowly across the background like searchlights, a few specks of light float upward, while every letter stays sharp, still and unchanged. A soft synth pad and a warm low bass note. No text changes, no black frames.",image_ideogram4_t2i@festival-poster,,,7,,,,,,704,1088,,,,,
-image_flux3_klein_distilled_t2i@shapes,image_flux3_klein_distilled_t2i,,"A flat Bauhaus-style composition of shapes (a coral circle, two blue squares, a curved mustard shape, a thin line), made as the first frame of the loop that follows.",yes,"Flat abstract motion-design frame: bold geometric shapes, a large coral circle, a mustard yellow half-moon, a deep blue square turned 45 degrees and a few thin black lines, arranged in a balanced Bauhaus-inspired composition on an off-white background. Flat colours, no gradients, no shadows, no text.",,,,7,,,,,,,,1:1 (Square),,,,
-video_minimax_h3_seamless_loop_fasth3@social-loop,video_minimax_h3_seamless_loop_fasth3,,"The composition set in endless motion: the two blue squares shrink and grow along the thin line, which stretches across the frame, the mustard shape swings round beneath them, and the last frame meets the first, so it loops forever on a social feed. Halfway through, black stripes cross the squares and a white patch opens behind them. With a soundtrack.",yes,"Locked-off static camera, no pan, no zoom. A flat Bauhaus-inspired motion graphic on an off-white background: the coral circle rolls slowly left and right, the mustard half-moon turns around its centre, the blue square gently grows and shrinks, and the thin black lines slide along their own direction, all moving in a smooth steady rhythm like a looping social media animation. Flat colours, no text. Continuous, smooth, unbroken motion throughout.
-
-overall_soundscape: soft clicks and pops in time with the motion.
-
-non_diegetic_music: a light minimal electronic beat.",image_flux3_klein_distilled_t2i@shapes,,,7,,,,,,,,,896,896,,
-video_pika_h3_flex_t2v@ident,video_pika_h3_flex_t2v,,"A five-second channel ident written as a shot list: a coral dot drops in, splits into three dots, lines draw a triangle between them, and it all snaps into the wordmark 'ATELIER'. Each beat lands where the prompt put it; the sound is loudest while the dots and lines move and fades out on the wordmark.",yes,"integrated_multimodal_description: [Shot 1] Flat 2D motion graphics, clean vector shapes, a channel ident on a deep navy background. A small coral dot drops in from the top, bounces once in the centre with squash and stretch, then splits into three dots that slide apart horizontally. At about one and a half seconds thin mustard lines draw themselves between the dots, forming a triangle that turns a quarter turn. At about three seconds the triangle snaps into a bold white wordmark reading 'ATELIER' in a geometric sans-serif, the letters popping in one by one. The last second holds still on the wordmark with a subtle glow.
-
-overall_soundscape: a soft pop as the dot bounces, three light ticks as the dots split, a rising swoosh as the lines draw, a crisp click for each letter.
-
-non_diegetic_music: a short upbeat synth sting that resolves on the final hold.",,,,7,,,,,,,,,,,,
-audio_stable_audio_3_medium@sting,audio_stable_audio_3_medium,,"A sound sting for the ident, asked for in words: a pop, a few marimba notes, a swoosh and a final chord. The file lasts six seconds but the sound is in the first three, then it fades to silence: trim it to fit. Listen for whether each element asked for is there.",yes,,,,,7,,,,,,,,,,,6,"Short logo sting for the video ident of a design studio: a soft bubbly pop, three light rising marimba notes, a bright airy swoosh and a final warm synth chord with a short shimmering tail. Clean, modern, upbeat."
-video_minimax_h3_style_reference@festival-crowd,video_minimax_h3_style_reference,,"The festival poster given as the style reference for a crowd shot. For a little more than a second its pink, cyan and yellow bands frame a photographic crowd in front of a lit stage, then they are gone and the concert carries on without them. The flat poster look the prompt asked for never arrives: the reference was taken as an overlay, not as a style. Three seconds, with sound.",yes,"integrated_multimodal_description: [Shot 1] A wide shot of a crowd at an open-air music festival at dusk, hands raised in front of a lit stage. Coloured light beams sweep over the crowd as the music builds. The camera pushes in slowly. Sound: a cheering crowd and a pulsing electronic beat. Style: flat poster graphics, deep navy background, bold diagonal bands of magenta, yellow and cyan.",image_ideogram4_t2i@festival-poster,,,42,,,,,,,,,,,,
-video_code2video_words_in_motion@campaign,video_code2video_words_in_motion,3 — Films drawn by a program,"The campaign's line typed as three lines: ""Lumière sur scène"", ""Lumière sur ville"", ""Lumière sur vous"". Each one lands large and settles, white on a dark violet, with its last word in pink because it was typed between asterisks. The accents are exact, since a font sets the letters and no model draws them. Under five seconds, no sound.",yes,"Lumière sur *scène*
-Lumière sur *ville*
-Lumière sur *vous*",,,,,,,,,,,,,,,,,slam,#1b1033,#ff4fa3,Montserrat,,
-video_code2video_logo_line_by_line@shapes-drawn,video_code2video_logo_line_by_line,,"The three-shape composition drawn like a logo: the outlines of the circle, the squares and the half-moon are traced in their own colours, then the picture itself appears over them, and that original file is what stays. Two marks of a picture that is not a clean logo: its thin black line is traced as a thicker blue one, and at the end the picture's own paper shows as a slightly paler square on the background. Six seconds, square, no sound.",yes,,image_flux3_klein_distilled_t2i@shapes,,,,,,,,,,,,,,,,solid,,,,6,square 1080 x 1080
+id,workflow,stage,caption,keepRuntime,prompt,image,image2,image3,magic_prompt_6,snapback_66,seed,primitivestring_value_20,primitiveboolean_value_30,unlimitedsvg_imagetosvg_temperature_3,primitiveboolean_value_30_24,loraloadermodelonly_strength_model_30_15,resolutionselector_aspect_ratio_71,resolutionselector_megapixels_71,front,subject,place,front_place,entrance,ink,font,weight,closer,seconds,line,style,shape,ground,primitiveint_value_410,primitiveint_value_411,primitiveint_value_398_362,video,ltxicloraloadermodelonly_strength_model_5607,primitivefloat_value_9300,behind,plate,language,look,follow,size,accent,each,hold,flip,audio,songstemsloader_model_2,query_11
+"# Graphic and motion design: the open day of a design school, ATELIER, from one poster to its French version, its print, its layers, a second visual, a motion poster and the films of the campaign. Every project of this kind starts from the standard files (tools/test-suite/standard), so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality graphic-motion).",
+image_edit_ideogram4_6_image_edit@french,image_edit_ideogram4_6_image_edit,1 - The poster,"The same poster in French: the line at the bottom is replaced, and the word, the circle, the triangle, the stool and the layout stay as they were.",yes,"Replace the line of text at the bottom, ""OPEN DAY 14 MARCH"", with ""PORTES OUVERTES 14 MARS"", in the same thin black capitals, at the same size and centred at the same place. Keep the word ATELIER, the blue circle, the yellow triangle, the stool drawn in black lines, the cream background and the whole layout unchanged.",file:standard/poster.jpg,empty,empty,yes,yes,42,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+image_edit_ming_image_0_2_design_layer@layers,image_edit_ming_image_0_2_design_layer,,"The poster in six transparent layers you can move: the word, the triangle, the stool, the date, the circle and the background. The circle is whole again where the stool covered it.",yes,"Layer 1: The huge bold red capitals ""ATELIER"" across the top.
+Layer 2: The small yellow triangle in the middle of the blue circle.
+Layer 3: The tall stool drawn in thin black lines.
+Layer 4: The line ""OPEN DAY 14 MARCH"" in thin black capitals at the bottom.
+Layer 5: The flat blue circle in the middle.
+Layer 6: The plain cream background, with no text and no shape.",file:standard/poster.jpg,,,,,42,6,no,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+utility_unlimited_svg_image_to_svg@poster-svg,utility_unlimited_svg_image_to_svg,,"The poster as a vector drawing of 3 KB: 20 shapes you can move and recolour in Illustrator or Inkscape, and the date as text you can retype. It enlarges without limit.",yes,,file:standard/poster.jpg,,,,,42,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+utility_pid_image_upscale@poster-print,utility_pid_image_upscale,,"The French poster four times larger, 3328 x 4864 pixels, for the printer. Zoom to 100% on the letters.",yes,,image_edit_ideogram4_6_image_edit@french,,,,,7,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+image_qwen_image_2_1_image_edit@on-the-wall,image_qwen_image_2_1_image_edit,2 - The campaign,"The French poster hung in the workshop: the two pictures go in, and the sheet takes the perspective of the wall and the light of the room.",yes,"Hang the poster from <image2> on the empty white wall on the right of the room in <image1>: one large sheet in a thin black frame, at eye level, following the perspective of the wall, lit by the daylight that comes from the windows, with a faint shadow of the frame on the wall. Keep every word, shape and colour of the poster exactly as in <image2>. Keep the room, the table, the stools, the shelves, the floor and the camera of <image1> exactly as they are.",file:standard/room.jpg,image_edit_ideogram4_6_image_edit@french,,,,7,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+image_krea2_turbo_style_reference@second-visual,image_krea2_turbo_style_reference,,"A second picture for the same campaign: the poster gives the flat colours, the cream paper and the black line, the words ask for a pencil and a pair of scissors.",yes,"a flat graphic poster illustration in solid colours, without shading, gradients or transparency: one large yellow pencil standing upright in front of a big flat blue circle, and an open pair of scissors drawn in even black lines beside it, on plain cream paper",file:standard/poster.jpg,empty,empty,,,7,,,,no,1,1:1 (Square),1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+video_code2video_words_in_picture@cat-post,video_code2video_words_in_picture,,"A post from one photo: the cat's cry stands behind the cat, the invitation in front. Whatever stands in the middle hides some letters, so choose a word that can lose one.",yes,MIAAAOU,file:standard/cat.jpg,,,,,,,,,,,,,"Même le chat
+sera là le 14 mars",cat,upper,lower,rise,#e3222b,Montserrat,900,yes,5,,,,,,,,,,,,,,,,,,,,,,,
+video_code2video_logo_line_by_line@emblem-drawn,video_code2video_logo_line_by_line,3 - In motion,"The emblem of the poster draws itself, line after line, fills with its colours, and the name of the school comes under it. Only the picture of the emblem goes in.",yes,,"file:standard/poster.jpg | crop(0.22, 0.26, 0.78, 0.8) | scale(2)",,,,,,,,,,,,,,,,,,#1a1a1a,Montserrat,,,6,"Atelier, école de design",solid,square 1080 x 1080,#fdf3dc,,,,,,,,,,,,,,,,,,,
+utility_image_segment_wevisone_vl@girl-cut-out,utility_image_segment_wevisone_vl,,"The girl of a child's drawing cut out by naming her, one word: girl. The sun, the house and the hill stay behind.",yes,,file:standard/drawing.jpg,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,girl
+video_code2video_logo_line_by_line@children,video_code2video_logo_line_by_line,,"The cut-out girl traces herself in crayon, line after line, and takes her colours, for the workshop of the children. The card needs a drawing alone on a plain or transparent ground: cut it out first.",yes,,utility_image_segment_wevisone_vl@girl-cut-out#2,,,,,,,,,,,,,,,,,,#1f3fa8,Nunito,,,6,"L'atelier des enfants, 14 mars",crayon,square 1080 x 1080,#ffffff,,,,,,,,,,,,,,,,,,,
+video_ltx2_5_i2v@motion-poster,video_ltx2_5_i2v,,"The French poster in motion: the triangle turns, the circle breathes, and the words and the stool hold still. Ask for one or two movements only: in a first try the stool hopped, and a second stool grew inside it.",yes,"Use the provided start image as the first frame. The poster comes alive as a flat motion graphic, and the camera stays perfectly still. Only two things move. The yellow triangle turns slowly and steadily around its own centre, one single full turn, with straight clean edges. The blue circle behind it swells a little and shrinks back, like one slow breath. The stool drawn in thin black lines does not move at all and keeps exactly its drawing. The red word ATELIER at the top and the line of text at the bottom stay perfectly still, sharp and unchanged. Flat colours, clean edges, cream paper background. Sound: a few light marimba notes and a soft whoosh as the triangle turns.",image_edit_ideogram4_6_image_edit@french,,,,,7,,,,,,,,,,,,,,,,,,,,,,704,1024,5,,,,,,,,,,,,,,,,
+video_edit_ltx2_5_restyle_iclora@printed-clip,video_edit_ltx2_5_restyle_iclora,,"A filmed clip redrawn in the indigo, orange and cream of a print: the gestures and the camera are the film's. Every picture is made again, so the shirt and the signs changed and glasses appeared, and the look is nearer to a painted illustration than to a linocut.",yes,"Make it linocut print style: flat deep indigo, orange and cream inks, bold carved lines, visible paper grain.",file:standard/style.jpg,,,,,42,,,,,,,,,,,,,,,,,,,,,,,,,file:standard/clip.mp4,1.5,5,,,,,,,,,,,,,
+video_edit_code2video_text_over_clip@social-film,video_edit_code2video_text_over_clip,,"The printed clip with its title, then the date and the hours at the bottom left: each text comes at the second written in front of it. Ready to post.",yes,"0-2.4 title: Portes ouvertes | Atelier, école de design
+2.7-end info at lower left: 14 mars | 10 h - 18 h, entrée libre",,,,,,,,,,,,,,,,,,words rise,#ffffff,Montserrat,,,,,,,,,,,video_edit_ltx2_5_restyle_iclora@printed-clip,,,shade,#1a1a1a,,,,,,,,,,,
+video_edit_code2video_subtitles@interview,video_edit_code2video_subtitles,,"The speaker with the words under the picture, each one lit as it is said. ComfyQ wrote them from the sound alone, and gives them as a subtitle file too.",yes,,,,,,,,,,,,,,,,,bottom,,,#ffffff,Montserrat,,,,,,,,,,,file:standard/talk.mp4,,,,,English,box,yes,large,#ffd60a,,,,,,
+video_code2video_words_in_motion@teaser,video_code2video_words_in_motion,,"The invitation in three beats of large type, in the poster's red and yellow: typed in three lines, with stars around the words to light.",yes,"Viens *voir*
+Viens *faire*
+Viens le *14 mars*",,,,,,,,,,,,,,,,,,,#fdf3dc,Montserrat,900,,,,slam,square 1080 x 1080,#b5202a,,,,,,,,,,,,,#ffd23f,1.2,1,no,,,
+audio_stem_fission_split_song@film-music,audio_stem_fission_split_song,,"The song of the school split into four tracks: the voice, the drums, the bass, and the rest. Keep the last three as a bed under the interview, or the voice alone.",yes,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,file:standard/song.mp3,v1-Large,

@@ -317,6 +317,7 @@ body {
 .box .m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg); }
 .flow-out .m, .flow.big .box .m { inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 8px; }
 .box .m.gone { visibility: hidden; }                 /* it did not come: the icon under it shows. Still laid out, so that it is seen as on the screen and asked again */
+.box:has(> img.m:not(.gone), > video.m:not(.gone)) > .m-none b { display: none; }   /* wider than a tall picture, it showed on both sides */
 .m-none { display: grid; justify-items: center; gap: 6px; padding: 6px; color: var(--muted); font-size: 11px; text-align: center; }
 .m-none .ico { width: 26px; height: 26px; }
 .m-none b { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -463,11 +464,22 @@ body {
     padding: 5px 11px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 999px;
     font: inherit; font-size: 12.5px; cursor: pointer;
 }
-.g-kinds button:hover { border-color: var(--accent); }
+.g-kinds button:hover:enabled { border-color: var(--accent); }
 .g-kinds button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .g-kinds span { opacity: 0.7; font-variant-numeric: tabular-nums; }
-.g-row .g-examples { flex: 0 1 230px; }
-@media (min-width: 1000px) { .g-row .g-examples { flex-basis: 260px; } }
+.g-kinds button.none { opacity: 0.45; }
+.g-kinds button:disabled { cursor: default; }
+.g-label { flex: none; min-width: 62px; font-size: 12.5px; color: var(--muted); }
+#mBar .g-row select { flex: 0 1 260px; }
+.g-bar > .g-row + .g-row:not(.g-said), .g-bar > .g-row + .m-flow { padding-top: 10px; border-top: 1px solid var(--border); }
+/* "You give" and "You get": the same buttons, each under its own. */
+.m-flow { display: grid; grid-template-columns: max-content repeat(6, max-content); justify-content: start; align-items: center; gap: 8px 6px; }
+.m-flow .g-kinds { display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; }
+#mAlone:empty { display: none; }
+.g-ex { padding: 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.g-ex summary { padding: 9px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+.g-ex summary span { margin-left: 6px; font-weight: 400; color: var(--muted); }
+.g-ex .g-row { padding: 9px 0; border-top: 1px solid var(--border); }
 .g-row .btn-ghost { margin-left: 0; }
 .g-said { min-height: 20px; font-size: 12.5px; color: var(--muted); }
 #gCount:empty { margin-right: -10px; } /* no gap before the notes */

@@ -890,6 +890,15 @@ console.log('\nthe recorder\'s absence must be visible, not read as "nothing was
     }
 
 
+    console.log('\na black film is not "ok" in the log');
+    {
+        // ★ "[Sweep] ok  video_wan22_4_key_frames … 1 flagged" was read as a clean run.
+        const rec = { id: 'w', ok: true, wallSec: 83, outputs: [{ file: 'a.mp4' }], observedModels: [], flagged: [{ file: 'a.mp4', flags: ['black', 'flat'] }] };
+        ok('the line says SUSPECT and names the fault', /SUSPECT w .*BLACK \+ FLAT/.test(LibrarySweep.logLine(rec)) && !/\bok\b/.test(LibrarySweep.logLine(rec)));
+        ok('a clean run still says ok', /^\[Sweep\] ok +w — 83s, 1 output/.test(LibrarySweep.logLine({ ...rec, flagged: [] })));
+        ok('a file nobody could open is named too', /SUSPECT.*UNREADABLE/.test(LibrarySweep.logLine({ ...rec, flagged: [{ file: 'a.mp4', flags: [], error: 'x' }] })));
+    }
+
     console.log('\na deleted workflow leaves the report');
     {
         // ★ The card read "64 of 64 ran" after workflows had been deleted from the

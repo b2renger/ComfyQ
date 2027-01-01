@@ -130,6 +130,8 @@ Amber, not red, means that the card runs, but another choice in one of its menus
 
 All of it is admin-only, and the destructive parts sit behind the admin password.
 
+To bring another machine up to this repository, step by step: [Bringing another machine up to date](updating-a-machine.md).
+
 **Updates.** The installed ComfyUI version is always on screen. *Check for updates* reaches the remotes and says in a sentence whether a newer release exists; every node pack that is a real git clone gets its own **Update** button, lists the commits that would land *before* you take them, and is fast-forwarded only.
 - A run that changes nothing says so. `--stable` lands on the newest *release*, which may well be the one you already have.
 - A pack with uncommitted local changes is not offered — it is a working copy, and a pull must not decide that for you.

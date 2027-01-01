@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2027-01-01: the examples made again, ComfyUI 0.50.0 checked card by card, and how to update the other machines</title>
+<meta name="date" content="2027-01-01">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, one day. <time datetime="2027-01-01">Friday 1 January 2027</time>, from 16:38 to 23:36</p>
+<h1>The examples made again, ComfyUI 0.50.0 checked card by card, and how to update the other machines</h1>
+<p>The 89 examples by speciality are made again from files that come with ComfyQ, and each one was opened. On ComfyUI 0.50.0, I found no card whose result is worse than on 0.49.3. Discovery has the filters and the layout you asked for. The other machines have a guide, step by step. Nothing of this is on GitHub yet.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (4)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-examples">
+<h3>Six projects by speciality, made again from our own files</h3>
+<p>You asked to <q>rework the showcase by speciality examples and actually run them from our new assets</q>. Each speciality is now one project, told in order, that starts from the test files of the repository: the workshop room, the chair, the red car, the poster, the dancer. Any machine can make them again after a <code>git pull</code>. They are in the <em>Examples</em> tab of this computer's student page, where all 89 load tonight with no broken picture, and in Discovery's Gallery.</p>
+<figure><img src="assets/2027-01-01/examples-industrial.webp" alt="Eight pictures of one armchair: a drawing, three versions in other materials, an exploded view with labels, two 3D views painted green and yellow, and a product picture with the word ARC behind the chair" width="1544" height="768"><figcaption>Industrial design. One photo of a chair, then its drawing, its materials, its parts, its 3D model painted and filmed, and its advertisement.</figcaption></figure>
+<figure><img src="assets/2027-01-01/examples-interior.webp" alt="Twelve pictures of one workshop room: as a library, in an ochre version, with a wooden floor, with a framed picture, with the chair, with a visitor, at night, a floor texture, two material boards and two films" width="1544" height="796"><figcaption>Interior architecture. The workshop room becomes a reading room, by day, by night, with a visitor, with its floor and its board of materials.</figcaption></figure>
+<figure><img src="assets/2027-01-01/examples-transportation.webp" alt="Eight pictures of a small car: a drawing, in green, in orange by the sea, in perspective, in a wet street, by night in the snow, and a map from Nantes to Brussels" width="1624" height="458"><figcaption>Transportation design. A car drawn after the red one of our street photo, its colours, its film in the street, and its test route.</figcaption></figure>
+<figure><img src="assets/2027-01-01/examples-uxui.webp" alt="A wireframe, the same screen in colour, a workshop screen in English, in dark mode and in French, then a phone held in a room, a website and the website on a laptop" width="1532" height="885"><figcaption>UX/UI design. From a paper wireframe to the app, its dark mode, its French version and its website.</figcaption></figure>
+<figure><img src="assets/2027-01-01/examples-graphic-motion.webp" alt="The ATELIER poster in French, a second poster, a cat with words behind it, the emblem being drawn, the animated poster, the poster on a wall, a child's drawing of a girl and a painted film" width="1532" height="798"><figcaption>Graphic and motion design. One poster, its French version, its campaign, and the films made from it.</figcaption></figure>
+<figure><img src="assets/2027-01-01/examples-scenography.webp" alt="A set in orange and blue light, the same in another light and from above, a costume from four sides, a painted backdrop, an actor on the set, a dancer in a printed coat and a title film" width="1784" height="608"><figcaption>Scenography. A set, its lights, its costume, its backdrop, and the film that announces the show.</figcaption></figure>
+<p>Each result was looked at before its caption was written: pictures, films image by image, 3D models all round, and every word of the song and of the interview. What came out weak was cut or made again.</p>
+<p><strong>One example I replaced on purpose.</strong> The old UX/UI project had a log of a participant's facial expressions. The European AI regulation (article 5) forbids inferring emotions from faces in education, and a school's example should show what students may do. An audio description for blind visitors has its place.</p>
+</article>
+
+<article id="done-050">
+<h3>ComfyUI 0.50.0: I found no card that is worse</h3>
+<p>You asked me to <q>check regressions and fix everything</q>. I sent 76 cards the same requests, with the same random seeds, on both versions, and compared the files. For the 54 others my time on the graphics card was over, or they are new: I put their last results on each version side by side.</p>
+<table><thead><tr><th>Result on 0.50.0, against 0.49.3</th><th>Cards</th></tr></thead><tbody>
+<tr><td>The same file, to the last byte</td><td>42</td></tr>
+<tr><td>The same to the eye (less than two shades in 255 apart, on average)</td><td>19</td></tr>
+<tr><td>Same request, another detail or other words, of the same quality</td><td>15</td></tr>
+<tr><td>Not sent again: their last results on each version, compared by eye (three are new since 0.50.0)</td><td>54</td></tr>
+</tbody></table>
+<p>Speed is the same as a whole: the 79 cards timed on both take 9327 seconds instead of 9450.</p>
+<p><strong>What was wrong, and is corrected:</strong></p>
+<ul>
+<li>The two Dust cards stopped with an error. The corrected pack was published this afternoon.</li>
+<li>ComfyUI now warns that the addresses ComfyQ calls <q>will be removed</q>. ComfyQ calls the new ones, and a check refuses an old one.</li>
+<li>A completely black film was written down as <q>ok</q> in the log of the sweep. It now says SUSPECT, and why.</li>
+</ul>
+<p><strong>What is left:</strong></p>
+<ul>
+<li>Some 3D cards are a little slower: Pixal3D from 94 to 105 seconds, the Direct3D refine from 162 to 185. The cause is in ComfyUI (their change 18506), on purpose, to use less memory.</li>
+<li><strong>Three other cards took longer, and I do not know if it is real:</strong> <i>Restyle a video, keep its layout</i> (LTX 2.5) 89 to 110 seconds, the LTX 2.3 film from a picture and a sound 135 to 159, and the Ideogram 4.6 edit 57 to 64. Each was timed once on each version, and others moved as much the other way (LTX 2.5 on outlines: 105 to 70). I will time them again when the graphics card is free.</li>
+<li>The Kandinsky upscaler takes 15 seconds instead of 9, and 4 GB of graphics memory instead of 11: it runs on ComfyUI's own nodes now.</li>
+<li>One black film in the whole run: <i>Wan 2.2, four key frames</i>. The same request made it correctly the twelve times it was asked again, and 0.49.3 makes the same film. I do not know why it happened. The sweep now warns about such a result; the thing to do is to run the card again.</li>
+<li>After hours without a restart, ComfyUI 0.50.0 keeps a lot of the computer's memory (about 140 GB of what Windows can give, after a long run). Restart it between two classes.</li>
+</ul>
+</article>
+
+<article id="done-painted">
+<h3>A painted 3D model came out nearly black; it does not any more</h3>
+<figure><img src="assets/2027-01-01/painted-chair.webp" alt="The same green chair with a yellow seat, twice: almost black on the left, in its right colours on the right" width="1128" height="560"><figcaption>The same model, painted by UltraTex: this evening at 21:04, and at 21:25 after the correction.</figcaption></figure>
+<p>Seen while making the chair's project. ComfyUI gives a model without colours a dark grey, and that grey went on darkening whatever was painted over it. <i>Unwrap a 3D model</i> now gives a neutral model. A model of your own that has a plain colour in it (from Blender, for example) is still darkened; its card says what to do.</p>
+</article>
+
+<article id="done-discovery">
+<h3>Discovery: filters that add up, and the Gallery in rows</h3>
+<figure><img src="assets/2027-01-01/discovery-filters.webp" alt="Discovery's tab Machines and workflows: a list of machines, then two rows of the same buttons, You give and You get, one under the other" width="1402" height="790"><figcaption><em>You give</em> a picture, <em>You get</em> a film: two cards of this machine.</figcaption></figure>
+<figure><img src="assets/2027-01-01/discovery-gallery.webp" alt="Discovery's Gallery: the search, the kinds of results, then a block called Examples with a row Display and a row Speciality, and the chair's results" width="1402" height="1001"><figcaption>The Gallery, on the examples of Industrial design.</figcaption></figure>
+<p>The tab is called <em>Machines and workflows</em>. Its cards have pictures even when a machine has an older ComfyQ: Discovery borrows the example of the same card from another one. The two rows of buttons stand one under the other and follow the same pattern. In the Gallery, lines separate the rows, and the examples have a block that folds: first how to display them, then the speciality.</p>
+<p>A second reader found eleven faults in this code before you saw it; all are corrected, each with a check.</p>
+</article>
+
+<article id="done-update">
+<h3>The guide to update the other machines</h3>
+<p>You said you would update them when this is finished. It is written for someone in front of the machine: <a href="../updating-a-machine.md">Bringing another machine up to date</a>. In short:</p>
+<ol>
+<li><em>Stop serving</em>, stop ComfyUI, close ComfyQ. <code>git pull</code> in its folder, then <em>Start-ComfyQ.bat</em>.</li>
+<li><em>Maintenance → Updates</em>: <em>Update ComfyUI</em>, then <em>Update</em> beside the Dust pack.</li>
+<li><em>Manage ComfyUI → Node packs</em>: install <code>https://github.com/b2renger/ComfyUI-Code2Video</code>, then <em>pip</em> beside it.</li>
+<li><em>Maintenance scripts</em>: the three repairs, then <em>Restart ComfyUI</em>.</li>
+<li>In the library, <em>fetch to rig</em> on each red label: about 6 GB.</li>
+</ol>
+<p><strong>It starts with a <code>git pull</code>, so it needs the push of question 1 first.</strong> The examples are on the drive of each machine and do not come with the pull; the guide says how to make them there (an hour and a half), or copy the drive.</p>
+</article>
+
+<article id="done-editing">
+<h3>Precise video editing: FreeDirector studied, and five steps proposed</h3>
+<p>You asked at 23:06 for a report on FreeDirector. An agent read its code and the graphs of our 25 video edit cards; I checked the claims that decide the order. Nothing is built.</p>
+<figure><img src="assets/2027-01-01/edit-hoodie.webp" alt="A dancer on a roof in an orange hoodie, and the same with a red hoodie; under each, his face enlarged: the eyes and the mouth are not the same" width="1500" height="775"><figcaption>Our card <i>Change one thing in a video</i> (Bernini-R), original on the left. The hoodie is right, and the city stays. Enlarged eight times, the face was drawn again.</figcaption></figure>
+<p>FreeDirector is not a better model. It reuses the film's own pixels, draws only what is missing, and lays the result over the original. We can do that with what we have. The quickest gains are in our own settings: six cards could go two to four times faster (an estimate), with no download.</p>
+<p>The study, its five steps and its four questions have <a href="2027-01-01-2335-freedirector.html">a page of their own</a>.</p>
+</article>
+
+<article id="done-avatar">
+<h3>The avatar: no better, so I set it aside</h3>
+<p>You asked if Joi-C1-Avatar could be improved. I tried it once more without its enlarging step, in case that step spoiled the face. It is the same: few gestures, and a face that blurs when it moves. <i>Make a portrait speak a recording</i> (LTX 2.5) stays the one to use. The film is with the two others, in <code>Videos\ComfyQ avatar test</code>, number 3.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. Shall I commit this work, push it to GitHub, and release Discovery 2.4.0?</h3>
+<p>The other machines need the push before you update them. The release is what gives the new Discovery to the people who have it installed.</p>
+<dl><dt>Recommended</dt><dd>Yes, both.</dd><dt>If no answer</dt><dd>Nothing is sent. The work stays on this computer.</dd></dl>
+</article>
+<article id="q2">
+<h3>2. Shall I delete the avatar's 20 GB?</h3>
+<dl><dt>Recommended</dt><dd>Yes, no card uses them.</dd><dt>If no answer</dt><dd>They stay.</dd></dl>
+</article>
+<article id="q3">
+<h3>3. In the Gallery and in the student page, whole pictures instead of pictures cut to the frame?</h3>
+<p>Today every picture fills its frame, so a poster loses its title and a phone screen its top. In the student page it is the same: the poster split into layers even shows an empty frame, because the word of its first layer is above the cut. Whole pictures would leave empty bands at their sides.</p>
+<dl><dt>Recommended</dt><dd>Whole pictures, in both: the new examples have many posters and screens.</dd><dt>If no answer</dt><dd>It stays as you saw it.</dd></dl>
+</article>
+<article id="q4">
+<h3>4. Shall I report the dark 3D models to ComfyUI's makers?</h3>
+<p>One message on their GitHub, under your account, with the two figures and the line of code. Their correction would also cover the models people bring.</p>
+<dl><dt>Recommended</dt><dd>Yes.</dd><dt>If no answer</dt><dd>Nothing is posted.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol>
+<li>With your yes: the push and the Discovery release. Then you can update the other machines.</li>
+<li>The five steps for video editing, as you answer on the FreeDirector page.</li>
+<li>After 4 January: the thirteen test files that are on the drive you cannot reach now.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li><b>54 cards were not sent the same request on both versions.</b> Their results are as good, but on another random draw, and for 17 of them on another test file.</li>
+<li><b>Eight 3D cards were compared by their numbers</b> (size, number of faces), not looked at side by side.</li>
+<li><b>I told you at 23:06 that the black result happened on both versions. That was wrong.</b> The second black picture came from my own test, which started ComfyUI with a speed-up that <i>SeedVR2 7B</i> cannot take. ComfyQ knows it, and never starts that card with it.</li>
+<li><b>The thirteen old test files</b> wait for the drive you can reach after 4 January.</li>
+<li><b>The name of a computer is in 34 old test records</b> that are already public. New records leave it out. I can take it out of the old ones too; the history of GitHub would still have it.</li>
+<li><b>The film of the portals</b> in the scenography project comes from MiniMax H3, whose licence does not allow it in a public repository. It is in the examples on the drive, and not in this page.</li>
+<li><b>Discovery on a Mac and on Linux:</b> not tried.</li>
+</ul>
+<h3>Every card, on the two versions</h3>
+<p>Time in seconds with the models loaded, on the RTX PRO 6000 held to 32 GB. Two figures: 0.49.3, then 0.50.0.</p>
+<details><summary>The 130 cards</summary>
+<div class="scroll"><table><thead><tr><th>Card</th><th>Result on 0.50.0</th><th>Seconds</th></tr></thead><tbody>
+<tr><td>Turn a picture into textured 3D in seconds<br><small>BLIP-3D · image to PBR 3D model (non-commercial)</small></td><td>Another detail at each run, on either version. Measured: the same size and the same number of faces, within 0.2 %</td><td>24 → 23</td></tr>
+<tr><td>Describe an object, get a textured 3D model<br><small>BLIP-3D · text to PBR 3D model (non-commercial)</small></td><td>Another detail at each run, on either version. Measured: the same size and the same number of faces, within 0.2 %</td><td>42 → 23</td></tr>
+<tr><td>Add fine detail to a rough 3D model<br><small>Direct3D-V3 1.1 — refine a rough 3D model from one picture</small></td><td>Measured: the same size and the same number of faces, within 0.2 %</td><td>240 (0.49.3)</td></tr>
+<tr><td>Turn pictures of an object into a 3D model you can edit as code<br><small>Dust 9B · pictures to an editable sand3d 3D program (non-commercial)</small></td><td>By eye, on another test file: as good</td><td>180 (0.49.3)</td></tr>
+<tr><td>Describe an object, get a 3D model you can edit as code<br><small>Dust 9B · text to an editable sand3d 3D program (non-commercial)</small></td><td>The same program and the same model</td><td>118 → 122</td></tr>
+<tr><td>Turn a picture into a 3D splat you can see from every side<br><small>H3 Splat — picture to full-sphere Gaussian splat (MiniMax H3 orbits + VGGT + gsplat)</small></td><td>By eye, same request, another draw: the same quality</td><td>2479 → 2464</td></tr>
+<tr><td>Turn a picture into 3D, with a turntable video<br><small>IDOL — image to 3D</small></td><td>Another detail at each run, on either version. Measured: the same size and the same number of faces, within 0.2 %</td><td>34 → 33</td></tr>
+<tr><td>Turn a 3D model low-poly<br><small>Remesh &amp; decimate - 3D model to clean low-poly</small></td><td>Other triangles, the same 2000 faces and the same size</td><td>1 → 1</td></tr>
+<tr><td>Prepare a 3D model for texturing<br><small>UV unwrap &amp; bake AO - prepare a model for texturing</small></td><td>The same unwrapping, the same shadow map to the eye</td><td>39 (0.49.3)</td></tr>
+<tr><td>Turn four views into 3D<br><small>Pixal3D Multi-View — 4 views to PBR-textured 3D model</small></td><td>Measured: the same kind and amount of detail</td><td>164 → 129</td></tr>
+<tr><td>Turn a picture into textured 3D<br><small>Pixal3D / TRELLIS.2 (built-in nodes) — image to PBR-textured 3D model</small></td><td>On another test file: as many faces. Opened on 0.50.0, in the projects by speciality</td><td>126 (0.49.3)</td></tr>
+<tr><td>Picture to textured 3D model, with fewer steps<br><small>TRELLIS.2 Turbo · picture to 3D model (experimental)</small></td><td>Another detail at each run, on either version. Measured: the same size and the same number of faces, within 0.2 %</td><td>44 → 48</td></tr>
+<tr><td>Turn a picture into 3D, fast<br><small>TripoSplat — image to 3D</small></td><td>Another detail at each run, on either version. Measured: the same size and the same number of faces, within 0.2 %</td><td>30 → 32</td></tr>
+<tr><td>Paint a 3D model from a picture<br><small>UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)</small></td><td>By eye, on another test file: as good</td><td>77 (0.49.3)</td></tr>
+<tr><td>Make a whole song, written by one model and performed by another<br><small>ACE Music V1 Flash + YuE2 · song from a description and lyrics</small></td><td>New since 0.50.0: looked at on it</td><td>86</td></tr>
+<tr><td>Make a whole song, sung, from a description and lyrics<br><small>ACE Music V1 Flash · song from a description and lyrics</small></td><td>Measured: the same length and loudness, another song</td><td>93 → 92</td></tr>
+<tr><td>Make music or sound effects<br><small>Stable Audio 3 Medium — text to audio</small></td><td>The same file</td><td>6 → 6</td></tr>
+<tr><td>Split a song into voice, drums, bass and the rest<br><small>Stem Fission v1 - song to vocals, drums, bass and other</small></td><td>The same four sounds</td><td>87 → 88</td></tr>
+<tr><td>Cover a song in another style<br><small>YuE2 music cover - re-sing a song in a new style</small></td><td>The same file</td><td>52 → 53</td></tr>
+<tr><td>Describe a picture in words<br><small>Gemma 4 — describe an image (caption)</small></td><td>The same text</td><td>21 (0.49.3)</td></tr>
+<tr><td>Describe a video in words<br><small>Gemma 4 — describe a video (caption)</small></td><td>The same description in other words</td><td>20 → 20</td></tr>
+<tr><td>Change or remove things by asking<br><small>Wan 2.2 Bernini-R — AI image editing</small></td><td>The same to the eye</td><td>24 (0.49.3)</td></tr>
+<tr><td>Replace an object using a reference<br><small>Wan 2.2 Bernini-R — image editing with a reference image</small></td><td>The same to the eye</td><td>24 (0.49.3)</td></tr>
+<tr><td>Restyle a picture, keep its layout<br><small>Flux2 Klein 9B — image edit</small></td><td>The same file</td><td>22 (0.49.3)</td></tr>
+<tr><td>Edit using a second picture<br><small>Flux2 Klein 9B — image edit (with reference)</small></td><td>The same file</td><td>36 → 34</td></tr>
+<tr><td>Repaint a marked area from words<br><small>Flux2 Klein 9B — inpaint (paint &amp; prompt)</small></td><td>The same file</td><td>2 → 2</td></tr>
+<tr><td>Insert an object from a photo<br><small>Flux2 Klein 9B — inpaint with reference (paint &amp; insert)</small></td><td>The same file</td><td>3 → 3</td></tr>
+<tr><td>Pose a character like a photo<br><small>Flux2 Klein 9B — reference + depth control (pose transfer)</small></td><td>The same file</td><td>8 (0.49.3)</td></tr>
+<tr><td>Edit a picture in seconds<br><small>FLUX.3 Klein distilled — fast picture edit</small></td><td>The same file</td><td>11 (0.49.3)</td></tr>
+<tr><td>Edit a picture, slower but finer<br><small>FLUX.3 Klein — edit a picture</small></td><td>By eye, on another test file: as good</td><td>71 (0.49.3)</td></tr>
+<tr><td>Edit a picture by saying what to change; the rest stays as it was<br><small>Ideogram 4.6 · image edit (non-commercial)</small></td><td>The same file</td><td>57 → 64</td></tr>
+<tr><td>Repair a small, blurry or over-compressed picture<br><small>Ideogram 4.6 · restore and upscale a damaged picture (non-commercial)</small></td><td>The same file</td><td>45 → 41</td></tr>
+<tr><td>Make a full character design sheet<br><small>Krea 2 Turbo — dynamic character sheet (auto-prompt)</small></td><td>The same to the eye</td><td>61 → 60</td></tr>
+<tr><td>Show a character from four sides<br><small>Krea 2 Turbo — QuadView character turnaround (4 panels)</small></td><td>The same to the eye</td><td>21 → 21</td></tr>
+<tr><td>Split a picture into editable layers<br><small>Ming-Image 0.2 Design-Layer — picture to transparent layers</small></td><td>By eye, same request, another draw: the same quality</td><td>137 → 133</td></tr>
+<tr><td>See your subject from another angle<br><small>Qwen Image-Edit 2511 - reshoot from another angle (place the camera)</small></td><td>The same to the eye</td><td>5 (0.49.3)</td></tr>
+<tr><td>Relight a pasted object to fit<br><small>Qwen Image 2.1 — relight a composite (blend an object into a background)</small></td><td>The same to the eye</td><td>14 → 14</td></tr>
+<tr><td>Make a true-to-life photo<br><small>Flux2 Klein 9B — text to image</small></td><td>The same file</td><td>10 (0.49.3)</td></tr>
+<tr><td>Make a picture in seconds<br><small>FLUX.3 Klein distilled — fast text to image</small></td><td>The same file</td><td>6 → 6</td></tr>
+<tr><td>Make a picture, slower but finer<br><small>FLUX.3 Klein — text to image</small></td><td>The same file</td><td>35 (0.49.3)</td></tr>
+<tr><td>Make a poster with exact words<br><small>Ideogram 4.6 · text to image (non-commercial)</small></td><td>The same file</td><td>18 → 18</td></tr>
+<tr><td>Design a poster with exact words<br><small>Ideogram 4.0 — text to image</small></td><td>The same file</td><td>18 (0.49.3)</td></tr>
+<tr><td>Copy the style of a picture<br><small>Krea 2 Turbo — generate in the style of 1–2 pictures</small></td><td>The same to the eye</td><td>13 (0.49.3)</td></tr>
+<tr><td>Pick a style, make a picture<br><small>Krea-2 Turbo — text to image (+ style LoRA)</small></td><td>The same to the eye</td><td>33 → 32</td></tr>
+<tr><td>Place characters with boxes<br><small>MOSS-Image Base — text to image, with an optional box layout</small></td><td>The same file</td><td>22 → 22</td></tr>
+<tr><td>Reinvent a photo, keep its pose<br><small>MOSS-Image — new picture from a photo's pose and depth</small></td><td>Another detail at each run, on either version: the same quality</td><td>39 → 38</td></tr>
+<tr><td>Place text and objects with boxes<br><small>MOSS-Image SFT — text to image, with an optional box layout</small></td><td>The same file</td><td>22 (0.49.3)</td></tr>
+<tr><td>Change a picture by asking<br><small>P-H3-Image — edit a picture</small></td><td>The same picture, two small lamps a little brighter</td><td>11 → 11</td></tr>
+<tr><td>Make a large, detailed picture<br><small>P-H3-Image — text to image</small></td><td>The same to the eye</td><td>16 → 13</td></tr>
+<tr><td>Make a 360° look-around panorama<br><small>Qwen-Image 2512 — 360° panorama / HDRI from a description</small></td><td>The same to the eye</td><td>20 (0.49.3)</td></tr>
+<tr><td>Turn a drawing into a photo<br><small>Qwen Image 2.1 - draw from edges (ControlNet canny)</small></td><td>The same to the eye</td><td>14 (0.49.3)</td></tr>
+<tr><td>Re-imagine a photo, keeping its space<br><small>Qwen Image 2.1 - draw from depth (ControlNet depth)</small></td><td>The same to the eye</td><td>17 (0.49.3)</td></tr>
+<tr><td>Edit a photo using reference pictures<br><small>Qwen Image 2.1 — image edit with references</small></td><td>The same to the eye</td><td>14 (0.49.3)</td></tr>
+<tr><td>Draw busy scenes exactly as described<br><small>Qwen Image 2.1 — text to image</small></td><td>The same to the eye</td><td>14 (0.49.3)</td></tr>
+<tr><td>Crisper close-ups from words, slower<br><small>Qwen Image 2.1 - with the community "Fix" LoRA</small></td><td>The same to the eye</td><td>42 → 41</td></tr>
+<tr><td>Describe a surface, get a seamless 3D material<br><small>Comfy Tatami + MiniMax H3 Image — text to seamless PBR material</small></td><td>By eye, same request, another draw: the same quality</td><td>89 → 77</td></tr>
+<tr><td>Turn a picture of a surface into a 3D material<br><small>Comfy Tatami — texture picture to PBR maps</small></td><td>The same to the eye</td><td>28 → 27</td></tr>
+<tr><td>Cut out a named thing from a picture<br><small>WeVisOne-VL 2B — text-prompted image segmentation</small></td><td>The same file</td><td>13 (0.49.3)</td></tr>
+<tr><td>Enlarge a picture 2× or 4×, in seconds<br><small>Kandinsky ImageSR 2.0 — image upscale ×2 / ×4 (up to 4K)</small></td><td>New since 0.50.0: looked at on it</td><td>9 → 15</td></tr>
+<tr><td>Enlarge a video 2×, adding detail<br><small>LTX 2.5 — 2× generative video upscale (keeps original audio)</small></td><td>The same file</td><td>44 → 40</td></tr>
+<tr><td>Make a picture poster-sized, 4× bigger<br><small>PiD — image upscale ×4 (up to 33 MP)</small></td><td>By eye, on another test file: as good</td><td></td></tr>
+<tr><td>Sharpen a blurry portrait<br><small>Unblur &amp; upscale a photo (Qwen Image Edit 2511)</small></td><td>The same to the eye</td><td>4 → 4</td></tr>
+<tr><td>Enlarge a video twice, in one pass<br><small>RelayVSR — video upscale 2x</small></td><td>The same file</td><td>25 → 24</td></tr>
+<tr><td>Enlarge a small video four times, in one pass<br><small>RelayVSR — video upscale 4x</small></td><td>By eye, on another test file: as good</td><td>86 (0.49.3)</td></tr>
+<tr><td>Remove the background, glass and hair included<br><small>RMBG 3.0 — background removal with a soft matte (glass, hair, liquids)</small></td><td>The same file</td><td>37 (0.49.3)</td></tr>
+<tr><td>Restore and enlarge a video ×2<br><small>SeedVR2 3B (int8) — video upscale &amp; restore</small></td><td>By eye, same request, another draw: the same quality</td><td>110 → 107</td></tr>
+<tr><td>Rebuild a photo's detail at 4K<br><small>SeedVR2 — image upscale to 4K</small></td><td>The same file</td><td>46 → 43</td></tr>
+<tr><td>Rebuild a photo's detail, fast<br><small>SeedVR2 7B (int8) — image upscale &amp; restore (up to 4K)</small></td><td>By eye, same request, another draw: the same quality</td><td>19 → 19</td></tr>
+<tr><td>Restore a video to 1080p<br><small>SeedVR2 — video upscale to HD (1080p)</small></td><td>By eye, same request, another draw: the same quality</td><td>156 → 159</td></tr>
+<tr><td>Redraw a picture as an editable SVG<br><small>Unlimited-SVG — redraw a picture as an editable SVG</small></td><td>A little different at each run, on either version</td><td>34 → 34</td></tr>
+<tr><td>Make a video smoother or slow-motion<br><small>Frame interpolation (FILM) — smoother or slow-motion video</small></td><td>The same file</td><td>8 → 8</td></tr>
+<tr><td>Isolate a named object in video<br><small>SAM3 — text-prompted video segmentation</small></td><td>The same file</td><td>32 → 30</td></tr>
+<tr><td>Film a 3D model with a moving camera<br><small>Code2Video · camera move round a 3D model</small></td><td>The same file</td><td>6</td></tr>
+<tr><td>Move a camera slowly through a still picture<br><small>Code2Video + Depth Anything 3 · slow camera move in a still picture</small></td><td>The same file</td><td>3</td></tr>
+<tr><td>Turn a table into an animated chart<br><small>Code2Video · animated chart from a table</small></td><td>The same file</td><td>3</td></tr>
+<tr><td>Animate a logo: its outlines are drawn, then it appears<br><small>Code2Video · a logo drawn line by line</small></td><td>The same file</td><td>3</td></tr>
+<tr><td>Draw a journey on a map, from city to city<br><small>Code2Video · a route drawn on a map</small></td><td>The same file</td><td>8</td></tr>
+<tr><td>Make a looping screen for a set or an exhibition<br><small>Code2Video · a screen for a set: departures board, ticker, clock</small></td><td>The same file</td><td>7</td></tr>
+<tr><td>Present an interface in a phone, a laptop or a browser<br><small>Code2Video · your screens in a phone, a laptop or a browser</small></td><td>The same file</td><td>2</td></tr>
+<tr><td>Make animated typography from your own words<br><small>Code2Video · words in motion</small></td><td>The same file</td><td>2</td></tr>
+<tr><td>Put large words behind and in front of a subject in a picture<br><small>Code2Video + SAM 3.1 · large words behind and in front of a subject, in a picture</small></td><td>The same to the eye</td><td>3</td></tr>
+<tr><td>Change one thing in a video<br><small>Wan 2.2 Bernini-R — AI video editing</small></td><td>By eye, same request, another draw: the same quality</td><td>204 → 203</td></tr>
+<tr><td>Move a video into a picture<br><small>Wan 2.2 Bernini-R — video editing with reference (auto-prompt)</small></td><td>By eye, same request, another draw: the same quality</td><td>771 → 756</td></tr>
+<tr><td>Copy an outfit onto a video<br><small>Wan 2.2 Bernini-R — video editing with a reference image</small></td><td>By eye, same request, another draw: the same quality</td><td>594 → 575</td></tr>
+<tr><td>Write subtitles under a clip from what is said in it<br><small>Code2Video + Whisper large v3 turbo · subtitles from speech</small></td><td>The same file</td><td>3</td></tr>
+<tr><td>Write titles, labels and information over a clip<br><small>Code2Video · titles, labels and information over a clip</small></td><td>The same file</td><td>3</td></tr>
+<tr><td>Put large words behind and in front of a person in a clip<br><small>Code2Video + SAM 3.1 · large words behind and in front of a person, in a clip</small></td><td>The same file</td><td>24</td></tr>
+<tr><td>Turn a rough 3D render photoreal<br><small>LTX 2.3 3DReal — rough 3D render to photoreal (render-guided + audio)</small></td><td>The same file</td><td>51 → 49</td></tr>
+<tr><td>Repaint a video after a style picture<br><small>LTX 2.3 ReStyle IC-LoRA — restyle a video from a style picture (keeps the sound)</small></td><td>The same file</td><td>23 → 22</td></tr>
+<tr><td>Restyle a video, keep its outlines<br><small>LTX 2.5 IC-LoRA — video to video (canny edges + audio)</small></td><td>The same to the eye</td><td>105 → 70</td></tr>
+<tr><td>Keep the moves, change everything else<br><small>LTX 2.5 IC-LoRA — video to video (pose control + audio)</small></td><td>By eye, same request, another draw: the same quality</td><td>79 → 83</td></tr>
+<tr><td>Restyle a video, keep its layout<br><small>LTX 2.5 IC-LoRA — video to video (depth control + audio)</small></td><td>By eye, same request, another draw: the same quality</td><td>89 → 110</td></tr>
+<tr><td>Turn a 3D layout animation into a finished shot<br><small>LTX 2.5 Layout to Render — 3D layout to finished shot (two passes + audio)</small></td><td>By eye, same request, another draw: the same quality</td><td>120 → 120</td></tr>
+<tr><td>Repaint a video after a style picture, sharper<br><small>LTX 2.5 ReStyle IC-LoRA — restyle a video from a style picture (two passes, keeps the sound)</small></td><td>By eye, on another test file: as good</td><td>64 (0.49.3)</td></tr>
+<tr><td>Turn a video into a left/right stereo pair<br><small>StereoGraft · video to stereo 3D (experimental)</small></td><td>The same file</td><td>66 (0.49.3)</td></tr>
+<tr><td>Replace a person in a video with someone from a picture<br><small>MiniMax H3 Character Swap — replace a person in a video (keeps the sound)</small></td><td>New since 0.50.0: looked at on it</td><td>60</td></tr>
+<tr><td>Redraw a video over its outlines<br><small>MiniMax H3 ControlNet (canny) — restyle a video from its outlines + audio</small></td><td>By eye, same request, another draw: the same quality</td><td>146 → 148</td></tr>
+<tr><td>Restyle a video, keep its shapes<br><small>MiniMax H3 ControlNet (depth) — restyle a video from its 3D layout + audio</small></td><td>By eye, same request, another draw: the same quality</td><td>171 → 176</td></tr>
+<tr><td>Copy someone's moves onto anyone<br><small>MiniMax H3 ControlNet (pose) — transfer a person's movement + audio</small></td><td>By eye: a stick figure on both versions, from the test's short sentence. Its examples now have a full one</td><td>212 → 226</td></tr>
+<tr><td>Repaint a loop, keep it seamless<br><small>MiniMax H3 — restyle a seamless loop (ControlNet) with sound</small></td><td>By eye, same request, another draw: the same quality</td><td>161 → 158</td></tr>
+<tr><td>Restyle a video from a style picture<br><small>MiniMax H3 Style Transfer — restyle a video from a style picture (keeps the sound)</small></td><td>By eye, on another test file: as good</td><td>174 (0.49.3)</td></tr>
+<tr><td>Edit a video, sound and all<br><small>MiniMax H3 — transform a video by reference + audio</small></td><td>By eye, same request, another draw: the same quality</td><td>386 → 380</td></tr>
+<tr><td>Replace a person in a video<br><small>SCAIL-2 (Wan 2.1) — character replacement in video</small></td><td>By eye, same request, another draw: the same quality</td><td>264 → 273</td></tr>
+<tr><td>Give a character a video's moves<br><small>Wan Animate 2 — make a character perform a video's motion</small></td><td>By eye, same request, another draw: the same quality</td><td>135 → 136</td></tr>
+<tr><td>Test a restyle side by side<br><small>Wan 2.1 ID-V2V — restyle a video from one keyframe (comparison view)</small></td><td>By eye, same request, another draw: the same quality</td><td>87 → 86</td></tr>
+<tr><td>Start or end on your picture<br><small>FastVideo FastH3 — video with sound, from a first and/or last frame (8 steps)</small></td><td>By eye, same request, another draw: the same quality</td><td>59 → 56</td></tr>
+<tr><td>Put your pictures in a video<br><small>FastVideo FastH3 OmniRef — video with sound from reference pictures (8 steps)</small></td><td>By eye, same request, another draw: the same quality</td><td>63 → 60</td></tr>
+<tr><td>Draft a longer video with sound<br><small>FastVideo FastH3 — text to video with sound (8 steps)</small></td><td>By eye, on another test file: as good</td><td>116 → 115</td></tr>
+<tr><td>Copy facial expressions onto a portrait<br><small>LivePortrait — animate a portrait from a driving video</small></td><td>The same to the eye</td><td>10 → 10</td></tr>
+<tr><td>Make a picture speak a recording<br><small>LTX 2.3 — image + audio to video (auto-prompt)</small></td><td>By eye, on another test file: as good</td><td>135 → 159</td></tr>
+<tr><td>Turn a reference sheet into video<br><small>LTX 2.3 IC-LoRA — reference sheet to video (ingredients + audio)</small></td><td>By eye, same request, another draw: the same quality</td><td>54 → 52</td></tr>
+<tr><td>Make a video between two pictures<br><small>LTX 2.5 — first &amp; last frame to video + audio</small></td><td>By eye, on another test file: as good</td><td>67 (0.49.3)</td></tr>
+<tr><td>Bring a picture to life<br><small>LTX 2.5 — image to video + audio</small></td><td>By eye, on another test file: as good</td><td>51 (0.49.3)</td></tr>
+<tr><td>Make a portrait pull a face<br><small>LTX 2.5 IC-LoRA + SYSTMS-Pose — portrait to face-expression video (+ audio)</small></td><td>The same file</td><td>47 → 45</td></tr>
+<tr><td>Make a portrait act like you, from a video<br><small>LTX 2.5 IC-LoRA + SYSTMS-Pose — an actor's face video to a portrait video (+ audio)</small></td><td>By eye, same request, another draw: the same quality</td><td>132 → 130</td></tr>
+<tr><td>Animate a portrait from typed keyframes<br><small>LTX 2.5 IC-LoRA + SYSTMS-Pose + Face Keyframes — typed face and head keyframes to video (+ audio)</small></td><td>The same file</td><td>48 → 44</td></tr>
+<tr><td>Animate a portrait between expression pictures<br><small>LTX 2.5 IC-LoRA + SYSTMS-Pose — expression pictures as key poses to video (+ audio)</small></td><td>The same file</td><td>47 → 44</td></tr>
+<tr><td>Bring a still portrait to life<br><small>LTX 2.5 IC-LoRA + SYSTMS-Pose Ambient Face Life — portrait to living-portrait video (+ audio)</small></td><td>By eye, same request, another draw: the same quality</td><td>56 → 56</td></tr>
+<tr><td>Make a portrait speak a recording<br><small>LTX 2.5 IC-LoRA + SYSTMS-Pose Voice Lipsync — portrait + voice to talking video</small></td><td>By eye, same request, another draw: the same quality</td><td>76 → 76</td></tr>
+<tr><td>Film a multi-shot scene from text<br><small>LTX 2.5 — text to video + audio</small></td><td>The same file</td><td>58 → 46</td></tr>
+<tr><td>Make a picture move and talk<br><small>MiniMax H3 — image to video + audio (4-step turbo)</small></td><td>Small differences; the same quality</td><td>32 → 31</td></tr>
+<tr><td>Make a video that loops forever<br><small>MiniMax H3 — seamless looping video with sound</small></td><td>By eye, same request, another draw: the same quality</td><td>232 → 233</td></tr>
+<tr><td>Loop a picture into endless motion<br><small>FastH3-Omni — seamless looping video with sound (8 steps)</small></td><td>By eye, on another test file: as good</td><td>232 (0.49.3)</td></tr>
+<tr><td>Make a video in the style of a picture<br><small>MiniMax H3 Style Reference — a new clip with sound, in the style of a picture</small></td><td>By eye, on another test file: as good</td><td>76 (0.49.3)</td></tr>
+<tr><td>Make a sharp film clip in 2K<br><small>MiniMax H3 — text to video + audio in 2K (turbo draft + Open-H3-Regenerate-2K)</small></td><td>By eye, on another test file: as good</td><td>268 (0.49.3)</td></tr>
+<tr><td>Make a quick video with sound<br><small>MiniMax H3 — text to video + audio (4-step turbo)</small></td><td>By eye, on another test file: as good</td><td>38 (0.49.3)</td></tr>
+<tr><td>Animate between two pictures, polished<br><small>Pika H3 Flex — first / last frame to video with sound (6 steps)</small></td><td>By eye, same request, another draw: the same quality</td><td>131 → 131</td></tr>
+<tr><td>Make a polished film from pictures<br><small>Pika H3 Flex — reference pictures to video with sound (6 steps)</small></td><td>By eye, same request, another draw: the same quality</td><td>142 → 144</td></tr>
+<tr><td>Make a polished multi-shot film<br><small>Pika H3 Flex — text to video with sound (6 steps)</small></td><td>By eye, on another test file: as good</td><td>130 (0.49.3)</td></tr>
+<tr><td>Animate through four key frames<br><small>Wan 2.2 — key-frame animation (4 frames to video)</small></td><td>The same film, to the last byte. The one in the sweep of 31 December was black, once</td><td>53 → 50</td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+</main>
+<footer><a href="index.html">Every report, newest first</a>. The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

@@ -29,7 +29,7 @@ fs.writeFileSync(path.join(root, 'docs', 'sub', 'doc.md'), [
     '[good](../other.md) [bad](../missing.md) [web](https://example.org) [anchor](#here--now) [far](../other.md#other)',
     '## Here & now',
     '[dead](#gone) [deadfar](../other.md#gone-too)',
-    '`server/real.js` and `server/gone.js` and `server/data/anything.json` and `workflows/<id>/x.json`',
+    '`server/real.js` and `server/gone.js` and `server/data/anything.json` and `desktop/dist/` and `workflows/<id>/x.json`',
     'GET /workflows/:id/parameters and GET /workflows/<id>/parameters and POST /workflows/:id/parameters',
     'GET /images/some/sub/file.png and DELETE /nowhere and POST /api/v1/users/x (another program)',
     'npm run dev, npm --prefix .. run nope',
@@ -58,7 +58,7 @@ check('a script that does not exist', has('path', /missing\.cjs/));
 
 console.log('\nright claims are not');
 check('a link that exists, a web link, an anchor', !found.some(f => f.kind === 'link' && /other\.md(#other)?( |:)|example|#here/.test(f.text)));
-check('a path that exists; runtime data and placeholders are skipped', !has('path', /real\.js|server\/data|<id>/));
+check('a path that exists; runtime data, build output and placeholders are skipped', !has('path', /real\.js|server\/data|dist|<id>/));
 check('a route, written with :id or <id>', found.filter(f => f.kind === 'route' && /^GET \/workflows/.test(f.text)).length === 0);
 check('a route under a wildcard (/images/…)', !has('route', /images/));
 check('another program\'s route is left alone', !has('route', /api\/v1/));

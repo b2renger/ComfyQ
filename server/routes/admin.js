@@ -447,7 +447,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
         try {
             const host = config.comfy_ui?.api_host || '127.0.0.1';
             const port = config.comfy_ui?.api_port || 8188;
-            const r = await fetch(`http://${host}:${port}/object_info`, { signal: AbortSignal.timeout(8000) });
+            const r = await fetch(`http://${host}:${port}/api/object_info`, { signal: AbortSignal.timeout(8000) });
             if (r.ok) objectInfo = await r.json();
         } catch { /* down, or busy loading a model; the cache covers it */ }
         // Keep the fallback no older than the last time ComfyUI answered.
@@ -1697,7 +1697,7 @@ function makeRouter({ configManager, registry, adminGate, exitForRestart, runtim
     async function openerListedOn(cfg, port) {
         try {
             const host = (!cfg.api_host || cfg.api_host === '0.0.0.0') ? '127.0.0.1' : cfg.api_host;
-            const r = await fetch(`http://${host}:${port}/extensions`, { signal: AbortSignal.timeout(5000) });
+            const r = await fetch(`http://${host}:${port}/api/extensions`, { signal: AbortSignal.timeout(5000) });
             if (!r.ok) return null;
             const list = await r.json();
             return Array.isArray(list) && list.some(x => /\/comfyq_opener\//.test(String(x)));

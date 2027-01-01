@@ -61,6 +61,9 @@ function fakeComfy(state) {
     const calls = [];
     const fetch = async (url, opts = {}) => {
         const u = new URL(url);
+        // As ComfyUI will be once its addresses without /api are gone.
+        if (!u.pathname.startsWith('/api/')) return { ok: false, status: 404, json: async () => null };
+        u.pathname = u.pathname.slice(4);
         const body = opts.body ? JSON.parse(opts.body) : null;
         calls.push({ port: u.port, path: u.pathname, method: opts.method || 'GET', body });
         const reply = (status, json) => ({ ok: status < 400, status, json: async () => json });

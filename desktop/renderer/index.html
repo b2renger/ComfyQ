@@ -91,6 +91,17 @@
         </div>
     </section>
 
+    <div id="mBar" class="g-bar hidden">
+        <div class="g-row"><select id="mMachine" aria-label="Machine"></select><div id="mAlone" class="g-kinds"></div><button id="mClear" class="btn-ghost hidden">Clear the filters</button><span id="mSaid" class="g-said" role="status"></span></div>
+        <div class="m-flow">
+            <span class="g-label" id="mNeedsLabel">You give</span><div id="mNeeds" class="g-kinds" role="group" aria-labelledby="mNeedsLabel"></div>
+            <span class="g-label" id="mGetsLabel">You get</span><div id="mGets" class="g-kinds" role="group" aria-labelledby="mGetsLabel"></div>
+        </div>
+    </div>
+    <div class="empty hidden" id="mEmpty">
+        <p>No card fits these filters.</p>
+        <p class="hint">Take one filter off, or wait: another machine may serve such a card later.</p>
+    </div>
     <main id="app" class="grid"></main>
     <section id="others" class="others hidden" aria-labelledby="othersTitle">
         <h2 id="othersTitle">Nothing to book here right now</h2>
@@ -120,9 +131,13 @@
             </div>
             <div class="g-row">
                 <div id="gKinds" class="g-kinds" role="group" aria-label="Kind of result"></div>
-                <select id="gExamples" class="g-examples" aria-label="Examples"></select>
                 <button id="gRefresh" class="btn-ghost">Refresh</button>
             </div>
+            <details id="gEx" class="g-ex" open>
+                <summary>Examples <span id="gExSaid"></span></summary>
+                <div class="g-row"><span class="g-label" id="gExamplesLabel">Display</span><div id="gExamples" class="g-kinds" role="group" aria-labelledby="gExamplesLabel"></div></div>
+                <div class="g-row"><span class="g-label" id="gFieldsLabel">Speciality</span><div id="gFields" class="g-kinds" role="group" aria-labelledby="gFieldsLabel"></div></div>
+            </details>
             <div class="g-row g-said">
                 <span id="gCount" role="status"></span>
                 <button id="gNew" class="btn-primary-sm hidden"></button>

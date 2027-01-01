@@ -1,0 +1,2523 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-01T20:21:03.722Z",
+ "finishedAt": "2027-01-01T20:25:24.799Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-01T20:21:03.767Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "54dee65",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-industrial",
+  "file": "./tools/test-suite/speciality-industrial.suite.csv",
+  "description": "Industrial design: one oak armchair taken from a single photo to its catalogue: marker sketch, new versions, materials, drawings, a 3D model made light, unwrapped and painted, a turntable film and a poster. Every project starts from the standard files (tools/test-suite/standard), so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality industrial)."
+ },
+ "summary": {
+  "ran": 17,
+  "succeeded": 17,
+  "failed": 0,
+  "withFlaggedOutput": 1,
+  "noOutput": 0,
+  "distinctModelsOpened": 5,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "3d_mesh_remesh_decimate@low-poly",
+   "variantOf": "3d_mesh_remesh_decimate",
+   "variant": "low-poly",
+   "name": "Remesh & decimate - 3D model to clean low-poly",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:02:20.582Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb",
+     "bytes": 2100220,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb"
+    },
+    {
+     "kind": "text",
+     "file": "node 8",
+     "text": "Vertices:   59,503 (59.5K)\nFaces:      99,994 (100.0K)\nAttributes: uvs, texture 1024×1024, metallic_roughness 1024×1024",
+     "chars": 119,
+     "flags": []
+    },
+    {
+     "kind": "text",
+     "file": "node 15",
+     "text": "Vertices:   5,004\nFaces:      9,999\nAttributes: normals, texture 1024×1024, metallic_roughness 1024×1024",
+     "chars": 104,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "4 — Into 3D",
+    "note": "DRAFT: The same model reduced to 5,000 triangles for a real-time viewer or a game engine; the outline holds.",
+    "inputs": {
+     "load3dadvanced_model_file_6": {
+      "asset": "standard/chair.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "load3dadvanced_model_file_6",
+     "label": "3D model (GLB, GLTF, OBJ or STL)",
+     "type": "model3d",
+     "node": "6.model_file",
+     "from": "named by the test suite",
+     "value": "comfyq__b3feba37__chair.glb",
+     "sourcePath": "./tools/test-suite/standard/chair.glb",
+     "staged": "comfyq__b3feba37__chair.glb"
+    },
+    {
+     "key": "primitiveint_value_2",
+     "label": "Target triangle count",
+     "type": "number",
+     "node": "2.value",
+     "from": "the test suite",
+     "value": 10000
+    },
+    {
+     "key": "primitiveboolean_value_3",
+     "label": "Watertight remesh (rebuild as one closed shell)",
+     "type": "checkbox",
+     "node": "3.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "primitiveint_value_4",
+     "label": "Smoothing passes (watertight remesh only)",
+     "type": "number",
+     "node": "4.value",
+     "from": "the graph default",
+     "value": 2
+    },
+    {
+     "key": "primitivefloat_value_5",
+     "label": "Sharp-edge angle (degrees, 180 = fully smooth)",
+     "type": "number",
+     "node": "5.value",
+     "from": "the graph default",
+     "value": 90
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 1,
+   "coldSec": 1,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.02,
+   "steps": 1,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:02:29.993Z",
+   "wallSec": 9
+  },
+  {
+   "id": "3d_mesh_uv_unwrap@uv",
+   "variantOf": "3d_mesh_uv_unwrap",
+   "variant": "uv",
+   "name": "UV unwrap & bake AO - prepare a model for texturing",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:23:13.471Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_mesh_uv_unwrap_1798834998021~ao_00001_.png",
+     "bytes": 1609445,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "RGB",
+     "mean": 221.2,
+     "std": 39.88,
+     "min": 39,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_mesh_uv_unwrap_1798834998021~ao_00001_.png"
+    },
+    {
+     "path": "output/bench_3d_mesh_uv_unwrap_1798834998021~mesh_uv_00001_.glb",
+     "bytes": 269096,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_mesh_uv_unwrap_1798834998021~mesh_uv_00001_.glb"
+    },
+    {
+     "path": "output/bench_3d_mesh_uv_unwrap_1798834998021~uv_layout_00001_.png",
+     "bytes": 130610,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "RGB",
+     "mean": 86.95,
+     "std": 68.19,
+     "min": 0,
+     "max": 213,
+     "flags": [],
+     "file": "bench_3d_mesh_uv_unwrap_1798834998021~uv_layout_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "4 — Into 3D",
+    "note": "DRAFT: The light model unwrapped for texturing: the model with its UV map, a picture of the islands, and its soft shadows baked.",
+    "inputs": {
+     "load3dadvanced_model_file_6": {
+      "from": "3d_mesh_remesh_decimate@low-poly",
+      "source": "output/bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb",
+      "path": "output/bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "load3dadvanced_model_file_6",
+     "label": "3D model (GLB, GLTF, OBJ or STL)",
+     "type": "model3d",
+     "node": "6.model_file",
+     "from": "output of 3d_mesh_remesh_decimate@low-poly",
+     "value": "comfyq__b10be354__bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb",
+     "sourcePath": "output/bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb",
+     "staged": "comfyq__b10be354__bench_3d_mesh_remesh_decimate_1798833745140_00001_.glb"
+    },
+    {
+     "key": "primitiveint_value_2",
+     "label": "Atlas resolution (px)",
+     "type": "number",
+     "node": "2.value",
+     "from": "the graph default",
+     "value": 2048
+    },
+    {
+     "key": "unwrapmesh_segmenter_8",
+     "label": "Island splitting",
+     "type": "select",
+     "node": "8.segmenter",
+     "from": "the graph default",
+     "value": "pec"
+    },
+    {
+     "key": "primitiveint_value_3",
+     "label": "Padding between islands (px)",
+     "type": "number",
+     "node": "3.value",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "primitiveint_value_4",
+     "label": "AO rays per texel",
+     "type": "number",
+     "node": "4.value",
+     "from": "the graph default",
+     "value": 64
+    },
+    {
+     "key": "primitivefloat_value_5",
+     "label": "AO strength",
+     "type": "number",
+     "node": "5.value",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 18,
+   "coldSec": 18,
+   "modelLoadSec": 0,
+   "vramPeakGb": 2.02,
+   "steps": 1000,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 1.94 to 2.02 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:23:40.566Z",
+   "wallSec": 27
+  },
+  {
+   "id": "3d_pixal3d_multi_views@four-views",
+   "variantOf": "3d_pixal3d_multi_views",
+   "variant": "four-views",
+   "name": "Pixal3D Multi-View — 4 views to PBR-textured 3D model",
+   "category": "3d",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:21:03.771Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_pixal3d_multi_views_1798834867290_00001.glb",
+     "bytes": 48251824,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_pixal3d_multi_views_1798834867290_00001.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "4 — Into 3D",
+    "note": "DRAFT: The oak chair built in 3D from four pictures, front, both sides and back: nothing has to be guessed. Spin it and compare with the model made from one picture.",
+    "inputs": {
+     "loadimage_image_364": {
+      "asset": "standard/chair-front.jpg"
+     },
+     "loadimage_image_378": {
+      "asset": "standard/chair-left.jpg"
+     },
+     "loadimage_image_380": {
+      "asset": "standard/chair-back.jpg"
+     },
+     "loadimage_image_379": {
+      "asset": "standard/chair-right.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_364",
+     "label": "Front view",
+     "type": "image",
+     "node": "364.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9270556__chair-front.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-front.jpg",
+     "staged": "comfyq__b9270556__chair-front.jpg"
+    },
+    {
+     "key": "loadimage_image_378",
+     "label": "Left side view (the side on your right as you face it)",
+     "type": "image",
+     "node": "378.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9270556__chair-left.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-left.jpg",
+     "staged": "comfyq__b9270556__chair-left.jpg"
+    },
+    {
+     "key": "loadimage_image_380",
+     "label": "Back view",
+     "type": "image",
+     "node": "380.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9270556__chair-back.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-back.jpg",
+     "staged": "comfyq__b9270556__chair-back.jpg"
+    },
+    {
+     "key": "loadimage_image_379",
+     "label": "Right side view (the side on your left as you face it)",
+     "type": "image",
+     "node": "379.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9270556__chair-right.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-right.jpg",
+     "staged": "comfyq__b9270556__chair-right.jpg"
+    },
+    {
+     "key": "trellis2upsamplestage_target_resolution_94",
+     "label": "Shape detail (voxel resolution — higher = finer, more memory & time)",
+     "type": "number",
+     "node": "94.target_resolution",
+     "from": "the test suite",
+     "value": 1024
+    },
+    {
+     "key": "decimatemesh_target_face_count_186",
+     "label": "Target face count (polygon budget of the final mesh)",
+     "type": "number",
+     "node": "186.target_face_count",
+     "from": "the graph default",
+     "value": 700000
+    },
+    {
+     "key": "primitiveint_value_288",
+     "label": "Texture resolution (colour, metallic and roughness maps)",
+     "type": "number",
+     "node": "288.value",
+     "from": "the graph default",
+     "value": 4096
+    },
+    {
+     "key": "ksampler_seed_3",
+     "label": "Seed",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 109,
+   "coldSec": 122,
+   "modelLoadSec": 12,
+   "vramPeakGb": 7.63,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:23:13.466Z",
+   "wallSec": 130
+  },
+  {
+   "id": "3d_pixal3d_trellis2_image_to_model@steel-version-3d-b",
+   "variantOf": "3d_pixal3d_trellis2_image_to_model",
+   "variant": "steel-version-3d-b",
+   "name": "Pixal3D / TRELLIS.2 (built-in nodes) — image to PBR-textured 3D model",
+   "category": "3d",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:57:39.273Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_pixal3d_trellis2_image_to_model_1798833462794_00001.glb",
+     "bytes": 51887308,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_pixal3d_trellis2_image_to_model_1798833462794_00001.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "moge_2_vitl_normal_fp16.safetensors",
+    "pixal3d_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "4 — Into 3D",
+    "note": "DRAFT: The new version in steel and canvas turned into a textured 3D model from that one picture: its back is invented. Spin it.",
+    "inputs": {
+     "loadimage_image_122": {
+      "from": "image_qwen_image_2_1_image_edit@steel-version",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_122",
+     "label": "Object image (whole subject in frame)",
+     "type": "image",
+     "node": "122.image",
+     "from": "output of image_qwen_image_2_1_image_edit@steel-version",
+     "value": "comfyq__ba6cf97b__bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+     "staged": "comfyq__ba6cf97b__bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png"
+    },
+    {
+     "key": "primitiveboolean_value_316",
+     "label": "Use TRELLIS.2 instead of Pixal3D",
+     "type": "checkbox",
+     "node": "316.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "comfyswitchnode_switch_248",
+     "label": "Auto-remove background (turn off only for a transparent PNG)",
+     "type": "checkbox",
+     "node": "248.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "trellis2upsamplestage_target_resolution_94",
+     "label": "Shape detail (voxel resolution — higher = finer, more memory & time)",
+     "type": "number",
+     "node": "94.target_resolution",
+     "from": "the graph default",
+     "value": 1536
+    },
+    {
+     "key": "decimatemesh_target_face_count_186",
+     "label": "Target face count (polygon budget of the final mesh)",
+     "type": "number",
+     "node": "186.target_face_count",
+     "from": "the graph default",
+     "value": 700000
+    },
+    {
+     "key": "primitiveint_value_288",
+     "label": "Texture resolution (colour, metallic and roughness maps)",
+     "type": "number",
+     "node": "288.value",
+     "from": "the graph default",
+     "value": 4096
+    },
+    {
+     "key": "ksampler_seed_3",
+     "label": "Seed",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 129,
+   "coldSec": 133,
+   "modelLoadSec": 4,
+   "vramPeakGb": 10.09,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:00:00.142Z",
+   "wallSec": 141
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@steel-version-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "steel-version-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-01T19:56:33.311Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798833397855_00001_.glb",
+     "bytes": 22192980,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798833397855_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "4 — Into 3D",
+    "note": "DRAFT: The new version in steel and canvas turned into a textured 3D model from that one picture: its back is invented. Spin it.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_image_edit@steel-version",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_image_edit@steel-version",
+     "value": "comfyq__bf001de9__bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+     "staged": "comfyq__bf001de9__bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the graph default",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the graph default",
+     "value": 2048
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 51,
+   "coldSec": 57,
+   "modelLoadSec": 6,
+   "vramPeakGb": 9.89,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 8.71 to 9.89 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:57:39.269Z",
+   "wallSec": 66
+  },
+  {
+   "id": "3d_ultratex_texture_3d_model@cmf-in-3d",
+   "variantOf": "3d_ultratex_texture_3d_model",
+   "variant": "cmf-in-3d",
+   "name": "UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:23:40.570Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_00001_.glb",
+     "bytes": 10626184,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_00001_.glb"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_albedo_00001.png",
+     "bytes": 8439237,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "RGB",
+     "mean": 126.19,
+     "std": 17.96,
+     "min": 4,
+     "max": 245,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_albedo_00001.png"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_metallic_00001.png",
+     "bytes": 211725,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "L",
+     "mean": 1.09,
+     "std": 6.83,
+     "min": 0,
+     "max": 216,
+     "flags": [
+      "black"
+     ],
+     "file": "bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_metallic_00001.png"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_roughness_00001.png",
+     "bytes": 1157728,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "L",
+     "mean": 175.86,
+     "std": 36.63,
+     "min": 129,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_roughness_00001.png"
+    }
+   ],
+   "flagged": [
+    {
+     "file": "bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_metallic_00001.png",
+     "flags": [
+      "black"
+     ],
+     "error": null
+    }
+   ],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "4 — Into 3D",
+    "note": "DRAFT: The light model painted from the forest green and mustard proposal: the same colours on every side, the back included.",
+    "inputs": {
+     "loadimage_image_14": {
+      "from": "image_edit_flux3_klein_distilled_image_edit@cmf",
+      "source": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png"
+     },
+     "load3dadvanced_model_file_234": {
+      "from": "3d_mesh_uv_unwrap@uv",
+      "source": "output/bench_3d_mesh_uv_unwrap_1798834998021~mesh_uv_00001_.glb",
+      "path": "output/bench_3d_mesh_uv_unwrap_1798834998021~mesh_uv_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "load3dadvanced_model_file_234",
+     "label": "3D model with a UV map (GLB, GLTF or OBJ)",
+     "type": "model3d",
+     "node": "234.model_file",
+     "from": "output of 3d_mesh_uv_unwrap@uv",
+     "value": "comfyq__bb7c14d3__bench_3d_mesh_uv_unwrap_1798834998021_mesh_uv_00001_.glb",
+     "sourcePath": "output/bench_3d_mesh_uv_unwrap_1798834998021~mesh_uv_00001_.glb",
+     "staged": "comfyq__bb7c14d3__bench_3d_mesh_uv_unwrap_1798834998021_mesh_uv_00001_.glb"
+    },
+    {
+     "key": "loadimage_image_14",
+     "label": "Picture of the object as it should look",
+     "type": "image",
+     "node": "14.image",
+     "from": "output of image_edit_flux3_klein_distilled_image_edit@cmf",
+     "value": "comfyq__bb7c14d3__bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png",
+     "staged": "comfyq__bb7c14d3__bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png"
+    },
+    {
+     "key": "createcamerainfo_yaw_300",
+     "label": "How the object sits in the picture",
+     "type": "select",
+     "node": "300.mode.yaw",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "ksampler_seed_20",
+     "label": "Seed (changes surface detail only)",
+     "type": "number",
+     "node": "20.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 68,
+   "coldSec": 69,
+   "modelLoadSec": 1,
+   "vramPeakGb": 11.68,
+   "steps": 14,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:24:59.039Z",
+   "wallSec": 78
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@marker-sketch",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "marker-sketch",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:24:11.418Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+     "bytes": 1663212,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 225.6,
+     "std": 58.05,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "flux-2-klein-base-9b-fp8.safetensors",
+    "qwen_3_8b_fp8mixed.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "1 — Sketch and render",
+    "note": "DRAFT: The photo of an oak armchair with a red seat drawn again as a designer's marker sketch: black fineliner, grey marker, the seat in red, the same view.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/chair.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b1f89df0__chair.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair.jpg",
+     "staged": "comfyq__b1f89df0__chair.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this photograph into an industrial designer's ideation sketch of the same armchair on white marker paper: confident black fineliner outlines with a few overlapping construction lines, soft grey marker for the shadows of the wooden frame, flat red marker on the seat, white paper left bare everywhere else. Keep the same armchair, the same three-quarter view, the same size and place in the frame, and the shape of every part: the wide curved back that runs into the arms, the four legs, the thick seat. No text."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 42,
+   "modelLoadSec": 20,
+   "vramPeakGb": 19.25,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:25:02.608Z",
+   "wallSec": 51
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@side-drawing",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "side-drawing",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:27:34.606Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png",
+     "bytes": 436186,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 247.58,
+     "std": 37.96,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "3 — Drawings",
+    "note": "DRAFT: The side view drawn as a clean line drawing for a product sheet: black outlines of one thickness, no shading.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/chair-left.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b3a1b1dd__chair-left.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-left.jpg",
+     "staged": "comfyq__b3a1b1dd__chair-left.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this picture into a clean technical line drawing of the same chair in side view, for a product sheet: thin black outlines of one even thickness on a pure white background, every part drawn by its outline only, the legs, the arm, the curved back and the seat. No shading, no grey, no colour, no texture, no text, no dimensions. Keep the exact silhouette, the size and the position of the chair."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 26,
+   "modelLoadSec": 5,
+   "vramPeakGb": 19.25,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:28:10.249Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@cmf",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "cmf",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:55:15.184Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png",
+     "bytes": 437757,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 226.2,
+     "std": 48.59,
+     "min": 4,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798833319918_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "2 — Colours and materials",
+    "note": "DRAFT: A colour, material and finish proposal on the front view: forest green lacquer and a mustard bouclé seat, every shape kept. It is the picture the 3D model is painted from below.",
+    "inputs": {
+     "image": {
+      "asset": "standard/chair-front.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b7e95521__chair-front.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-front.jpg",
+     "staged": "comfyq__b7e95521__chair-front.jpg"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, change the colours and materials of the armchair: the whole wooden frame, the curved back, the arms and the four legs, in matte pale sage green lacquer, light and soft, without reflections, and the seat in mustard yellow bouclé wool. Keep the shape of every part, the straight-on front view, the size of the chair in the frame, the white background and the soft light exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 12,
+   "coldSec": 23,
+   "modelLoadSec": 11,
+   "vramPeakGb": 11.37,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:55:47.633Z",
+   "wallSec": 32
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@leather-seat",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "leather-seat",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T19:26:03.826Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png",
+     "bytes": 505327,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 218.63,
+     "std": 59.66,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Replace the red upholstered seat cushion of the chair from image 1 with smooth cognac brown leather featuring a fine stitched seam along its front edge.\",\"content_change_instructions\":[{\"type\":\"object_reference:object_modify\",\"desc\":\"Replace the textured red fabric upholstery of the seat cushion on the chair from image 1 with smooth cognac brown leather, retaining the exact rectangular shape and proportions of the cushion, while adding a fine, uniform stitched seam running along the front-facing edge.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The light oak wood frame, curved backrest, armrests, and turned wooden legs with ball feet from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The plain white studio background and the soft grey cast shadow beneath the chair on the floor from image 1.\"},{\"type\":\"layout_reference\",\"desc\":\"The three-quarter perspective angle, framing, and centered placement of the chair from image 1.\"}],\"style_change_instructions\":[{\"type\":\"color_palette\",\"desc\":\"Change the seat surface material and color from bright textured red fabric to smooth, warm cognac brown leather.\"}],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The clean, bright studio product photography lighting and sharp focus from image 1.\"}]}}",
+     "chars": 1355,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "2 — Colours and materials",
+    "note": "DRAFT: One part changed by asking: the red fabric of the seat is now cognac leather with a stitched seam; the oak, the shadow and the white ground are the photo's own pixels.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/chair.jpg"
+     },
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9e496a7__chair.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair.jpg",
+     "staged": "comfyq__b9e496a7__chair.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Replace the red fabric of the seat with smooth cognac brown leather, with a fine stitched seam along its front edge. Keep the shape of the seat, the oak frame, the shadow on the floor, the white background and the camera unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 53,
+   "coldSec": 57,
+   "modelLoadSec": 4,
+   "vramPeakGb": 18.42,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:27:10.375Z",
+   "wallSec": 67
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@steel-version",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "steel-version",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:25:02.613Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798831507255_00001.png",
+     "bytes": 1072771,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 121.11,
+     "std": 41.61,
+     "min": 0,
+     "max": 190,
+     "alpha": {
+      "mean": 254.24,
+      "std": 0.43,
+      "min": 254,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798831507255_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "1 — Sketch and render",
+    "note": "DRAFT: That sketch rendered as a new version of the chair, following its lines: black steel tube, olive canvas back and seat.",
+    "inputs": {
+     "loadimage_image_900": {
+      "from": "image_edit_flux2_klein_9b_image_edit@marker-sketch",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Studio product photograph of an armchair following the drawing exactly: the legs and the arms in slim matte black powder-coated steel, the wide curved back wrapped in olive green canvas with a visible stitched edge, a thick olive green canvas seat cushion, small black rubber feet. The chair stands alone on a seamless warm light grey background, soft studio light from the left, a gentle shadow on the floor, crisp focus from front to back, catalogue photography."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@marker-sketch",
+     "value": "comfyq__bea6b47c__bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+     "staged": "comfyq__bea6b47c__bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 13,
+   "coldSec": 20,
+   "modelLoadSec": 6,
+   "vramPeakGb": 22.63,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:25:31.737Z",
+   "wallSec": 29
+  },
+  {
+   "id": "image_qwen_image_2_1_control_depth@clay-to-photo",
+   "variantOf": "image_qwen_image_2_1_control_depth",
+   "variant": "clay-to-photo",
+   "name": "Qwen Image 2.1 - draw from depth (ControlNet depth)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:25:31.741Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_depth_1798831536291_00001.png",
+     "bytes": 1439322,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 142.94,
+     "std": 64.53,
+     "min": 15,
+     "max": 245,
+     "alpha": {
+      "mean": 254.68,
+      "std": 0.47,
+      "min": 253,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_depth_1798831536291_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "da3_large.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "1 — Sketch and render",
+    "note": "DRAFT: A grey clay render, as a 3D program gives it, turned into a photograph of the chair in pale blue metal on a terrace; the shape is the render's.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/chair-clay.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Photograph of an outdoor armchair in pale blue powder-coated cast aluminium, with a wide curved back that runs into the arms, four slim legs and a thick seat cushion in natural cream linen. It stands on old terracotta tiles in front of a lime-washed white wall, late afternoon sun from the left throwing the soft shadow of an olive branch on the wall. Realistic materials, fine grain of the paint and the weave of the linen, 50 mm lens, furniture catalogue photography."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b620428b__chair-clay.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair-clay.jpg",
+     "staged": "comfyq__b620428b__chair-clay.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 17,
+   "coldSec": 23,
+   "modelLoadSec": 6,
+   "vramPeakGb": 23.36,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:26:03.822Z",
+   "wallSec": 32
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@exploded-view",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "exploded-view",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:28:46.127Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798831730670_00001.png",
+     "bytes": 1074213,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 232.74,
+     "std": 54.53,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.22,
+      "min": 248,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798831730670_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "3 — Drawings",
+    "note": "DRAFT: An exploded view of the same chair: back, cushion, seat frame and legs pulled apart on white, each with its label.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/chair.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Draw an exploded view of the armchair in <image1> for an assembly leaflet. The same armchair, with the same oak wood and the same red fabric, is taken apart: its parts float one above the other along one vertical axis on a plain white background, in the same three-quarter view. From top to bottom: the wide curved oak back with its two arms, the thick red seat cushion, the square oak seat frame, and the four oak legs standing apart from each other. Thin dashed grey lines join each part to the next. A thin black line leads from each part to a small label in black capitals: \"BACK\", \"CUSHION\", \"SEAT FRAME\", \"LEGS\". Clean product illustration, soft even light, no other text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9c4b4d2__chair.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair.jpg",
+     "staged": "comfyq__b9c4b4d2__chair.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 19,
+   "modelLoadSec": 5,
+   "vramPeakGb": 18.73,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:29:14.727Z",
+   "wallSec": 29
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@steel-version",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "steel-version",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:37:23.950Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png",
+     "bytes": 1225862,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 165.91,
+     "std": 56.54,
+     "min": 0,
+     "max": 227,
+     "alpha": {
+      "mean": 254.84,
+      "std": 0.36,
+      "min": 253,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798832248625_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "1 — Sketch and render",
+    "note": "DRAFT: That sketch rendered as a new version of the chair, following its lines: black steel tube, olive canvas back and seat.",
+    "inputs": {
+     "loadimage_image_470": {
+      "from": "image_edit_flux2_klein_9b_image_edit@marker-sketch",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Turn the sketch <image1> into a studio product photograph of the armchair it shows, as a new version of the chair: the same view, the same size and place in the frame, the same outline of every part. The frame, the legs and the arms are slim matte black powder-coated steel; the wide curved back is wrapped in olive green canvas with a visible stitched edge; the seat is a thick olive green canvas cushion; small black rubber feet. The chair stands alone on a seamless warm light grey background, soft studio light from the left, a gentle shadow on the floor, crisp focus from front to back. No pencil line, no marker, no construction line left, no text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@marker-sketch",
+     "value": "comfyq__b8c403c3__bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png",
+     "staged": "comfyq__b8c403c3__bench_image_edit_flux2_klein_9b_image_edit_1798831456315_00001_.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 19,
+   "modelLoadSec": 5,
+   "vramPeakGb": 18.73,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:37:52.865Z",
+   "wallSec": 29
+  },
+  {
+   "id": "utility_unlimited_svg_image_to_svg@side-drawing-svg",
+   "variantOf": "utility_unlimited_svg_image_to_svg",
+   "variant": "side-drawing-svg",
+   "name": "Unlimited-SVG — redraw a picture as an editable SVG",
+   "category": "i2i",
+   "experimental": true,
+   "startedAt": "2027-01-01T19:55:47.637Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_unlimited_svg_image_to_svg_1798833352286_00001_.svg",
+     "bytes": 5561,
+     "kind": "svg",
+     "flags": [],
+     "shapes": 15,
+     "viewBox": "0 0 1024 1024",
+     "file": "bench_utility_unlimited_svg_image_to_svg_1798833352286_00001_.svg"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "3 — Drawings",
+    "note": "DRAFT: The line drawing as an SVG: paths to open in Illustrator, Inkscape or Figma, to scale and to put dimensions on.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_edit_flux2_klein_9b_image_edit@side-drawing",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to redraw (a logo, icon, drawing, diagram, chart or photo)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@side-drawing",
+     "value": "comfyq__bd22fc0d__bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png",
+     "staged": "comfyq__bd22fc0d__bench_image_edit_flux2_klein_9b_image_edit_1798831659241_00001_.png"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_temperature_3",
+     "label": "Kind of picture",
+     "type": "select",
+     "node": "3.temperature",
+     "from": "the test suite",
+     "value": "0.6"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_seed_3",
+     "label": "Seed (changes the result only for a busy picture)",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 28,
+   "coldSec": 36,
+   "modelLoadSec": 8,
+   "vramPeakGb": 6.47,
+   "steps": 30000,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:56:33.307Z",
+   "wallSec": 46
+  },
+  {
+   "id": "video_code2video_3d_model_shot@turntable",
+   "variantOf": "video_code2video_3d_model_shot",
+   "variant": "turntable",
+   "name": "Code2Video · camera move round a 3D model",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:24:59.040Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798835104148~code2video_3d_shot_00001_.mp4",
+     "bytes": 2395876,
+     "kind": "video",
+     "frames": 192,
+     "fps": 24,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 201.45,
+       "std": 48.59,
+       "min": 27,
+       "max": 242,
+       "at": 0
+      },
+      {
+       "mean": 189.85,
+       "std": 64.14,
+       "min": 23,
+       "max": 249,
+       "at": 96
+      },
+      {
+       "mean": 201.31,
+       "std": 48.62,
+       "min": 32,
+       "max": 251,
+       "at": 190
+      }
+     ],
+     "mean": 197.54,
+     "std": 64.14,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798835104148~code2video_3d_shot_00001_.mp4"
+    },
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798835104148~code2video_3d_shot_first_frame_00001_.png",
+     "bytes": 324292,
+     "kind": "image",
+     "width": 1080,
+     "height": 1080,
+     "mode": "RGB",
+     "mean": 200.68,
+     "std": 49.59,
+     "min": 30,
+     "max": 240,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798835104148~code2video_3d_shot_first_frame_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "5 — Presenting it",
+    "note": "DRAFT: The green chair filmed in one full turn of eight seconds: the model's own shape and materials, and a film that loops.",
+    "inputs": {
+     "model_3d": {
+      "from": "3d_ultratex_texture_3d_model@cmf-in-3d",
+      "source": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_00001_.glb",
+      "path": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "model_3d",
+     "label": "3D model (GLB, GLTF, OBJ or STL)",
+     "type": "model3d",
+     "node": "1.model_file",
+     "from": "output of 3d_ultratex_texture_3d_model@cmf-in-3d",
+     "value": "comfyq__bc765ed9__bench_3d_ultratex_texture_3d_model_1798835024040_ultratex_texture_3d_model_00001_.glb",
+     "sourcePath": "output/bench_3d_ultratex_texture_3d_model_1798835024040~ultratex_texture_3d_model_00001_.glb",
+     "staged": "comfyq__bc765ed9__bench_3d_ultratex_texture_3d_model_1798835024040_ultratex_texture_3d_model_00001_.glb"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "select",
+     "node": "2.move",
+     "from": "the test suite",
+     "value": "full turn"
+    },
+    {
+     "key": "side",
+     "label": "Where it begins, in degrees round the model (0 = in front)",
+     "type": "number",
+     "node": "2.side",
+     "from": "the test suite",
+     "value": 30
+    },
+    {
+     "key": "height",
+     "label": "How high the camera is, in degrees (from outside)",
+     "type": "number",
+     "node": "2.height",
+     "from": "the test suite",
+     "value": 15
+    },
+    {
+     "key": "look",
+     "label": "Look of the model",
+     "type": "select",
+     "node": "2.look",
+     "from": "the test suite",
+     "value": "its own materials"
+    },
+    {
+     "key": "up",
+     "label": "Which way is up in your file",
+     "type": "select",
+     "node": "2.up",
+     "from": "the graph default",
+     "value": "Y"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 8
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#e9e4da"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 9,
+   "coldSec": 16,
+   "modelLoadSec": 7,
+   "vramPeakGb": 0.36,
+   "steps": 192,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.03 to 0.36 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:25:24.799Z",
+   "wallSec": 26
+  },
+  {
+   "id": "video_code2video_words_in_picture@poster",
+   "variantOf": "video_code2video_words_in_picture",
+   "variant": "poster",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a subject, in a picture",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:04:35.747Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798833879211~code2video_finished_picture_00001_.png",
+     "bytes": 524904,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 199.92,
+     "std": 76.51,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798833879211~code2video_finished_picture_00001_.png"
+    },
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798833879211~code2video_words_in_picture_00001_.mp4",
+     "bytes": 732928,
+     "kind": "video",
+     "frames": 150,
+     "fps": 30,
+     "width": 1024,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 217.05,
+       "std": 60.66,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 196.78,
+       "std": 77.29,
+       "min": 0,
+       "max": 255,
+       "at": 75
+      },
+      {
+       "mean": 195.01,
+       "std": 77.61,
+       "min": 0,
+       "max": 255,
+       "at": 148
+      }
+     ],
+     "mean": 202.95,
+     "std": 77.61,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798833879211~code2video_words_in_picture_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-industrial",
+    "stage": "5 — Presenting it",
+    "note": "DRAFT: The leather version as a poster: ARC stands behind the chair, a line in front; a five-second film and the finished picture.",
+    "inputs": {
+     "source_image": {
+      "from": "image_edit_ideogram4_6_image_edit@leather-seat",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@leather-seat",
+     "value": "comfyq__b400119a__bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png",
+     "staged": "comfyq__b400119a__bench_image_edit_ideogram4_6_image_edit_1798831568357_00001_.png"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "ARC"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "Fauteuil, chêne et cuir cognac"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "chair"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the graph default",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words, such as #ffffff (empty: white, or black on a bright picture)",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#1f2a44"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the graph default",
+     "value": 900
+    },
+    {
+     "key": "closer",
+     "label": "In the film, the picture comes slowly closer",
+     "type": "checkbox",
+     "node": "2.closer",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "seconds",
+     "label": "Length of the film (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the graph default",
+     "value": 5
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 6,
+   "modelLoadSec": 3,
+   "vramPeakGb": 1.8,
+   "steps": 150,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:04:49.289Z",
+   "wallSec": 14
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 4
+}

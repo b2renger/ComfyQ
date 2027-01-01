@@ -24,7 +24,7 @@ The admin's button hands a card's editable graph to ComfyUI ([useComfyOpener.js]
 
 - Several pictures: [ImageGallery.jsx](../../client/src/components/ui/ImageGallery.jsx). A splat and a mesh: a switch between the two 3D viewers.
 - **Arrange layers** ([LayerComposer.jsx](../../client/src/components/LayerComposer.jsx), geometry in [layerCompose.js](../../client/src/utils/layerCompose.js)). ★ A click picks a visible pixel within 12 px, or the opaque box of an element that covers under 40% of the picture: a click between letters picks the title, not what is behind it.
-- *Examples by speciality*: [specialities.js](../../client/src/utils/specialities.js). Not yet seen rendered on a served page.
+- *Examples by speciality*: [specialities.js](../../client/src/utils/specialities.js). A tab of the timeline; an example's job has `created_by = speciality:<id>`, and its caption in `batch_label`.
 
 ## The booking form's checklist
 

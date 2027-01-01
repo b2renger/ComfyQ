@@ -104,7 +104,7 @@ const latest = SPECIALITY
 if (!fs.existsSync(latest)) { console.error('no published sweep at ' + latest); process.exit(1); }
 const pub = JSON.parse(fs.readFileSync(latest, 'utf8'));
 // The files where they are now: the report may have been made under another drive letter.
-const rows = followRows(pub.results || pub.rows || [], local.cfg.comfy_ui);
+let rows = followRows(pub.results || pub.rows || [], local.cfg.comfy_ui);
 console.log('sweep       %s  (%d bundles, finished %s)', path.basename(latest), rows.length, pub.finishedAt || '?');
 
 // Captions are read from the suite FILE at seeding time, not only from the run
@@ -119,6 +119,19 @@ const { loadSuite } = require(path.join(REPO, 'server', 'benchmark', 'suitePlan'
 // The same-run check and the output filter live in exampleRules.cjs, where they
 // are tested (exampleRules.test.cjs).
 const { sameRun, showableOutputs, wholeValue } = require(path.join(__dirname, 'exampleRules.cjs'));
+// A speciality is a project told in the order of its table. The report keeps every run it ever saw, in the order
+// they ran: a row taken out of the table would come back, and one run again would be shown after the end.
+if (SPECIALITY) {
+    const suite = loadSuite(`speciality-${SPECIALITY}`);
+    // A row that cannot be read would pass for one taken out, and --replace would remove its example.
+    if (suite.loadErrors?.length) { console.error(`the table of the speciality has errors: ${suite.loadErrors.slice(0, 5).join('; ')}. Nothing was written.`); process.exit(1); }
+    const table = suite.runs.map(run => run.id);
+    const gone = rows.filter(r => !table.includes(r.id)).map(r => r.id);
+    if (gone.length) console.log('left out    %d run(s) the table no longer has: %s', gone.length, gone.join(', '));
+    rows = table.map(id => rows.find(r => r.id === id)).filter(Boolean);
+    // --replace would empty the speciality.
+    if (!rows.length) { console.error('no run of this report is in the table of the speciality. Nothing was written.'); process.exit(1); }
+}
 const suiteRuns = new Map();
 const captionFor = (r) => {
     const name = r.suite?.name;
@@ -283,6 +296,11 @@ for (const r of rows) {
     });
     made++;
 }
+// The pages show a speciality by date: each example is at least a second after the one before it in the table.
+if (SPECIALITY) fresh.forEach((e, i) => {
+    const late = i ? fresh[i - 1].at + 1000 - e.at : 0;
+    if (late > 0) { e.at += late; e.fin += late; }
+});
 
 // ★ Replace, then write, in one step. The earlier examples used to be deleted first,
 // for every row that looked seedable; a row whose result was not on the disk then
@@ -323,6 +341,6 @@ if (skipped.length) {
     for (const s of skipped) console.log('              - ' + s);
 }
 if (DRY) console.log('\n(dry run - nothing written)');
-// The pictures of the showcase's 3D models, for Discovery's cards. Without a browser on this
+// The pictures of the examples' 3D models, for Discovery's cards and its Gallery. Without a browser on this
 // computer it says so, and the examples are made all the same.
-else if (!SPECIALITY) require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'example_stills.cjs')], { stdio: 'inherit' });
+else require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'example_stills.cjs')], { stdio: 'inherit' });

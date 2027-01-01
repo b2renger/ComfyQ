@@ -195,9 +195,9 @@ class TrainingService {
     async _probe() {
         const pids = await this.proc.pidsOnPort(this.port);
         if (!pids.length) return { running: false, pids };
-        const m = await this._get(`${this.base}/omni_lora/metrics`);
+        const m = await this._get(`${this.base}/api/omni_lora/metrics`);
         if (m.ok) return { running: true, training: true, pids, metrics: m.body };
-        const s = await this._get(`${this.base}/system_stats`);
+        const s = await this._get(`${this.base}/api/system_stats`);
         return { running: true, training: false, pids, answering: s.ok, silent: m.status === 0 };
     }
 
@@ -292,7 +292,7 @@ class TrainingService {
             let error = `The training ComfyUI has not answered for 3 minutes. Its log: ${logBase}.err.log`;
             while (Date.now() < until && this.starting === mine) {
                 await sleep(this.startPollMs);
-                if ((await this._get(`${this.base}/omni_lora/metrics`)).ok) { error = null; break; }
+                if ((await this._get(`${this.base}/api/omni_lora/metrics`)).ok) { error = null; break; }
                 if (!this.proc.pidAlive(pid)) { error = `The training ComfyUI stopped while it was starting. Its log: ${logBase}.err.log`; break; }
             }
             if (this.starting === mine) { this.starting = null; this.startError = error; }
@@ -328,7 +328,7 @@ class TrainingService {
         // Both ComfyUIs drop their models: the serving one's would stay beside ours, and the
         // training one's own leftovers (the last run, the last sheet) would read as "in use".
         for (const port of new Set([p.servingPort, this.port])) {
-            try { await this._post(`http://127.0.0.1:${port}/free`, { unload_models: true, free_memory: true }, 10000); }
+            try { await this._post(`http://127.0.0.1:${port}/api/free`, { unload_models: true, free_memory: true }, 10000); }
             catch { /* not running: nothing to free */ }
         }
         let gpu = null;
@@ -350,7 +350,7 @@ class TrainingService {
     // marked `fatal` ends the whole task; any other is about this picture only.
     async _render(graph, task = {}) {
         const fatal = (message) => Object.assign(new Error(message), { fatal: true });
-        const sent = await this._post(`${this.base}/prompt`, { prompt: graph, client_id: 'comfyq-training' })
+        const sent = await this._post(`${this.base}/api/prompt`, { prompt: graph, client_id: 'comfyq-training' })
             .catch(e => { throw fatal(`The training ComfyUI did not take the picture: ${e.message}`); });
         if (!sent.ok || !sent.body?.prompt_id) throw new Error(`the training ComfyUI refused the picture: ${JSON.stringify(sent.body?.node_errors || sent.body?.error || sent.status).slice(0, 600)}`);
         const id = sent.body.prompt_id;
@@ -361,7 +361,7 @@ class TrainingService {
                 await this._drop(id);
                 throw fatal('Stopped by the admin.');
             }
-            const answer = await this._get(`${this.base}/history/${id}`);
+            const answer = await this._get(`${this.base}/api/history/${id}`);
             const h = answer.body?.[id];
             if (h?.status?.status_str === 'error') {
                 const err = (h.status.messages || []).find(m => m[0] === 'execution_error');
@@ -376,7 +376,7 @@ class TrainingService {
             }
             if (answer.ok) {
                 // Not finished: then it waits or runs. Neither, for a minute: ComfyUI was restarted.
-                const q = await this._get(`${this.base}/queue`);
+                const q = await this._get(`${this.base}/api/queue`);
                 const known = !q.ok || [...(q.body?.queue_running || []), ...(q.body?.queue_pending || [])].some(x => x?.[1] === id);
                 unknownSince = known ? null : unknownSince ?? Date.now();
                 if (unknownSince && Date.now() - unknownSince > this.lostMs) throw fatal('The training ComfyUI no longer knows this picture: it was restarted meanwhile.');
@@ -386,8 +386,8 @@ class TrainingService {
 
     /** Out of the queue if it has not started, interrupted if it has. */
     async _drop(promptId) {
-        try { await this._post(`${this.base}/queue`, { delete: [promptId] }); } catch { /* not queued */ }
-        try { await this._post(`${this.base}/interrupt`, { prompt_id: promptId }); } catch { /* gone */ }
+        try { await this._post(`${this.base}/api/queue`, { delete: [promptId] }); } catch { /* not queued */ }
+        try { await this._post(`${this.base}/api/interrupt`, { prompt_id: promptId }); } catch { /* gone */ }
     }
 
     /** Regularisation pictures or an evaluation sheet: what is made so far is kept. */
@@ -681,7 +681,7 @@ class TrainingService {
             status: 'queued', createdAt: Date.now(),
         };
         this._saveRuns([...this._runs().filter(r => r.name !== name), run]);
-        const sent = await this._post(`${this.base}/prompt`, { prompt: graph, client_id: 'comfyq-training' })
+        const sent = await this._post(`${this.base}/api/prompt`, { prompt: graph, client_id: 'comfyq-training' })
             .catch(e => ({ ok: false, status: `no answer (${e.message}). If the card is busy all the same, stop the training ComfyUI before you try again` }));
         if (!sent.ok || !sent.body?.prompt_id) {
             const error = `the training ComfyUI refused the run: ${JSON.stringify(sent.body?.node_errors || sent.body?.error || sent.status).slice(0, 800)}`;
@@ -738,7 +738,7 @@ class TrainingService {
                 // a thin loss curve for the panel: one point every ~1% of the run
                 curve: (tracked.steps || []).filter((s, i, a) => i % Math.max(1, Math.floor(a.length / 100)) === 0).map(s => [s.step, s.ema_loss]),
             } : run.progress;
-            const h = (await this._get(`${this.base}/history/${run.promptId}`)).body?.[run.promptId];
+            const h = (await this._get(`${this.base}/api/history/${run.promptId}`)).body?.[run.promptId];
             if (h?.status?.status_str === 'error') {
                 const err = (h.status.messages || []).find(m => m[0] === 'execution_error');
                 const interrupted = (h.status.messages || []).some(m => m[0] === 'execution_interrupted');

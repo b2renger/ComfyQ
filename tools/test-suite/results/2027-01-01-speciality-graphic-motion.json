@@ -1,0 +1,2574 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-01T21:12:10.161Z",
+ "finishedAt": "2027-01-01T21:13:12.029Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-01T21:12:10.221Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "54dee65",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-graphic-motion",
+  "file": "./tools/test-suite/speciality-graphic-motion.suite.csv",
+  "description": "Graphic and motion design: the open day of a design school, ATELIER, from one poster to its French version, its print, its layers, a second visual, a motion poster and the films of the campaign. Every project of this kind starts from the standard files (tools/test-suite/standard), so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality graphic-motion)."
+ },
+ "summary": {
+  "ran": 16,
+  "succeeded": 16,
+  "failed": 0,
+  "withFlaggedOutput": 1,
+  "noOutput": 0,
+  "distinctModelsOpened": 11,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "audio_stem_fission_split_song@film-music",
+   "variantOf": "audio_stem_fission_split_song",
+   "variant": "film-music",
+   "name": "Stem Fission v1 - song to vocals, drums, bass and other",
+   "category": "audio",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:46:50.768Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_audio_stem_fission_split_song_1798836414330~1-vocals_00001.flac",
+     "bytes": 1959313,
+     "kind": "audio",
+     "seconds": 39.12,
+     "sampleRate": 44100,
+     "channels": 2,
+     "peak": 0.72943,
+     "rms": 0.12529,
+     "flags": [],
+     "file": "bench_audio_stem_fission_split_song_1798836414330~1-vocals_00001.flac"
+    },
+    {
+     "path": "output/bench_audio_stem_fission_split_song_1798836414330~2-drums_00001.flac",
+     "bytes": 1474450,
+     "kind": "audio",
+     "seconds": 39.12,
+     "sampleRate": 44100,
+     "channels": 2,
+     "peak": 0.82416,
+     "rms": 0.04527,
+     "flags": [],
+     "file": "bench_audio_stem_fission_split_song_1798836414330~2-drums_00001.flac"
+    },
+    {
+     "path": "output/bench_audio_stem_fission_split_song_1798836414330~3-bass_00001.flac",
+     "bytes": 919361,
+     "kind": "audio",
+     "seconds": 39.12,
+     "sampleRate": 44100,
+     "channels": 2,
+     "peak": 0.15759,
+     "rms": 0.0206,
+     "flags": [],
+     "file": "bench_audio_stem_fission_split_song_1798836414330~3-bass_00001.flac"
+    },
+    {
+     "path": "output/bench_audio_stem_fission_split_song_1798836414330~4-other_00001.flac",
+     "bytes": 2378502,
+     "kind": "audio",
+     "seconds": 39.12,
+     "sampleRate": 44100,
+     "channels": 2,
+     "peak": 0.61279,
+     "rms": 0.0817,
+     "flags": [],
+     "file": "bench_audio_stem_fission_split_song_1798836414330~4-other_00001.flac"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "stem-fission-v1-large-bass-ebeedc44.pt",
+    "stem-fission-v1-large-drums-d6cba0a7.pt",
+    "stem-fission-v1-large-encoder-8045edcd.pt",
+    "stem-fission-v1-large-vocals-9b7b98a7.pt"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the song taken apart: the guitar and piano alone make a bed under a voice, the voice alone a jingle.",
+    "inputs": {
+     "loadaudio_audio_1": {
+      "asset": "standard/song.mp3"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadaudio_audio_1",
+     "label": "The song to split",
+     "type": "audio",
+     "node": "1.audio",
+     "from": "named by the test suite",
+     "value": "comfyq__b9449bc1__song.mp3",
+     "sourcePath": "./tools/test-suite/standard/song.mp3",
+     "staged": "comfyq__b9449bc1__song.mp3"
+    },
+    {
+     "key": "songstemsloader_model_2",
+     "label": "How to split it",
+     "type": "select",
+     "node": "2.model",
+     "from": "the test suite",
+     "value": "v1-Large"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 88,
+   "coldSec": 94,
+   "modelLoadSec": 6,
+   "vramPeakGb": 2.8,
+   "steps": 23,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:48:33.171Z",
+   "wallSec": 102
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@french",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "french",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T19:22:53.245Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "bytes": 266620,
+     "kind": "image",
+     "width": 832,
+     "height": 1216,
+     "mode": "RGB",
+     "mean": 221.89,
+     "std": 57.05,
+     "min": 0,
+     "max": 254,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Replace the bottom line of text from image 1 with new text while preserving all other graphic elements and layout.\",\"content_change_instructions\":[{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the bottom-center text \\\"OPEN DAY 14 MARCH\\\" from image 1 with \\\"PORTES OUVERTES 14 MARS\\\" in the same thin black uppercase sans-serif font, size, and centered position.\"}],\"content_that_stay_the_same\":[{\"type\":\"text_reference:text_same\",\"desc\":\"The large red uppercase text \\\"ATELIER\\\" at the top-center from image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The blue circle with the yellow triangle inside it, and the black line-art stool from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The solid light cream background from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The minimalist graphic poster design style and color palette from image 1.\"}]}}",
+     "chars": 976,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ideogram_4.6_int8_convrot.safetensors",
+    "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - The poster",
+    "note": "DRAFT: the poster in French: one line of text replaced, everything else untouched.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/poster.jpg"
+     },
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bcf8c426__poster.jpg",
+     "sourcePath": "./tools/test-suite/standard/poster.jpg",
+     "staged": "comfyq__bcf8c426__poster.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Replace the line of text at the bottom, \"OPEN DAY 14 MARCH\", with \"PORTES OUVERTES 14 MARS\", in the same thin black capitals, at the same size and centred at the same place. Keep the word ATELIER, the blue circle, the yellow triangle, the stool drawn in black lines, the cream background and the whole layout unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 56,
+   "coldSec": 61,
+   "modelLoadSec": 5,
+   "vramPeakGb": 18.64,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:24:03.341Z",
+   "wallSec": 70
+  },
+  {
+   "id": "image_edit_ming_image_0_2_design_layer@layers",
+   "variantOf": "image_edit_ming_image_0_2_design_layer",
+   "variant": "layers",
+   "name": "Ming-Image 0.2 Design-Layer — picture to transparent layers",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:40:05.392Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798836008874_00001_.png",
+     "bytes": 519967,
+     "kind": "image",
+     "width": 848,
+     "height": 1232,
+     "mode": "RGBA",
+     "mean": 59.51,
+     "std": 2.96,
+     "min": 26,
+     "max": 76,
+     "alpha": {
+      "mean": 12.85,
+      "std": 54.64,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00001_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798836008874_00002_.png",
+     "bytes": 371936,
+     "kind": "image",
+     "width": 848,
+     "height": 1232,
+     "mode": "RGBA",
+     "mean": 61.21,
+     "std": 13.56,
+     "min": 47,
+     "max": 219,
+     "alpha": {
+      "mean": 2.22,
+      "std": 23.06,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00002_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798836008874_00003_.png",
+     "bytes": 514102,
+     "kind": "image",
+     "width": 848,
+     "height": 1232,
+     "mode": "RGBA",
+     "mean": 57.45,
+     "std": 11.31,
+     "min": 0,
+     "max": 77,
+     "alpha": {
+      "mean": 3.7,
+      "std": 28.19,
+      "min": 0,
+      "max": 253
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00003_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798836008874_00004_.png",
+     "bytes": 395760,
+     "kind": "image",
+     "width": 848,
+     "height": 1232,
+     "mode": "RGBA",
+     "mean": 58.12,
+     "std": 7.76,
+     "min": 0,
+     "max": 77,
+     "alpha": {
+      "mean": 1.28,
+      "std": 15.7,
+      "min": 0,
+      "max": 253
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00004_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798836008874_00005_.png",
+     "bytes": 472354,
+     "kind": "image",
+     "width": 848,
+     "height": 1232,
+     "mode": "RGBA",
+     "mean": 69.71,
+     "std": 27.52,
+     "min": 50,
+     "max": 162,
+     "alpha": {
+      "mean": 28.56,
+      "std": 80.09,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00005_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798836008874_00006_.png",
+     "bytes": 371918,
+     "kind": "image",
+     "width": 848,
+     "height": 1232,
+     "mode": "RGBA",
+     "mean": 248.14,
+     "std": 0.74,
+     "min": 245,
+     "max": 252,
+     "alpha": {
+      "mean": 255,
+      "std": 0.01,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [
+      "flat"
+     ],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00006_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 34",
+     "text": "Decompose this image into 6 layers with the following specifications:\n\nNumber of layers: 6\nLayer 1: The huge bold red capitals \"ATELIER\" across the top.\nLayer 2: The small yellow triangle in the middle of the blue circle.\nLayer 3: The tall stool drawn in thin black lines.\nLayer 4: The line \"OPEN DAY 14 MARCH\" in thin black capitals at the bottom.\nLayer 5: The flat blue circle in the middle.\nLayer 6: The plain cream background, with no text and no shape.",
+     "chars": 457,
+     "flags": []
+    }
+   ],
+   "flagged": [
+    {
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798836008874_00006_.png",
+     "flags": [
+      "flat"
+     ],
+     "error": null
+    }
+   ],
+   "observedModels": [
+    "ming_image_0.2_design_layer_int8_convrot.safetensors",
+    "ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+    "ming_image_vae_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - The poster",
+    "note": "DRAFT: the poster split into transparent layers to rearrange: title, triangle, circle, stool, date, background.",
+    "inputs": {
+     "loadimage_image_1": {
+      "asset": "standard/poster.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to split",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bce284bb__poster.jpg",
+     "sourcePath": "./tools/test-suite/standard/poster.jpg",
+     "staged": "comfyq__bce284bb__poster.jpg"
+    },
+    {
+     "key": "primitivestring_value_20",
+     "label": "Number of layers (the background counts as one)",
+     "type": "select",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": "6"
+    },
+    {
+     "key": "primitivestringmultiline_value_21",
+     "label": "Layer descriptions (one line per layer, front to back: \"Layer 1: …\"; empty = Gemma writes them)",
+     "type": "textarea",
+     "node": "21.value",
+     "from": "the test suite",
+     "value": "Layer 1: The huge bold red capitals \"ATELIER\" across the top.\nLayer 2: The small yellow triangle in the middle of the blue circle.\nLayer 3: The tall stool drawn in thin black lines.\nLayer 4: The line \"OPEN DAY 14 MARCH\" in thin black capitals at the bottom.\nLayer 5: The flat blue circle in the middle.\nLayer 6: The plain cream background, with no text and no shape."
+    },
+    {
+     "key": "primitiveboolean_value_30",
+     "label": "When the box is empty, Gemma describes the layers",
+     "type": "checkbox",
+     "node": "30.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "randomnoise_noise_seed_14",
+     "label": "Seed",
+     "type": "number",
+     "node": "14.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 118,
+   "coldSec": 155,
+   "modelLoadSec": 37,
+   "vramPeakGb": 28.07,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:42:48.361Z",
+   "wallSec": 163
+  },
+  {
+   "id": "image_krea2_turbo_style_reference@second-visual",
+   "variantOf": "image_krea2_turbo_style_reference",
+   "variant": "second-visual",
+   "name": "Krea 2 Turbo — generate in the style of 1–2 pictures",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:58:49.742Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_krea2_turbo_style_reference_1798837134335_00001_.png",
+     "bytes": 618247,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 219.5,
+     "std": 44.03,
+     "min": 11,
+     "max": 249,
+     "flags": [],
+     "file": "bench_image_krea2_turbo_style_reference_1798837134335_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - The campaign",
+    "note": "DRAFT: a second picture for the campaign in the look of the poster: other objects, same flat colours.",
+    "inputs": {
+     "loadimage_image_69": {
+      "asset": "standard/poster.jpg"
+     },
+     "loadimage_image_77": {
+      "empty": true
+     },
+     "loadimage_image_78": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "primitivestringmultiline_value_30_19",
+     "label": "Prompt — what to draw (the style comes from the references)",
+     "type": "textarea",
+     "node": "30:19.value",
+     "from": "the test suite",
+     "value": "a flat graphic poster illustration in solid colours, without shading, gradients or transparency: one large yellow pencil standing upright in front of a big flat blue circle, and an open pair of scissors drawn in even black lines beside it, on plain cream paper"
+    },
+    {
+     "key": "loadimage_image_69",
+     "label": "Style reference 1",
+     "type": "image",
+     "node": "69.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b2243181__poster.jpg",
+     "sourcePath": "./tools/test-suite/standard/poster.jpg",
+     "staged": "comfyq__b2243181__poster.jpg"
+    },
+    {
+     "key": "loadimage_image_77",
+     "label": "Style reference 2 — optional",
+     "type": "image",
+     "node": "77.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_78",
+     "label": "Style reference 3 — optional, beyond the 1–2 the LoRA was trained on",
+     "type": "image",
+     "node": "78.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_30_15",
+     "label": "Style strength (1.0 tested; lower if the subject distorts)",
+     "type": "number",
+     "node": "30:15.strength_model",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "primitiveboolean_value_30_24",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "30:24.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_71",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "71.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_71",
+     "label": "Size in megapixels (1 = 1024×1024)",
+     "type": "number",
+     "node": "71.megapixels",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "basicscheduler_steps_30_60",
+     "label": "Steps (8 is the Turbo setting)",
+     "type": "number",
+     "node": "30:60.steps",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "randomnoise_noise_seed_30_63",
+     "label": "Seed",
+     "type": "number",
+     "node": "30:63.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 39,
+   "modelLoadSec": 24,
+   "vramPeakGb": 20.52,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:59:37.289Z",
+   "wallSec": 48
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@on-the-wall",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "on-the-wall",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:43:44.870Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798836229541_00001.png",
+     "bytes": 1331271,
+     "kind": "image",
+     "width": 1216,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 179.24,
+     "std": 58,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.83,
+      "std": 0.38,
+      "min": 251,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798836229541_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - The campaign",
+    "note": "DRAFT: the French poster framed on the empty wall of the workshop, in its perspective and its light.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/room.jpg"
+     },
+     "loadimage_image_475": {
+      "from": "image_edit_ideogram4_6_image_edit@french",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Hang the poster from <image2> on the empty white wall on the right of the room in <image1>: one large sheet in a thin black frame, at eye level, following the perspective of the wall, lit by the daylight that comes from the windows, with a faint shadow of the frame on the wall. Keep every word, shape and colour of the poster exactly as in <image2>. Keep the room, the table, the stools, the shelves, the floor and the camera of <image1> exactly as they are."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bb959481__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__bb959481__room.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@french",
+     "value": "comfyq__bb959481__bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "staged": "comfyq__bb959481__bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 15,
+   "coldSec": 35,
+   "modelLoadSec": 20,
+   "vramPeakGb": 20.59,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:44:29.564Z",
+   "wallSec": 45
+  },
+  {
+   "id": "utility_image_segment_wevisone_vl@girl-cut-out",
+   "variantOf": "utility_image_segment_wevisone_vl",
+   "variant": "girl-cut-out",
+   "name": "WeVisOne-VL 2B — text-prompted image segmentation",
+   "category": "preprocessor",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:59:57.891Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_boxes_00001_.png",
+     "bytes": 1037387,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 192.99,
+     "std": 76.74,
+     "min": 5,
+     "max": 253,
+     "flags": [],
+     "file": "bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_boxes_00001_.png"
+    },
+    {
+     "path": "output/bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_cutout_00001_.png",
+     "bytes": 1204862,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 194.15,
+     "std": 76.05,
+     "min": 5,
+     "max": 254,
+     "alpha": {
+      "mean": 65.03,
+      "std": 110.34,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_cutout_00001_.png"
+    },
+    {
+     "path": "output/bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_matte_00001_.png",
+     "bytes": 53826,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 65.03,
+     "std": 110.34,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_matte_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "wevisone_vl_2b_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the girl of the drawing cut out by naming her.",
+    "inputs": {
+     "source_image_10": {
+      "asset": "standard/drawing.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image_10",
+     "label": "Picture",
+     "type": "image",
+     "node": "10.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b918af3e__drawing.jpg",
+     "sourcePath": "./tools/test-suite/standard/drawing.jpg",
+     "staged": "comfyq__b918af3e__drawing.jpg"
+    },
+    {
+     "key": "query_11",
+     "label": "What to cut out (a short noun phrase)",
+     "type": "text",
+     "node": "11.query",
+     "from": "the test suite",
+     "value": "girl"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 16,
+   "coldSec": 20,
+   "modelLoadSec": 5,
+   "vramPeakGb": 3.6,
+   "steps": 4096,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:00:27.712Z",
+   "wallSec": 30
+  },
+  {
+   "id": "utility_pid_image_upscale@poster-print",
+   "variantOf": "utility_pid_image_upscale",
+   "variant": "poster-print",
+   "name": "PiD — image upscale ×4 (up to 33 MP)",
+   "category": "i2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:43:18.514Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_pid_image_upscale_1798836203065_00001_.png",
+     "bytes": 19277805,
+     "kind": "image",
+     "width": 3328,
+     "height": 4864,
+     "mode": "RGB",
+     "mean": 220.63,
+     "std": 57.98,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_utility_pid_image_upscale_1798836203065_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - The poster",
+    "note": "DRAFT: the French poster four times wider and taller, for the printer.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_edit_ideogram4_6_image_edit@french",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Image to upscale",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@french",
+     "value": "comfyq__b0564e96__bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "staged": "comfyq__b0564e96__bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+    },
+    {
+     "key": "latenttiledpiddecode_seed_7",
+     "label": "Seed (re-rolls the fine detail)",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 5,
+   "coldSec": 17,
+   "modelLoadSec": 12,
+   "vramPeakGb": 10.8,
+   "steps": 2,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card had no calibration before this run on this graphics card, so this run's timing was not kept",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:43:44.869Z",
+   "wallSec": 26
+  },
+  {
+   "id": "utility_unlimited_svg_image_to_svg@poster-svg",
+   "variantOf": "utility_unlimited_svg_image_to_svg",
+   "variant": "poster-svg",
+   "name": "Unlimited-SVG — redraw a picture as an editable SVG",
+   "category": "i2i",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:42:48.365Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_unlimited_svg_image_to_svg_1798836173092_00001_.svg",
+     "bytes": 3855,
+     "kind": "svg",
+     "flags": [],
+     "shapes": 21,
+     "viewBox": "161.68 0 700.63 1024",
+     "file": "bench_utility_unlimited_svg_image_to_svg_1798836173092_00001_.svg"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - The poster",
+    "note": "DRAFT: the poster redrawn as vector shapes that can be edited and enlarged.",
+    "inputs": {
+     "loadimage_image_1": {
+      "asset": "standard/poster.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to redraw (a logo, icon, drawing, diagram, chart or photo)",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b094c3fb__poster.jpg",
+     "sourcePath": "./tools/test-suite/standard/poster.jpg",
+     "staged": "comfyq__b094c3fb__poster.jpg"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_temperature_3",
+     "label": "Kind of picture",
+     "type": "select",
+     "node": "3.temperature",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_seed_3",
+     "label": "Seed (changes the result only for a busy picture)",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 12,
+   "coldSec": 21,
+   "modelLoadSec": 9,
+   "vramPeakGb": 6.48,
+   "steps": 30000,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:43:18.513Z",
+   "wallSec": 30
+  },
+  {
+   "id": "video_code2video_logo_line_by_line@children",
+   "variantOf": "video_code2video_logo_line_by_line",
+   "variant": "children",
+   "name": "Code2Video · a logo drawn line by line",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T21:05:25.334Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_logo_line_by_line_1798837583704_00001_.mp4",
+     "bytes": 456439,
+     "kind": "video",
+     "frames": 180,
+     "fps": 30,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 255,
+       "std": 0,
+       "min": 255,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 250.91,
+       "std": 24.07,
+       "min": 23,
+       "max": 255,
+       "at": 90
+      },
+      {
+       "mean": 245.66,
+       "std": 36.89,
+       "min": 6,
+       "max": 255,
+       "at": 178
+      }
+     ],
+     "mean": 250.52,
+     "std": 36.89,
+     "flags": [],
+     "file": "bench_video_code2video_logo_line_by_line_1798837583704_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: a child's drawing traced in crayon, for the children's workshop of the same day.",
+    "inputs": {
+     "source_image": {
+      "from": "utility_image_segment_wevisone_vl@girl-cut-out",
+      "source": "output/bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_cutout_00001_.png",
+      "path": "output/bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_cutout_00001_.png",
+      "pick": 1
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your logo (PNG, transparent if you can)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of utility_image_segment_wevisone_vl@girl-cut-out",
+     "value": "comfyq__b693d684__bench_utility_image_segment_wevisone_vl_1798837202501_wevisone_cutout_00001_.png",
+     "sourcePath": "output/bench_utility_image_segment_wevisone_vl_1798837202501~wevisone_cutout_00001_.png",
+     "staged": "comfyq__b693d684__bench_utility_image_segment_wevisone_vl_1798837202501_wevisone_cutout_00001_.png"
+    },
+    {
+     "key": "line",
+     "label": "A line under the logo at the end (optional)",
+     "type": "text",
+     "node": "2.line",
+     "from": "the test suite",
+     "value": "L'atelier des enfants, 14 mars"
+    },
+    {
+     "key": "style",
+     "label": "Pen",
+     "type": "select",
+     "node": "2.style",
+     "from": "the test suite",
+     "value": "crayon"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 6
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour, for a transparent logo",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#ffffff"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the line of text",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#1f3fa8"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Nunito"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 5,
+   "coldSec": 8,
+   "modelLoadSec": 2,
+   "vramPeakGb": 0.21,
+   "steps": 180,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:06:36.237Z",
+   "wallSec": 71
+  },
+  {
+   "id": "video_code2video_logo_line_by_line@emblem-drawn",
+   "variantOf": "video_code2video_logo_line_by_line",
+   "variant": "emblem-drawn",
+   "name": "Code2Video · a logo drawn line by line",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:45:32.240Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_logo_line_by_line_1798836336914_00001_.mp4",
+     "bytes": 259921,
+     "kind": "video",
+     "frames": 180,
+     "fps": 30,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 243.97,
+       "std": 0,
+       "min": 243,
+       "max": 243,
+       "at": 0
+      },
+      {
+       "mean": 240.71,
+       "std": 25.65,
+       "min": 0,
+       "max": 254,
+       "at": 90
+      },
+      {
+       "mean": 234.28,
+       "std": 35.2,
+       "min": 0,
+       "max": 254,
+       "at": 178
+      }
+     ],
+     "mean": 239.65,
+     "std": 35.2,
+     "flags": [],
+     "file": "bench_video_code2video_logo_line_by_line_1798836336914_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the emblem cut from the poster, drawn line by line, then the school's name under it.",
+    "inputs": {
+     "source_image": {
+      "from": "asset:standard/poster.jpg",
+      "source": "./tools/test-suite/standard/poster.jpg",
+      "path": "./server/data/specialities/graphic-motion/suite-inputs/2027-01-01T20-40-05-330Z/video_code2video_logo_line_by_line--emblem-drawn__source_image.png",
+      "derive": [
+       {
+        "op": "crop",
+        "box": [
+         0.22,
+         0.26,
+         0.78,
+         0.8
+        ]
+       },
+       {
+        "op": "scale",
+        "factor": 2
+       }
+      ]
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your logo (PNG, transparent if you can)",
+     "type": "image",
+     "node": "1.image",
+     "from": "the asset standard/poster.jpg (crop + scale)",
+     "value": "comfyq__b943f616__video_code2video_logo_line_by_line--emblem-drawn__source_image.png",
+     "sourcePath": "./server/data/specialities/graphic-motion/suite-inputs/2027-01-01T20-40-05-330Z/video_code2video_logo_line_by_line--emblem-drawn__source_image.png",
+     "staged": "comfyq__b943f616__video_code2video_logo_line_by_line--emblem-drawn__source_image.png"
+    },
+    {
+     "key": "line",
+     "label": "A line under the logo at the end (optional)",
+     "type": "text",
+     "node": "2.line",
+     "from": "the test suite",
+     "value": "Atelier, école de design"
+    },
+    {
+     "key": "style",
+     "label": "Pen",
+     "type": "select",
+     "node": "2.style",
+     "from": "the test suite",
+     "value": "solid"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 6
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour, for a transparent logo",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#fdf3dc"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the line of text",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#1a1a1a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 3,
+   "modelLoadSec": 1,
+   "vramPeakGb": 0.35,
+   "steps": 180,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.11 to 0.35 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:45:44.719Z",
+   "wallSec": 12
+  },
+  {
+   "id": "video_code2video_words_in_motion@teaser",
+   "variantOf": "video_code2video_words_in_motion",
+   "variant": "teaser",
+   "name": "Code2Video · words in motion",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:46:40.378Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_words_in_motion_1798836403938_00001_.mp4",
+     "bytes": 405656,
+     "kind": "video",
+     "frames": 138,
+     "fps": 30,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 49.19,
+       "std": 0,
+       "min": 49,
+       "max": 49,
+       "at": 0
+      },
+      {
+       "mean": 80.73,
+       "std": 67.98,
+       "min": 39,
+       "max": 251,
+       "at": 69
+      },
+      {
+       "mean": 88.61,
+       "std": 73.74,
+       "min": 39,
+       "max": 248,
+       "at": 136
+      }
+     ],
+     "mean": 72.84,
+     "std": 73.74,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_motion_1798836403938_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the invitation in three beats of large type, in the poster's red, cream and blue.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt",
+     "label": "Your words, one line for each moment (*between stars* = second colour)",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "Viens *voir*\nViens *faire*\nViens le *14 mars*"
+    },
+    {
+     "key": "style",
+     "label": "Movement",
+     "type": "select",
+     "node": "2.style",
+     "from": "the test suite",
+     "value": "slam"
+    },
+    {
+     "key": "each",
+     "label": "Seconds for each line",
+     "type": "number",
+     "node": "2.each",
+     "from": "the test suite",
+     "value": 1.2
+    },
+    {
+     "key": "hold",
+     "label": "Extra seconds on the last one",
+     "type": "number",
+     "node": "2.hold",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "flip",
+     "label": "Every second line on the second colour",
+     "type": "checkbox",
+     "node": "2.flip",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#b5202a"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#fdf3dc"
+    },
+    {
+     "key": "accent",
+     "label": "Second colour",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#ffd23f"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 900
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 2,
+   "coldSec": 2,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.35,
+   "steps": 138,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.15 to 0.35 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:46:50.768Z",
+   "wallSec": 10
+  },
+  {
+   "id": "video_code2video_words_in_picture@cat-post",
+   "variantOf": "video_code2video_words_in_picture",
+   "variant": "cat-post",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a subject, in a picture",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:59:37.294Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798837182431~code2video_finished_picture_00001_.png",
+     "bytes": 1292022,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 123.9,
+     "std": 72.19,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798837182431~code2video_finished_picture_00001_.png"
+    },
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798837182431~code2video_words_in_picture_00001_.mp4",
+     "bytes": 2604491,
+     "kind": "video",
+     "frames": 150,
+     "fps": 30,
+     "width": 1024,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 129.98,
+       "std": 75.93,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 117.33,
+       "std": 73.08,
+       "min": 1,
+       "max": 255,
+       "at": 75
+      },
+      {
+       "mean": 115.2,
+       "std": 72,
+       "min": 0,
+       "max": 255,
+       "at": 148
+      }
+     ],
+     "mean": 120.84,
+     "std": 75.93,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798837182431~code2video_words_in_picture_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - The campaign",
+    "note": "DRAFT: a post with the cat of the house: MIAOU stands behind it, the invitation in front.",
+    "inputs": {
+     "source_image": {
+      "asset": "standard/cat.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b711bd38__cat.jpg",
+     "sourcePath": "./tools/test-suite/standard/cat.jpg",
+     "staged": "comfyq__b711bd38__cat.jpg"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "MIAAAOU"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "Même le chat\nsera là le 14 mars"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "cat"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words, such as #ffffff (empty: white, or black on a bright picture)",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#e3222b"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 900
+    },
+    {
+     "key": "closer",
+     "label": "In the film, the picture comes slowly closer",
+     "type": "checkbox",
+     "node": "2.closer",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seconds",
+     "label": "Length of the film (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 5
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 4,
+   "modelLoadSec": 1,
+   "vramPeakGb": 1.76,
+   "steps": 150,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:59:50.759Z",
+   "wallSec": 13
+  },
+  {
+   "id": "video_edit_code2video_subtitles@interview",
+   "variantOf": "video_edit_code2video_subtitles",
+   "variant": "interview",
+   "name": "Code2Video + Whisper large v3 turbo · subtitles from speech",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:46:22.339Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_code2video_subtitles_1798836385887_00001_.mp4",
+     "bytes": 2675874,
+     "kind": "video",
+     "frames": 193,
+     "fps": 24,
+     "width": 1024,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 90.72,
+       "std": 64.87,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 92.52,
+       "std": 67.81,
+       "min": 0,
+       "max": 255,
+       "at": 96
+      },
+      {
+       "mean": 91.74,
+       "std": 66.37,
+       "min": 0,
+       "max": 255,
+       "at": 191
+      }
+     ],
+     "mean": 91.66,
+     "std": 67.81,
+     "flags": [],
+     "file": "bench_video_edit_code2video_subtitles_1798836385887_00001_.mp4"
+    },
+    {
+     "path": "output/bench_video_edit_code2video_subtitles_1798836385887_00002.txt",
+     "bytes": 266,
+     "kind": "other",
+     "flags": [],
+     "file": "bench_video_edit_code2video_subtitles_1798836385887_00002.txt"
+    },
+    {
+     "kind": "text",
+     "file": "node 5",
+     "text": "1\n00:00:00,000 --> 00:00:01,460\nGood morning.\n\n2\n00:00:01,460 --> 00:00:03,420\nThe workshop\nopens at 9.\n\n3\n00:00:03,420 --> 00:00:05,980\nTake a sheet of paper,\ndraw what you see,\n\n4\n00:00:05,980 --> 00:00:08,042\nand leave the\ndrawing on the table.",
+     "chars": 247,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the speaker of the school with his words under him, each one lit as he says it.",
+    "inputs": {
+     "source_video": {
+      "asset": "standard/talk.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video",
+     "label": "Your clip, with its sound",
+     "type": "video",
+     "node": "1.file",
+     "from": "named by the test suite",
+     "value": "comfyq__bd974354__talk.mp4",
+     "sourcePath": "./tools/test-suite/standard/talk.mp4",
+     "staged": "comfyq__bd974354__talk.mp4"
+    },
+    {
+     "key": "language",
+     "label": "Language spoken",
+     "type": "select",
+     "node": "4.language",
+     "from": "the test suite",
+     "value": "English"
+    },
+    {
+     "key": "names",
+     "label": "Names and rare words said in it, with commas (optional)",
+     "type": "text",
+     "node": "4.names",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "prompt",
+     "label": "Corrected subtitles (optional): paste the text result of a first run and change its words",
+     "type": "textarea",
+     "node": "2.corrected",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "look",
+     "label": "Look",
+     "type": "select",
+     "node": "2.look",
+     "from": "the test suite",
+     "value": "box"
+    },
+    {
+     "key": "follow",
+     "label": "The word being said lights up",
+     "type": "checkbox",
+     "node": "2.follow",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "size",
+     "label": "Size of the letters",
+     "type": "select",
+     "node": "2.size",
+     "from": "the test suite",
+     "value": "large"
+    },
+    {
+     "key": "place",
+     "label": "Where they stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "bottom"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#ffffff"
+    },
+    {
+     "key": "accent",
+     "label": "Colour of the word being said",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#ffd60a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 4,
+   "coldSec": 9,
+   "modelLoadSec": 5,
+   "vramPeakGb": 1.86,
+   "steps": 193,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:46:40.376Z",
+   "wallSec": 18
+  },
+  {
+   "id": "video_edit_code2video_text_over_clip@social-film",
+   "variantOf": "video_edit_code2video_text_over_clip",
+   "variant": "social-film",
+   "name": "Code2Video · titles, labels and information over a clip",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T21:10:13.832Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_code2video_text_over_clip_1798837819950_00001_.mp4",
+     "bytes": 15534377,
+     "kind": "video",
+     "frames": 113,
+     "fps": 24,
+     "width": 1856,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 119.11,
+       "std": 56.02,
+       "min": 0,
+       "max": 251,
+       "at": 0
+      },
+      {
+       "mean": 94.1,
+       "std": 44.62,
+       "min": 0,
+       "max": 215,
+       "at": 56
+      },
+      {
+       "mean": 102.61,
+       "std": 57.08,
+       "min": 0,
+       "max": 255,
+       "at": 111
+      }
+     ],
+     "mean": 105.27,
+     "std": 57.08,
+     "flags": [],
+     "file": "bench_video_edit_code2video_text_over_clip_1798837819950_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the printed clip with its title, then the date and the hours: ready to post.",
+    "inputs": {
+     "source_video": {
+      "from": "video_edit_ltx2_5_restyle_iclora@printed-clip",
+      "source": "output/bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4",
+      "path": "output/bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video",
+     "label": "Your clip",
+     "type": "video",
+     "node": "1.file",
+     "from": "output of video_edit_ltx2_5_restyle_iclora@printed-clip",
+     "value": "comfyq__bfe62b87__bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4",
+     "sourcePath": "output/bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4",
+     "staged": "comfyq__bfe62b87__bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4"
+    },
+    {
+     "key": "prompt",
+     "label": "Your texts, one line each: when, title / label / info, where, words",
+     "type": "textarea",
+     "node": "2.texts",
+     "from": "the test suite",
+     "value": "0-2.4 title: Portes ouvertes | Atelier, école de design\n2.7-end info at lower left: 14 mars | 10 h - 18 h, entrée libre"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "words rise"
+    },
+    {
+     "key": "behind",
+     "label": "Behind the words",
+     "type": "select",
+     "node": "2.behind",
+     "from": "the test suite",
+     "value": "shade"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#ffffff"
+    },
+    {
+     "key": "plate",
+     "label": "Colour of the plate",
+     "type": "text",
+     "node": "2.plate",
+     "from": "the test suite",
+     "value": "#1a1a1a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 4,
+   "coldSec": 7,
+   "modelLoadSec": 3,
+   "vramPeakGb": 0.5,
+   "steps": 113,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.46 to 0.5 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:10:31.498Z",
+   "wallSec": 18
+  },
+  {
+   "id": "video_edit_ltx2_5_restyle_iclora@printed-clip",
+   "variantOf": "video_edit_ltx2_5_restyle_iclora",
+   "variant": "printed-clip",
+   "name": "LTX 2.5 ReStyle IC-LoRA — restyle a video from a style picture (two passes, keeps the sound)",
+   "category": "video-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T21:07:48.869Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4",
+     "bytes": 19716532,
+     "kind": "video",
+     "frames": 113,
+     "fps": 24,
+     "width": 1856,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 120.43,
+       "std": 56.04,
+       "min": 0,
+       "max": 251,
+       "at": 0
+      },
+      {
+       "mean": 110.53,
+       "std": 51.82,
+       "min": 1,
+       "max": 241,
+       "at": 56
+      },
+      {
+       "mean": 116.25,
+       "std": 51.68,
+       "min": 1,
+       "max": 248,
+       "at": 111
+      }
+     ],
+     "mean": 115.74,
+     "std": 56.04,
+     "flags": [],
+     "file": "bench_video_edit_ltx2_5_restyle_iclora_1798837675286_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ltx2.3_restyle_ic_lora_cseti_v0.1.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the flower-market clip redrawn as a moving linocut in indigo, orange and cream.",
+    "inputs": {
+     "loadimage_image_2004": {
+      "asset": "standard/style.jpg"
+     },
+     "loadvideo_file_5001": {
+      "asset": "standard/clip.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadvideo_file_5001",
+     "label": "Source video (the clip to restyle)",
+     "type": "video",
+     "node": "5001.file",
+     "from": "named by the test suite",
+     "value": "comfyq__b1c1d34a__clip.mp4",
+     "sourcePath": "./tools/test-suite/standard/clip.mp4",
+     "staged": "comfyq__b1c1d34a__clip.mp4"
+    },
+    {
+     "key": "loadimage_image_2004",
+     "label": "Style picture (cropped to the clip's shape)",
+     "type": "image",
+     "node": "2004.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b1c1d34a__style.jpg",
+     "sourcePath": "./tools/test-suite/standard/style.jpg",
+     "staged": "comfyq__b1c1d34a__style.jpg"
+    },
+    {
+     "key": "primitivestringmultiline_value_5508",
+     "label": "Prompt (\"Make it … style.\" naming your picture's style)",
+     "type": "textarea",
+     "node": "5508.value",
+     "from": "the test suite",
+     "value": "Make it linocut print style: flat deep indigo, orange and cream inks, bold carved lines, visible paper grain."
+    },
+    {
+     "key": "ltxicloraloadermodelonly_strength_model_5607",
+     "label": "Style strength (1.3 restyles the clip; 1.5 draws everything, faces included, after the picture)",
+     "type": "number",
+     "node": "5607.strength_model",
+     "from": "the test suite",
+     "value": 1.5
+    },
+    {
+     "key": "comfyswitchnode_switch_5556",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "5556.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "ltxaddvideoicloraguide_strength_5012",
+     "label": "Guide strength (how strictly the source video is followed)",
+     "type": "number",
+     "node": "5012.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "primitivefloat_value_9300",
+     "label": "Duration (seconds from the start of the clip)",
+     "type": "number",
+     "node": "9300.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "resizeimagemasknode_resize_type_shorter_size_5026",
+     "label": "Working size (shorter side of the first pass; the result is twice this)",
+     "type": "number",
+     "node": "5026.resize_type.shorter_size",
+     "from": "the graph default",
+     "value": 512
+    },
+    {
+     "key": "randomnoise_noise_seed_4832",
+     "label": "Seed",
+     "type": "number",
+     "node": "4832.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 107,
+   "coldSec": 133,
+   "modelLoadSec": 26,
+   "vramPeakGb": 30.25,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:10:13.828Z",
+   "wallSec": 145
+  },
+  {
+   "id": "video_ltx2_5_i2v@motion-poster",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "motion-poster",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-01T21:12:10.226Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798837934848_00001_.mp4",
+     "bytes": 556572,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 704,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 217.08,
+       "std": 58.07,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 217.8,
+       "std": 57.58,
+       "min": 0,
+       "max": 254,
+       "at": 60
+      },
+      {
+       "mean": 209.01,
+       "std": 60.61,
+       "min": 0,
+       "max": 254,
+       "at": 119
+      }
+     ],
+     "mean": 214.63,
+     "std": 60.61,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798837934848_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - In motion",
+    "note": "DRAFT: the French poster comes alive: triangle, circle and stool move, the words stay still and sharp.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_ideogram4_6_image_edit@french",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@french",
+     "value": "comfyq__bd416c0a__bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png",
+     "staged": "comfyq__bd416c0a__bench_image_edit_ideogram4_6_image_edit_1798831377881_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. The poster comes alive as a flat motion graphic, and the camera stays perfectly still. Only two things move. The yellow triangle turns slowly and steadily around its own centre, one single full turn, with straight clean edges. The blue circle behind it swells a little and shrinks back, like one slow breath. The stool drawn in thin black lines does not move at all and keeps exactly its drawing. The red word ATELIER at the top and the line of text at the bottom stay perfectly still, sharp and unchanged. Flat colours, clean edges, cream paper background. Sound: a few light marimba notes and a soft whoosh as the triangle turns."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 704
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 1024
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 39,
+   "coldSec": 52,
+   "modelLoadSec": 13,
+   "vramPeakGb": 30.09,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:13:12.025Z",
+   "wallSec": 62
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}

@@ -29,16 +29,24 @@ The warnings appear because the app is not signed with a paid certificate.
 
 ![ComfyQ Discovery with three machines: one with its queue opened, one that needs a password, one that works with sound](images/discovery.webp)
 
-### Machines
+### Machines and workflows
 
 One card for each workflow a machine serves. From top to bottom:
 
-- **What goes in → what comes out**: a real example, made with this card. A film plays without sound, and a sound has a small player. An icon stands there when the machine has no example yet, or runs a ComfyQ older than this window.
+- **What goes in → what comes out**: a real example, made with this card. A film plays without sound, and a sound has a small player. When the machine has no example of the card, the one of another machine is shown. An icon stands there when none has one.
 - **What it is for**, then the name of the model, then two lines about it.
 - **Free now**, or how many wait; how long one result takes; which machine it is. **Password required** means the machine is kept for one group.
 - **Open** shows the machine's page in a tab, to book there. A click anywhere on the card does the same.
 - **More information** explains the card: the example in large, what you give, what you get, and links to the guides that help you write a good prompt.
 - **Machine and queue**, folded: the computer's name and address, its graphics card and memory, how many people are connected, and the jobs that run and wait. **Copy the student link** copies the address of this card's page, to send to a class.
+
+**Find a card.** The filters above the cards add up:
+
+- **All machines**: the cards of one machine.
+- **You give**: what you have, for example *Picture*. Choose two for a card that takes both. Then **Only cards that ask for nothing else** appears beside the machines: with *Prompt or text*, it leaves the cards that start from words alone.
+- **You get**: what you want, in the same way: *Film* and *Sound* together leave the cards that give both.
+
+The number on each button says how many cards it would leave, and **All** empties its row. **Clear the filters** shows every card again.
 
 *This machine* marks the computer you are on. A machine that serves nothing is below, under *Nothing to book here right now*. Its small card says why:
 
@@ -58,7 +66,7 @@ The second tab shows the results of every machine in the list, the newest first:
 
 - **Find one:** type a word of the prompt, a person's name, a card or a model. You can also choose a kind, a machine, a card or a person; the choices add up.
 - **Look at one:** click it. You see it in large with its prompt, who made it, where and when. The ← and → keys go to the one before and the one after. **Download** saves the file, and **Open on its machine** shows the page of the machine that made it.
-- **See the examples:** the results made to show what a card does are hidden at first, because they are nobody's work. The menu beside **Refresh** adds them, or shows only the examples made for a field of study, such as Scenography, in the order of its project.
+- **See the examples:** the results made to show what a card does are hidden at first, because they are nobody's work. The block **Examples** has two rows. **Display** shows them with the rest, or **Only examples**. **Speciality** keeps those made for one field of study, such as *Scenography*; with *Only examples* they are in the order of the field's project. The number counts what the other filters leave: a field with *0* has nothing that fits them. Click **Examples** to fold the block; it then still says what is chosen.
 
 Everybody on the network sees these results, as on the machine's own page. It shows results only, never the files people sent. A line under the filters names each machine whose results are missing: it needs a password, a teacher is setting it up, or it did not answer. A result deleted on its machine goes from the Gallery too, at the latest when you press **Refresh**. Of a machine with a long history you see about the 2,000 newest.
 
@@ -90,7 +98,7 @@ The rest of this page is for technicians and developers.
 The app looks in three ways at once, because school networks often block broadcasts:
 
 1. **Announcements.** Every ComfyQ machine sends a small status message about every 5 seconds, by UDP: once to the multicast group `239.255.42.99:41999`, by the network card the system picks, and to the broadcast address of each of its networks.
-2. **A search.** The app asks `http://<address>:3000/federation/self` at each address, in this order: its own /24, the **Search range**, the built-in range `10.10.14.1`–`10.10.18.254` (the lab where ComfyQ was made), then the rest of each local network. It asks at most **4,096 addresses**; on a larger network, the end of the list is skipped. Machines it found are then asked every 5 seconds. The cards are asked for when a machine appears or serves something else; the results only while the Gallery is open. Turn the search off with **Find machines automatically**.
+2. **A search.** The app asks `http://<address>:3000/federation/self` at each address, in this order: its own /24, the **Search range**, the built-in range `10.10.14.1`–`10.10.18.254` (the lab where ComfyQ was made), then the rest of each local network. It asks at most **4,096 addresses**; on a larger network, the end of the list is skipped. Machines it found are then asked every 5 seconds. The cards and the machine's examples are asked for when it appears, serves something else or leaves its admin mode, then every hour; the results only while the Gallery is open. A machine with an older ComfyQ cannot describe its cards: the app then reads the booking form and the examples, and asks again every ten minutes, in case it was updated. Turn the search off with **Find machines automatically**.
 3. **Machines you added** by address or by name, asked every 5 seconds.
 
 What a machine sends is data from the network, and any device can send some. So a card's link goes to the address the message came from, not to one written in it, and a message that copies another machine's id gets a card of its own. What a machine answers about its cards (`/federation/cards`) and its results (`/jobs`) is cut to a fixed shape before it is shown, and the window loads nothing but the files (`/images`, `/input-media`) of the machines in its list, by name. The page in a tab may use the full screen and the clipboard, nothing else (no camera, no microphone), and a link to another site opens in your browser.

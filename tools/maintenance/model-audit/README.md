@@ -174,7 +174,7 @@ audit*, then *Verify the model audit*. They run the same steps as below.
 $py = node ..\python-path.js   # ComfyUI's own python, from ComfyQ's config.json
 # rescan_nodes.py reads ComfyUI's node list from a saved file, so save it first
 # (ComfyUI must be running):
-Invoke-WebRequest http://127.0.0.1:8188/object_info -OutFile object_info.json
+Invoke-WebRequest http://127.0.0.1:8188/api/object_info -OutFile object_info.json
 & $py rescan.py         # what is on disk + which workflows load it
 & $py scan_links.py     # -> links.json, the same as a graph (nothing below needs it)
 & $py build_csv.py      # -> model-audit.csv

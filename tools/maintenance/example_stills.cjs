@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-// One picture of each 3D model that a showcase example takes or gives. Discovery's cards
-// show it (server/federation/cardList.js, `still`): a page cannot load ten models of forty
-// megabytes to draw a grid. seed_examples.cjs runs this at its end.
+// One picture of each 3D model that an example takes or gives. Discovery's cards show it
+// (server/federation/cardList.js, `still`), and its Gallery: a page cannot load ten models
+// of forty megabytes to draw a grid. seed_examples.cjs runs this at its end.
 //
 //   node tools/maintenance/example_stills.cjs [--redraw]
 //
@@ -43,11 +43,11 @@ window.draw = async (url) => {
 };
 </script>`;
 
-/** The 3D files of the showcase examples: [{ name, from }]. */
+/** The 3D files of the examples: [{ name, from }]. */
 function modelsOf({ db, input, out }) {
     const is3d = (n) => typeof n === 'string' && /\.(glb|gltf)$/i.test(n);
     const files = new Map();
-    for (const j of db.prepare("SELECT param_values, outputs FROM jobs WHERE user_id = 'examples' AND created_by = 'library-sweep' AND status = 'completed'").all()) {
+    for (const j of db.prepare("SELECT param_values, outputs FROM jobs WHERE user_id = 'examples' AND status = 'completed'").all()) {
         for (const v of Object.values(JSON.parse(j.param_values || '{}'))) if (is3d(v) && path.basename(v) === v) files.set(path.join(input, v), v);
         for (const o of JSON.parse(j.outputs || '[]')) if (is3d(o.filename)) files.set(path.join(out, o.subfolder || '', o.filename), o.filename);
     }
@@ -61,7 +61,7 @@ async function main() {
     db.close();
     const to = (m) => path.join(out, stillFile(m.name));
     const due = all.filter(m => process.argv.includes('--redraw') || !fs.existsSync(to(m)) || fs.statSync(to(m)).mtimeMs < fs.statSync(m.from).mtimeMs);
-    console.log(`stills      ${all.length} 3D models in the showcase, ${due.length} to draw`);
+    console.log(`stills      ${all.length} 3D models in the examples, ${due.length} to draw`);
     if (!due.length) return;
     const exe = rig.findBrowser();
     if (!exe) throw new Error('No Chrome, Edge or Chromium on this computer (BROWSER_PATH names one).');

@@ -1,0 +1,2856 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-01T21:11:22.031Z",
+ "finishedAt": "2027-01-01T21:12:04.024Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-01T21:11:22.083Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "54dee65",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-uxui",
+  "file": "./tools/test-suite/speciality-uxui.suite.csv",
+  "description": "UX/UI design: the app and the website of a design school's open day, from its poster: paper wireframe, screens, dark mode, French version, mock-up, icon, layers, accessibility and user tests, two presentation films. Every project starts from the standard files (tools/test-suite/standard), so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality uxui)."
+ },
+ "summary": {
+  "ran": 16,
+  "succeeded": 16,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 1,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "describe_gemma4_image_description@accessibility",
+   "variantOf": "describe_gemma4_image_description",
+   "variant": "accessibility",
+   "name": "Gemma 4 — describe an image (caption)",
+   "category": "description",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:55:18.540Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "kind": "text",
+     "file": "node 4",
+     "text": "Here is the accessibility review for the provided screen:\n\n**1. Alt text:**\nA product display card featuring a wooden chair with a red cushion. The screen prompts the user to build and book a session for this chair workshop.\n\n**2. Text on screen:**\nATELIER\nBuild this chair\n14 March, 10:00 to 12:00\nBook a place\n\n**3. Accessibility:**\n* **Text Size/Contrast:** None immediately apparent without specific design specs, but ensure \"ATELIER\" is large enough for proper hierarchy.\n* **Tap Target Size:** The \"Book a place\" button appears adequately sized for touch targets, but verify it meets minimum platform guidelines (e.g., 44x44dp).\n* **Color Blindness:** The primary call-to-action (\"Book a place\") uses a strong red background; ensure there is sufficient non-color contrast (e.g., white text) and that the action is also indicated by an icon or clear label if color alone were used for status.",
+     "chars": 897,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "gemma4_e4b_it_fp8_scaled.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 — Testing and accessibility",
+    "note": "DRAFT: Gemma reads the workshop screen as an accessibility reviewer: a text for a screen reader, the words it can read, what to correct.",
+    "inputs": {
+     "source_image_2": {
+      "from": "image_qwen_image_2_1_image_edit@workshop-screen",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image_2",
+     "label": "Source image",
+     "type": "image",
+     "node": "2.image",
+     "from": "output of image_qwen_image_2_1_image_edit@workshop-screen",
+     "value": "comfyq__b35c38b0__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "staged": "comfyq__b35c38b0__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    },
+    {
+     "key": "instruction_1",
+     "label": "Instruction",
+     "type": "textarea",
+     "node": "1.prompt",
+     "from": "the test suite",
+     "value": "You are an accessibility reviewer for a mobile app. Look at this screen and answer in three numbered sections.\r\n1. Alt text: one or two sentences a screen reader would say for this screen.\r\n2. Text on screen: copy every piece of text exactly as written, in reading order.\r\n3. Accessibility: list any text that may be too small or too low in contrast, any button that may be too small to tap, and anything a colour-blind user could miss, each with a one-line fix."
+    },
+    {
+     "key": "seed_1",
+     "label": "Seed",
+     "type": "number",
+     "node": "1.sampling_mode.seed",
+     "from": "the test suite",
+     "value": 0
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 27,
+   "coldSec": 38,
+   "modelLoadSec": 11,
+   "vramPeakGb": 10.54,
+   "steps": 2048,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:56:05.473Z",
+   "wallSec": 47
+  },
+  {
+   "id": "describe_gemma4_video_description@audio-description",
+   "variantOf": "describe_gemma4_video_description",
+   "variant": "audio-description",
+   "name": "Gemma 4 — describe a video (caption)",
+   "category": "description",
+   "experimental": false,
+   "startedAt": "2027-01-01T21:11:22.087Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "kind": "text",
+     "file": "node 4",
+     "text": "Here is the audio description:\n\n**English**\n\n1. A woman stands among rows of colorful tulips in an outdoor market.\n2. She examines the flowers, then holds up a bunch of bright red and orange tulips.\n3. She smiles at the flowers.\n\n**Français**\n\n1. Une femme se tient parmi des rangées de tulipes colorées sur un marché en plein air.\n2. Elle examine les fleurs, puis tient une botte de tulipes rouge et orange vif.\n3. Elle sourit aux fleurs.",
+     "chars": 439,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "gemma4_e4b_it_fp8_scaled.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 — Testing and accessibility",
+    "note": "DRAFT: the audio description of a film of the website, for its blind visitors, in English and in French.",
+    "inputs": {
+     "source_video_6": {
+      "asset": "standard/clip.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video_6",
+     "label": "Source video",
+     "type": "video",
+     "node": "6.file",
+     "from": "named by the test suite",
+     "value": "comfyq__b2f0c7a4__clip.mp4",
+     "sourcePath": "./tools/test-suite/standard/clip.mp4",
+     "staged": "comfyq__b2f0c7a4__clip.mp4"
+    },
+    {
+     "key": "instruction_1",
+     "label": "Instruction",
+     "type": "textarea",
+     "node": "1.prompt",
+     "from": "the test suite",
+     "value": "Write the audio description of this film, for the blind visitors of a school's website. Answer in three numbered sections.\n1. Place: one sentence that says where we are and who is there.\n2. Action: what moves, in the order in which it happens, in the present tense, in at most 30 words in all, so that it can be read aloud while the film plays.\n3. The same two parts in French.\nSay only what can be seen. Do not describe any sound or feeling, and do not write \"we see\" or \"the video shows\"."
+    },
+    {
+     "key": "seed_1",
+     "label": "Seed",
+     "type": "number",
+     "node": "1.sampling_mode.seed",
+     "from": "the test suite",
+     "value": 0
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 20,
+   "coldSec": 33,
+   "modelLoadSec": 13,
+   "vramPeakGb": 10.57,
+   "steps": 2048,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:12:04.024Z",
+   "wallSec": 42
+  },
+  {
+   "id": "describe_gemma4_video_description@user-test",
+   "variantOf": "describe_gemma4_video_description",
+   "variant": "user-test",
+   "name": "Gemma 4 — describe a video (caption)",
+   "category": "description",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:56:05.474Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "kind": "text",
+     "file": "node 4",
+     "text": "Here is the analysis based on the provided images:\n\n**1. Log:**\n\n* **0.0 s:** Eyebrows neutral, eyes neutral, mouth neutral, neutral\n* **0.8 s:** Eyebrows neutral, eyes neutral, mouth neutral, neutral\n* **1.6 s:** Eyebrows raised, eyes wide, mouth open, surprised\n* **2.4 s:** Eyebrows raised, eyes wide, mouth open, surprised\n* **3.2 s:** Eyebrows raised, eyes wide, mouth open, surprised\n* **4.0 s:** Eyebrows raised, eyes wide, mouth open, surprised\n* **4.8 s:** Eyebrows slightly raised/arched, eyes narrowed, mouth open wide in smile, pleased\n* **5.6 s:** Eyebrows furrowed, eyes squinted, mouth open wide in a grimace, annoyed\n* **6.4 s:** Eyebrows furrowed, eyes squinted, mouth downturned in a frown, annoyed\n* **7.2 s:** Eyebrows slightly lowered, eyes looking down, mouth puckered, annoyed\n* **8.0 s:** Eyebrows neutral, eyes neutral, mouth puckered, neutral\n* **8.8 s:** Eyebrows neutral, eyes neutral, mouth smiling gently, pleased\n\n**2. Three moments to check in the recording of her screen:**\n\n* **1.6 s:** To observe the expression change from neutral to surprised.\n* **4.8 s:** To observe the transition to a pleased expression.\n* **5.6 s:** To observe the sudden shift to an annoyed expression.",
+     "chars": 1211,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 — Testing and accessibility",
+    "note": "DRAFT: The face of a participant during a user test, read by Gemma: a log of her expressions with their times, to lay beside the recording of her screen.",
+    "inputs": {
+     "source_video_6": {
+      "asset": "standard/actor.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video_6",
+     "label": "Source video",
+     "type": "video",
+     "node": "6.file",
+     "from": "named by the test suite",
+     "value": "comfyq__bf0c1543__actor.mp4",
+     "sourcePath": "./tools/test-suite/standard/actor.mp4",
+     "staged": "comfyq__bf0c1543__actor.mp4"
+    },
+    {
+     "key": "instruction_1",
+     "label": "Instruction",
+     "type": "textarea",
+     "node": "1.prompt",
+     "from": "the test suite",
+     "value": "This clip is the face camera of a user test: one participant looks at an app that we do not see. The pictures you receive are 0.8 seconds apart: the first is at 0.0 s, the next at 0.8 s, and so on.\r\n1. Log: one line for each picture, starting with its time in seconds, saying what her eyebrows, eyes and mouth do, and the word that fits best: neutral, pleased, surprised, puzzled, annoyed.\r\n2. Three moments to check in the recording of her screen, each with its time and the reason.\r\nDescribe only what is visible. Do not guess what she thinks, and do not describe sound."
+    },
+    {
+     "key": "seed_1",
+     "label": "Seed",
+     "type": "number",
+     "node": "1.sampling_mode.seed",
+     "from": "the test suite",
+     "value": 0
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 29,
+   "coldSec": 36,
+   "modelLoadSec": 7,
+   "vramPeakGb": 10.55,
+   "steps": 2048,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:56:50.533Z",
+   "wallSec": 45
+  },
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@dark-mode",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "dark-mode",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:49:12.506Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png",
+     "bytes": 458864,
+     "kind": "image",
+     "width": 752,
+     "height": 1360,
+     "mode": "RGB",
+     "mean": 30.9,
+     "std": 32.36,
+     "min": 0,
+     "max": 251,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 — Variants and mock-ups",
+    "note": "DRAFT: The workshop screen in dark mode, by asking: a dark ground and light words, the same layout, the chair still on a light card.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_image_edit@workshop-screen",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "output of image_qwen_image_2_1_image_edit@workshop-screen",
+     "value": "comfyq__b29a3c0f__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "staged": "comfyq__b29a3c0f__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, convert the app screen to dark mode: the cream background becomes near-black, the white card becomes dark charcoal grey, the title \"Build this chair\" becomes off-white, the small line under it becomes light grey, the icons of the header and of the bottom bar become off-white on near-black. The red title of the header and the red button with its white words stay red. The armchair keeps its oak wood and its red seat. Keep every word, its position, its size and the whole layout exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 13,
+   "coldSec": 28,
+   "modelLoadSec": 15,
+   "vramPeakGb": 11.3,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:49:52.736Z",
+   "wallSec": 40
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@in-french",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "in-french",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:49:52.740Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798836597328_00001_.png",
+     "bytes": 837658,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGB",
+     "mean": 218.61,
+     "std": 65.96,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798836597328_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Translate the English text elements on the app screen in image 1 into French while preserving all other visual elements, typography, and layout.\",\"content_change_instructions\":[{\"type\":\"text_reference:text_modify\",\"desc\":\"Change the bold black text \\\"Build this chair\\\" located in the lower half of image 1 to \\\"Fabriquez cette chaise\\\" in the same bold sans-serif typeface and size.\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Change the grey subtitle text \\\"14 March, 10:00 to 12:00\\\" located below the main title in image 1 to \\\"14 mars, de 10 h à 12 h\\\" in the same grey sans-serif typeface and size.\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Change the white text \\\"Book a place\\\" inside the red button at the bottom-center of image 1 to \\\"Réserver\\\" in the same white sans-serif typeface and size.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The light wood armchair with a red upholstered seat cushion in the center of image 1.\"},{\"type\":\"text_reference:text_same\",\"desc\":\"The red header text \\\"ATELIER\\\" and the black hamburger menu icon at the top-left of image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The red rectangular button with rounded corners and white text at the bottom-center of image 1.\"},{\"type\":\"layout_reference\",\"desc\":\"The mobile app screen layout, rounded white card container, and bottom navigation bar icons from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The clean UI design, minimalist studio lighting, and color palette from image 1.\"}]}}",
+     "chars": 1636,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 — Variants and mock-ups",
+    "note": "DRAFT: The same screen translated: the three lines of text are now in French and every other pixel is put back as it was.",
+    "inputs": {
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_55": {
+      "from": "image_qwen_image_2_1_image_edit@workshop-screen",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "output of image_qwen_image_2_1_image_edit@workshop-screen",
+     "value": "comfyq__bea5a9ab__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "staged": "comfyq__bea5a9ab__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Translate the text of this app screen into French, in the same typeface, sizes, colours and places. \"Build this chair\" becomes \"Fabriquez cette chaise\". \"14 March, 10:00 to 12:00\" becomes \"14 mars, de 10 h à 12 h\". \"Book a place\" becomes \"Réserver\". Keep the title \"ATELIER\", the photo of the chair, the button, the icons and the layout unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 101,
+   "coldSec": 107,
+   "modelLoadSec": 6,
+   "vramPeakGb": 18.21,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:51:49.620Z",
+   "wallSec": 117
+  },
+  {
+   "id": "image_edit_ming_image_0_2_design_layer@screen-layers",
+   "variantOf": "image_edit_ming_image_0_2_design_layer",
+   "variant": "screen-layers",
+   "name": "Ming-Image 0.2 Design-Layer — picture to transparent layers",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-01T21:02:16.346Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798837339952_00001_.png",
+     "bytes": 384451,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 59.55,
+     "std": 7.82,
+     "min": 2,
+     "max": 255,
+     "alpha": {
+      "mean": 0.65,
+      "std": 10.28,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798837339952_00001_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798837339952_00002_.png",
+     "bytes": 434474,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 59.15,
+     "std": 5.89,
+     "min": 0,
+     "max": 117,
+     "alpha": {
+      "mean": 2.13,
+      "std": 21.11,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798837339952_00002_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798837339952_00003_.png",
+     "bytes": 950377,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 58.84,
+     "std": 27.44,
+     "min": 0,
+     "max": 212,
+     "alpha": {
+      "mean": 28.57,
+      "std": 75.36,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798837339952_00003_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798837339952_00004_.png",
+     "bytes": 439827,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 71.61,
+     "std": 47.53,
+     "min": 40,
+     "max": 255,
+     "alpha": {
+      "mean": 30.27,
+      "std": 81.97,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798837339952_00004_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798837339952_00005_.png",
+     "bytes": 348609,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 59.07,
+     "std": 1.28,
+     "min": 23,
+     "max": 82,
+     "alpha": {
+      "mean": 0.53,
+      "std": 9.59,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798837339952_00005_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798837339952_00006_.png",
+     "bytes": 459862,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 250.99,
+     "std": 5.41,
+     "min": 56,
+     "max": 254,
+     "alpha": {
+      "mean": 255,
+      "std": 0.02,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798837339952_00006_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 34",
+     "text": "Decompose this image into 6 layers with the following specifications:\n\nNumber of layers: 6\nLayer 1: The small white words \"Book a place\" of the button, alone.\nLayer 2: The bold black title \"Build this chair\" with the small grey line \"14 March, 10:00 to 12:00\" under it.\nLayer 3: The wooden armchair with the red seat, cut out.\nLayer 4: The plain wide red rectangle of the button, without any word.\nLayer 5: The small bold red word \"ATELIER\" at the top of the screen, alone.\nLayer 6: The cream background of the screen with the menu icon, the empty white rounded card and the bottom bar with its four icons, with no word and no chair.",
+     "chars": 633,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 — Variants and mock-ups",
+    "note": "DRAFT: The workshop screen split into five transparent layers, button, words, chair, header and ground: press Arrange layers, or take them to Figma.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_image_edit@workshop-screen",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to split",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_image_edit@workshop-screen",
+     "value": "comfyq__b296adee__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "staged": "comfyq__b296adee__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    },
+    {
+     "key": "primitivestring_value_20",
+     "label": "Number of layers (the background counts as one)",
+     "type": "select",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": "6"
+    },
+    {
+     "key": "primitivestringmultiline_value_21",
+     "label": "Layer descriptions (one line per layer, front to back: \"Layer 1: …\"; empty = Gemma writes them)",
+     "type": "textarea",
+     "node": "21.value",
+     "from": "the test suite",
+     "value": "Layer 1: The small white words \"Book a place\" of the button, alone.\nLayer 2: The bold black title \"Build this chair\" with the small grey line \"14 March, 10:00 to 12:00\" under it.\nLayer 3: The wooden armchair with the red seat, cut out.\nLayer 4: The plain wide red rectangle of the button, without any word.\nLayer 5: The small bold red word \"ATELIER\" at the top of the screen, alone.\nLayer 6: The cream background of the screen with the menu icon, the empty white rounded card and the bottom bar with its four icons, with no word and no chair."
+    },
+    {
+     "key": "primitiveboolean_value_30",
+     "label": "When the box is empty, Gemma describes the layers",
+     "type": "checkbox",
+     "node": "30.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "randomnoise_noise_seed_14",
+     "label": "Seed",
+     "type": "number",
+     "node": "14.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 122,
+   "coldSec": 158,
+   "modelLoadSec": 36,
+   "vramPeakGb": 27.96,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T21:05:02.722Z",
+   "wallSec": 166
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@home-screen",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "home-screen",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:54:00.702Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+     "bytes": 799076,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 221.81,
+     "std": 60.18,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.89,
+      "std": 0.32,
+      "min": 247,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 — From the poster to the app",
+    "note": "DRAFT: The wireframe turned into the finished home screen, line for line, in the poster's cream, red, blue and yellow, with its words.",
+    "inputs": {
+     "loadimage_image_900": {
+      "from": "image_qwen_image_2_1_image_edit@wireframe",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "High-fidelity home screen of a mobile app for a design school's open day, following the wireframe exactly. It is a screenshot: the cream background runs to all four edges of the picture. A header with a dark menu icon and the title \"ATELIER\" in bold red capitals; a large picture card with a flat blue circle, a yellow triangle and a stool drawn in black lines; the line \"Open day 14 March\" in bold black sans-serif; three white rounded rows, each with a small coloured square and one word, \"Draw\", \"Build\", \"Print\"; one wide rounded red button with the words \"Book a place\" in white; along the bottom edge a white bar with four line icons, the first one red. Flat modern interface, crisp edges, generous spacing, light theme, no phone, no frame, no shadow around the screen."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "output of image_qwen_image_2_1_image_edit@wireframe",
+     "value": "comfyq__b322166f__bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png",
+     "staged": "comfyq__b322166f__bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "9:16 (Portrait Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 26,
+   "modelLoadSec": 13,
+   "vramPeakGb": 22.64,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:54:36.595Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@in-the-workshop",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "in-the-workshop",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:51:49.624Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798836714476_00001.png",
+     "bytes": 1186184,
+     "kind": "image",
+     "width": 1216,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 176.87,
+     "std": 61.01,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.77,
+      "std": 0.42,
+      "min": 249,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798836714476_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 — Variants and mock-ups",
+    "note": "DRAFT: The app where it will be used: a hand holds a phone with the workshop screen, in front of the photo of the room.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/room.jpg"
+     },
+     "loadimage_image_475": {
+      "from": "image_qwen_image_2_1_image_edit@workshop-screen",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "In <image1>, add a visitor's hand in the foreground on the left, holding a modern black smartphone upright towards the camera; the phone is almost as tall as the picture. Its screen shows exactly the app screen of <image2>, sharp, straight and complete, with all its words. The room of <image1> stays the same behind it, its table, its shelves and its windows, slightly out of focus. The light on the hand comes from the windows on the left. Realistic photograph."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b364ca88__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__b364ca88__room.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "output of image_qwen_image_2_1_image_edit@workshop-screen",
+     "value": "comfyq__b364ca88__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "staged": "comfyq__b364ca88__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 15,
+   "coldSec": 23,
+   "modelLoadSec": 8,
+   "vramPeakGb": 20.69,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:52:22.713Z",
+   "wallSec": 33
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@website",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "website",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T20:48:39.488Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png",
+     "bytes": 1308921,
+     "kind": "image",
+     "width": 1216,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 182.16,
+     "std": 63.42,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.83,
+      "std": 0.38,
+      "min": 246,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 — From the poster to the app",
+    "note": "DRAFT: The website of the same event from two pictures: the photo of the workshop fills the page, the poster gives the colours.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/room.jpg"
+     },
+     "loadimage_image_475": {
+      "asset": "standard/poster.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Design the home page of the website of a design school, shown flat as a landscape screenshot. The photo <image1> fills the whole page behind the interface and stays as it is: the same room, the same table, the same windows. The colours and the lettering come from the poster <image2>. Across the top, a cream navigation bar with \"ATELIER\" in bold red capitals on the left and three links in black on the right, \"Workshops\", \"Rooms\", \"Contact\". On the empty white wall at the right of the photo, the large title \"Open day\" in bold red letters, under it \"14 March\" in black, then one rounded red button with the words \"Book a place\" in white. Flat modern web design, crisp text, nothing else, no browser window, no device."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b4986692__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__b4986692__room.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b4986692__poster.jpg",
+     "sourcePath": "./tools/test-suite/standard/poster.jpg",
+     "staged": "comfyq__b4986692__poster.jpg"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 16,
+   "coldSec": 23,
+   "modelLoadSec": 8,
+   "vramPeakGb": 20.63,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:49:12.502Z",
+   "wallSec": 33
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@wireframe",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "wireframe",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:53:21.983Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png",
+     "bytes": 578574,
+     "kind": "image",
+     "width": 576,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 241.87,
+     "std": 44.51,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.34,
+      "min": 246,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798833208228_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 — From the poster to the app",
+    "note": "DRAFT: From the poster of a school's open day to a paper wireframe of its app: header, picture, three workshops, one button, drawn in felt tip.",
+    "inputs": {
+     "loadimage_image_470": {
+      "from": "asset:standard/poster.jpg",
+      "source": "./tools/test-suite/standard/poster.jpg",
+      "path": "./server/data/specialities/uxui/suite-inputs/2027-01-01T19-53-21-934Z/image_qwen_image_2_1_image_edit--wireframe__loadimage_image_470.png",
+      "derive": [
+       {
+        "op": "crop",
+        "box": [
+         0.159,
+         0.17,
+         0.841,
+         1
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Turn the poster <image1> into the wireframe of one screen of a mobile app, drawn by hand in black felt-tip pen on white paper. The screen is the whole picture: the boxes reach almost to the left and right edges, and the bottom bar lies along the bottom edge. Above the header there is a strip of empty white paper, about as tall as the header. From top to bottom: a header with a small menu icon and the title \"ATELIER\"; a large box holding the circle, the triangle and the stool of the poster, in simple outlines; the line \"Open day 14 March\"; three wide rows, each with a small empty square and one word, \"Draw\", \"Build\", \"Print\"; one wide rounded button with the words \"Book a place\"; a bottom bar with four simple icons. Clean confident black lines on plain white, light grey marker on the button, no other colour, no photograph, no line around the screen, no phone."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "the asset standard/poster.jpg (crop)",
+     "value": "comfyq__bf6ad8e5__image_qwen_image_2_1_image_edit--wireframe__loadimage_image_470.png",
+     "sourcePath": "./server/data/specialities/uxui/suite-inputs/2027-01-01T19-53-21-934Z/image_qwen_image_2_1_image_edit--wireframe__loadimage_image_470.png",
+     "staged": "comfyq__bf6ad8e5__image_qwen_image_2_1_image_edit--wireframe__loadimage_image_470.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 9,
+   "coldSec": 28,
+   "modelLoadSec": 19,
+   "vramPeakGb": 17.53,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:54:00.698Z",
+   "wallSec": 39
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@workshop-screen",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "workshop-screen",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-01T19:54:36.599Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "bytes": 943758,
+     "kind": "image",
+     "width": 768,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 219.26,
+     "std": 65.03,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.93,
+      "std": 0.26,
+      "min": 249,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 — From the poster to the app",
+    "note": "DRAFT: The next screen of the same app, asked with two pictures, the home screen for the style and the photo of a chair for the content: Build this chair, the time, the button.",
+    "inputs": {
+     "loadimage_image_475": {
+      "asset": "standard/chair.jpg"
+     },
+     "loadimage_image_470": {
+      "from": "image_qwen_image_2_1_control_canny@home-screen",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Design the next screen of the mobile app shown in <image1>. It is a screenshot that fills the whole picture, with the same size, the same cream background running to all four edges, the same header with the red title \"ATELIER\", the same typeface and the same bottom bar along the bottom edge. Above the header there is only the cream background. The upper half is one large white rounded card with the armchair of <image2> on it, whole and unchanged, with its oak frame and its red seat. Under the card, from top to bottom: the title \"Build this chair\" in large bold black letters, the line \"14 March, 10:00 to 12:00\" in grey, and one wide rounded red button with the words \"Book a place\" in white. Flat modern interface, crisp edges, generous spacing, nothing else, no phone, no frame, no hand."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "output of image_qwen_image_2_1_control_canny@home-screen",
+     "value": "comfyq__b856c182__bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+     "staged": "comfyq__b856c182__bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b856c182__chair.jpg",
+     "sourcePath": "./tools/test-suite/standard/chair.jpg",
+     "staged": "comfyq__b856c182__chair.jpg"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 15,
+   "coldSec": 22,
+   "modelLoadSec": 7,
+   "vramPeakGb": 20.83,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T19:55:08.143Z",
+   "wallSec": 32
+  },
+  {
+   "id": "utility_unlimited_svg_image_to_svg@app-icon",
+   "variantOf": "utility_unlimited_svg_image_to_svg",
+   "variant": "app-icon",
+   "name": "Unlimited-SVG — redraw a picture as an editable SVG",
+   "category": "i2i",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:52:22.717Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_unlimited_svg_image_to_svg_1798836747627_00001_.svg",
+     "bytes": 3090,
+     "kind": "svg",
+     "flags": [],
+     "shapes": 14,
+     "viewBox": "122.35 0 779.3 1024",
+     "file": "bench_utility_unlimited_svg_image_to_svg_1798836747627_00001_.svg"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 — Variants and mock-ups",
+    "note": "DRAFT: The sign of the poster, cut out of it and redrawn as an SVG, to be the icon of the app: a few flat shapes to recolour and scale.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "asset:standard/poster.jpg",
+      "source": "./tools/test-suite/standard/poster.jpg",
+      "path": "./server/data/specialities/uxui/suite-inputs/2027-01-01T20-48-39-431Z/utility_unlimited_svg_image_to_svg--app-icon__loadimage_image_1.png",
+      "derive": [
+       {
+        "op": "crop",
+        "box": [
+         0.2,
+         0.26,
+         0.8,
+         0.8
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to redraw (a logo, icon, drawing, diagram, chart or photo)",
+     "type": "image",
+     "node": "1.image",
+     "from": "the asset standard/poster.jpg (crop)",
+     "value": "comfyq__b44d6dbf__utility_unlimited_svg_image_to_svg--app-icon__loadimage_image_1.png",
+     "sourcePath": "./server/data/specialities/uxui/suite-inputs/2027-01-01T20-48-39-431Z/utility_unlimited_svg_image_to_svg--app-icon__loadimage_image_1.png",
+     "staged": "comfyq__b44d6dbf__utility_unlimited_svg_image_to_svg--app-icon__loadimage_image_1.png"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_temperature_3",
+     "label": "Kind of picture",
+     "type": "select",
+     "node": "3.temperature",
+     "from": "the graph default",
+     "value": 0
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_seed_3",
+     "label": "Seed (changes the result only for a busy picture)",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 8,
+   "coldSec": 16,
+   "modelLoadSec": 8,
+   "vramPeakGb": 6.46,
+   "steps": 30000,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:52:47.881Z",
+   "wallSec": 25
+  },
+  {
+   "id": "video_code2video_chart_from_table@test-results",
+   "variantOf": "video_code2video_chart_from_table",
+   "variant": "test-results",
+   "name": "Code2Video · animated chart from a table",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:57:07.646Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_chart_from_table_1798837031164_00001_.mp4",
+     "bytes": 145172,
+     "kind": "video",
+     "frames": 180,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 241.53,
+       "std": 28.48,
+       "min": 15,
+       "max": 253,
+       "at": 0
+      },
+      {
+       "mean": 211.18,
+       "std": 67.65,
+       "min": 15,
+       "max": 254,
+       "at": 90
+      },
+      {
+       "mean": 211.18,
+       "std": 67.65,
+       "min": 15,
+       "max": 254,
+       "at": 178
+      }
+     ],
+     "mean": 221.3,
+     "std": 67.65,
+     "flags": [],
+     "file": "bench_video_code2video_chart_from_table_1798837031164_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 — Testing and accessibility",
+    "note": "DRAFT: The results of two rounds of user tests typed as a table: four tasks, before and after, every figure as typed.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt",
+     "label": "Title (leave empty for none)",
+     "type": "textarea",
+     "node": "2.title",
+     "from": "the test suite",
+     "value": "Tâches réussies, sur 8 personnes"
+    },
+    {
+     "key": "table",
+     "label": "Your table: the first line names the columns",
+     "type": "textarea",
+     "node": "2.table",
+     "from": "the test suite",
+     "value": "Tâche;Version 1;Version 2\r\nTrouver la date;6;8\r\nChoisir un atelier;4;7\r\nRéserver;3;8\r\nAnnuler;2;6"
+    },
+    {
+     "key": "chart",
+     "label": "Kind of chart",
+     "type": "select",
+     "node": "2.chart",
+     "from": "the test suite",
+     "value": "rows"
+    },
+    {
+     "key": "unit",
+     "label": "Unit written after each number (%, h, kg…)",
+     "type": "text",
+     "node": "2.unit",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "source",
+     "label": "Source, in small letters at the foot",
+     "type": "text",
+     "node": "2.source",
+     "from": "the test suite",
+     "value": "Chiffres inventés pour l'exemple"
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the graph default",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 6
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#fff7e0"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#1a1a1a"
+    },
+    {
+     "key": "accent",
+     "label": "Main colour",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#c4161c"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the graph default",
+     "value": "Inter"
+    },
+    {
+     "key": "numbers",
+     "label": "How the numbers are written",
+     "type": "select",
+     "node": "2.numbers",
+     "from": "the graph default",
+     "value": "auto"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 3,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.35,
+   "steps": 180,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.04 to 0.35 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:57:19.086Z",
+   "wallSec": 11
+  },
+  {
+   "id": "video_code2video_screens_in_device@app-tour",
+   "variantOf": "video_code2video_screens_in_device",
+   "variant": "app-tour",
+   "name": "Code2Video · your screens in a phone, a laptop or a browser",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:57:19.090Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_screens_in_device_1798837042641_00001_.mp4",
+     "bytes": 740590,
+     "kind": "video",
+     "frames": 270,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 218.53,
+       "std": 51.64,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 215.96,
+       "std": 56.07,
+       "min": 0,
+       "max": 255,
+       "at": 135
+      },
+      {
+       "mean": 174.59,
+       "std": 90.98,
+       "min": 0,
+       "max": 240,
+       "at": 268
+      }
+     ],
+     "mean": 203.03,
+     "std": 90.98,
+     "flags": [],
+     "file": "bench_video_code2video_screens_in_device_1798837042641_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "4 — Presenting it",
+    "note": "DRAFT: Three screens of the app on one phone, home, workshop, dark mode, with a title and a caption each: the pictures themselves, not redrawn.",
+    "inputs": {
+     "screen_4": {
+      "empty": true
+     },
+     "screen_5": {
+      "empty": true
+     },
+     "source_image": {
+      "from": "image_qwen_image_2_1_control_canny@home-screen",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png"
+     },
+     "screen_2": {
+      "from": "image_qwen_image_2_1_image_edit@workshop-screen",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+     },
+     "screen_3": {
+      "from": "image_edit_flux3_klein_distilled_image_edit@dark-mode",
+      "source": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "First screen",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@home-screen",
+     "value": "comfyq__bf7d4c38__bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png",
+     "staged": "comfyq__bf7d4c38__bench_image_qwen_image_2_1_control_canny_1798833245365_00001.png"
+    },
+    {
+     "key": "screen_2",
+     "label": "Second screen (optional)",
+     "type": "image",
+     "node": "12.image",
+     "from": "output of image_qwen_image_2_1_image_edit@workshop-screen",
+     "value": "comfyq__bf7d4c38__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png",
+     "staged": "comfyq__bf7d4c38__bench_image_qwen_image_2_1_image_edit_1798833281151_00001.png"
+    },
+    {
+     "key": "screen_3",
+     "label": "Third screen (optional)",
+     "type": "image",
+     "node": "13.image",
+     "from": "output of image_edit_flux3_klein_distilled_image_edit@dark-mode",
+     "value": "comfyq__bf7d4c38__bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png",
+     "staged": "comfyq__bf7d4c38__bench_image_edit_flux3_klein_distilled_image_edit_1798836559192_00001_.png"
+    },
+    {
+     "key": "screen_4",
+     "label": "Fourth screen (optional)",
+     "type": "image",
+     "node": "14.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "screen_5",
+     "label": "Fifth screen (optional)",
+     "type": "image",
+     "node": "15.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "device",
+     "label": "Device",
+     "type": "select",
+     "node": "2.device",
+     "from": "the test suite",
+     "value": "phone"
+    },
+    {
+     "key": "prompt",
+     "label": "Title (optional)",
+     "type": "textarea",
+     "node": "2.title",
+     "from": "the test suite",
+     "value": "Une journée portes ouvertes"
+    },
+    {
+     "key": "line",
+     "label": "Smaller line under the title (optional)",
+     "type": "text",
+     "node": "2.line",
+     "from": "the test suite",
+     "value": "L'application de l'atelier"
+    },
+    {
+     "key": "captions",
+     "label": "One caption for each screen, one line each (optional)",
+     "type": "textarea",
+     "node": "2.captions",
+     "from": "the test suite",
+     "value": "L'accueil et les trois ateliers\r\nUn atelier, une heure, un bouton\r\nLe même écran, en thème sombre"
+    },
+    {
+     "key": "each",
+     "label": "Seconds for each screen",
+     "type": "number",
+     "node": "2.each",
+     "from": "the test suite",
+     "value": 3
+    },
+    {
+     "key": "change",
+     "label": "From one screen to the next",
+     "type": "select",
+     "node": "2.change",
+     "from": "the test suite",
+     "value": "slide"
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the graph default",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "theme",
+     "label": "Colour of the device",
+     "type": "select",
+     "node": "2.theme",
+     "from": "the graph default",
+     "value": "dark"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#f3ead2"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the graph default",
+     "value": "#1a1a1a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the graph default",
+     "value": "Inter"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 5,
+   "coldSec": 5,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.35,
+   "steps": 270,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 0.09 to 0.35 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:57:32.497Z",
+   "wallSec": 13
+  },
+  {
+   "id": "video_code2video_screens_in_device@website-laptop",
+   "variantOf": "video_code2video_screens_in_device",
+   "variant": "website-laptop",
+   "name": "Code2Video · your screens in a phone, a laptop or a browser",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:57:32.501Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_screens_in_device_1798837056031_00001_.mp4",
+     "bytes": 580283,
+     "kind": "video",
+     "frames": 150,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 182.4,
+       "std": 70.67,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 177.85,
+       "std": 72.79,
+       "min": 0,
+       "max": 255,
+       "at": 75
+      },
+      {
+       "mean": 177.85,
+       "std": 72.79,
+       "min": 0,
+       "max": 255,
+       "at": 148
+      }
+     ],
+     "mean": 179.37,
+     "std": 72.79,
+     "flags": [],
+     "file": "bench_video_code2video_screens_in_device_1798837056031_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "4 — Presenting it",
+    "note": "DRAFT: The website on a laptop, for a portfolio page: one picture and a background colour.",
+    "inputs": {
+     "screen_2": {
+      "empty": true
+     },
+     "screen_3": {
+      "empty": true
+     },
+     "screen_4": {
+      "empty": true
+     },
+     "screen_5": {
+      "empty": true
+     },
+     "source_image": {
+      "from": "image_qwen_image_2_1_image_edit@website",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "First screen",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_image_edit@website",
+     "value": "comfyq__b8b1abf0__bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png",
+     "staged": "comfyq__b8b1abf0__bench_image_qwen_image_2_1_image_edit_1798836524110_00001.png"
+    },
+    {
+     "key": "screen_2",
+     "label": "Second screen (optional)",
+     "type": "image",
+     "node": "12.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "screen_3",
+     "label": "Third screen (optional)",
+     "type": "image",
+     "node": "13.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "screen_4",
+     "label": "Fourth screen (optional)",
+     "type": "image",
+     "node": "14.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "screen_5",
+     "label": "Fifth screen (optional)",
+     "type": "image",
+     "node": "15.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "device",
+     "label": "Device",
+     "type": "select",
+     "node": "2.device",
+     "from": "the test suite",
+     "value": "laptop"
+    },
+    {
+     "key": "prompt",
+     "label": "Title (optional)",
+     "type": "textarea",
+     "node": "2.title",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "line",
+     "label": "Smaller line under the title (optional)",
+     "type": "text",
+     "node": "2.line",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "captions",
+     "label": "One caption for each screen, one line each (optional)",
+     "type": "textarea",
+     "node": "2.captions",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "each",
+     "label": "Seconds for each screen",
+     "type": "number",
+     "node": "2.each",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "change",
+     "label": "From one screen to the next",
+     "type": "select",
+     "node": "2.change",
+     "from": "the graph default",
+     "value": "slide"
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the graph default",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "theme",
+     "label": "Colour of the device",
+     "type": "select",
+     "node": "2.theme",
+     "from": "the graph default",
+     "value": "dark"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#dfe5ea"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the graph default",
+     "value": "#1a1a1a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the graph default",
+     "value": "Inter"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 3,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.35,
+   "steps": 150,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:57:43.892Z",
+   "wallSec": 11
+  },
+  {
+   "id": "video_edit_code2video_subtitles@interview",
+   "variantOf": "video_edit_code2video_subtitles",
+   "variant": "interview",
+   "name": "Code2Video + Whisper large v3 turbo · subtitles from speech",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-01T20:56:50.534Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_code2video_subtitles_1798837015250_00001_.mp4",
+     "bytes": 2831818,
+     "kind": "video",
+     "frames": 193,
+     "fps": 24,
+     "width": 1024,
+     "height": 1024,
+     "samples": [
+      {
+       "mean": 90.9,
+       "std": 64.25,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 93.06,
+       "std": 65.78,
+       "min": 0,
+       "max": 255,
+       "at": 96
+      },
+      {
+       "mean": 94.36,
+       "std": 65.66,
+       "min": 0,
+       "max": 255,
+       "at": 191
+      }
+     ],
+     "mean": 92.77,
+     "std": 65.78,
+     "flags": [],
+     "file": "bench_video_edit_code2video_subtitles_1798837015250_00001_.mp4"
+    },
+    {
+     "path": "output/bench_video_edit_code2video_subtitles_1798837015250_00002.txt",
+     "bytes": 264,
+     "kind": "other",
+     "flags": [],
+     "file": "bench_video_edit_code2video_subtitles_1798837015250_00002.txt"
+    },
+    {
+     "kind": "text",
+     "file": "node 5",
+     "text": "1\n00:00:00,000 --> 00:00:01,460\nGood morning.\n\n2\n00:00:01,460 --> 00:00:03,420\nThe workshop opens at 9.\n\n3\n00:00:03,420 --> 00:00:05,980\nTake a sheet of paper,\ndraw what you see,\n\n4\n00:00:05,980 --> 00:00:08,042\nand leave the drawing on the table.",
+     "chars": 247,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 — Testing and accessibility",
+    "note": "DRAFT: A filmed interview with its subtitles on a box, the word being said lit in yellow; the text comes as a file too.",
+    "inputs": {
+     "source_video": {
+      "asset": "standard/talk.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video",
+     "label": "Your clip, with its sound",
+     "type": "video",
+     "node": "1.file",
+     "from": "named by the test suite",
+     "value": "comfyq__b746d136__talk.mp4",
+     "sourcePath": "./tools/test-suite/standard/talk.mp4",
+     "staged": "comfyq__b746d136__talk.mp4"
+    },
+    {
+     "key": "language",
+     "label": "Language spoken",
+     "type": "select",
+     "node": "4.language",
+     "from": "the test suite",
+     "value": "English"
+    },
+    {
+     "key": "names",
+     "label": "Names and rare words said in it, with commas (optional)",
+     "type": "text",
+     "node": "4.names",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "prompt",
+     "label": "Corrected subtitles (optional): paste the text result of a first run and change its words",
+     "type": "textarea",
+     "node": "2.corrected",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "look",
+     "label": "Look",
+     "type": "select",
+     "node": "2.look",
+     "from": "the test suite",
+     "value": "box"
+    },
+    {
+     "key": "follow",
+     "label": "The word being said lights up",
+     "type": "checkbox",
+     "node": "2.follow",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "size",
+     "label": "Size of the letters",
+     "type": "select",
+     "node": "2.size",
+     "from": "the test suite",
+     "value": "medium"
+    },
+    {
+     "key": "place",
+     "label": "Where they stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "bottom"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the graph default",
+     "value": "#ffffff"
+    },
+    {
+     "key": "accent",
+     "label": "Colour of the word being said",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#ffd60a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the graph default",
+     "value": "Inter"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 7,
+   "modelLoadSec": 4,
+   "vramPeakGb": 1.86,
+   "steps": 193,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-01T20:57:07.646Z",
+   "wallSec": 17
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}

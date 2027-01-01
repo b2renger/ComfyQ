@@ -36,6 +36,14 @@
 //     elements after an update, and only the card itself opens the machine;
 //   - the Gallery's filters combine, and a result that comes in does not push the page.
 //
+// And of 2027-01-01 (the filters of the cards, the pictures of older machines):
+//   - a card of an older server has its pictures from that machine's own examples, and a
+//     card without one shows the same card's example of another machine: never anything of
+//     a person's job, also when the machine answers with everybody's;
+//   - the filters of the cards combine (what one gives, "and nothing else", what one gets,
+//     the machine), and a card filtered out comes back as it was left;
+//   - every speciality can be chosen in the Gallery, also one without an example yet.
+//
 // Run with:  node desktop/discovery.test.js
 
 const assert = require('assert');
@@ -373,7 +381,10 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
             ['http://10.10.17.9:3000/input-media/comfyq_kite%201.png', 'http://10.10.17.9:3000/images/3d/kite~v2.mp4']);
         assert.ok(/<video[^>]* data-src=[^>]* muted loop[^>]* data-auto/.test(html), 'the film of a card has a source of its own, or a sound');
         assert.ok(html.includes('The wind rises.') && html.includes('about 3 min') && html.includes('Busy, nobody waiting'));
-        // an older server: the icon of its category, and still both buttons
+        // what goes in is known, what comes out is not: its category
+        g.cards({ m1: [cardInfo({ gets: [], example: null })] });
+        assert.ok(g.shown().includes('First picture') && g.shown().includes('flow-arrow') && /flow-out box"><span class="m-none">.*?<b>Other</.test(g.shown()));
+        // nothing is known: the icon of its category, and still both buttons
         g.cards({});
         assert.ok(!/<(img|video)/.test(g.shown()) && /data-act="open"/.test(g.shown()) && /data-act="info"/.test(g.shown()));
     });
@@ -470,13 +481,98 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         all.forEach((html, i) => { assert.ok(html.length > 20, `nothing drawn at ${i}`); assert.ok(!/<img/i.test(html), `raw markup at ${i}: ${html.match(/.{0,60}<img.{0,40}/i)}`); });
     });
 
-    await test('tabs: Machines and Gallery are always there', () => {
+    await test('tabs: Machines and workflows, and Gallery, are always there', () => {
         const g = openPage();
-        const named = () => [...g.els.tabbar.innerHTML.matchAll(/<button class="tab tab-home[^>]*>.*?<\/svg>(\w+)</g)].map(m => m[1]);
-        assert.deepStrictEqual(named(), ['Machines', 'Gallery']);
+        const named = () => [...g.els.tabbar.innerHTML.matchAll(/<button class="tab tab-home[^>]*>.*?<\/svg>([^<]+)</g)].map(m => m[1]);
+        assert.deepStrictEqual(named(), ['Machines and workflows', 'Gallery']);
         g.push({ peers: [] });
-        assert.deepStrictEqual(named(), ['Machines', 'Gallery']);
+        assert.deepStrictEqual(named(), ['Machines and workflows', 'Gallery']);
         assert.ok(!/id="tabbar"[^>]*hidden/.test(fs.readFileSync(path.join(__dirname, 'renderer', 'index.html'), 'utf8')));
+    });
+
+    // The buttons of a filter: their words, with a star before the ones that are on. And a press on one.
+    const buttonsOf = (e) => [...e.innerHTML.matchAll(/aria-pressed="(\w+)"[^>]*>(.*?)<\/button>/g)].map(m => (m[1] === 'true' ? '*' : '') + m[2].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&'));
+    const press = (e, attrs) => e.on.click({ target: { closest: () => button(attrs) } });
+
+    await test('cards: what goes in, what comes out and the machine combine to choose from', () => {
+        const need = (kind, required = true) => ({ key: kind, kind, label: '', hint: '', required });
+        const card = (id, needs, gets) => cardInfo({ id, needs, gets: gets.map(kind => ({ kind, label: '' })), example: null });
+        const g = openPage();
+        const peers = [
+            serving({ ...seenAt, _key: 'a', name: 'Alba', servedWorkflows: ['t2i', 'edit', 'i2v'].map(id => ({ id, name: id })) }),
+            serving({ ...seenAt, _key: 'b', name: 'Bora', servedWorkflows: [{ id: 'talk', name: 'talk' }, { id: 'tatami', name: 'tatami', category: '3d' }, { id: 'old_video', name: 'old', category: 'i2v' }] }),
+            { _key: 'c', name: 'Cer', mode: 'admin' }
+        ];
+        g.cards({
+            a: [card('t2i', [need('text')], ['image']), card('edit', [need('mask'), need('text')], ['image']), card('i2v', [need('image'), need('text', false), need('audio', false)], ['video', 'audio'])],
+            b: [card('talk', [need('image'), need('audio')], ['video']), card('tatami', [need('text'), need('image', false)], ['image'])]
+        });
+        g.push({ peers });
+        const seen = () => g.els.app.children.map(c => c.attrs['data-id'].split('::')[1]).join(' ');
+        const give = (k) => { press(g.els.mNeeds, { 'data-kind': k }); return seen(); }, get = (k) => { press(g.els.mGets, { 'data-kind': k }); return seen(); };
+        const on = (key) => { g.els.mMachine.value = key; g.els.mMachine.on.change(); return seen(); };
+        assert.strictEqual(seen(), 't2i edit i2v talk tatami old_video');
+        assert.ok(!g.els.mBar.classList.contains('hidden') && g.els.mClear.classList.contains('hidden') && !g.els.others.classList.contains('hidden'));
+        // The two rows are the same buttons in the same order, and work alike.
+        assert.deepStrictEqual(buttonsOf(g.els.mNeeds), ['*All 6', 'Prompt or text 4', 'Picture 4', 'Film 0', 'Sound 2', '3D model 0']);
+        assert.deepStrictEqual(buttonsOf(g.els.mGets), ['*All 6', 'Text 0', 'Picture 3', 'Film 3', 'Sound 1', '3D model 1']);
+        const kinds = (e) => [...e.innerHTML.matchAll(/data-kind="(\w*)"/g)].map(m => m[1]).join();
+        assert.strictEqual(kinds(g.els.mNeeds), kinds(g.els.mGets));
+        // What takes words; what needs nothing but words; what takes a picture, painted on or not.
+        assert.deepStrictEqual([give('text'), give('alone'), give('text')], ['t2i edit i2v tatami', 't2i tatami', 't2i edit i2v talk tatami old_video']);
+        assert.strictEqual(give('image'), 'edit i2v talk tatami', '"nothing else" outlived what it was said of');
+        assert.deepStrictEqual(buttonsOf(g.els.mNeeds), ['All 6', 'Prompt or text 3', '*Picture 4', 'Film 0', 'Sound 2', '3D model 0']);
+        assert.deepStrictEqual([buttonsOf(g.els.mAlone), kinds(g.els.mNeeds)], [['Only cards that ask for nothing else 1'], kinds(g.els.mGets)]);
+        assert.ok(g.els.others.classList.contains('hidden'), 'a machine that serves nothing fits a filter of kinds');
+        assert.strictEqual(g.els.mSaid.textContent, '4 of 6 cards');
+        assert.deepStrictEqual([give('alone'), give('audio'), give('alone')], ['i2v', 'i2v talk', 'i2v talk']);
+        assert.strictEqual(on('b'), 'talk');
+        assert.strictEqual(give(''), 'talk tatami old_video', '"All" left something chosen');
+        give('audio');
+        assert.strictEqual(get('image'), '');
+        assert.ok(!g.els.mEmpty.classList.contains('hidden'));
+        g.push({ peers: [] });
+        assert.ok(g.els.mEmpty.classList.contains('hidden'), 'with no machine at all, the filters are blamed');
+        g.push({ peers });
+        g.els.mClear.on.click();
+        assert.ok(seen() === 't2i edit i2v talk tatami old_video' && g.els.mMachine.value === '' && g.els.mEmpty.classList.contains('hidden'));
+        assert.strictEqual(get('model3d'), 'tatami', 'a card of the 3D category is not found under 3D');
+        assert.deepStrictEqual([get('model3d'), get('video'), get('audio'), on('a')], ['t2i edit i2v talk tatami old_video', 'i2v talk old_video', 'i2v', 'i2v'], 'two results wanted are not added up');
+        assert.strictEqual(get(''), 't2i edit i2v');
+        assert.ok(g.els.others.classList.contains('hidden'), "another machine's empty card is shown");
+    });
+
+    await test('cards: one filtered out comes back as it was left, and a press on a filter is not lost', async () => {
+        const g = openPage();
+        g.cards({ m1: [cardInfo()] });
+        g.push({ peers: [serving({ ...seenAt })] });
+        const card = g.els.app.children[0];
+        card.children[3].open = true;
+        // As a mouse does it: an update comes between press and release.
+        const html = g.els.mGets.innerHTML;
+        g.els.mBar.on.pointerdown();
+        g.push({ peers: [serving({ ...seenAt }), serving({ ...seenAt, _key: 'm2', name: 'Two' })] });
+        assert.strictEqual(g.els.mGets.innerHTML, html, 'the button under the finger was made again');
+        g.win.pointerup();
+        press(g.els.mGets, { 'data-kind': 'text' });
+        await soon();
+        assert.strictEqual(g.els.app.children.length, 0);
+        press(g.els.mGets, { 'data-kind': '' });
+        assert.ok(g.els.app.children[0] === card && card.children[3].open);
+    });
+
+    await test('card: an example made on another machine is taken there, and only while that one is in the list', () => {
+        const g = openPage(), ex = cardInfo().example;
+        g.cards({ m1: [cardInfo({ example: { ...ex, at: 'm2' } })] });
+        const two = serving({ _key: 'm2', name: 'Two', _host: '10.10.17.20', _media: 'http://10.10.17.20:3000', servedWorkflows: [{ id: 'other', name: 'o' }] });
+        const files = () => [...g.els.app.children[0].children[0].innerHTML.matchAll(/ (?:data-)?src="([^"]*)"/g)].map(m => new URL(m[1]).host);
+        g.push({ peers: [serving({ ...seenAt, name: 'A' }), two] });
+        assert.deepStrictEqual(files(), ['10.10.17.20:3000', '10.10.17.20:3000']);
+        g.ctx.openInfo('m1::wf');
+        assert.ok(g.els.infoMain.innerHTML.includes('http://10.10.17.20:3000/') && g.els.infoMain.innerHTML.includes('This example was made on Two.</b> About a kite.'));
+        g.push({ peers: [serving({ ...seenAt, name: 'A' })] });
+        assert.ok(!files().length && g.els.app.children[0].children[0].innerHTML.includes('A film'), 'without its example a card shows the kinds');
+        assert.ok(!g.els.infoMain.innerHTML.includes('About a kite.'));
     });
 
     const result = (n, over = {}) => ({ kind: 'image', file: `r${n}.png`, text: '', key: `j${n}:0`, slot: n * 1000, at: n * 1000, size: 0, prompt: `prompt ${n}`, person: 'Ana', example: false, card: 'wf', title: 'Make a picture', model: 'FLUX.3', ...over });
@@ -486,10 +582,10 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
             result(1, { person: 'Éloïse', prompt: 'a red kite' }), result(2, { kind: 'video', prompt: 'a red boat' }), result(3, { card: 'sam', title: 'Cut out', model: 'SAM 3' }), result(4, { example: true, person: 'examples' }),
             result(5, { example: true, person: 'examples', speciality: 'uxui' }), result(6, { example: true, person: 'examples', speciality: 'interior', caption: 'Look at the lamp.' })
         ] }, 'm1', 0).items;
-        const all = { words: '', kind: '', machine: '', card: '', person: '', examples: '' };
+        const all = { words: '', kind: '', machine: '', card: '', person: '', examples: '', field: '' };
         const ids = (f) => [...r.pickResults(items, { ...all, ...f })].map(it => it.key[1]).join('');
         assert.deepStrictEqual([ids({}), ids({ examples: '+' }), ids({ words: 'eloise RED' }), ids({ words: 'red', kind: 'video' }), ids({ words: 'sam' }), ids({ card: 'wf', person: 'Ana' }), ids({ machine: 'other' })], ['123', '123456', '1', '2', '3', '2', '']);
-        assert.deepStrictEqual([ids({ examples: '*' }), ids({ examples: 'uxui' }), ids({ examples: '+', words: 'architecture lamp' }), ids({ examples: 'uxui', words: 'lamp' })], ['56', '5', '6', '']);
+        assert.deepStrictEqual([ids({ examples: '!' }), ids({ examples: '!', field: 'uxui' }), ids({ examples: '+', field: 'uxui' }), ids({ examples: '+', words: 'architecture lamp' }), ids({ examples: '!', field: 'uxui', words: 'lamp' })], ['456', '5', '1235', '6', '']);
     });
 
     await test("gallery: one field's examples read from the start of its project, the rest from the newest", async () => {
@@ -497,8 +593,9 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         g.push({ peers: [serving({ ...seenAt })] });
         g.ctx.switchTab('__gallery__');
         await soon();
-        const order = (v) => { g.els.gExamples.value = v; g.els.gExamples.on.change(); return g.run('found.map(it => it.key).join()'); };
-        assert.deepStrictEqual([order('+'), order('uxui'), order('')], ['j3:0,j2:0,j2:1,j1:0', 'j1:0,j2:0,j2:1', 'j3:0']);
+        const order = () => g.run('found.map(it => it.key).join()');
+        const show = (v) => { press(g.els.gExamples, { 'data-examples': v }); return order(); }, field = (v) => { press(g.els.gFields, { 'data-field': v }); return order(); };
+        assert.deepStrictEqual([show('+'), show('!'), field('uxui'), show('+'), field(''), show('')], ['j3:0,j2:0,j2:1,j1:0', 'j2:0,j2:1,j1:0', 'j1:0,j2:0,j2:1', 'j3:0,j2:0,j2:1,j1:0', 'j3:0,j2:0,j2:1,j1:0', 'j3:0']);
     });
 
     await test('gallery: the examples by speciality, in the words of the student page', async () => {
@@ -506,14 +603,25 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         g.push({ peers: [serving({ ...seenAt })] });
         g.ctx.switchTab('__gallery__');
         await soon();
-        const menu = () => [...g.els.gExamples.innerHTML.matchAll(/value="([^"]*)">([^<]*)</g)].map(m => `${m[1]}=${m[2]}`);
-        const choose = (v) => { g.els.gExamples.value = v; g.els.gExamples.on.change(); return g.els.gGrid.children.length; };
-        assert.deepStrictEqual(menu(), ['=Examples: hidden', '+=Examples: shown too', '*=Examples: only the specialities', 'uxui=Examples: UX/UI design', 'new-field=Examples: new-field']);
-        assert.deepStrictEqual([choose(''), choose('+'), choose('*'), choose('uxui')], [1, 4, 2, 1]);
+        const count = () => g.els.gGrid.children.length, on = (e) => buttonsOf(e).filter(b => b[0] === '*').join();
+        const show = (v) => { press(g.els.gExamples, { 'data-examples': v }); return count(); }, field = (v) => { press(g.els.gFields, { 'data-field': v }); return count(); };
+        assert.deepStrictEqual(buttonsOf(g.els.gExamples), ['*Hidden', 'With the rest', 'Only examples']);
+        assert.deepStrictEqual(buttonsOf(g.els.gFields), ['All 3', 'Scenography 0', 'Interior architecture 0', 'Industrial design 0', 'Transportation design 0', 'UX/UI design 1', 'Graphic & motion design 0', 'new-field 1']);
+        assert.deepStrictEqual([show('+'), show('!'), on(g.els.gFields), field('interior')], [4, 3, '*All 3', 0]);
+        assert.ok(/shows an example for Interior architecture right now/.test(g.els.gEmpty.innerHTML) && /data-act="clear"/.test(g.els.gEmpty.innerHTML));
+        assert.deepStrictEqual([field('uxui'), on(g.els.gFields), g.els.gExSaid.textContent], [1, '*UX/UI design 1', 'UX/UI design \u00b7 nothing else is shown']);
+        assert.deepStrictEqual([show('+'), on(g.els.gFields)], [2, '*UX/UI design 1'], 'with the rest: those of the field, and the work of people');
+        assert.deepStrictEqual([show(''), on(g.els.gFields), g.els.gExSaid.textContent], [1, '', 'hidden'], 'hidden, a speciality is still marked');
+        assert.deepStrictEqual([field('uxui'), on(g.els.gExamples)], [1, '*Only examples'], 'a speciality pressed while they are hidden shows nothing');
         g.ctx.view(g.run('found[0]'));
         assert.ok(g.els.vText.innerHTML.includes('An example for UX/UI design.</b> &quot;&gt;&lt;img') && !g.els.vText.innerHTML.includes('Made by'));
-        g.els.gEmpty.on.click({ target: { closest: () => button({ 'data-act': 'clear' }) } });
-        assert.strictEqual(g.els.gGrid.children.length, 1, 'cleared, the speciality is still chosen');
+        const clear = () => { g.els.gEmpty.on.click({ target: { closest: () => button({ 'data-act': 'clear' }) } }); return count(); };
+        assert.deepStrictEqual([clear(), on(g.els.gExamples), on(g.els.gFields)], [3, '*Only examples', '*All 3'], 'cleared, the speciality is still chosen');
+        // A field no machine here has now stays in reach while it is the one chosen.
+        field('new-field');
+        g.push({ peers: [] });
+        assert.ok(on(g.els.gFields).startsWith('*new-field'), buttonsOf(g.els.gFields).join());
+        assert.deepStrictEqual([clear(), on(g.els.gExamples)], [0, '*Hidden'], 'no example anywhere, and only examples are asked for');
         const theirs = [...fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'utils', 'specialities.js'), 'utf8').matchAll(/key: '([^']*)', label: '([^']*)'/g)].map(m => [m[1], m[2]]);
         assert.ok(theirs.length > 5);
         assert.deepStrictEqual(JSON.parse(g.run('JSON.stringify([...SPECIALITIES])')), theirs, 'the student page calls them something else');
@@ -919,7 +1027,7 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
     await test('cards: asked when a machine appears and when it serves another card, not at every announcement', async () => {
         const m2 = loadMain(), asked = [];
         let answer = { status: 200, json: { cards: [{ id: 'wf', title: 'T' }] } };
-        m2.getJson = async (host, port, url) => { asked.push(`${host}:${port}${url}`); return answer; };
+        m2.getJson = async (host, port, url) => { if (url !== '/federation/cards') return { status: 404, json: null }; asked.push(`${host}:${port}${url}`); return answer; };
         listOf(m2);
         const heard = async (over, now = 0) => { m2.__now = now; m2.mergeSnap(status(over), '10.10.17.9', 'beacon'); await soon(0); return asked.length; };
         m2.mergeSnap(status(), '10.10.17.9', 'beacon');       // twice before the first answer
@@ -932,8 +1040,119 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         assert.strictEqual(m2.__cards.real[0].title, 'T', 'no answer took the pictures away');
         answer = { status: 404, json: null };                 // an older server
         assert.deepStrictEqual([await heard({ servedWorkflows: [{ id: 'x' }] }, 65_000), await heard({ servedWorkflows: [{ id: 'x' }] }, 70_000)], [4, 4], 'an older server is asked at every announcement');
-        assert.strictEqual(m2.__cards.real, undefined);
+        assert.deepStrictEqual([m2.__cards.real[0].id, m2.__cards.real[0].title, m2.__cards.real[0].example], ['x', '', null]);
         assert.strictEqual(loadMain().cleanSnap(status({ apiPort: '80@evil.example' })).apiPort, 3000);
+    });
+
+    // Machines by address: what each answers, by the start of the question.
+    const fleetOf = async (machines) => {
+        const m2 = loadMain();
+        m2.getJson = async (host, port, url) => { const got = machines[host][Object.keys(machines[host]).find(k => url.startsWith(k))]; return got === undefined ? { status: 404, json: null } : typeof got === 'number' ? { status: got, json: null } : { status: 200, json: got }; };
+        listOf(m2);
+        for (const [host, { serves = ['wf'], ...own }] of Object.entries(machines)) m2.mergeSnap(status({ id: host, ips: [host], servedWorkflows: serves.map(id => ({ id, name: id })), accessLocked: !!own.locked }), host, 'beacon');
+        await soon();
+        return JSON.parse(JSON.stringify(m2.__cards));
+    };
+    const form = { parameters: [
+        { key: 'seed', type: 'number', label: 'Seed', order: 0 }, { key: 'off', type: 'image', label: 'Hidden', enabled: false, order: 1 },
+        { key: 'style', type: 'image', label: 'Optional: Style', required: false, order: 2 }, { key: 'negative', type: 'textarea', label: 'Negative prompt', order: 3 },
+        { key: 'words', type: 'textarea', label: 'What to change \u2014 in a sentence', required: true, order: 5 }, { key: 'photo', type: 'image', label: 'Picture to edit (any size)', order: 4 }
+    ] };
+    const made = (over) => ({ id: 'e1', status: 'completed', user_id: 'examples', workflow_id: 'wf', time_slot: 5, prompt: 'p', batch_label: 'Look at the sky.', params: { photo: 'comfyq_session__0_1__in.png', style: '../../config.json', words: 'make it blue', seed: 4 }, outputs: [{ type: 'output', filename: 'out.png' }, { type: 'text', text: 'the prompt it wrote' }], ...over });
+
+    await test('cards: those of an older server are put together from its forms and its own examples', async () => {
+        const jobs = { jobs: [made({ id: 'ana', user_id: 'Ana', params: { photo: 'comfyq_ana.png', words: 'my sister' }, outputs: [{ type: 'output', filename: 'ana.png' }] }), made({ id: 'e0', speciality: 'uxui', batch_label: 'of a field' }), made(), made({ id: 'e2', batch_label: 'later' })] };
+        const { '10.0.0.1': [c] } = await fleetOf({ '10.0.0.1': { '/workflows/wf/parameters': form, '/jobs?': jobs } });
+        assert.deepStrictEqual(c.needs.map(n => [n.key, n.kind, n.label, n.required]), [['photo', 'image', 'Picture to edit', true], ['words', 'text', 'What to change', true], ['style', 'image', 'Style', false]]);
+        assert.deepStrictEqual(c.gets, [{ kind: 'image', label: '' }]);
+        assert.deepStrictEqual(c.example, { caption: 'Look at the sky.', needs: [{ kind: 'image', file: 'comfyq_session__0_1__in.png', text: '', key: 'photo', from: 'input' }, { kind: 'text', file: null, text: 'make it blue', key: 'words', from: 'input' }], gets: [{ kind: 'image', file: 'out.png', text: '', key: 'e1:0', from: 'output' }] });
+        assert.ok(!/ana|sister/i.test(JSON.stringify(c)), "something of a person's job is shown");
+        // Before the name was kept for the examples anybody could book under it: what they uploaded has a time in its name.
+        const uploaded = await fleetOf({ '10.0.0.1': { '/workflows/wf/parameters': form, '/jobs?': { jobs: [made({ params: { photo: 'comfyq_session__1790000000000_1__my sister.png', words: 'w' } })] } } });
+        assert.ok(!/sister/.test(JSON.stringify(uploaded['10.0.0.1'])), "a person's upload is shown as an example");
+        const words = await fleetOf({ '10.0.0.1': { '/jobs?': { jobs: [made({ outputs: [{ type: 'text', text: 'A cat.' }] })] } } });
+        assert.deepStrictEqual([words['10.0.0.1'][0].example.gets.map(x => x.text), words['10.0.0.1'][0].gets], [['A cat.'], [{ kind: 'text', label: '' }]]);
+    });
+
+    await test('cards: one with nothing to look at shows the same card made on another machine', async () => {
+        const needs = [{ key: 'photo', kind: 'image' }], out = (file, over) => ({ caption: file, needs: [], gets: [{ file, ...over }] });
+        const own = (id, example = null) => ({ id, ingredients: { needs, gets: [{ kind: 'image', label: 'A picture' }] }, example });
+        const pool = { jobs: [made({ workflow_id: 'bare' }), made({ id: 'e5', workflow_id: 'mine', outputs: [{ type: 'output', filename: 'theirs.png' }] })] };
+        const got = await fleetOf({
+            '10.0.0.1': { serves: ['mine', 'bare', 'chair', 'none'], '/federation/cards': { cards: [own('mine', out('mine.png')), own('bare'), own('chair', out('chair.glb')), own('none')] } },
+            '10.0.0.2': { serves: ['chair'], '/federation/cards': { cards: [own('chair', out('chair2.glb', { still: { file: 'comfyq_stills/c.webp' } }))] }, '/jobs?': pool },
+        });
+        const say = ({ example: e }) => e && [e.at, e.gets[0].still || e.gets[0].file, e.needs.map(n => n.file).join()];
+        assert.deepStrictEqual(got['10.0.0.1'].map(say), [[undefined, 'mine.png', ''], ['10.0.0.2', 'out.png', 'comfyq_session__0_1__in.png'], ['10.0.0.2', 'comfyq_stills/c.webp', ''], null]);
+        assert.deepStrictEqual(got['10.0.0.2'].map(say), [[undefined, 'comfyq_stills/c.webp', '']]);
+        // A server that says itself that a card has no example has looked: its files are gone.
+        const gone = await fleetOf({ '10.0.0.1': { '/federation/cards': { cards: [own('wf')] }, '/jobs?': { jobs: [made()] } }, '10.0.0.2': { serves: ['wf'], '/federation/cards': { cards: [own('wf')] } } });
+        assert.deepStrictEqual([gone['10.0.0.1'][0].example, gone['10.0.0.2'][0].example], [null, null], 'an example whose files are gone is shown from the history');
+        // One that asks for its password would give no file.
+        const locked = await fleetOf({ '10.0.0.1': { '/federation/cards': { cards: [own('wf')] } }, '10.0.0.2': { locked: true, serves: ['x'], '/federation/cards': { cards: [own('x')] }, '/jobs?': { jobs: [made()] } } });
+        assert.strictEqual(locked['10.0.0.1'][0].example, null);
+    });
+
+    await test('cards: a question that came to nothing takes nothing away and is asked again in a minute; an hour later the examples are read anew', async () => {
+        const m2 = loadMain(), asked = [];
+        let cards = { status: 200, json: { cards: [{ id: 'wf', title: 'T' }] } }, jobs = { status: 200, json: { jobs: [made()] } }, forms = { status: 200, json: form };
+        m2.getJson = async (host, port, url) => { asked.push(url); return url === '/federation/cards' ? cards : url.startsWith('/jobs') ? jobs : forms; };
+        listOf(m2);
+        let clock = 0;                                                        // it announces itself every five seconds
+        const at = async (now, over) => { asked.length = 0; for (; clock < now; clock += 5000) { m2.__now = clock; m2.mergeSnap(status(over), '10.10.17.9', 'beacon'); } m2.__now = now; m2.mergeSnap(status(over), '10.10.17.9', 'beacon'); await soon(0); return asked.length; };
+        const title = () => m2.__cards.real[0].title, example = () => (m2.__cards.real[0].example || {}).caption;
+        assert.deepStrictEqual([await at(0), title()], [2, 'T']);
+        cards = { status: 503, json: null };
+        assert.deepStrictEqual([await at(3_500_000), await at(3_700_000), title()], [0, 1, 'T'], 'busy is taken for old');
+        assert.deepStrictEqual([await at(3_730_000), await at(3_765_000)], [0, 1]);
+        cards = { status: 404, json: null };                                 // an older server took its place
+        assert.deepStrictEqual([await at(3_830_000), title(), example()], [3, '', 'Look at the sky.']);
+        jobs = { status: 0, json: null }; forms = { status: 500, json: null };
+        await at(4_500_000);
+        assert.deepStrictEqual([example(), m2.__cards.real[0].needs.length], ['Look at the sky.', 3], 'a silence emptied the card');
+        assert.deepStrictEqual([await at(4_530_000), await at(4_565_000)], [0, 3]);
+        // Served again after the admin had it: what it has to show may be another.
+        jobs = { status: 200, json: { jobs: [] } };
+        assert.ok(await at(4_570_000, { mode: 'admin' }) > 0 && await at(4_575_000) > 0);
+        assert.strictEqual(example(), undefined);
+    });
+
+    await test('cards: an example lent by a machine that leaves, or goes to its admin, is taken back', async () => {
+        const m2 = loadMain();
+        m2.getJson = async (host, port, url) => (url === '/federation/cards' ? { status: 200, json: { cards: [{ id: 'wf', example: host === '10.0.0.2' ? { caption: 'lent', needs: [], gets: [{ kind: 'image', file: 'a.png' }] } : null }] } } : { status: 200, json: { jobs: [] } });
+        listOf(m2);
+        const here = (host, over) => m2.mergeSnap(status({ id: host, ips: [host], ...over }), host, 'beacon');
+        const shown = () => JSON.parse(JSON.stringify((m2.__cards['10.0.0.1'][0].example || {}).at || ''));
+        here('10.0.0.1'); here('10.0.0.2');
+        await soon(0);
+        assert.strictEqual(shown(), '10.0.0.2');
+        here('10.0.0.2', { mode: 'admin' });
+        await soon(0);
+        assert.strictEqual(shown(), '', 'a machine in admin mode gives no file');
+        here('10.0.0.2', { mode: 'student' });
+        await soon(0);
+        assert.strictEqual(shown(), '10.0.0.2');
+    });
+
+    await test('whatever a machine sends, an object that cannot be read as words stops nothing', () => {
+        const m2 = loadMain(), bad = vm.runInContext(`parseJson('{"toString":5,"valueOf":{},"a":1}')`, m2);
+        assert.ok(`${bad}` && Number.isNaN(Number(bad)) && bad.a === 1);
+        const source = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8').replace(/const parseJson[^\n]*/, '');
+        assert.deepStrictEqual(source.match(/.*JSON\.parse\(.*/g).filter(l => !/readFileSync/.test(l)), [], 'something from the network is read without it');
+    });
+
+    await test('cards: an answer for what a machine served before does not replace the new one', async () => {
+        const m2 = loadMain(), late = [];
+        m2.getJson = (host, port, url) => (url === '/federation/cards' ? Promise.resolve({ status: 404, json: null }) : new Promise((ok) => { late.push(() => ok({ status: 200, json: url.startsWith('/jobs') ? { jobs: [] } : form })); }));
+        listOf(m2);
+        m2.mergeSnap(status({ servedWorkflows: [{ id: 'first' }] }), '10.10.17.9', 'beacon');
+        await soon(0);
+        m2.mergeSnap(status({ servedWorkflows: [{ id: 'second' }] }), '10.10.17.9', 'beacon');
+        await soon(0);
+        const [a, b, c, d] = late;
+        c(); d(); await soon(0);
+        a(); b(); await soon(0);
+        assert.strictEqual(m2.__cards.real[0].id, 'second');
     });
 
     // A machine's /jobs, as the server answers it: the oldest first, `limit` rows.
@@ -992,6 +1211,15 @@ const soon = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
         const ex = (i, over) => row(i, i, { user_id: 'examples', batch_label: 'Look at the light.', ...over });
         const { items } = await reads(jobsOf([ex(1, { speciality: 'graphic-motion' }), ex(2, { speciality: null }), ex(3, { speciality: '"><img>' }), ex(4, { speciality: ['uxui'] }), ex(5, { batch_label: { a: 1 } }), row(6, 6, { speciality: 'uxui', batch_label: 'my batch' })]));
         assert.deepStrictEqual(items.map(i => [i.example, i.speciality, i.caption]), [[true, 'graphic-motion', 'Look at the light.'], ...Array(3).fill([true, '', 'Look at the light.']), [true, '', ''], [false, '', '']]);
+    });
+
+    await test('results: the 3D model of an example has its picture, one of a person has the 3D sign', async () => {
+        const model = { outputs: [{ type: 'output', filename: '3d/a b.glb' }, { type: 'output', filename: 'a.spz' }] };
+        const { items } = await reads(jobsOf([row(1, 1, { user_id: 'examples', ...model }), row(2, 2, model)]));
+        assert.deepStrictEqual(items.map(i => [i.example, i.file, i.still]), [[true, '3d/a b.glb', 'comfyq_stills/a b.glb.webp'], [true, 'a.spz', undefined], [false, '3d/a b.glb', undefined], [false, 'a.spz', undefined]]);
+        const g = openPage(), [drawn, , sign] = items.map(it => g.ctx.tileHtml(it, serving({ ...seenAt })));
+        assert.ok(/<img class="m"[^>]*comfyq_stills\/a%20b\.glb\.webp/.test(drawn) && />3D</.test(drawn), drawn);
+        assert.ok(!/<img/.test(sign) && /m-none/.test(sign), sign);
     });
 
     await test('results: a machine with a password, one being set up and one that is silent are told apart', async () => {

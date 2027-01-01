@@ -222,7 +222,7 @@ class ComfyProcess extends EventEmitter {
 
     async isApiResponsive() {
         try {
-            await axios.get(`http://${this.host}:${this.port}/system_stats`, { timeout: 1500 });
+            await axios.get(`http://${this.host}:${this.port}/api/system_stats`, { timeout: 1500 });
             return true;
         } catch { return false; }
     }

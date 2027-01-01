@@ -33,7 +33,7 @@ check('any other absolute path loses its drive letter', () => {
 check('a whole report: no drive letter left, other values untouched', () => {
     const report = {
         finishedAt: '2026-11-16T09:18:47.950Z', suite: { name: 'speciality-uxui' },
-        machine: { scanDirs: ['D:/_demo_workflows'] },
+        machine: { scanDirs: ['D:/_demo_workflows'], host: 'ROOM-12-PC', instance: 'Room 12', gpu: 'RTX 5090' },
         results: [{ id: 'a@b', warmSec: 12.5, ok: true, outputs: [{ path: 'J:\\Comfy\\ComfyUI\\output\\a.png', file: 'a.png', bytes: 10 }],
             ingredients: [{ key: 'prompt', value: 'A chair, "quoted", no path here' }] }],
     };
@@ -42,6 +42,8 @@ check('a whole report: no drive letter left, other values untouched', () => {
     assert.equal(out.results[0].ingredients[0].value, report.results[0].ingredients[0].value);
     assert.equal(out.results[0].warmSec, 12.5);
     assert.equal(out.results[0].outputs[0].file, 'a.png');
+    assert.ok(!/ROOM-12|Room 12/.test(JSON.stringify(out)), 'the name of the machine is left out');
+    assert.equal(out.machine.gpu, 'RTX 5090', 'its graphics card is kept');
     assert.notStrictEqual(out, report);
     assert.equal(report.results[0].outputs[0].path, 'J:\\Comfy\\ComfyUI\\output\\a.png', 'the report itself is not changed');
 });

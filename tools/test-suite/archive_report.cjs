@@ -58,7 +58,7 @@ function portable(s, roots) {
     return out.replace(/\b[A-Za-z]:(?=[\\/])/g, '').replace(/\\/g, '/');
 }
 
-/** The report, every string made portable. Pure: returns a new object. */
+/** The report, every string made portable, without the machine's name. Pure: returns a new object. */
 function archive(report, roots) {
     const walk = (v) => {
         if (typeof v === 'string') return DRIVE_RX.test(v) || roots.some(([d]) => v.toLowerCase().includes(path.resolve(d).toLowerCase())) ? portable(v, roots) : v;
@@ -66,7 +66,10 @@ function archive(report, roots) {
         if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
         return v;
     };
-    return walk(report);
+    const out = walk(report);
+    // The repository is public: the graphics card says which kind of machine it was, its name on the network is nobody's business.
+    if (out.machine) { delete out.machine.host; delete out.machine.instance; }
+    return out;
 }
 
 /** Where the archive of this report goes: results/<YYYY-MM-DD>-<suite>.json. */

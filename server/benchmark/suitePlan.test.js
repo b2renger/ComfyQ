@@ -358,8 +358,8 @@ const entry = { id: 'edit', effective: { exposedParameters: [
     }
 
     // --- a table suite may take an earlier row's result (2026-11-16) ----------
-    // The speciality suites chain: a sketch made from words is what the edit,
-    // the 3D card and the video card read. A row names the run id of a row ABOVE
+    // The speciality suites chain: a sketch drawn from a standard file is what the
+    // edit, the 3D card and the video card read. A row names the run id of a row ABOVE
     // it; the sweep finds that run's output by id (librarySweep._suiteOutput).
     const { WorkflowRegistry: Registry } = require('../workflows/workflowRegistry');
     const real = new Registry(path.resolve(__dirname, '..', '..', 'workflows'));
@@ -399,7 +399,17 @@ const entry = { id: 'edit', effective: { exposedParameters: [
             assert.deepStrictEqual(c.errors, [], `${f} no longer fits the library:\n  ${c.errors.join('\n  ')}`);
             const calibrating = s.runs.filter(r => !r.keepRuntime).map(r => r.id);
             assert.deepStrictEqual(calibrating, [], `${f}: these runs would rewrite runtime.json (set keepRuntime): ${calibrating.join(', ')}`);
-            assert.ok(s.runs.every(r => r.note), `${f}: every run has a caption, since every run becomes an example`);
+            assert.ok(s.runs.every(r => r.note && !/^DRAFT/.test(r.note)), `${f}: every run has a caption, written after looking at its result, since every run becomes an example`);
+            // They start from the committed files (the owner, 2027-01-01), so any machine runs
+            // them after a `git pull`: an input is a standard file, or the result of a row above.
+            const typed = [], other = [];
+            for (const run of s.runs) {
+                const from = Object.values(run.params).flatMap(v => { const m = parseMediaSpec(v); return m ? m.from || (m.asset ? [m.asset] : []) : []; });
+                if (!from.length) typed.push(run.id);
+                other.push(...from.filter(x => x.startsWith('asset:') && !x.startsWith('asset:standard/')).map(x => `${run.id}: ${x}`));
+            }
+            assert.deepStrictEqual(other, [], `${f}: these files are not in the repository`);
+            assert.ok(typed.length <= 2, `${f}: these rows start from no file: ${typed.join(', ')}`);
         }
     }
 

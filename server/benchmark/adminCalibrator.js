@@ -289,7 +289,7 @@ class AdminCalibrator {
         try {
             const c = this.comfyConfig;
             const host = (!c.api_host || c.api_host === '0.0.0.0') ? '127.0.0.1' : c.api_host;
-            const r = await fetch(`http://${host}:${c.api_port || 8188}/extensions`, { signal: AbortSignal.timeout(5000) });
+            const r = await fetch(`http://${host}:${c.api_port || 8188}/api/extensions`, { signal: AbortSignal.timeout(5000) });
             if (!r.ok) return null;
             const list = await r.json();
             return Array.isArray(list) && list.some(x => /\/comfyq_opener\//.test(String(x)));
@@ -435,7 +435,7 @@ class AdminCalibrator {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
             try {
-                await axios.get(`http://127.0.0.1:${port}/system_stats`, { timeout: 1000 });
+                await axios.get(`http://127.0.0.1:${port}/api/system_stats`, { timeout: 1000 });
                 await new Promise(r => setTimeout(r, 500)); // still up → keep waiting
             } catch {
                 return true; // no response → port is free

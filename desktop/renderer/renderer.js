@@ -378,13 +378,20 @@ const infoOf = (p, wf) => (cardInfos[p._key] || []).find(c => wf && c.id === wf.
 
 // What goes in → what comes out. Small in a card: three things at most, and the one
 // result that can be looked at; in the information window: all of them, with their names.
-// A card without an example shows the kinds, and one of an older server its category.
+// A card without an example shows the kinds; what comes out, when nobody said it, is its category.
+// The files of an example are on the card's machine, or on the one that made it
+// (main.js, shownCards); that one may have left the list since.
+function exampleAt(p, info) {
+    const ex = info && info.example, at = ex && (ex.at ? machineOf(ex.at) : p);
+    return at ? { ex, at } : {};
+}
 const LOOKABLE = { image: 0, video: 0, audio: 1, text: 2, model3d: 3, file: 4 };
 function flowHtml(p, wf, big) {
-    const info = infoOf(p, wf), ex = info && info.example;
-    if (!ex && !(info && info.gets.length)) return `<div class="flow"><span class="flow-out box"><span class="m-none">${catIconSvg(wf)}<b>${esc(GROUP_LABEL[groupOfWf(wf)])}</b></span></span></div>`;
+    const info = infoOf(p, wf), { ex, at } = exampleAt(p, info);
+    const category = `<span class="flow-out box"><span class="m-none">${catIconSvg(wf)}<b>${esc(GROUP_LABEL[groupOfWf(wf)])}</b></span></span>`;
+    if (!info) return `<div class="flow">${category}</div>`;
     const box = (m, label, cls, say, opts) => {
-        const drawn = m.file || m.text ? thingHtml(p, m, { label, ...opts }) : `<span class="m-none">${svg(KIND_ICON[m.kind])}<b>${esc(label || KIND_WORD[m.kind] || '')}</b></span>`;
+        const drawn = m.file || m.text ? thingHtml(at, m, { label, ...opts }) : `<span class="m-none">${svg(KIND_ICON[m.kind])}<b>${esc(label || KIND_WORD[m.kind] || '')}</b></span>`;
         return `<span class="${cls} box k-${m.still ? 'image' : esc(m.kind)}" title="${esc(label)}">${drawn}${say ? `<i class="tag">${esc(say)}</i>` : ''}</span>`;
     };
     const named = (m) => (info.needs.find(n => n.key && n.key === m.key) || {}).label || '';
@@ -398,12 +405,12 @@ function flowHtml(p, wf, big) {
             <div class="flow-outs">${gets.map(([m, l]) => fig(m, l, { auto: true, controls: true })).join('')}</div></div>`;
     }
     const rank = ([m]) => (m.still ? LOOKABLE.image + 0.5 : LOOKABLE[m.kind] ?? 4);   // a card's own film goes before a still of its 3D file
-    const [best, bestLabel] = [...gets].sort((a, b) => rank(a) - rank(b))[0];
-    const is3d = gets.some(([m]) => m.kind === 'model3d' || m.kind === 'splat') && (best.still || best.kind !== 'model3d');
+    const [best, bestLabel] = [...gets].sort((a, b) => rank(a) - rank(b))[0] || [];
+    const is3d = best && gets.some(([m]) => m.kind === 'model3d' || m.kind === 'splat') && (best.still || best.kind !== 'model3d');
     const tag = (threeD, more) => [threeD ? '3D' : '', more > 0 ? `+ ${more}` : ''].filter(Boolean).join(' · ');
     return `<div class="flow">${needs.length ? `<div class="flow-in n${Math.min(3, needs.length)}">${needs.slice(0, 3)
         .map(([m, l], i) => box(m, l, '', tag(m.still, i === 2 ? needs.length - 3 : 0), { auto: true })).join('')}</div>${arrow}` : ''}
-        ${box(best, bestLabel, 'flow-out', tag(is3d, gets.length - 1), { auto: true, controls: best.kind === 'audio' })}</div>`;
+        ${best ? box(best, bestLabel, 'flow-out', tag(is3d, gets.length - 1), { auto: true, controls: best.kind === 'audio' }) : category}</div>`;
 }
 
 // Whether one can book, how long it takes, and on which machine.
@@ -519,7 +526,7 @@ function sourceTag(p) {
 // silent), then the machines that serve nothing. What a machine sent may still hold
 // something no card can be made of: then that card is missing, and the others are drawn.
 function drawCards(peers, selfIps) {
-    const book = new Map(), rest = new Map();
+    const book = new Map(), rest = new Map();         // key -> element
     for (const p of peers) {
         const kind = classify(p);
         const served = kind === 'serving' || (kind === 'stale' && p.mode === 'student') ? servedOf(p).filter(w => w && w.id) : [];
@@ -530,10 +537,65 @@ function drawCards(peers, selfIps) {
         }
     }
     for (const key of [...views.keys()]) if (!book.has(key) && !rest.has(key)) views.delete(key);
-    place(appEl, [...book.values()]);
-    place(othersGridEl, [...rest.values()]);
-    othersEl.classList.toggle('hidden', !rest.size);
+    // A card filtered out is only taken off the page: back, it is as it was left.
+    const cards = [...book.keys()].map(key => views.get(key)), shown = cards.filter(v => fits(v, cardFilters));
+    const others = cardFilters.gets.length || cardFilters.needs.length ? [] : [...rest.keys()].map(key => views.get(key)).filter(v => fits(v, cardFilters));
+    place(appEl, shown.map(v => v.el));
+    place(othersGridEl, others.map(v => v.el));
+    othersEl.classList.toggle('hidden', !others.length);
+    drawFilters(peers, cards, shown.length, others.length);
 }
+
+// ---- the filters above the cards: a machine, what one gives, what one gets. They add up.
+const M = {};
+for (const id of ['mBar', 'mMachine', 'mAlone', 'mNeeds', 'mGets', 'mSaid', 'mClear', 'mEmpty']) M[id] = document.getElementById(id);
+const NO_FILTER = { machine: '', needs: [], alone: false, gets: [] };
+let cardFilters = NO_FILTER;
+const FLOW_KINDS = [['', 'All'], ['text', 'Text'], ['image', 'Picture'], ['video', 'Film'], ['audio', 'Sound'], ['model3d', '3D model']];
+const SAME_KIND = { splat: 'model3d', mask: 'image', table: 'text' };     // a painted area is painted on a picture
+const GROUP_GIVES = { '3d': 'model3d', audio: 'audio', description: 'text', image: 'image', 'image-edit': 'image', video: 'video', 'video-edit': 'video', motion: 'video' };
+
+// A card fits when it takes everything chosen and gives everything chosen; `alone`: and asks
+// for nothing else. What it gives: what it says, and what its category says (a tatami gives
+// pictures, and is found under 3D).
+function fits({ p, wf }, f) {
+    const info = (wf && infoOf(p, wf)) || { needs: [], gets: [] }, kind = (x) => SAME_KIND[x.kind] || x.kind;
+    const gives = [GROUP_GIVES[groupOfWf(wf)], ...info.gets.map(kind)];
+    return (!f.machine || p._key === f.machine) && f.gets.every(k => gives.includes(k)) && f.needs.every(k => info.needs.some(n => kind(n) === k))
+        && (!f.alone || info.needs.every(n => !n.required || f.needs.includes(kind(n))));
+}
+function drawFilters(peers, cards, shown, others) {
+    const f = cardFilters, on = !!(f.machine || f.needs.length || f.gets.length);
+    M.mBar.classList.toggle('hidden', !cards.length && !on);
+    fillSelect(M.mMachine, 'All machines', machineChoices(peers), f.machine);
+    const button = (row, kind, name, pressed, then) => {
+        const n = cards.filter(v => fits(v, { ...f, ...then })).length;
+        return `<button data-act="${row}-${kind}" data-kind="${kind}" aria-pressed="${pressed}"${n || pressed ? '' : ' class="none"'}>${name} <span>${n}</span></button>`;
+    };
+    // The two rows are one: the same kinds in the same order.
+    const line = (row) => FLOW_KINDS.map(([kind, name]) => button(row, kind, row === 'needs' && kind === 'text' ? 'Prompt or text' : name,
+        kind ? f[row].includes(kind) : !f[row].length, kind ? { [row]: [...new Set([...f[row], kind])] } : { [row]: [], ...(row === 'needs' ? { alone: false } : {}) })).join('');
+    setHtml(M.mNeeds, line('needs'));
+    setHtml(M.mGets, line('gets'));
+    setHtml(M.mAlone, f.needs.length ? button('needs', 'alone', 'Only cards that ask for nothing else', f.alone, { alone: true }) : '');
+    M.mSaid.textContent = !on ? '' : `${shown} of ${cards.length} card${cards.length === 1 ? '' : 's'}`;
+    M.mClear.classList.toggle('hidden', !on);
+    M.mEmpty.classList.toggle('hidden', !on || !peers.length || shown + others > 0);
+}
+function filterCards(change) {
+    cardFilters = { ...cardFilters, ...change };
+    render(last);
+}
+M.mMachine.addEventListener('change', () => filterCards({ machine: M.mMachine.value }));
+for (const [row, el] of [['needs', M.mAlone], ['needs', M.mNeeds], ['gets', M.mGets]]) el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kind]');
+    if (!b) return;
+    const kind = b.getAttribute('data-kind'), had = cardFilters[row];
+    if (kind === 'alone') { filterCards({ alone: !cardFilters.alone }); return; }
+    const now = !kind ? [] : had.includes(kind) ? had.filter(k => k !== kind) : [...had, kind];
+    filterCards({ [row]: now, ...(row === 'needs' && !now.length ? { alone: false } : {}) });
+});
+M.mClear.addEventListener('click', () => { filterCards(NO_FILTER); M.mMachine.focus(); });    // the button itself goes
 
 // Between press and release the cards stay as they are: one rebuilt under the
 // pointer loses the click. (Not ended by `blur`: a window can lose the focus while the
@@ -543,9 +605,10 @@ let pressing = false;
 function released() {
     if (pressing) setTimeout(() => { pressing = false; render(last); renderGallery(); }, 0);   // after the click itself
 }
-for (const el of [appEl, othersGridEl, galleryViewEl]) el.addEventListener('pointerdown', () => { pressing = true; });
+for (const el of [appEl, othersGridEl, M.mBar, galleryViewEl]) el.addEventListener('pointerdown', () => { pressing = true; });
 window.addEventListener('pointerup', released);
 window.addEventListener('pointercancel', released);
+window.addEventListener('change', released);              // a list keeps the release that chose in it
 window.addEventListener('pointermove', (e) => { if (!e.buttons) released(); });   // a release that never came
 
 // A machine running a batch takes no booking: it is hidden until the batch
@@ -621,9 +684,9 @@ function infoHtml(p, wf) {
         info.does ? `<section><h3>ComfyQ does</h3><p>${esc(info.does)}</p></section>` : '',
         info.gets.length ? `<section><h3>You get</h3>${list(info.gets, g => `<li>${svg(KIND_ICON[g.kind])}<div><b>${esc(g.label || KIND_WORD[g.kind])}</b></div></li>`)}</section>` : '',
     ].join('');
-    const text = wf.description || info.description, sum = wf.summary || info.summary;
-    return `${info.example ? flowHtml(p, wf, true) : ''}
-        ${info.example && info.example.caption ? `<p class="caption"><b>This example.</b> ${esc(info.example.caption)}</p>` : ''}
+    const text = wf.description || info.description, sum = wf.summary || info.summary, { ex, at } = exampleAt(p, info);
+    return `${ex ? flowHtml(p, wf, true) : ''}
+        ${ex && (ex.caption || at !== p) ? `<p class="caption"><b>This example${at !== p ? ` was made on ${esc(at.name || 'another machine')}` : ''}.</b> ${esc(ex.caption)}</p>` : ''}
         ${sum ? `<p class="lead">${esc(sum)}</p>` : ''}
         ${cols ? `<div class="cols">${cols}</div>` : ''}
         ${text ? `<section><h3>In more depth</h3><p class="long">${marked(text)}</p></section>` : ''}
@@ -632,7 +695,7 @@ function infoHtml(p, wf) {
 function renderInfo() {
     if (!infoCard || pressing) return;
     infoCard = views.get(infoKey) || infoCard;            // a card that went and came back has a new entry
-    const { p, wf, el } = infoCard, here = el.isConnected !== false;
+    const { p, wf } = infoCard, here = views.has(infoKey);
     setHtml(infoHeadEl, `<h2 id="infoTitle" class="card-title">${esc(titleOf(wf))}</h2>
         ${modelOf(wf) ? `<div class="card-model">${esc(modelOf(wf))}</div>` : ''}${here ? factsHtml(p, wf, last.selfIps) : '<p class="card-facts">This machine has left the list.</p>'}`);
     setHtml(infoMainEl, infoHtml(p, wf));
@@ -756,7 +819,7 @@ rangeApply.addEventListener('click', () => {
 
 // ---- In-app machine tabs (embedded webviews) -------------------------------
 // "Open" shows the rig's web UI inside the app as a named, closable tab;
-// "Machines" and "Gallery" are always there before them.
+// "Machines and workflows" and "Gallery" are always there before them.
 const MACHINES_KEY = '__machines__';
 const GALLERY_KEY = '__gallery__';
 const tabs = new Map();          // key -> { key, name, url, wv }
@@ -765,7 +828,7 @@ let activeTabKey = MACHINES_KEY;
 function renderTabbar() {
     const on = (key) => (key === activeTabKey ? ' active' : '');
     const said = (key) => (key === activeTabKey ? ' aria-current="page"' : '');
-    let html = [[MACHINES_KEY, 'Machines', 'computer'], [GALLERY_KEY, 'Gallery', 'picture']].map(([key, name, icon]) =>
+    let html = [[MACHINES_KEY, 'Machines and workflows', 'computer'], [GALLERY_KEY, 'Gallery', 'picture']].map(([key, name, icon]) =>
         `<button class="tab tab-home${on(key)}" data-key="${key}" data-act="${key}"${said(key)}>${svg(icon)}${name}</button>`).join('');
     for (const t of tabs.values()) {
         const tip = t.machine ? `${t.name} · on ${t.machine}` : t.name;
@@ -812,7 +875,7 @@ function openMachineTab(key, name, url, machine) {
             if (!e.errorCode || e.errorCode === -3 || e.isMainFrame === false) return;   // -3: cancelled
             const t = tabs.get(key);
             if (t) t.failed = true;
-            showToast(`Couldn't reach ${machine || name}. It may be off or restarting: go back to Machines and click its card again in a moment.`);
+            showToast(`Couldn't reach ${machine || name}. It may be off or restarting: go back to Machines and workflows and click its card again in a moment.`);
         });
         // The tab is named after the workflow the machine served when it was
         // opened — and kept that name after the machine switched model. A

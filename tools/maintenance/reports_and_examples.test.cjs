@@ -49,8 +49,16 @@ const kept = (id) => examples().some(e => e.id === id);
     check('a speciality\'s example is not the showcase\'s to touch', kept('spec-a'));
 
     console.log('\na speciality');
-    m.put(path.join(m.repo, 'tools', 'test-suite', 'speciality-interior.suite.csv'), 'workflow\n');
-    m.put(path.join(m.data, 'specialities', 'interior', 'library-sweep-latest.json'), JSON.stringify({ results: [row('b'), row('c')] }));
+    for (const id of ['b', 'c']) {
+        m.put(path.join(m.repo, 'workflows', id, id + '.meta.json'), JSON.stringify({ schemaVersion: 1, id, name: id, category: 't2i', version: '1.0.0', workflowFile: id + '.api.json', apiFormat: true, exposedParameters: [] }));
+        m.put(path.join(m.repo, 'workflows', id, id + '.api.json'), '{"1":{"class_type":"SaveImage","inputs":{"images":["2",0],"filename_prefix":"x"}},"2":{"class_type":"EmptyImage","inputs":{}}}');
+    }
+    const table = path.join(m.repo, 'tools', 'test-suite', 'speciality-interior.suite.csv');
+    m.put(table, 'id,workflow\nb@first,b\nb@second,b\nc,c\n');
+    const made = (id, hour) => row(id, { ...(id.includes('@') ? { variantOf: id.split('@')[0] } : {}), startedAt: `2026-11-13T${hour}:00:00Z`, finishedAt: `2026-11-13T${hour}:01:00Z`,
+        outputs: [{ kind: 'image', file: 'bench_b_1_.png', path: J('bench_b_1_.png') }] });
+    // "first" was run again after "second"; "gone" was taken out of the table since.
+    m.put(path.join(m.data, 'specialities', 'interior', 'library-sweep-latest.json'), JSON.stringify({ results: [made('b@gone', '07'), made('b@second', '08'), made('b@first', '09'), row('c')] }));
     const h2 = m.history();
     h2.add('spec-b', 'examples', 'b', 'speciality:interior');
     h2.add('spec-c', 'examples', 'c', 'speciality:interior');
@@ -58,6 +66,19 @@ const kept = (id) => examples().some(e => e.id === id);
     r = await m.run('seed_examples.cjs', '--speciality', 'interior', '--replace');
     check('★ the card that got no new example keeps its old one', kept('spec-c') && !kept('spec-b'), r.out);
     check('one of a card its suite no longer has goes', !kept('spec-a'));
+    check('★ a run taken out of the table is not seeded', /left out\s+1 run\(s\) the table no longer has: b@gone/.test(r.out) && /examples\s+2 jobs written/.test(r.out), r.out);
+    const db = new Database(m.db, { readonly: true });
+    const dates = db.prepare("SELECT scheduled_at AS at, finished_at AS fin FROM jobs WHERE created_by = 'speciality:interior' AND workflow_id = 'b' ORDER BY rowid").all();
+    db.close();
+    check('★ the examples are dated in the order of the table, whatever ran last', dates.length === 2 && dates[1].at > dates[0].at && dates.every(d => d.fin > d.at), JSON.stringify(dates));
+    const before = examples().length;
+    m.put(table, 'id,workflow\nb@first,b\nb@second,no_such_card\nc,c\n');
+    r = await m.run('seed_examples.cjs', '--speciality', 'interior', '--replace');
+    check('★ a row that cannot be read stops it, and costs no example', r.code === 1 && /no_such_card/.test(r.out) && examples().length === before, r.out);
+    m.put(table, 'id,workflow\n');
+    r = await m.run('seed_examples.cjs', '--speciality', 'interior', '--replace');
+    check('★ a table with no row empties nothing', r.code === 1 && examples().length === before, r.out);
+    for (const id of ['b', 'c']) fs.rmSync(path.join(m.repo, 'workflows', id), { recursive: true });
 
     console.log('\npublishing a run that was killed');
     const jsonl = path.join(m.data, 'library-sweep-x.jsonl');

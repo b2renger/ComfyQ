@@ -72,7 +72,7 @@
         "model_3d_info": [
           {
             "position": {
-              "x": -1.8887737476269706e-06,
+              "x": -0.0000018887737476269706,
               "y": 2.0686588804577224,
               "z": -0.3658470803683185
             },
@@ -182,7 +182,7 @@
     "inputs": {
       "filename_prefix": "3D2UV/mesh_uv",
       "mesh": [
-        "8",
+        "17",
         0
       ]
     },
@@ -215,6 +215,66 @@
     "class_type": "SaveImage",
     "_meta": {
       "title": "💾 AO (PNG)"
+    }
+  },
+  "14": {
+    "inputs": {
+      "width": 64,
+      "height": 64,
+      "batch_size": 1,
+      "color": 13223358
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "🎨 Couleur neutre (argile claire)"
+    }
+  },
+  "15": {
+    "inputs": {
+      "width": 64,
+      "height": 64,
+      "batch_size": 1,
+      "color": 0
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "🎨 Métal : aucun"
+    }
+  },
+  "16": {
+    "inputs": {
+      "width": 64,
+      "height": 64,
+      "batch_size": 1,
+      "color": 11776947
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "🎨 Rugosité : mate"
+    }
+  },
+  "17": {
+    "inputs": {
+      "mesh": [
+        "8",
+        0
+      ],
+      "base_color": [
+        "14",
+        0
+      ],
+      "metallic": [
+        "15",
+        0
+      ],
+      "roughness": [
+        "16",
+        0
+      ]
+    },
+    "class_type": "ApplyTextureToMesh",
+    "_meta": {
+      "title": "🎨 Matière neutre sur le modèle"
     }
   }
 }
