@@ -8,7 +8,7 @@ The numbers of cards are in [CLAUDE.md](../../CLAUDE.md) and checked by `tools/d
 
 | Cards | Pack, and the commit | Good to know |
 |---|---|---|
-| The two Dust cards (`3d_dust_…`) | [comfyui-dust](https://github.com/b2renger/comfyui-dust), our fork, 4a6f839 | non-commercial. A model writes a program that the pack runs, confined, in `python_dust\` beside `python_embeded\`; the program is saved beside the model as `.txt` |
+| The two Dust cards (`3d_dust_…`) | [comfyui-dust](https://github.com/b2renger/comfyui-dust), our fork, 06ab31c | non-commercial. A model writes a program that the pack runs, confined, in `python_dust\` beside `python_embeded\`; the program is saved beside the model as `.txt` |
 | The two BLIP-3D cards | [ComfyUI-BLIP-3D](https://github.com/b2renger/ComfyUI-BLIP-3D), ours, 4db3283 | non-commercial. Shares ComfyUI-Trellis2's compiled modules |
 | `3d_h3splat_image_to_gaussian_splat` | [ComfyUI-H3-Splat](https://github.com/b2renger/ComfyUI-H3-Splat), our fork, af9cdf5 | about 43 minutes a job |
 | TRELLIS.2 and Pixal3D | ComfyUI-Trellis2 | [how it was installed](../machine-memory/pixal-trellis-portable-install.md) |

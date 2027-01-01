@@ -160,7 +160,7 @@
       "fork": "https://github.com/b2renger/comfyui-dust",
       "upstream": "https://github.com/Sandflow-ai/comfyui-dust",
       "upstreamRef": "upstream/main",
-      "pinned": "4a6f839",
+      "pinned": "06ab31c",
       "forkedAt": "7f1299c",
       "cards": [
         "3d_dust_image_to_3d_program",
@@ -209,6 +209,32 @@
               ],
               "means": "ComfyUI isolates node packs itself (pyisolate): test whether Dust's executor can live there portably",
               "example": "pyisolate>=0.2"
+            }
+          ]
+        },
+        {
+          "what": "clean_up_tokenization_spaces is passed to tokenizer.decode() only when the tokenizer knows it",
+          "why": "ComfyUI 0.50 has its own tokenizer, whose decode() has no such argument: every generation stopped with an error",
+          "dropWhen": "upstream no longer passes it, or ComfyUI's tokenizer accepts it",
+          "signals": [
+            {
+              "where": "upstream",
+              "expect": "absent",
+              "pattern": "decode\\([^)]*clean_up_tokenization_spaces=False",
+              "paths": [
+                "generate/engine.py"
+              ],
+              "means": "upstream no longer passes the argument",
+              "example": "    program = tokenizer.decode(body, skip_special_tokens=True, clean_up_tokenization_spaces=False)"
+            },
+            {
+              "where": "comfy",
+              "pattern": "def decode\\([^)]*clean_up_tokenization_spaces",
+              "paths": [
+                "comfy"
+              ],
+              "means": "ComfyUI's tokenizer accepts the argument",
+              "example": "    def decode(self, ids, skip_special_tokens=False, clean_up_tokenization_spaces=None):"
             }
           ]
         }
