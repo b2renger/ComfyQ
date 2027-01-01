@@ -334,10 +334,16 @@ class BenchmarkService {
      * another one starts from a real floor. Bounded: a lane that legitimately
      * keeps a model resident (a second lane serving) never drops, and waiting
      * for it would hang every calibration.
+     *
+     * ★ Three still seconds are not always the end: after a 2K film the card stood
+     * at 21.73 GB, let go a moment later, and the next card, which needs 0.07 GB,
+     * was written down at 18.91. So a card well above the lowest it has been gets
+     * the whole wait; if it never drops, that height is its floor from then on.
      */
     async _waitForVramSettle({ worker = this.worker, timeoutMs = 25000, intervalMs = 1500, quietMs = 3000 } = {}) {
         const GB = 1024 ** 3;
         const deadline = Date.now() + timeoutMs;
+        const floor = this._cardFloor ?? Infinity;
         let lowest = Infinity, lastDropAt = Date.now();
         while (Date.now() < deadline) {
             let used = null;
@@ -348,12 +354,14 @@ class BenchmarkService {
             } catch { /* ComfyUI busy or restarting — just stop waiting */ }
             if (used === null) return;
             if (used < lowest - 0.25 * GB) { lowest = used; lastDropAt = Date.now(); }
-            else if (Date.now() - lastDropAt >= quietMs) {
+            else if (Date.now() - lastDropAt >= quietMs && used < floor + 2 * GB) {
+                this._cardFloor = Math.min(floor, lowest);
                 console.log(`[Benchmark] card settled at ${(used / GB).toFixed(2)} GB before the timed run`);
                 return;
             }
             await new Promise(r => setTimeout(r, intervalMs));
         }
+        if (lowest < Infinity) this._cardFloor = lowest;
         console.warn('[Benchmark] card never settled — the VRAM baseline may include another process');
     }
 

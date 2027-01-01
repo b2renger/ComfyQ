@@ -149,6 +149,24 @@ const run = async () => {
         assert.ok(Date.now() - t0 < 1500, 'should stop waiting once it is quiet');
     });
 
+    await atest('a card standing still above its floor is not settled yet', async () => {
+        // ★ 21.73 GB for three seconds after a 2K film, then 2.9: the next card was
+        // charged 18.91 GB for a run that needs 0.07, and the highest figure is kept.
+        let card = 3;
+        const { svc } = stubService([3]);
+        svc.worker.rest.ping = async () => ({ devices: [{ type: 'cuda', vram_total: 32 * GB, vram_free: (32 - card) * GB }] });
+        const settle = async (timeoutMs) => { const t0 = Date.now(); await svc._waitForVramSettle({ timeoutMs, intervalMs: 5, quietMs: 20 }); return Date.now() - t0; };
+        await settle(2000);
+        card = 21.7;
+        setTimeout(() => { card = 2.9; }, 150);
+        await settle(2000);
+        assert.strictEqual(card, 2.9, 'the run began while the last one still held the card');
+        // Another lane now keeps its models: one long wait, then its height is the floor.
+        card = 20;
+        assert.ok(await settle(200) >= 190, 'the whole wait, once');
+        assert.ok(await settle(2000) < 1500, 'and not again for every card after it');
+    });
+
     await atest('an unreachable ComfyUI does not stall the run', async () => {
         const worker = { rest: { ping: async () => { throw new Error('ECONNREFUSED'); } } };
         const svc = new BenchmarkService({ worker, registry: null, comfyConfig: {}, assetsDir: '' });
