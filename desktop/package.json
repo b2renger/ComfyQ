@@ -1,6 +1,6 @@
 {
     "name": "comfyq-desktop",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "description": "ComfyQ – Discovery — LAN status of every ComfyQ machine",
     "main": "main.js",
     "private": true,
