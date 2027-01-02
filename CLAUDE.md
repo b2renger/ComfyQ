@@ -28,7 +28,7 @@ For users, changed together with the behaviour they describe: [README.md](README
 
 - **135 bundles** in `workflows/`, **49 flagged experimental**, waiting for the owner to try them.
 - **ComfyUI 0.50.0** on torch 2.8.0+cu128.
-- **Discovery 2.3.0**, released 2027-01-01 (pictures on the cards, the Gallery).
+- **Discovery 2.4.0**, released 2027-01-02 (results shown with the components of the student page, *Mine* first, the ingredients of every example).
 - **The MCP server** answers on every machine ([docs/mcp.md](docs/mcp.md)); in LlmOnLan it is tested, not released.
 - **Consolidation is the priority** (owner, since 2026-12-23): every area has had its blind review ([docs/code-review-2026-12.md](docs/code-review-2026-12.md)). New features only when the owner asks.
 - `main` is the active code. The `v2` branch is an old copy; `poc1` and `poc2` hold version 1.

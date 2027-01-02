@@ -43,7 +43,8 @@ when they move to the new LTS. See [the Node note in the development guide](deve
 **Discovery release.** Done: v2.1.1 (2026-11-17) carries the scan order, the rename
 message and the Mac update link; v2.1.2 (2026-12-23) hides a machine running a batch; v2.2.0 (2026-12-30) moves to
 Electron 45 (macOS 13 at least) and carries the fixes of the review; v2.3.0 (2027-01-01) shows an example
-on each card and has the Gallery.
+on each card and has the Gallery; v2.4.0 (2027-01-02) draws results with the components of the student page, opens the Gallery on
+one's own work, and gives the ingredients of every example.
 
 **MCP server, the rest** ([mcp-plan.md](mcp-plan.md)). Built and live-tested on one
 machine on 2026-12-22, and used from Open WebUI through LlmOnLan on 2026-12-29 (one
