@@ -1,0 +1,403 @@
+{
+  "1": {
+    "inputs": {
+      "file": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Film"
+    }
+  },
+  "2": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": 5,
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "The part that is used"
+    }
+  },
+  "3": {
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames, sound, frame rate"
+    }
+  },
+  "4": {
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Size and number of frames"
+    }
+  },
+  "5": {
+    "inputs": {
+      "expression": "2 * round(a * min(1, 1920 / max(a, b)) / 2)",
+      "values.a": [
+        "4",
+        0
+      ],
+      "values.b": [
+        "4",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Width of the result (1920 at most)"
+    }
+  },
+  "6": {
+    "inputs": {
+      "expression": "2 * round(a * min(1, 1920 / max(a, b)) / 2)",
+      "values.a": [
+        "4",
+        1
+      ],
+      "values.b": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Height of the result"
+    }
+  },
+  "7": {
+    "inputs": {
+      "input": [
+        "3",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "5",
+        1
+      ],
+      "resize_type.height": [
+        "6",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "area"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The original frames"
+    }
+  },
+  "20": {
+    "inputs": {
+      "value": "hoodie"
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "The thing"
+    }
+  },
+  "21": {
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "SAM 3.1"
+    }
+  },
+  "22": {
+    "inputs": {
+      "text": [
+        "20",
+        0
+      ],
+      "clip": [
+        "21",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "What to look for"
+    }
+  },
+  "23": {
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "model": [
+        "21",
+        0
+      ],
+      "conditioning": [
+        "22",
+        0
+      ],
+      "detection_threshold": 0.5,
+      "max_objects": 4,
+      "detect_interval": 1
+    },
+    "class_type": "SAM3_VideoTrack",
+    "_meta": {
+      "title": "Find it and follow it"
+    }
+  },
+  "24": {
+    "inputs": {
+      "track_data": [
+        "23",
+        0
+      ],
+      "object_indices": ""
+    },
+    "class_type": "SAM3_TrackToMask",
+    "_meta": {
+      "title": "Its mask"
+    }
+  },
+  "25": {
+    "inputs": {
+      "expression": "max(2, round(min(a, b) * 0.0055))",
+      "values.a": [
+        "5",
+        1
+      ],
+      "values.b": [
+        "6",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "How far the mask may be wrong, in pixels"
+    }
+  },
+  "50": {
+    "inputs": {
+      "expression": "floor(a / 2)",
+      "values.a": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Middle frame"
+    }
+  },
+  "51": {
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "batch_index": [
+        "50",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Middle frame"
+    }
+  },
+  "52": {
+    "inputs": {
+      "width": [
+        "5",
+        1
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "batch_size": 1,
+      "color": 0
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Black"
+    }
+  },
+  "53": {
+    "inputs": {
+      "image1": [
+        "51",
+        0
+      ],
+      "image2": [
+        "52",
+        0
+      ],
+      "blend_factor": 0.8,
+      "blend_mode": "normal"
+    },
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "The same, dark"
+    }
+  },
+  "54": {
+    "inputs": {
+      "destination": [
+        "53",
+        0
+      ],
+      "source": [
+        "51",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "58",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "What was found, in its colours"
+    }
+  },
+  "55": {
+    "inputs": {
+      "images": [
+        "54",
+        0
+      ],
+      "filename_prefix": "video_edit_sam3_recolour_surface_found"
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "What was found"
+    }
+  },
+  "56": {
+    "inputs": {
+      "mask": [
+        "60",
+        1
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Mask as pictures"
+    }
+  },
+  "57": {
+    "inputs": {
+      "image": [
+        "56",
+        0
+      ],
+      "batch_index": [
+        "50",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Its middle frame"
+    }
+  },
+  "58": {
+    "inputs": {
+      "image": [
+        "57",
+        0
+      ],
+      "channel": "red"
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Back to a mask"
+    }
+  },
+  "60": {
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "mask": [
+        "24",
+        0
+      ],
+      "colour": "#b3202a",
+      "amount": 1,
+      "even_out": 0,
+      "edge": [
+        "25",
+        1
+      ]
+    },
+    "class_type": "PreciseRecolourSurface",
+    "_meta": {
+      "title": "The new colour"
+    }
+  },
+  "61": {
+    "inputs": {
+      "images": [
+        "60",
+        0
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "audio": [
+        "3",
+        1
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "chroma_subsampling": "auto"
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "With the original sound"
+    }
+  },
+  "62": {
+    "inputs": {
+      "video": [
+        "61",
+        0
+      ],
+      "filename_prefix": "video/video_edit_sam3_recolour_surface",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 8,
+      "codec": "auto"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "The film"
+    }
+  }
+}

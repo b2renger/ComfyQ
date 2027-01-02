@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_bernini_r_exact_edit",
+  "name": "Wan 2.2 Bernini-R + SAM 3.1 — change one named thing, the original film everywhere else",
+  "title": "Change one thing in a film, and nothing else",
+  "summary": "Name one thing in your film and say what it becomes: a hoodie in knitted wool, a car in matte gold. Everything else in the picture is your own film, untouched, with its sound.",
+  "description": "SAM 3.1 finds the thing by its name in every frame, Bernini-R makes the change, then your own film is put back everywhere outside the thing: the faces, the hands and the background are the original ones, not drawn again. The film keeps its shape, its size (up to 1920 pixels), its speed and its sound.\n\n**The thing.** Say it in English, in one or two words, as you would point at it: `hoodie`, `car`, `sofa`, `left shoe`. It is used twice: to find it, and in the instruction. When there are several, the model may change only one of them, the nearest: say which, `left armchair`.\n\n**What it becomes.** A material, a pattern, another garment or object of about the same size: \"a chunky hand-knitted wool sweater, cream white\". The more you describe, the closer it gets.\n\n**The margin.** What the model draws outside the thing is cut away. If the new thing is a little larger than the old one and looks cut, raise the margin; if the margin takes in a hand or a chin that changed, lower it.\n\nThe second result is a picture from the middle of your film where only what was found is in its colours and the rest is dark. All dark means that nothing of that name was found there: the film then comes back as it was. Try another word, or lower *How sure it must be*.\n\nThe change itself is drawn at about 0.4 megapixel, then enlarged to your film: in a large film it is softer than what is around it. Experimental.",
+  "category": "video-edit",
+  "tags": [
+    "wan",
+    "wan2.2",
+    "bernini",
+    "sam3",
+    "video-editing",
+    "vid2vid",
+    "mask",
+    "video"
+  ],
+  "author": "ByteDance (Bernini-R), Meta (SAM 3.1), lightx2v (fast steps); graph: ComfyQ",
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A film",
+        "hint": "A few seconds, in one shot. The thing must be visible."
+      },
+      "subject": {
+        "label": "The name of the thing",
+        "hint": "In English, one or two words: hoodie, car, sofa."
+      },
+      "prompt": {
+        "label": "What it becomes",
+        "hint": "A material, a pattern, another garment or object of about the same size."
+      }
+    },
+    "does": "Finds the thing in every frame, changes it, and puts your own film back everywhere else.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "Your film with that one thing changed, and its own sound"
+      },
+      {
+        "kind": "image",
+        "label": "A picture of what was found"
+      }
+    ]
+  },
+  "estimatedDurationSec": 260,
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your film",
+      "required": true,
+      "order": 0,
+      "default": ""
+    },
+    {
+      "key": "subject",
+      "nodeId": "20",
+      "field": "value",
+      "type": "text",
+      "label": "The thing to change, in English (hoodie, car, sofa…)",
+      "required": true,
+      "order": 1,
+      "default": "hoodie"
+    },
+    {
+      "key": "prompt",
+      "nodeId": "30",
+      "field": "value",
+      "type": "textarea",
+      "label": "What it becomes",
+      "required": true,
+      "order": 2,
+      "default": "a chunky hand-knitted wool sweater, cream white, with thick cable stitches"
+    },
+    {
+      "key": "duration",
+      "nodeId": "2",
+      "field": "duration",
+      "type": "number",
+      "label": "Seconds of film, from the start",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "order": 3,
+      "required": false,
+      "default": 5
+    },
+    {
+      "key": "margin",
+      "nodeId": "26",
+      "field": "value",
+      "type": "number",
+      "label": "Margin around the thing (% of the shorter side)",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "order": 4,
+      "required": false,
+      "default": 2
+    },
+    {
+      "key": "threshold",
+      "nodeId": "23",
+      "field": "detection_threshold",
+      "type": "number",
+      "label": "How sure it must be to have found the thing (lower finds more, and makes more mistakes)",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05,
+      "order": 5,
+      "required": false,
+      "default": 0.5
+    },
+    {
+      "key": "max_objects",
+      "nodeId": "23",
+      "field": "max_objects",
+      "type": "number",
+      "label": "How many things of that name at most",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "order": 6,
+      "required": false,
+      "default": 4
+    },
+    {
+      "key": "seed",
+      "nodeId": "45",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "order": 7,
+      "required": false,
+      "default": 42
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/dancer.mp4"
+  },
+  "promptGuides": [
+    {
+      "label": "Bernini — official example edits",
+      "url": "https://github.com/bytedance/Bernini/tree/main/assets/testcases",
+      "tip": "Describe the new thing, not the whole film: its material, its colour, its pattern."
+    }
+  ],
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "sam3.1_multiplex_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/sam3.1"
+      },
+      {
+        "type": "clip",
+        "file": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Wan-2.1"
+      },
+      {
+        "type": "vae",
+        "file": "Wan2_1_VAE_bf16.safetensors",
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors",
+        "source": "https://huggingface.co/Kijai/WanVideo_comfy"
+      },
+      {
+        "type": "unet",
+        "file": "wan2.2_bernini_r_high_noise_fp8_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Bernini-R/resolve/main/diffusion_models/wan2.2_bernini_r_high_noise_fp8_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Bernini-R"
+      },
+      {
+        "type": "lora",
+        "file": "lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+        "source": "https://huggingface.co/Kijai/WanVideo_comfy"
+      },
+      {
+        "type": "unet",
+        "file": "wan2.2_bernini_r_low_noise_fp8_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Bernini-R/resolve/main/diffusion_models/wan2.2_bernini_r_low_noise_fp8_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Bernini-R"
+      }
+    ]
+  },
+  "thumbnail": null,
+  "version": "1.0.0",
+  "workflowFile": "video_edit_bernini_r_exact_edit.api.json",
+  "apiFormat": true
+}

@@ -1,0 +1,947 @@
+{
+  "1": {
+    "inputs": {
+      "file": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Film"
+    }
+  },
+  "2": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": 5,
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "The part that is used"
+    }
+  },
+  "3": {
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames, sound, frame rate"
+    }
+  },
+  "4": {
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Size and number of frames"
+    }
+  },
+  "5": {
+    "inputs": {
+      "expression": "2 * round(a * min(1, 1920 / max(a, b)) / 2)",
+      "values.a": [
+        "4",
+        0
+      ],
+      "values.b": [
+        "4",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Width of the result (1920 at most)"
+    }
+  },
+  "6": {
+    "inputs": {
+      "expression": "2 * round(a * min(1, 1920 / max(a, b)) / 2)",
+      "values.a": [
+        "4",
+        1
+      ],
+      "values.b": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Height of the result"
+    }
+  },
+  "7": {
+    "inputs": {
+      "input": [
+        "3",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "5",
+        1
+      ],
+      "resize_type.height": [
+        "6",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "area"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The original frames"
+    }
+  },
+  "8": {
+    "inputs": {
+      "expression": "16 * max(round(sqrt(400000 * a / b) / 16), 1)",
+      "values.a": [
+        "5",
+        1
+      ],
+      "values.b": [
+        "6",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Working width (0.4 megapixel, multiple of 16)"
+    }
+  },
+  "9": {
+    "inputs": {
+      "expression": "16 * max(round(sqrt(400000 * a / b) / 16), 1)",
+      "values.a": [
+        "6",
+        1
+      ],
+      "values.b": [
+        "5",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Working height"
+    }
+  },
+  "10": {
+    "inputs": {
+      "input": [
+        "7",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "8",
+        1
+      ],
+      "resize_type.height": [
+        "9",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The film at the working size, whole"
+    }
+  },
+  "11": {
+    "inputs": {
+      "image": [
+        "10",
+        0
+      ],
+      "batch_index": -1,
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Last frame"
+    }
+  },
+  "12": {
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ],
+      "amount": 3
+    },
+    "class_type": "RepeatImageBatch",
+    "_meta": {
+      "title": "Three times"
+    }
+  },
+  "13": {
+    "inputs": {
+      "image1": [
+        "10",
+        0
+      ],
+      "image2": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "The film, a little longer"
+    }
+  },
+  "14": {
+    "inputs": {
+      "expression": "4 * ceil((a - 1) / 4) + 1",
+      "values.a": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Frames the model needs (4k + 1)"
+    }
+  },
+  "16": {
+    "inputs": {
+      "expression": "a / 2",
+      "values.a": [
+        "8",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Mask width"
+    }
+  },
+  "17": {
+    "inputs": {
+      "expression": "a / 2",
+      "values.a": [
+        "9",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Mask height"
+    }
+  },
+  "20": {
+    "inputs": {
+      "value": "hoodie"
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "The thing"
+    }
+  },
+  "21": {
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "SAM 3.1"
+    }
+  },
+  "22": {
+    "inputs": {
+      "text": [
+        "20",
+        0
+      ],
+      "clip": [
+        "21",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "What to look for"
+    }
+  },
+  "23": {
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "model": [
+        "21",
+        0
+      ],
+      "conditioning": [
+        "22",
+        0
+      ],
+      "detection_threshold": 0.5,
+      "max_objects": 4,
+      "detect_interval": 1
+    },
+    "class_type": "SAM3_VideoTrack",
+    "_meta": {
+      "title": "Find it and follow it"
+    }
+  },
+  "24": {
+    "inputs": {
+      "track_data": [
+        "23",
+        0
+      ],
+      "object_indices": ""
+    },
+    "class_type": "SAM3_TrackToMask",
+    "_meta": {
+      "title": "Its mask"
+    }
+  },
+  "25": {
+    "inputs": {
+      "input": [
+        "24",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "16",
+        1
+      ],
+      "resize_type.height": [
+        "17",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "area"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Mask at half the working size"
+    }
+  },
+  "26": {
+    "inputs": {
+      "value": 2
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Margin (% of the shorter side)"
+    }
+  },
+  "27": {
+    "inputs": {
+      "expression": "max(0, round(a * min(b, c) / 100))",
+      "values.a": [
+        "26",
+        0
+      ],
+      "values.b": [
+        "16",
+        1
+      ],
+      "values.c": [
+        "17",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Margin in pixels"
+    }
+  },
+  "28": {
+    "inputs": {
+      "spatial_radius": [
+        "27",
+        1
+      ],
+      "temporal_radius": 1,
+      "mask": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "LTXVDilateVideoMask",
+    "_meta": {
+      "title": "The mask, a little larger"
+    }
+  },
+  "29": {
+    "inputs": {
+      "image": [
+        "28",
+        0
+      ],
+      "blur_radius": 3,
+      "sigma": 1.5
+    },
+    "class_type": "ImageBlur",
+    "_meta": {
+      "title": "Soft edge"
+    }
+  },
+  "30": {
+    "inputs": {
+      "value": "a chunky hand-knitted wool sweater, cream white, with thick cable stitches"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "What it becomes"
+    }
+  },
+  "31": {
+    "inputs": {
+      "string": "You are a helpful assistant specialized in video editing.Change the {thing} into {change}. It keeps its place, its size and its fit, and it moves with the scene as before. Leave everything else exactly as it is: the faces, the hair, the hands, the other objects, the background, the light, the camera and every movement.",
+      "find": "{thing}",
+      "replace": [
+        "20",
+        0
+      ]
+    },
+    "class_type": "StringReplace",
+    "_meta": {
+      "title": "Instruction: the thing"
+    }
+  },
+  "32": {
+    "inputs": {
+      "string": [
+        "31",
+        0
+      ],
+      "find": "{change}",
+      "replace": [
+        "30",
+        0
+      ]
+    },
+    "class_type": "StringReplace",
+    "_meta": {
+      "title": "Instruction: what it becomes"
+    }
+  },
+  "33": {
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Text encoder"
+    }
+  },
+  "34": {
+    "inputs": {
+      "text": [
+        "32",
+        0
+      ],
+      "clip": [
+        "33",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Instruction"
+    }
+  },
+  "35": {
+    "inputs": {
+      "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+      "clip": [
+        "33",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative prompt"
+    }
+  },
+  "36": {
+    "inputs": {
+      "vae_name": "Wan2_1_VAE_bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE"
+    }
+  },
+  "37": {
+    "inputs": {
+      "width": [
+        "8",
+        1
+      ],
+      "height": [
+        "9",
+        1
+      ],
+      "length": [
+        "14",
+        1
+      ],
+      "batch_size": 1,
+      "ref_max_size": 848,
+      "positive": [
+        "34",
+        0
+      ],
+      "negative": [
+        "35",
+        0
+      ],
+      "vae": [
+        "36",
+        0
+      ],
+      "source_video": [
+        "13",
+        0
+      ]
+    },
+    "class_type": "BerniniConditioning",
+    "_meta": {
+      "title": "Bernini-R sees the whole film"
+    }
+  },
+  "38": {
+    "inputs": {
+      "unet_name": "wan2.2_bernini_r_high_noise_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Bernini-R, high noise"
+    }
+  },
+  "39": {
+    "inputs": {
+      "model": [
+        "38",
+        0
+      ],
+      "lora_name": "lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+      "strength_model": 3
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Fast steps, high noise"
+    }
+  },
+  "40": {
+    "inputs": {
+      "unet_name": "wan2.2_bernini_r_low_noise_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Bernini-R, low noise"
+    }
+  },
+  "41": {
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "lora_name": "lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+      "strength_model": 1.5
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Fast steps, low noise"
+    }
+  },
+  "42": {
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 6,
+      "denoise": 1
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "Six steps"
+    }
+  },
+  "43": {
+    "inputs": {
+      "sigmas": [
+        "42",
+        0
+      ],
+      "step": 3
+    },
+    "class_type": "SplitSigmas",
+    "_meta": {
+      "title": "Three and three"
+    }
+  },
+  "44": {
+    "inputs": {
+      "sampler_name": "res_multistep"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "Sampler"
+    }
+  },
+  "45": {
+    "inputs": {
+      "model": [
+        "39",
+        0
+      ],
+      "add_noise": true,
+      "noise_seed": 42,
+      "cfg": 1,
+      "positive": [
+        "37",
+        0
+      ],
+      "negative": [
+        "37",
+        1
+      ],
+      "sampler": [
+        "44",
+        0
+      ],
+      "sigmas": [
+        "43",
+        0
+      ],
+      "latent_image": [
+        "37",
+        2
+      ]
+    },
+    "class_type": "SamplerCustom",
+    "_meta": {
+      "title": "First steps"
+    }
+  },
+  "46": {
+    "inputs": {
+      "model": [
+        "41",
+        0
+      ],
+      "add_noise": false,
+      "noise_seed": 0,
+      "cfg": 1,
+      "positive": [
+        "37",
+        0
+      ],
+      "negative": [
+        "37",
+        1
+      ],
+      "sampler": [
+        "44",
+        0
+      ],
+      "sigmas": [
+        "43",
+        1
+      ],
+      "latent_image": [
+        "45",
+        0
+      ]
+    },
+    "class_type": "SamplerCustom",
+    "_meta": {
+      "title": "Last steps"
+    }
+  },
+  "47": {
+    "inputs": {
+      "samples": [
+        "46",
+        0
+      ],
+      "vae": [
+        "36",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "The edit"
+    }
+  },
+  "48": {
+    "inputs": {
+      "image": [
+        "47",
+        0
+      ],
+      "batch_index": 0,
+      "length": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "As many frames as the film"
+    }
+  },
+  "49": {
+    "inputs": {
+      "input": [
+        "48",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "5",
+        1
+      ],
+      "resize_type.height": [
+        "6",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The edit at the size of the film"
+    }
+  },
+  "50": {
+    "inputs": {
+      "expression": "floor(a / 2)",
+      "values.a": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Middle frame"
+    }
+  },
+  "51": {
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "batch_index": [
+        "50",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Middle frame"
+    }
+  },
+  "52": {
+    "inputs": {
+      "width": [
+        "5",
+        1
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "batch_size": 1,
+      "color": 0
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Black"
+    }
+  },
+  "53": {
+    "inputs": {
+      "image1": [
+        "51",
+        0
+      ],
+      "image2": [
+        "52",
+        0
+      ],
+      "blend_factor": 0.8,
+      "blend_mode": "normal"
+    },
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "The same, dark"
+    }
+  },
+  "54": {
+    "inputs": {
+      "destination": [
+        "53",
+        0
+      ],
+      "source": [
+        "51",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "58",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "What was found, in its colours"
+    }
+  },
+  "55": {
+    "inputs": {
+      "images": [
+        "54",
+        0
+      ],
+      "filename_prefix": "video_edit_bernini_r_exact_edit_found"
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "What was found"
+    }
+  },
+  "56": {
+    "inputs": {
+      "mask": [
+        "28",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Mask as pictures"
+    }
+  },
+  "57": {
+    "inputs": {
+      "image": [
+        "56",
+        0
+      ],
+      "batch_index": [
+        "50",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Its middle frame"
+    }
+  },
+  "58": {
+    "inputs": {
+      "image": [
+        "57",
+        0
+      ],
+      "channel": "red"
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Back to a mask"
+    }
+  },
+  "60": {
+    "inputs": {
+      "destination": [
+        "7",
+        0
+      ],
+      "source": [
+        "49",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "29",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "The original everywhere outside the mask"
+    }
+  },
+  "61": {
+    "inputs": {
+      "images": [
+        "60",
+        0
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "audio": [
+        "3",
+        1
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "chroma_subsampling": "auto"
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "With the original sound"
+    }
+  },
+  "62": {
+    "inputs": {
+      "video": [
+        "61",
+        0
+      ],
+      "filename_prefix": "video/video_edit_bernini_r_exact_edit",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 8,
+      "codec": "auto"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "The film"
+    }
+  }
+}

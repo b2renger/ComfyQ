@@ -157,6 +157,18 @@
     "auto": true,
     "note": "Face detectors the LivePortrait cropper fetches itself. Only the MediaPipe cropper is wired in this bundle."
   },
+  "ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors": {
+    "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-In-Outpainting/resolve/main/ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors",
+    "source": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-In-Outpainting",
+    "note": "Lightricks' inpainting and outpainting adapter, trained on LTX 2.3 and used on LTX 2.5 by their own example. LTX-2 Community License. Gated: accept it on the page with the account of ComfyQ's token, then it downloads.",
+    "_why": "The owner accepted it on 2027-01-02. Revision 2518b28f, 1 308 778 338 bytes, sha256 73dd0841c0d4f0eb26fb1f017781b841b2752021944ac5ecefe57917f6dae6b5."
+  },
+  "LTX25_Ripple_v11.safetensors": {
+    "url": "https://huggingface.co/WepeNerd/LTX-Ripple/resolve/main/LTX25_Ripple_v11.safetensors",
+    "source": "https://huggingface.co/WepeNerd/LTX-Ripple",
+    "note": "WepeNerd's adapter for LTX 2.5: carries the change made on a film's first frame through the whole film. LTX-2.x Community License, the licence of LTX 2.5. Not gated.",
+    "_why": "Downloaded on 2027-01-02 to compare it with the depth control of LTX 2.5, and chosen: on three films it kept the lips and the expressions, depth did not. Revision 76abac5e, 654 443 392 bytes, sha256 bde543610144e5bba78782fb0ac18daa663fc087c2212244b8116deb1925ee2a."
+  },
   "ltx-2.5-22b-ic-lora-pixel-spatial-upscaler-x2-1.0.safetensors": {
     "override": true,
     "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Pixel-Spatial-Upscaler/resolve/main/ltx-2.5-22b-ic-lora-pixel-spatial-upscaler-x2-1.0.safetensors",

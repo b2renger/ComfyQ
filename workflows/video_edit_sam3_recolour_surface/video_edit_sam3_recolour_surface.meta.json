@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_sam3_recolour_surface",
+  "name": "SAM 3.1 + Recolour a surface — another colour on one named thing, everything else untouched",
+  "title": "Give a thing in a film another colour",
+  "summary": "Name one thing in your film and give it a colour: the hoodie in red, the car in bottle green. Its folds, its shadows and its texture stay, and so does all the rest of the film.",
+  "description": "SAM 3.1 finds the thing by its name in every frame, and its colour is changed. No model draws anything: the light, the folds and the texture are those of your film, so nothing is drawn again. Away from the thing, every pixel is the original. The film keeps its shape, its size (up to 1920 pixels), its speed and its sound.\n\n**The thing.** Say it in English, in one or two words, as you would point at it: `hoodie`, `car`, `sofa`, `left shoe`. All of it changes, the wood of an armchair with its fabric: when only a part must change, name the part.\n\n**The colour.** Written like #b3202a, or by its English name on the web: crimson, olive, white, black. Some of these names are stronger than the word: `navy` is a bright blue, and a real navy cloth is #1f2b47. It is the colour the thing has where the light falls on it; the shadows stay shadows.\n\n**Prints and patterns.** A print stays visible, in the new colour. Raise *Fade what is printed on it* to soften it; the small folds soften too.\n\nFor another material or another garment, use *Change one thing in a film, and nothing else* (Bernini-R).\n\nThe second result is a picture from the middle of your film where only what was found is in its colours and the rest is dark. All dark means that nothing of that name was found there: the film then comes back as it was. Try another word, or lower *How sure it must be*.\n\nExperimental.",
+  "category": "video-edit",
+  "tags": [
+    "sam3",
+    "recolour",
+    "colour",
+    "video-editing",
+    "mask",
+    "vid2vid",
+    "video"
+  ],
+  "author": "Meta (SAM 3.1); recolouring node and graph: ComfyQ",
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A film",
+        "hint": "The thing must be visible. Plain surfaces give the best result."
+      },
+      "subject": {
+        "label": "The name of the thing",
+        "hint": "In English, one or two words: hoodie, car, sofa."
+      },
+      "colour": {
+        "label": "The new colour",
+        "hint": "Like #b3202a, or an English name: crimson, olive, white."
+      }
+    },
+    "does": "Finds the thing in every frame and changes its colour, and keeps its light and its folds.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "Your film with that thing in the new colour, and its own sound"
+      },
+      {
+        "kind": "image",
+        "label": "A picture of what was recoloured"
+      }
+    ]
+  },
+  "estimatedDurationSec": 30,
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your film",
+      "required": true,
+      "order": 0,
+      "default": ""
+    },
+    {
+      "key": "subject",
+      "nodeId": "20",
+      "field": "value",
+      "type": "text",
+      "label": "The thing to recolour, in English (hoodie, car, sofa…)",
+      "required": true,
+      "order": 1,
+      "default": "hoodie"
+    },
+    {
+      "key": "colour",
+      "nodeId": "60",
+      "field": "colour",
+      "type": "text",
+      "label": "The new colour (#b3202a, or an English name such as crimson)",
+      "required": true,
+      "order": 2,
+      "default": "#b3202a"
+    },
+    {
+      "key": "duration",
+      "nodeId": "2",
+      "field": "duration",
+      "type": "number",
+      "label": "Seconds of film, from the start",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "order": 3,
+      "required": false,
+      "default": 5
+    },
+    {
+      "key": "amount",
+      "nodeId": "60",
+      "field": "amount",
+      "type": "number",
+      "label": "How much of the new colour (1 = all of it, 0.5 = half way)",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "order": 4,
+      "required": false,
+      "default": 1
+    },
+    {
+      "key": "even_out",
+      "nodeId": "60",
+      "field": "even_out",
+      "type": "number",
+      "label": "Fade what is printed on it (0 = keep everything)",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "order": 5,
+      "required": false,
+      "default": 0
+    },
+    {
+      "key": "threshold",
+      "nodeId": "23",
+      "field": "detection_threshold",
+      "type": "number",
+      "label": "How sure it must be to have found the thing (lower finds more, and makes more mistakes)",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05,
+      "order": 6,
+      "required": false,
+      "default": 0.5
+    },
+    {
+      "key": "max_objects",
+      "nodeId": "23",
+      "field": "max_objects",
+      "type": "number",
+      "label": "How many things of that name at most",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "order": 7,
+      "required": false,
+      "default": 4
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/dancer.mp4"
+  },
+  "requirements": {
+    "minVRAM": 8,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "sam3.1_multiplex_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/sam3.1"
+      }
+    ]
+  },
+  "thumbnail": null,
+  "version": "1.0.0",
+  "workflowFile": "video_edit_sam3_recolour_surface.api.json",
+  "apiFormat": true
+}

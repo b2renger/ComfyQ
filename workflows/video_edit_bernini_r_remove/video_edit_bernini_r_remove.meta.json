@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_bernini_r_remove",
+  "name": "Wan 2.2 Bernini-R + SAM 3.1 — take a person, an animal or a thing out of a film",
+  "title": "Take someone out of a film",
+  "summary": "Name who or what must go: a passer-by, a dog, a bicycle. They disappear with what they wear or carry, and the place is left empty. Everything else stays your own film, with its sound.",
+  "description": "SAM 3.1 finds them by their name in every frame, Bernini-R draws the place without them, then your own film is put back everywhere else. The film keeps its shape, its size (up to 1920 pixels), its speed and its sound.\n\n**Who or what.** In English, in one or two words, as you would point at them: `person`, `dog`, `bicycle`. Everything of that name goes. When something is left, take another seed, or run the card again on its own result.\n\n**Several things that stand still** (the signs of a shop, the bins of a street) go faster, and all at once, with *Take signs and other still things out of a film* (LTX 2.5).\n\n**What is behind them is invented**, because the film never shows it. A plain place comes out best. Text and faces behind them do not come back.\n\n**The margin.** A faint shadow or a reflection can stay beside the place, above all when they run: a larger margin takes more of it.\n\nThe second result is a picture from the middle of your film where only what was found is in its colours and the rest is dark. All dark means that nothing of that name was found there: the film then comes back as it was. Try another word, or lower *How sure it must be*.\n\nTo put something else in their place, use *Change one thing in a film, and nothing else* (Bernini-R). Experimental.",
+  "category": "video-edit",
+  "tags": [
+    "wan",
+    "wan2.2",
+    "bernini",
+    "sam3",
+    "remove-object",
+    "video-editing",
+    "vid2vid",
+    "mask",
+    "video"
+  ],
+  "author": "ByteDance (Bernini-R), Meta (SAM 3.1), lightx2v (fast steps); graph: ComfyQ",
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A film",
+        "hint": "A few seconds, in one shot."
+      },
+      "subject": {
+        "label": "Who or what must go",
+        "hint": "In English, one or two words: person, dog, bicycle."
+      }
+    },
+    "does": "Finds them in every frame, draws the place without them, and puts your own film back everywhere else.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "Your film without them, and its own sound"
+      },
+      {
+        "kind": "image",
+        "label": "A picture of what was found"
+      }
+    ]
+  },
+  "estimatedDurationSec": 230,
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your film",
+      "required": true,
+      "order": 0,
+      "default": ""
+    },
+    {
+      "key": "subject",
+      "nodeId": "20",
+      "field": "value",
+      "type": "text",
+      "label": "Who or what must go, in English (person, dog, bicycle…)",
+      "required": true,
+      "order": 1,
+      "default": "person"
+    },
+    {
+      "key": "duration",
+      "nodeId": "2",
+      "field": "duration",
+      "type": "number",
+      "label": "Seconds of film, from the start",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "order": 2,
+      "required": false,
+      "default": 5
+    },
+    {
+      "key": "margin",
+      "nodeId": "26",
+      "field": "value",
+      "type": "number",
+      "label": "Margin around them (% of the shorter side)",
+      "min": 1,
+      "max": 15,
+      "step": 0.5,
+      "order": 3,
+      "required": false,
+      "default": 4
+    },
+    {
+      "key": "threshold",
+      "nodeId": "23",
+      "field": "detection_threshold",
+      "type": "number",
+      "label": "How sure it must be to have found the thing (lower finds more, and makes more mistakes)",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05,
+      "order": 4,
+      "required": false,
+      "default": 0.5
+    },
+    {
+      "key": "max_objects",
+      "nodeId": "23",
+      "field": "max_objects",
+      "type": "number",
+      "label": "How many things of that name at most",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "order": 5,
+      "required": false,
+      "default": 16
+    },
+    {
+      "key": "seed",
+      "nodeId": "45",
+      "field": "noise_seed",
+      "type": "number",
+      "label": "Seed (another seed draws the place again)",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "order": 6,
+      "required": false,
+      "default": 42
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/dancer.mp4"
+  },
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "checkpoint",
+        "file": "sam3.1_multiplex_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/sam3.1"
+      },
+      {
+        "type": "clip",
+        "file": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Wan-2.1"
+      },
+      {
+        "type": "vae",
+        "file": "Wan2_1_VAE_bf16.safetensors",
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors",
+        "source": "https://huggingface.co/Kijai/WanVideo_comfy"
+      },
+      {
+        "type": "unet",
+        "file": "wan2.2_bernini_r_high_noise_fp8_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Bernini-R/resolve/main/diffusion_models/wan2.2_bernini_r_high_noise_fp8_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Bernini-R"
+      },
+      {
+        "type": "lora",
+        "file": "lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+        "source": "https://huggingface.co/Kijai/WanVideo_comfy"
+      },
+      {
+        "type": "unet",
+        "file": "wan2.2_bernini_r_low_noise_fp8_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Bernini-R/resolve/main/diffusion_models/wan2.2_bernini_r_low_noise_fp8_scaled.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Bernini-R"
+      }
+    ]
+  },
+  "thumbnail": null,
+  "version": "1.0.0",
+  "workflowFile": "video_edit_bernini_r_remove.api.json",
+  "apiFormat": true
+}

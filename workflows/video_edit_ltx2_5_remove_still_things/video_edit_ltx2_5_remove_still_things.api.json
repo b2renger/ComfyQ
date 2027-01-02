@@ -1,0 +1,1437 @@
+{
+  "1": {
+    "inputs": {
+      "file": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Film"
+    }
+  },
+  "2": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0,
+      "duration": 5,
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "The part that is used"
+    }
+  },
+  "3": {
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Frames, sound, frame rate"
+    }
+  },
+  "4": {
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Size and number of frames"
+    }
+  },
+  "5": {
+    "inputs": {
+      "expression": "2 * round(a * min(1, 1920 / max(a, b)) / 2)",
+      "values.a": [
+        "4",
+        0
+      ],
+      "values.b": [
+        "4",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Width of the result (1920 at most)"
+    }
+  },
+  "6": {
+    "inputs": {
+      "expression": "2 * round(a * min(1, 1920 / max(a, b)) / 2)",
+      "values.a": [
+        "4",
+        1
+      ],
+      "values.b": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Height of the result"
+    }
+  },
+  "7": {
+    "inputs": {
+      "input": [
+        "3",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "5",
+        1
+      ],
+      "resize_type.height": [
+        "6",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "area"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The original frames"
+    }
+  },
+  "8": {
+    "inputs": {
+      "value": 1
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Drawing size (megapixels)"
+    }
+  },
+  "9": {
+    "inputs": {
+      "expression": "64 * max(round(sqrt(a * 1000000 * b / c) / 64), 1)",
+      "values.a": [
+        "8",
+        0
+      ],
+      "values.b": [
+        "5",
+        1
+      ],
+      "values.c": [
+        "6",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Drawing width (multiple of 64)"
+    }
+  },
+  "10": {
+    "inputs": {
+      "expression": "64 * max(round(sqrt(a * 1000000 * b / c) / 64), 1)",
+      "values.a": [
+        "8",
+        0
+      ],
+      "values.b": [
+        "6",
+        1
+      ],
+      "values.c": [
+        "5",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Drawing height"
+    }
+  },
+  "11": {
+    "inputs": {
+      "expression": "8 * ceil((a - 1) / 8) + 1",
+      "values.a": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Frames the model needs (8k + 1)"
+    }
+  },
+  "12": {
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "batch_index": -1,
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Last frame"
+    }
+  },
+  "13": {
+    "inputs": {
+      "image": [
+        "12",
+        0
+      ],
+      "amount": 7
+    },
+    "class_type": "RepeatImageBatch",
+    "_meta": {
+      "title": "Seven times"
+    }
+  },
+  "14": {
+    "inputs": {
+      "image1": [
+        "7",
+        0
+      ],
+      "image2": [
+        "13",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "The film, a little longer"
+    }
+  },
+  "15": {
+    "inputs": {
+      "image": [
+        "14",
+        0
+      ],
+      "batch_index": 0,
+      "length": [
+        "11",
+        1
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "As many frames as the model needs"
+    }
+  },
+  "16": {
+    "inputs": {
+      "expression": "a / 4",
+      "values.a": [
+        "9",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Mask width"
+    }
+  },
+  "17": {
+    "inputs": {
+      "expression": "a / 4",
+      "values.a": [
+        "10",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Mask height"
+    }
+  },
+  "18": {
+    "inputs": {
+      "expression": "a / 2",
+      "values.a": [
+        "9",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "First pass width (half)"
+    }
+  },
+  "19": {
+    "inputs": {
+      "expression": "a / 2",
+      "values.a": [
+        "10",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "First pass height"
+    }
+  },
+  "20": {
+    "inputs": {
+      "value": "sign"
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "The thing"
+    }
+  },
+  "21": {
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "SAM 3.1"
+    }
+  },
+  "22": {
+    "inputs": {
+      "text": [
+        "20",
+        0
+      ],
+      "clip": [
+        "21",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "What to look for"
+    }
+  },
+  "23": {
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "model": [
+        "21",
+        0
+      ],
+      "conditioning": [
+        "22",
+        0
+      ],
+      "detection_threshold": 0.5,
+      "max_objects": 16,
+      "detect_interval": 1
+    },
+    "class_type": "SAM3_VideoTrack",
+    "_meta": {
+      "title": "Find it and follow it"
+    }
+  },
+  "24": {
+    "inputs": {
+      "track_data": [
+        "23",
+        0
+      ],
+      "object_indices": ""
+    },
+    "class_type": "SAM3_TrackToMask",
+    "_meta": {
+      "title": "Its mask"
+    }
+  },
+  "25": {
+    "inputs": {
+      "input": [
+        "24",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "16",
+        1
+      ],
+      "resize_type.height": [
+        "17",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "area"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Mask at a quarter of the drawing size"
+    }
+  },
+  "26": {
+    "inputs": {
+      "value": 3
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Margin (% of the shorter side)"
+    }
+  },
+  "27": {
+    "inputs": {
+      "expression": "max(1, round(a * min(b, c) / 100))",
+      "values.a": [
+        "26",
+        0
+      ],
+      "values.b": [
+        "16",
+        1
+      ],
+      "values.c": [
+        "17",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Margin in pixels"
+    }
+  },
+  "28": {
+    "inputs": {
+      "spatial_radius": [
+        "27",
+        1
+      ],
+      "temporal_radius": 1,
+      "mask": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "LTXVDilateVideoMask",
+    "_meta": {
+      "title": "The mask, a little larger"
+    }
+  },
+  "29": {
+    "inputs": {
+      "image": [
+        "32",
+        0
+      ],
+      "blur_radius": 2,
+      "sigma": 1
+    },
+    "class_type": "ImageBlur",
+    "_meta": {
+      "title": "Soft edge"
+    }
+  },
+  "30": {
+    "inputs": {
+      "input": [
+        "28",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "18",
+        1
+      ],
+      "resize_type.height": [
+        "19",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "nearest-exact"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Mask for the first pass"
+    }
+  },
+  "31": {
+    "inputs": {
+      "input": [
+        "28",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "9",
+        1
+      ],
+      "resize_type.height": [
+        "10",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "nearest-exact"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Mask for the second pass"
+    }
+  },
+  "32": {
+    "inputs": {
+      "spatial_radius": 2,
+      "temporal_radius": 0,
+      "mask": [
+        "28",
+        0
+      ]
+    },
+    "class_type": "LTXVDilateVideoMask",
+    "_meta": {
+      "title": "The mask, one step larger"
+    }
+  },
+  "33": {
+    "inputs": {
+      "input": [
+        "15",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "9",
+        1
+      ],
+      "resize_type.height": [
+        "10",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The film for the second pass"
+    }
+  },
+  "34": {
+    "inputs": {
+      "input": [
+        "15",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "18",
+        1
+      ],
+      "resize_type.height": [
+        "19",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "The film for the first pass"
+    }
+  },
+  "35": {
+    "inputs": {
+      "images": [
+        "34",
+        0
+      ],
+      "mask": [
+        "30",
+        0
+      ]
+    },
+    "class_type": "LTXVInpaintPreprocess",
+    "_meta": {
+      "title": "Green where something must be drawn"
+    }
+  },
+  "36": {
+    "inputs": {
+      "images": [
+        "33",
+        0
+      ],
+      "mask": [
+        "31",
+        0
+      ]
+    },
+    "class_type": "LTXVInpaintPreprocess",
+    "_meta": {
+      "title": "Green, second pass"
+    }
+  },
+  "37": {
+    "inputs": {
+      "frames_number": [
+        "11",
+        1
+      ],
+      "frame_rate": [
+        "48",
+        0
+      ],
+      "batch_size": 1,
+      "audio_vae": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "LTXVEmptyLatentAudio",
+    "_meta": {
+      "title": "Empty sound (the original is put back)"
+    }
+  },
+  "39": {
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "lora_name": "ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors",
+      "strength_model": 1
+    },
+    "class_type": "LTXICLoRALoaderModelOnly",
+    "_meta": {
+      "title": "Inpainting LoRA"
+    }
+  },
+  "40": {
+    "inputs": {
+      "unet_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "LTX 2.5"
+    }
+  },
+  "41": {
+    "inputs": {
+      "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+      "type": "ltxv",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "LTX text encoder"
+    }
+  },
+  "42": {
+    "inputs": {
+      "vae_name": "ltx-2.5-video-vae-bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "LTX video VAE"
+    }
+  },
+  "43": {
+    "inputs": {
+      "vae_name": "ltx-2.5-audio-vae-bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "LTX audio VAE"
+    }
+  },
+  "44": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "What is there instead"
+    }
+  },
+  "45": {
+    "inputs": {
+      "text": [
+        "44",
+        0
+      ],
+      "clip": [
+        "41",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Film prompt"
+    }
+  },
+  "46": {
+    "inputs": {
+      "text": "pc game, console game, video game, cartoon, childish, ugly",
+      "clip": [
+        "41",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative prompt"
+    }
+  },
+  "47": {
+    "inputs": {
+      "positive": [
+        "45",
+        0
+      ],
+      "negative": [
+        "46",
+        0
+      ],
+      "frame_rate": [
+        "3",
+        2
+      ]
+    },
+    "class_type": "LTXVConditioning",
+    "_meta": {
+      "title": "Frame rate"
+    }
+  },
+  "48": {
+    "inputs": {
+      "a": [
+        "3",
+        2
+      ]
+    },
+    "class_type": "LTXFloatToInt",
+    "_meta": {
+      "title": "Frame rate, whole"
+    }
+  },
+  "49": {
+    "inputs": {
+      "input": [
+        "93",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "5",
+        1
+      ],
+      "resize_type.height": [
+        "6",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "At the size of the film"
+    }
+  },
+  "50": {
+    "inputs": {
+      "expression": "floor(a / 2)",
+      "values.a": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Middle frame"
+    }
+  },
+  "51": {
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "batch_index": [
+        "50",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Middle frame"
+    }
+  },
+  "52": {
+    "inputs": {
+      "width": [
+        "5",
+        1
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "batch_size": 1,
+      "color": 0
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Black"
+    }
+  },
+  "53": {
+    "inputs": {
+      "image1": [
+        "51",
+        0
+      ],
+      "image2": [
+        "52",
+        0
+      ],
+      "blend_factor": 0.8,
+      "blend_mode": "normal"
+    },
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "The same, dark"
+    }
+  },
+  "54": {
+    "inputs": {
+      "destination": [
+        "53",
+        0
+      ],
+      "source": [
+        "51",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "58",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "What was found, in its colours"
+    }
+  },
+  "55": {
+    "inputs": {
+      "images": [
+        "54",
+        0
+      ],
+      "filename_prefix": "video_edit_ltx2_5_remove_still_things_found"
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "What was found"
+    }
+  },
+  "56": {
+    "inputs": {
+      "mask": [
+        "28",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Mask as pictures"
+    }
+  },
+  "57": {
+    "inputs": {
+      "image": [
+        "56",
+        0
+      ],
+      "batch_index": [
+        "50",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Its middle frame"
+    }
+  },
+  "58": {
+    "inputs": {
+      "image": [
+        "57",
+        0
+      ],
+      "channel": "red"
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Back to a mask"
+    }
+  },
+  "60": {
+    "inputs": {
+      "destination": [
+        "15",
+        0
+      ],
+      "source": [
+        "49",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "29",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "The original everywhere outside the mask"
+    }
+  },
+  "61": {
+    "inputs": {
+      "images": [
+        "63",
+        0
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "audio": [
+        "3",
+        1
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "chroma_subsampling": "auto"
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "With the original sound"
+    }
+  },
+  "62": {
+    "inputs": {
+      "video": [
+        "61",
+        0
+      ],
+      "filename_prefix": "video/video_edit_ltx2_5_remove_still_things",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 8,
+      "codec": "auto"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "The film"
+    }
+  },
+  "63": {
+    "inputs": {
+      "image": [
+        "60",
+        0
+      ],
+      "batch_index": 0,
+      "length": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "As many frames as the film"
+    }
+  },
+  "70": {
+    "inputs": {
+      "noise_seed": 42
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Noise"
+    }
+  },
+  "71": {
+    "inputs": {
+      "width": [
+        "18",
+        1
+      ],
+      "height": [
+        "19",
+        1
+      ],
+      "length": [
+        "11",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLTXVLatentVideo",
+    "_meta": {
+      "title": "Empty film"
+    }
+  },
+  "72": {
+    "inputs": {
+      "positive": [
+        "47",
+        0
+      ],
+      "negative": [
+        "47",
+        1
+      ],
+      "vae": [
+        "42",
+        0
+      ],
+      "latent": [
+        "71",
+        0
+      ],
+      "image": [
+        "35",
+        0
+      ],
+      "frame_idx": 0,
+      "strength": 1,
+      "latent_downscale_factor": [
+        "39",
+        1
+      ],
+      "crop": "disabled",
+      "use_tiled_encode": false,
+      "tile_size": 256,
+      "tile_overlap": 64,
+      "attention_strength": 1,
+      "use_streaming": false,
+      "tile_frames": 97
+    },
+    "class_type": "LTXAddVideoICLoRAGuideAdvanced",
+    "_meta": {
+      "title": "It follows the film around the green"
+    }
+  },
+  "73": {
+    "inputs": {
+      "video_latent": [
+        "72",
+        2
+      ],
+      "audio_latent": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "LTXVConcatAVLatent",
+    "_meta": {
+      "title": "Picture and sound"
+    }
+  },
+  "74": {
+    "inputs": {
+      "model": [
+        "39",
+        0
+      ],
+      "positive": [
+        "72",
+        0
+      ],
+      "negative": [
+        "72",
+        1
+      ],
+      "cfg": 1
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "Guider"
+    }
+  },
+  "75": {
+    "inputs": {
+      "sampler_name": "euler_ancestral"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "Sampler"
+    }
+  },
+  "76": {
+    "inputs": {
+      "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "Eight steps"
+    }
+  },
+  "77": {
+    "inputs": {
+      "noise": [
+        "70",
+        0
+      ],
+      "guider": [
+        "74",
+        0
+      ],
+      "sampler": [
+        "75",
+        0
+      ],
+      "sigmas": [
+        "76",
+        0
+      ],
+      "latent_image": [
+        "73",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "First pass"
+    }
+  },
+  "78": {
+    "inputs": {
+      "av_latent": [
+        "77",
+        1
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "Picture"
+    }
+  },
+  "79": {
+    "inputs": {
+      "positive": [
+        "72",
+        0
+      ],
+      "negative": [
+        "72",
+        1
+      ],
+      "latent": [
+        "78",
+        0
+      ]
+    },
+    "class_type": "LTXVCropGuides",
+    "_meta": {
+      "title": "Without the guide"
+    }
+  },
+  "80": {
+    "inputs": {
+      "samples": [
+        "79",
+        2
+      ],
+      "vae": [
+        "42",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 128,
+      "temporal_overlap": 32
+    },
+    "class_type": "VAEDecodeTiled",
+    "_meta": {
+      "title": "First pass, as pictures"
+    }
+  },
+  "81": {
+    "inputs": {
+      "image_a": [
+        "80",
+        0
+      ],
+      "image_b": [
+        "34",
+        0
+      ],
+      "mask": [
+        "30",
+        0
+      ],
+      "trim_to_shortest": true,
+      "mask_low_res_dilation": 5
+    },
+    "class_type": "LTXVLaplacianPyramidBlend",
+    "_meta": {
+      "title": "Laid into the film"
+    }
+  },
+  "82": {
+    "inputs": {
+      "input": [
+        "81",
+        0
+      ],
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "9",
+        1
+      ],
+      "resize_type.height": [
+        "10",
+        1
+      ],
+      "resize_type.crop": "disabled",
+      "scale_method": "lanczos"
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Twice as large"
+    }
+  },
+  "83": {
+    "inputs": {
+      "pixels": [
+        "82",
+        0
+      ],
+      "vae": [
+        "42",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 500,
+      "temporal_overlap": 64
+    },
+    "class_type": "VAEEncodeTiled",
+    "_meta": {
+      "title": "Start of the second pass"
+    }
+  },
+  "84": {
+    "inputs": {
+      "positive": [
+        "47",
+        0
+      ],
+      "negative": [
+        "47",
+        1
+      ],
+      "vae": [
+        "42",
+        0
+      ],
+      "latent": [
+        "83",
+        0
+      ],
+      "image": [
+        "36",
+        0
+      ],
+      "frame_idx": 0,
+      "strength": 1,
+      "latent_downscale_factor": [
+        "39",
+        1
+      ],
+      "crop": "disabled",
+      "use_tiled_encode": false,
+      "tile_size": 256,
+      "tile_overlap": 64,
+      "attention_strength": 1,
+      "use_streaming": false,
+      "tile_frames": 97
+    },
+    "class_type": "LTXAddVideoICLoRAGuideAdvanced",
+    "_meta": {
+      "title": "It follows the film around the green"
+    }
+  },
+  "85": {
+    "inputs": {
+      "video_latent": [
+        "84",
+        2
+      ],
+      "audio_latent": [
+        "78",
+        1
+      ]
+    },
+    "class_type": "LTXVConcatAVLatent",
+    "_meta": {
+      "title": "Picture and sound"
+    }
+  },
+  "86": {
+    "inputs": {
+      "model": [
+        "39",
+        0
+      ],
+      "positive": [
+        "84",
+        0
+      ],
+      "negative": [
+        "84",
+        1
+      ],
+      "cfg": 1
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "Guider"
+    }
+  },
+  "87": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "Sampler"
+    }
+  },
+  "88": {
+    "inputs": {
+      "sigmas": "0.7250, 0.4219, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "Two steps"
+    }
+  },
+  "89": {
+    "inputs": {
+      "noise": [
+        "70",
+        0
+      ],
+      "guider": [
+        "86",
+        0
+      ],
+      "sampler": [
+        "87",
+        0
+      ],
+      "sigmas": [
+        "88",
+        0
+      ],
+      "latent_image": [
+        "85",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Second pass"
+    }
+  },
+  "90": {
+    "inputs": {
+      "av_latent": [
+        "89",
+        1
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "Picture"
+    }
+  },
+  "91": {
+    "inputs": {
+      "positive": [
+        "84",
+        0
+      ],
+      "negative": [
+        "84",
+        1
+      ],
+      "latent": [
+        "90",
+        0
+      ]
+    },
+    "class_type": "LTXVCropGuides",
+    "_meta": {
+      "title": "Without the guide"
+    }
+  },
+  "92": {
+    "inputs": {
+      "samples": [
+        "91",
+        2
+      ],
+      "vae": [
+        "42",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 128,
+      "temporal_overlap": 32
+    },
+    "class_type": "VAEDecodeTiled",
+    "_meta": {
+      "title": "Second pass, as pictures"
+    }
+  },
+  "93": {
+    "inputs": {
+      "image_a": [
+        "92",
+        0
+      ],
+      "image_b": [
+        "33",
+        0
+      ],
+      "mask": [
+        "31",
+        0
+      ],
+      "trim_to_shortest": true,
+      "mask_low_res_dilation": 6
+    },
+    "class_type": "LTXVLaplacianPyramidBlend",
+    "_meta": {
+      "title": "Laid into the film"
+    }
+  }
+}

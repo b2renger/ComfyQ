@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "video_edit_ltx2_5_restyle_first_picture",
+  "name": "FLUX.3 Klein + LTX 2.5 Ripple — restyle a film from its first picture, repainted",
+  "title": "Restyle a film, one picture first",
+  "summary": "Say a style in words, or show it with a picture. The first frame of your film is repainted in it and saved, then the whole film follows that picture, with the same moves, the same expressions and its own sound.",
+  "description": "The style is decided on one picture: FLUX.3 Klein repaints the first frame of your film, and LTX 2.5 with the Ripple LoRA carries that picture through the clip. Ripple watches the original film all along, so people keep their places, their moves, their expressions and their lips. You get both: the film, and the first picture.\n\n**The style, in words.** Name a medium and what one sees of it: \"a hand-painted gouache illustration, flat warm colours, visible brush strokes\", \"a claymation film with fingerprints in the clay\", \"an ink drawing on rough paper, black lines, one red\". It is used for the picture and for the film. Say the background and the light too when they matter: with \"claymation\" alone, a bright sky came out nearly black.\n\n**A style picture, if you have one.** Only its medium, its colours and its textures are asked for, not what it shows. Describe it in the words too.\n\n**If the first picture is not right**, the film will not be either: change the words or the seed. The first frame should show the people and the place well, because what it does not show is invented.\n\nThe film keeps its shape, its speed and its sound. Experimental.",
+  "category": "video-edit",
+  "tags": [
+    "flux3",
+    "klein",
+    "ltx",
+    "ltx2.5",
+    "ripple",
+    "restyle",
+    "style-transfer",
+    "vid2vid",
+    "video"
+  ],
+  "author": "Black Forest Labs (FLUX.3 Klein), Lightricks (LTX 2.5), WepeNerd (Ripple); graph: ComfyQ",
+  "ingredients": {
+    "needs": {
+      "source_video": {
+        "label": "A film",
+        "hint": "A few seconds, in one shot. Its first frame should show the people and the place well."
+      },
+      "prompt": {
+        "label": "The style, in words",
+        "hint": "The medium and what one sees of it: gouache, clay, ink on rough paper."
+      },
+      "style_picture": {
+        "label": "A picture in that style",
+        "hint": "Its medium and its colours are used, not what it shows.",
+        "required": false
+      }
+    },
+    "does": "Repaints the first frame in your style, then makes the whole film follow that picture.",
+    "gets": [
+      {
+        "kind": "video",
+        "label": "Your film in the new style, with its own sound"
+      },
+      {
+        "kind": "image",
+        "label": "The first picture, repainted"
+      }
+    ]
+  },
+  "estimatedDurationSec": 180,
+  "exposedParameters": [
+    {
+      "key": "source_video",
+      "nodeId": "1",
+      "field": "file",
+      "type": "video",
+      "label": "Your film",
+      "required": true,
+      "order": 0,
+      "default": ""
+    },
+    {
+      "key": "prompt",
+      "nodeId": "20",
+      "field": "value",
+      "type": "textarea",
+      "label": "The style, in words",
+      "required": true,
+      "order": 1,
+      "default": "a hand-painted gouache illustration, flat warm colours, soft paper grain, visible brush strokes"
+    },
+    {
+      "key": "style_picture",
+      "nodeId": "21",
+      "field": "image",
+      "type": "image",
+      "label": "A picture in that style (optional)",
+      "maxInputEdge": 2048,
+      "whenEmpty": "unlink",
+      "unlinkWith": [
+        "22"
+      ],
+      "whenEmptySet": [
+        {
+          "nodeId": "23",
+          "field": "string",
+          "value": "Redraw <ref_image_0> as {style}. Keep the same people, the same faces, clothes, objects and poses, the same framing and composition. Change only the way it is drawn: the medium, the colours, the light and the textures."
+        }
+      ],
+      "order": 2,
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "duration",
+      "nodeId": "2",
+      "field": "duration",
+      "type": "number",
+      "label": "Seconds of film, from the start",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "order": 3,
+      "required": false,
+      "default": 5
+    },
+    {
+      "key": "megapixels",
+      "nodeId": "8",
+      "field": "value",
+      "type": "number",
+      "label": "Size of the new film (megapixels; 1 is about 1280 × 720)",
+      "min": 0.4,
+      "max": 1.6,
+      "step": 0.2,
+      "order": 4,
+      "required": false,
+      "default": 1
+    },
+    {
+      "key": "seed",
+      "nodeId": "32",
+      "field": "seed",
+      "type": "number",
+      "label": "Seed (another seed gives another first picture)",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "order": 5,
+      "required": false,
+      "default": 42
+    }
+  ],
+  "warmupParams": {
+    "source_video": "asset:standard/dancer.mp4",
+    "style_picture": null
+  },
+  "promptGuides": [
+    {
+      "label": "FLUX.3 prompting basics (Black Forest Labs)",
+      "url": "https://docs.bfl.ai/guides/prompting_unified_basics",
+      "tip": "The medium first, then the colours, the light and the texture one sees."
+    }
+  ],
+  "requirements": {
+    "minVRAM": 24,
+    "models": [
+      {
+        "type": "unet",
+        "file": "flux3_image_klein_sd_int8_convrot.safetensors",
+        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3_image_klein_sd_int8_convrot.safetensors",
+        "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy",
+        "gated": true
+      },
+      {
+        "type": "clip",
+        "file": "qwen3vl_4b_int8_convrot.safetensors",
+        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+        "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "flux2-vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/flux2-dev"
+      },
+      {
+        "type": "unet",
+        "file": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "clip",
+        "file": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-video-vae-bf16.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "vae",
+        "file": "ltx-2.5-audio-vae-bf16.safetensors",
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "source": "https://huggingface.co/Lightricks/LTX-2.5",
+        "gated": true
+      },
+      {
+        "type": "lora",
+        "file": "LTX25_Ripple_v11.safetensors",
+        "url": "https://huggingface.co/WepeNerd/LTX-Ripple/resolve/main/LTX25_Ripple_v11.safetensors",
+        "source": "https://huggingface.co/WepeNerd/LTX-Ripple",
+        "note": "WepeNerd's adapter for LTX 2.5: carries the change made on a film's first frame through the whole film. LTX-2.x Community License, the licence of LTX 2.5. Not gated."
+      }
+    ]
+  },
+  "thumbnail": null,
+  "version": "1.0.0",
+  "workflowFile": "video_edit_ltx2_5_restyle_first_picture.api.json",
+  "apiFormat": true
+}
