@@ -25,7 +25,7 @@ import WorkflowChip from '../components/ui/WorkflowChip';
 import JobActionDialog from '../components/JobActionDialog';
 import { getImageUrl, SERVER_URL } from '../utils/api';
 import { accessHeaders } from '../utils/access';
-import { getDisplayPrompt, statusBadgeVariant, getGenerationMs, formatDuration, jobAction } from '../utils/jobDisplay';
+import { getDisplayPrompt, inWords, statusBadgeVariant, getGenerationMs, formatDuration, jobAction } from '../utils/jobDisplay';
 
 // Range presets for the Dashboard date filter. `bounds(now)` returns the
 // {since, until} milliseconds-epoch window for that preset, or null for
@@ -209,15 +209,15 @@ const DashboardPage = () => {
             // positive_prompt) still show their text.
             cell: info => {
                 const prompt = getDisplayPrompt(info.row.original);
-                return <div className="max-w-xs truncate text-sm text-slate-400" title={prompt}>{prompt || <span className="text-muted italic">no prompt</span>}</div>;
+                return <div className="max-w-xs truncate text-sm text-slate-400" title={prompt}>{inWords(prompt) || <span className="text-muted italic">no prompt</span>}</div>;
             }
         },
         {
             header: 'Result',
             accessorKey: 'result_filename',
             cell: info => info.getValue() ? (
-                <div className="w-10 h-10 rounded-lg overflow-hidden border border-border/50 cursor-pointer hover:border-primary transition-colors hover:scale-105 transform duration-200" onClick={() => window.open(getImageUrl(info.getValue()), '_blank')}>
-                    <MediaPreview filename={info.getValue()} showPlayIcon={false} />
+                <div className="w-14 h-11 rounded-lg overflow-hidden border border-border/50 cursor-pointer hover:border-primary transition-colors hover:scale-105 transform duration-200" onClick={() => window.open(getImageUrl(info.getValue()), '_blank')}>
+                    <MediaPreview filename={info.getValue()} />
                 </div>
             ) : <div className="w-10 h-10 bg-surface rounded-lg flex items-center justify-center text-[10px] text-muted decoration-dashed">---</div>
         },

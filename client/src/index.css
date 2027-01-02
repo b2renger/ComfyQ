@@ -106,22 +106,37 @@
     color: var(--muted);
 }
 
-:root.light .bg-white\/5,
-:root.light .bg-white\/10 {
+:root.light .bg-white\/5:not(.on-black, .on-black *),
+:root.light .bg-white\/10:not(.on-black, .on-black *) {
     background-color: rgba(0, 0, 0, 0.04);
 }
 
-:root.light .bg-black\/20,
-:root.light .bg-black\/30,
-:root.light .bg-black\/40,
-:root.light .bg-black\/60,
-:root.light .bg-black\/70 {
+:root.light .bg-black\/20:not(.on-black, .on-black *),
+:root.light .bg-black\/30:not(.on-black, .on-black *),
+:root.light .bg-black\/40:not(.on-black, .on-black *),
+:root.light .bg-black\/60:not(.on-black, .on-black *),
+:root.light .bg-black\/70:not(.on-black, .on-black *) {
     background-color: rgba(0, 0, 0, 0.04);
 }
 
-:root.light .hover\:bg-white\/5:hover,
-:root.light .hover\:bg-white\/10:hover {
+:root.light .hover\:bg-white\/5:not(.on-black, .on-black *):hover,
+:root.light .hover\:bg-white\/10:not(.on-black, .on-black *):hover {
     background-color: rgba(0, 0, 0, 0.06);
+}
+
+/* What stays black in the light theme: the frame of a picture or a film, the full-size
+   inspector, and the buttons on them. Their words and signs keep the colours of the dark
+   theme there, or they are black on black. */
+:root.light .on-black {
+    --color-white: #e4e4e7;
+    --color-foreground: #e4e4e7;
+    --color-muted: #a1a1aa;
+    --color-primary: #71717a;
+    --color-primary-hover: #a1a1aa;
+    --color-background: #09090b;
+    --color-surface: #18181b;
+    --color-border: #27272a;
+    color-scheme: dark;
 }
 
 /* ============================================================
@@ -151,6 +166,51 @@ body {
 
 #root {
     width: 100%;
+}
+
+/* ============================================================
+   The ground under a result
+   ------------------------------------------------------------
+   A 3D model: soft light from above, mid-grey on purpose, so that
+   neither a black car nor a white teapot melts into it.
+   .checker: what is transparent reads as transparent, in both
+   themes; an opaque picture hides it. The dark one is for a
+   picture that is itself white (utils/pixels.js chooses).
+   ============================================================ */
+.model-ground {
+    background: radial-gradient(circle at 50% 30%, #5c5c65, #2c2c32 85%);
+}
+
+:root.light .model-ground {
+    background: radial-gradient(circle at 50% 30%, #f6f6f8, #d2d2d9 85%);
+}
+
+.checker {
+    background: repeating-conic-gradient(#e3e3e8 0 25%, #fff 0 50%) 0 0 / var(--square, 14px) var(--square, 14px);
+}
+
+.checker-dark {
+    background-image: repeating-conic-gradient(#3f3f46 0 25%, #2f2f35 0 50%);
+}
+
+/* A place in a sound, in a tile: a line, and a dot that shows under the pointer. */
+.thin-range {
+    appearance: none;
+    height: 14px;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--primary-hover) var(--done), var(--border-color) var(--done)) center / 100% 3px no-repeat;
+}
+
+.thin-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text);
+}
+
+.thin-range:not(:hover, :focus-visible)::-webkit-slider-thumb {
+    opacity: 0;
 }
 
 /* ============================================================

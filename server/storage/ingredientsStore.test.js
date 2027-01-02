@@ -74,12 +74,22 @@ const jobs = {
         paramValues: { a: 'comfyq_session__1_2__Woman.png', b: 'comfyq_session__1_4__Woman.png' },
     },
     masked: { id: 'mask-0001', userId: 'ana', workflowId: 'image_inpaint', paramValues: { base: 'comfyq_session__1_5__mask-base.png', other: 'comfyq_session__1_3__clip.mp4' } },
+    filled: {
+        id: 'filled-0001', userId: 'examples', workflowId: 'image_form', createdBy: 'library-sweep',
+        paramValues: { seed_7: 42, size_13: '4', again_9: 'comfyq_session__1_2__Woman.png', prompt_6: 'a woman\nwalks', image_1: 'comfyq_session__1_2__Woman.png', ref_2: 'comfyq_session__9_9__Gone.png', sharp_3: false, mask_4: '', old_1: 1 },
+    },
     snapshot: { id: 'snap-0001', userId: 'ana', workflowId: 'image_x', paramValues: { image: 'comfyq_session__1_2__Woman.png' } },
 };
 const queue = { get: (id) => Object.values(jobs).find(j => j.id === id) || null };
 const registry = { get: (id) => ({
-    summary: { name: 'Card ' + id, category: 'i2v' },
-    effective: { exposedParameters: id === 'image_inpaint' ? [{ key: 'base', type: 'mask' }, { key: 'other', type: 'video' }] : [] },
+    summary: { name: 'Card ' + id, category: 'i2v', title: id === 'image_form' ? 'Draw a person' : 'Card ' + id },
+    effective: { exposedParameters: id === 'image_form' ? [
+        { key: 'seed_7', label: 'Seed', type: 'number', order: 5 }, { key: 'prompt_6', label: 'Prompt', type: 'textarea', order: 1 },
+        { key: 'image_1', label: 'Your picture', type: 'image', order: 0 }, { key: 'again_9', label: 'The same one again', type: 'image', order: 2 },
+        { key: 'size_13', label: 'Size', type: 'select', options: [1, 4], optionLabels: ['Small', 'Large (4 MP)'], order: 3 },
+        { key: 'sharp_3', label: 'Sharpen', type: 'checkbox', order: 4 }, { key: 'ref_2', label: 'Reference', type: 'image', order: 6 },
+        { key: 'mask_4', label: 'Mask', type: 'image', order: 7 }, { key: 'new_1', label: 'Newer than the job', type: 'number', order: 8 },
+    ] : id === 'image_inpaint' ? [{ key: 'base', type: 'mask' }, { key: 'other', type: 'video' }] : [] },
 }) };
 
 (async () => {
@@ -116,6 +126,19 @@ const registry = { get: (id) => ({
         const readme = String(z.get('README.txt'));
         assert.match(readme, /image: Gone\.png/);
         assert.doesNotMatch(readme, /ref:/);
+    });
+
+    // settings.json has the keys (`size_13`), and no form shows them.
+    await test('the README fills the form in: each field by its name there, top to bottom', async () => {
+        const readme = String((await zipOf(jobs.filled.id)).get('README.txt'));
+        assert.ok(readme.includes(['The card: Draw a person (Card image_form)', 'What to put in its form, from top to bottom (leave a field that is not named here as it is):', '',
+            '  Your picture: media/Woman.png', '  Prompt: a woman\n    walks', '  The same one again: media/Woman.png', '  Size: Large (4 MP)', '  Sharpen: off', '  Seed: 42',
+            '  Reference: Gone.png (not included, see below)', '  Mask: (left empty)', ''].join('\n')), readme);
+        assert.ok(readme.indexOf('ref_2: Gone.png') > readme.indexOf('Mask:'), 'the lost file is not named below');
+        const dir = ingredients.persist({ comfyConfig, job: jobs.filled, registry });
+        assert.strictEqual(fs.readFileSync(path.join(dir, 'README.txt'), 'utf8'), readme, 'kept with the job, it says something else');
+        // A card that has left the library: the keys are all there is.
+        assert.doesNotMatch(ingredients.readmeFor(jobs.filled, { get: () => { throw new Error('unknown'); } }, [], []), /The card|undefined/);
     });
 
     await test('a job that imported nothing gets settings and a plain README, no apology', async () => {

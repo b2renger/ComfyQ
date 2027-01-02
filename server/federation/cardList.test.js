@@ -20,7 +20,7 @@ for (const n of ['comfyq_session__0_0__clip.mp4', 'comfyq_session__9_9__ana.mp4'
 for (const n of ['bench_1.mp4', 'ana.mp4', 'poster.mp4']) put('output', n);
 
 const entry = {
-    id: 'w', summary: { title: 'Restyle a clip', promptGuides: [{ label: 'Guide', url: 'https://example.org' }] }, paths: {},
+    id: 'w', summary: { title: 'Restyle a clip', promptGuides: [{ label: 'Guide', url: 'https://example.org' }], resultViewer: 'layers' }, paths: {},
     meta: { ingredients: { needs: { clip: { label: 'A clip' }, prompt: { label: 'The look' } }, gets: [{ kind: 'video', label: 'The film' }] } },
     effective: { exposedParameters: [
         { key: 'clip', type: 'video', label: 'Clip', nodeId: '1', field: 'clip', required: true },
@@ -61,6 +61,7 @@ test('a served card, its ingredients and its showcase example', async (t) => {
     const [c] = body.cards;
     assert.equal(c.title, 'Restyle a clip');
     assert.equal(c.promptGuides.length, 1);
+    assert.equal(c.resultViewer, 'layers');
     assert.deepEqual(c.ingredients.needs.map(n => n.label), ['A clip', 'The look']);
     // The picture is not an ingredient, the first film is no longer on the disk, and the
     // card does not say it gives a text.

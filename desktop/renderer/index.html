@@ -2,17 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <!-- The page asks the network for one thing: the pictures, films and sounds of the
-         machines in its list. It never fetches data (main.js does, and reads it into a
-         fixed shape first: cleanSnap(), cleanCards(), cleanJob()); the policy below refuses
-         any fetch and any script inside an attribute (onerror=…), and main.js cancels a
-         request for any other address (mediaAllowed()). All text a machine sends is
+    <!-- The page asks the network for one thing: the files of the machines in its list,
+         pictures, films, sounds and 3D models. ComfyQ's viewers fetch some of them
+         themselves (connect-src) and unpack them in the page (blob:, data:). It never
+         fetches data: main.js does, and reads it into a fixed shape first (cleanSnap(),
+         cleanCards(), cleanJob()). main.js cancels a request for any other address
+         (mediaAllowed()), and the policy below refuses a script inside an attribute
+         (onerror=…). All text a machine sends is
          HTML-escaped (esc() in renderer.js) or coerced to a number. Pinned by
          desktop/discovery.test.js; contextIsolation + nodeIntegration:false (main.js)
          remain the real isolation boundary.
          No `script-src 'self'`: on file:// (an opaque origin) it can block the page's
          own scripts in Chromium. -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; script-src-attr 'none'; img-src http:; media-src http:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="connect-src http: blob: data:; script-src-attr 'none'; img-src http: blob: data:; media-src http: blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <title>ComfyQ – Discovery</title>
     <link rel="stylesheet" href="styles.css" />
 </head>
@@ -52,6 +54,15 @@
     <div class="banner hidden" id="banner"></div>
 
     <section class="controls hidden" id="controls">
+        <div class="ctl-row">
+            <label class="ctl-label" for="setName">Your name</label>
+            <form id="setNameForm" class="peerbar-form name-form" autocomplete="off">
+                <input id="setName" type="text" maxlength="80" required placeholder="e.g. Alex" spellcheck="false" />
+                <button type="submit" class="btn-primary-sm">Save</button>
+            </form>
+            <span class="scan-status">You book under it on every machine you open here, and <b>Mine</b> in the Gallery shows its results.</span>
+        </div>
+
         <div class="ctl-row">
             <label class="scan-toggle">
                 <input type="checkbox" id="autoScanChk" />
@@ -124,7 +135,8 @@
     <div id="galleryView" class="hidden">
         <div class="g-bar">
             <div class="g-row">
-                <input id="gWords" type="search" placeholder="Search a word, a person, a card or a model" aria-label="Search the results" spellcheck="false" />
+                <div id="gWhose" class="g-kinds g-whose" role="group" aria-label="Whose results"></div>
+                <input id="gWords" type="search" placeholder="Search a word, a card or a model" aria-label="Search the results" spellcheck="false" />
                 <select id="gMachine" aria-label="Machine"></select>
                 <select id="gCard" aria-label="Card"></select>
                 <select id="gPerson" aria-label="Person"></select>
@@ -157,8 +169,22 @@
             <div id="infoHead"></div>
             <button class="icon-btn" data-act="close" aria-label="Close" title="Close">✕</button>
         </div>
-        <div id="infoMain" class="sheet-main"></div>
+        <div id="infoBody" class="sheet-main">
+            <div id="infoExample" class="v-media hidden"></div>
+            <div id="infoMain"></div>
+        </div>
         <div id="infoFoot" class="sheet-foot"></div>
+    </dialog>
+
+    <!-- Asked once, at the first start; later by "Mine" in the Gallery -->
+    <dialog id="who" class="sheet who" closedby="any" aria-labelledby="whoTitle">
+        <form autocomplete="off">
+            <h2 id="whoTitle" class="card-title">What is your name?</h2>
+            <p>ComfyQ writes it on what you make, on every machine you open from here. The Gallery then shows you your own results first. Everybody on the network can see it.</p>
+            <input id="whoName" type="text" maxlength="80" required autofocus placeholder="e.g. Alex" aria-labelledby="whoTitle" aria-describedby="whoSaid" spellcheck="false" />
+            <p id="whoSaid" class="who-said" role="alert"></p>
+            <div class="who-foot"><button type="button" class="btn btn-quiet" data-act="later">Later</button><button type="submit" class="btn">Save</button></div>
+        </form>
     </dialog>
 
     <!-- One result of the Gallery, large -->
@@ -181,5 +207,8 @@
     <!-- gallery.js first: renderer.js starts listening, and calls into it. -->
     <script src="gallery.js"></script>
     <script src="renderer.js"></script>
+    <!-- ComfyQ's own components, one built file (npm --prefix client run build:discovery). It is
+         large, so it comes after the list of machines; without it the Gallery draws simply. -->
+    <script src="viewer/view.js"></script>
 </body>
 </html>

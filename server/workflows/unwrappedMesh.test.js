@@ -5,6 +5,9 @@
  * A GLB's factor multiplies its texture, and ApplyTextureToMesh keeps the factors of the file it was given: a model
  * from the UV card, painted by UltraTex, came out at 22 % of its colours and with no metal (2027-01-01). With a
  * texture in the file ComfyUI writes factors of 1, and the next card's paint shows as painted.
+ *
+ * The node pack ComfyUI-MeshMaterialFix (docs/forks.md) corrects ComfyUI itself, where it is installed. This check stays: a
+ * machine can be without the pack, and a file saved here is opened elsewhere.
  */
 const assert = require('assert');
 const fs = require('fs');

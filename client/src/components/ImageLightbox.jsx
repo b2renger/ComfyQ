@@ -1,49 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, Download, User, Clock, Sparkles, RotateCw, Wand2, Box, Copy, Check, Package, Maximize2, Globe, Image as ImageIcon, Layers } from 'lucide-react';
+import { AlertTriangle, Download, User, Clock, RotateCw, Wand2, Copy, Check, Package } from 'lucide-react';
 import Modal from './ui/Modal';
 import Button from './ui/Button';
 import Badge from './ui/Badge';
 import { copyToClipboard } from '../utils/clipboard';
-import ModelViewer from './ui/ModelViewer';
-import SplatViewer from './ui/SplatViewer';
-import AudioPlayer from './ui/AudioPlayer';
-import SoundList from './ui/SoundList';
-import ImageGallery from './ui/ImageGallery';
-import ImageZoomViewer from './ui/ImageZoomViewer';
-import PanoramaViewer from './ui/PanoramaViewer';
-import LayerComposer from './LayerComposer';
+import ResultView from './ResultView';
 import { useSocket } from '../context/SocketContext';
-import { SERVER_URL, getImageUrl, getDownloadUrl, getIngredientsUrl, isVideo, isModel3d, isSplat, isAudio, isImage, isSvg } from '../utils/api';
+import { SERVER_URL, getIngredientsUrl } from '../utils/api';
+import { saveFile } from '../utils/saveFile';
 import { accessHeaders } from '../utils/access';
 import { liveParamMap, labelMapFromExposed } from '../utils/paramLabels';
 import { isSeedParam } from '../utils/seedParam';
 import { cardLabel } from '../utils/cardLabel';
 import { specialityLabel } from '../utils/specialities';
-import { deriveViewLabel, getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, getJobText, getSounds, failureText, statusBadgeVariant } from '../utils/jobDisplay';
-
-const downloadFile = (filename) => {
-    if (!filename) return;
-    const link = document.createElement('a');
-    link.href = getDownloadUrl(filename);
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-};
+import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, failureText, readResult, statusBadgeVariant } from '../utils/jobDisplay';
 
 const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     const { workflowsById, state } = useSocket();
-    // Gallery tab for 3D jobs that ship both a splat and a mesh (TripoSplat).
-    const [view, setView] = useState('splat'); // 'splat' | 'mesh'
     const [copied, setCopied] = useState(false); // transient "Copied!" feedback for text jobs
     const [promptCopied, setPromptCopied] = useState(false);
-    const [zoom, setZoom] = useState(false);     // full-size pan/zoom inspector: true for a single-image job, or the name of a picture saved beside a film
-    // A single 2:1 picture can be an equirectangular panorama: offer a 360° view.
-    // Both are keyed by job id so they reset when the lightbox shows another job.
-    const [wideJob, setWideJob] = useState(null);
-    const [panoJob, setPanoJob] = useState(null);
-    // "Arrange layers" for a card whose outputs are RGBA layers (meta resultViewer: 'layers').
-    const [arrangeJob, setArrangeJob] = useState(null);
     // Field labels for the Relaunch info panel. A served workflow's come from
     // its lane's parameter_map; any other's are fetched once per workflow id
     // (the library list carries no parameters). See utils/paramLabels.js.
@@ -96,73 +71,32 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     // Nothing to show or download, but everything to book it again.
     const noResult = job.status === 'failed' || job.status === 'cancelled';
 
-    // The wire job carries every output the executor collected. A TripoSplat
-    // job ships a Gaussian splat (.spz) + an extracted mesh (.glb) + a .ply
-    // splat export — and (legacy) maybe a video, which we deliberately ignore
-    // here. Pick a persistent output over a temp/ one for each viewer.
+    // The wire job carries every output the executor collected: what stands for the job,
+    // and what is offered beside it (utils/jobDisplay.js).
+    const resultViewer = wf?.resultViewer || null;
+    const result = readResult(job, resultViewer);
+    const is3D = result.type === 'model3d', isTextJob = result.type === 'text';
+    // Several pictures or several sounds: all of them at once.
+    const several = { pictures: result.pictures, layers: result.pictures, sounds: result.sounds }[result.type] || null;
+    // Export targets — one button per format that the job actually produced, a kept file
+    // before a temporary one.
     const outputs = job.outputs || [];
-    const pick = (test) => outputs.find(o => test(o.filename) && o.type !== 'temp')
-        || outputs.find(o => test(o.filename)) || null;
     const fileByExt = (rx) => (outputs.find(o => rx.test(o.filename || '') && o.type !== 'temp')
         || outputs.find(o => rx.test(o.filename || '')))?.filename || null;
-
-    const splatOutput = pick(isSplat);
-    const meshOutput = pick(isModel3d);
-    const is3D = !!(splatOutput || meshOutput);
-
-    // Export targets — one button per format that the job actually produced.
     const spzFile = fileByExt(/\.spz$/i);
     const plyFile = fileByExt(/\.ply$/i);
     const glbFile = fileByExt(/\.(glb|gltf)$/i);
-
-    // Which viewer the gallery shows. Falls back to whichever exists when only
-    // one is present, so the toggle never lands on an empty pane.
-    const activeView = !splatOutput ? 'mesh' : !meshOutput ? 'splat' : view;
-
-    // Non-3D jobs keep the original single-media + single-download behavior.
-    const primaryFilename = getPrimaryDownloadFilename(job);
-    const isVid = !is3D && isVideo(job.result_filename);
-    const isAud = !is3D && isAudio(job.result_filename);
-    // Several sounds (a song split into its parts): one player each.
-    const sounds = isAud ? getSounds(job) : [];
-    const isMultiSound = sounds.length > 1;
-
-    // Multi-image jobs (Qwen multi-angle, batch outputs) → gallery. Prefer
-    // persistent outputs; a single image keeps the plain <img> path.
-    const imageOutputs = outputs.filter(o => isImage(o.filename) && o.type !== 'temp');
-    const isMultiImage = !is3D && !isAud && !isVid && imageOutputs.length > 1;
-    const galleryImages = imageOutputs.map(o => ({ filename: o.filename, label: deriveViewLabel(o.filename) }));
-    // The plain <img> branch below (one image, no 3D/audio/video/text result).
-    const isSingleImage = !noResult && !is3D && !isAud && !isVid && !isMultiImage && isImage(job.result_filename);
-    const isLayerJob = isMultiImage && workflowsById?.[jobWorkflowId]?.resultViewer === 'layers';
-
-    // Text-output jobs (Gemma describe / captioning) have no media file — the
-    // result is an inline string. Render it as a readable, copyable panel.
-    const jobText = getJobText(job);
-    const isTextJob = !is3D && !isAud && !isVid && !isMultiImage && !job.result_filename && !!jobText;
-
-    const isWide = isSingleImage && wideJob === job.id;
-    const showPano = isWide && panoJob === job.id;
-    // Files the browser cannot show (an EXR next to the PNG it was saved from)
-    // still get a download button. 3D jobs list their meshes and splats under
-    // Export, and any other file here too (Dust's sand3d program, a .txt).
-    const viewable = (f) => isImage(f) || isVideo(f) || isAudio(f) || isModel3d(f) || isSplat(f);
-    const exported = is3D ? new Set([spzFile, plyFile, glbFile].filter(Boolean)) : new Set();
-    // A picture saved beside a film is shown under it, and offered here.
-    const otherFiles = outputs.filter(o => o.filename && o.type !== 'temp' && !exported.has(o.filename)
-        && (!viewable(o.filename) || (isVid && isImage(o.filename))));
-    const besideFilm = isVid ? otherFiles.filter(o => isImage(o.filename)) : [];
 
     const downloadAll = (e) => {
         e.stopPropagation();
         // Best-effort sequential downloads (browsers may throttle past the
         // first few; the gallery's per-image button is the reliable fallback).
-        (isMultiSound ? sounds : galleryImages).forEach((f, k) => setTimeout(() => downloadFile(f.filename), k * 250));
+        several.forEach((f, k) => setTimeout(() => saveFile(f.filename), k * 250));
     };
 
     const downloadMedia = (e) => {
         e.stopPropagation();
-        downloadFile(primaryFilename);
+        saveFile(getPrimaryDownloadFilename(job));
     };
 
     const downloadIngredients = (e) => {
@@ -177,120 +111,16 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Generation Details" maxWidth="max-w-4xl">
             <div className="flex flex-col lg:flex-row gap-6">
-                {/* Media Section */}
-                <div className="flex-1 relative group">
-                    {/* Gallery toggle — only when the job has both a splat and a mesh. */}
-                    {splatOutput && meshOutput && (
-                        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex rounded-lg overflow-hidden border border-white/10 bg-black/60 backdrop-blur-md text-xs">
-                            <button
-                                onClick={() => setView('splat')}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${activeView === 'splat' ? 'bg-primary text-on-primary' : 'text-white/70 hover:text-white'}`}
-                            >
-                                <Sparkles size={12} /> Splat
-                            </button>
-                            <button
-                                onClick={() => setView('mesh')}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${activeView === 'mesh' ? 'bg-primary text-on-primary' : 'text-white/70 hover:text-white'}`}
-                            >
-                                <Box size={12} /> Mesh
-                            </button>
+                <div className="flex-1 min-w-0">
+                    <ResultView key={job.id} job={job} resultViewer={resultViewer} instead={noResult && (
+                        <div className="flex flex-col items-center gap-3 p-6 text-center">
+                            <AlertTriangle size={36} className="text-danger/70" />
+                            <p className="text-sm font-semibold text-white">{job.status === 'failed' ? 'This job failed' : 'This job was cancelled'}</p>
+                            {job.error_reason && failureText(job.error_reason) !== 'Cancelled.' && (
+                                <p className="text-xs text-white/70 max-w-sm break-words">{failureText(job.error_reason)}</p>
+                            )}
                         </div>
-                    )}
-                    <div className="aspect-square bg-black rounded-xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center">
-                        {noResult ? (
-                            <div className="flex flex-col items-center gap-3 p-6 text-center">
-                                <AlertTriangle size={36} className="text-danger/70" />
-                                <p className="text-sm font-semibold text-white">{job.status === 'failed' ? 'This job failed' : 'This job was cancelled'}</p>
-                                {job.error_reason && failureText(job.error_reason) !== 'Cancelled.' && (
-                                    <p className="text-xs text-white/70 max-w-sm break-words">{failureText(job.error_reason)}</p>
-                                )}
-                            </div>
-                        ) : is3D ? (
-                            activeView === 'splat' && splatOutput ? (
-                                <SplatViewer url={getImageUrl(splatOutput.filename)} />
-                            ) : (
-                                <ModelViewer url={getImageUrl((meshOutput || splatOutput).filename)} />
-                            )
-                        ) : isMultiSound ? (
-                            <SoundList sounds={sounds} />
-                        ) : isAud ? (
-                            <AudioPlayer url={getImageUrl(job.result_filename)} filename={job.result_filename} />
-                        ) : isMultiImage ? (
-                            <ImageGallery images={galleryImages} />
-                        ) : isVid ? (
-                            <video
-                                src={getImageUrl(job.result_filename)}
-                                className="w-full h-full object-contain"
-                                controls
-                                autoPlay
-                                loop
-                            />
-                        ) : isTextJob ? (
-                            <div className="w-full h-full overflow-y-auto custom-scrollbar p-5 text-left bg-background">
-                                <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{jobText}</p>
-                            </div>
-                        ) : showPano ? (
-                            <PanoramaViewer url={getImageUrl(job.result_filename)} />
-                        ) : (
-                            <img
-                                src={getImageUrl(job.result_filename)}
-                                alt="Full Preview"
-                                onClick={() => setZoom(true)}
-                                onLoad={(e) => {
-                                    const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-                                    if (h > 0 && Math.abs(w / h - 2) < 0.01) setWideJob(job.id);
-                                }}
-                                title="Click to inspect at full size"
-                                className={`w-full h-full object-contain cursor-zoom-in ${isSvg(job.result_filename) ? 'bg-white' : ''}`}
-                            />
-                        )}
-                    </div>
-
-                    {besideFilm.length > 0 && (
-                        <figure className="mt-3 flex flex-wrap items-end gap-3">
-                            {besideFilm.map(o => (
-                                <button key={o.filename} type="button" onClick={() => setZoom(o.filename)} title="Click to inspect at full size"
-                                    className="rounded-lg overflow-hidden border border-border hover:border-primary/60 cursor-zoom-in">
-                                    <img src={getImageUrl(o.filename)} alt="Saved with the film" className="h-36 w-auto" />
-                                </button>
-                            ))}
-                            <figcaption className="text-xs text-muted">Saved with the film</figcaption>
-                        </figure>
-                    )}
-
-                    {/* Inspect at full size — designers check detail here before
-                        downloading. Only for the plain single-image case; the
-                        multi-image gallery ships its own zoom button. */}
-                    {isLayerJob && (
-                        <button
-                            onClick={() => setArrangeJob(job.id)}
-                            title="See every layer in place, and move, scale or rotate each one"
-                            className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black/60 hover:bg-primary hover:text-on-primary text-white backdrop-blur-md border border-white/10 text-xs transition-colors"
-                        >
-                            <Layers size={14} /> Arrange layers
-                        </button>
-                    )}
-                    {isLayerJob && arrangeJob === job.id && (
-                        <LayerComposer files={imageOutputs.map(o => o.filename)} jobId={job.id} onClose={() => setArrangeJob(null)} />
-                    )}
-                    {isWide && (
-                        <button
-                            onClick={() => setPanoJob(showPano ? null : job.id)}
-                            title={showPano ? 'Back to the flat picture' : 'Look around inside this 2:1 panorama'}
-                            className="absolute bottom-3 left-3 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black/60 hover:bg-primary hover:text-on-primary text-white backdrop-blur-md border border-white/10 text-xs transition-colors"
-                        >
-                            {showPano ? <><ImageIcon size={14} /> Flat picture</> : <><Globe size={14} /> View in 360°</>}
-                        </button>
-                    )}
-                    {isSingleImage && !showPano && (
-                        <button
-                            onClick={() => setZoom(true)}
-                            title="Inspect at full size (zoom & pan)"
-                            className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black/60 hover:bg-primary hover:text-on-primary text-white backdrop-blur-md border border-white/10 text-xs transition-colors"
-                        >
-                            <Maximize2 size={14} /> Full size
-                        </button>
-                    )}
+                    )} />
                 </div>
 
                 {/* Sidebar Info Section */}
@@ -484,31 +314,31 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                                 <label className="text-[10px] text-muted uppercase font-bold tracking-wider">Export</label>
                                 {spzFile && (
                                     <Button variant="primary" className="w-full" icon={Download}
-                                        onClick={() => downloadFile(spzFile)} title="Gaussian splat (Spark / .spz)">
+                                        onClick={() => saveFile(spzFile)} title="Gaussian splat (Spark / .spz)">
                                         Splat (.spz)
                                     </Button>
                                 )}
                                 {plyFile && (
                                     <Button variant="secondary" className="w-full" icon={Download}
-                                        onClick={() => downloadFile(plyFile)} title="Gaussian splat point cloud (.ply)">
+                                        onClick={() => saveFile(plyFile)} title="Gaussian splat point cloud (.ply)">
                                         Splat (.ply)
                                     </Button>
                                 )}
                                 {glbFile && (
                                     <Button variant="secondary" className="w-full" icon={Download}
-                                        onClick={() => downloadFile(glbFile)} title="Polygon mesh (.glb)">
+                                        onClick={() => saveFile(glbFile)} title="Polygon mesh (.glb)">
                                         Mesh (.glb)
                                     </Button>
                                 )}
                             </div>
-                        ) : (isMultiImage || isMultiSound) ? (
+                        ) : several ? (
                             <Button
                                 variant="primary"
                                 className="w-full"
                                 icon={Download}
                                 onClick={downloadAll}
                             >
-                                Download all ({(isMultiSound ? sounds : galleryImages).length})
+                                Download all ({several.length})
                             </Button>
                         ) : isTextJob ? (
                             <Button
@@ -516,7 +346,7 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                                 className="w-full"
                                 icon={copied ? Check : Copy}
                                 onClick={async () => {
-                                    const ok = await copyToClipboard(jobText);
+                                    const ok = await copyToClipboard(result.text);
                                     if (ok) { setCopied(true); setTimeout(() => setCopied(false), 1500); }
                                 }}
                             >
@@ -532,13 +362,13 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                                 Download Creation
                             </Button>
                         )}
-                        {otherFiles.map(o => (
+                        {result.others.map(o => (
                             <Button
                                 key={o.filename}
                                 variant="secondary"
                                 className="w-full"
                                 icon={Download}
-                                onClick={() => downloadFile(o.filename)}
+                                onClick={() => saveFile(o.filename)}
                                 title={o.filename}
                             >
                                 Also saved: .{o.filename.split('.').pop().toLowerCase()} file
@@ -547,12 +377,6 @@ const ImageLightbox = ({ isOpen, onClose, job, onReuse, activeWorkflowId }) => {
                     </div>
                 </div>
             </div>
-            {zoom && (isSingleImage || besideFilm.some(o => o.filename === zoom)) && (
-                <ImageZoomViewer
-                    images={[isSingleImage ? job.result_filename : zoom].map(filename => ({ filename, label: deriveViewLabel(filename) }))}
-                    onClose={() => setZoom(false)}
-                />
-            )}
         </Modal>
     );
 };

@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { X, Eye, EyeOff, ChevronUp, ChevronDown, RotateCcw, Download, Layers } from 'lucide-react';
 import { getImageUrl } from '../utils/api';
 import { acquireIdleHold } from '../utils/idleHold';
+import { saveAs } from '../utils/saveFile';
 import ConfirmDialog from './ui/ConfirmDialog';
+import Overlay from './ui/Overlay';
 import NumberBox from './ui/NumberBox';
 import {
+    layerName,
     IDENTITY, matrix, opaqueBox, centre, corners, rotateHandle, hitTest, toLocal, scaleFromDrag, rotateFromDrag,
 } from '../utils/layerCompose';
 
@@ -119,7 +121,7 @@ export default function LayerComposer({ files, jobId, onClose }) {
             .then(ls => {
                 if (gone) return;
                 const n = ls.length;
-                setLayers(ls.map((L, i) => ({ ...L, label: `Layer ${i + 1}${i === n - 1 ? ' (background)' : ''}`, t: { ...IDENTITY }, visible: true })));
+                setLayers(ls.map((L, i) => ({ ...L, label: layerName(i, n), t: { ...IDENTITY }, visible: true })));
             })
             .catch(e => !gone && setError(e.message));
         return () => { gone = true; };
@@ -241,7 +243,8 @@ export default function LayerComposer({ files, jobId, onClose }) {
         const onKey = (e) => {
             if (askClose) return;
             if (e.key === 'Escape') { e.stopPropagation(); requestClose(); return; }
-            if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+            // The first of the path: in a shadow root (Discovery) `target` is its host.
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.composedPath()[0]?.tagName)) return;
             if (sel < 0 || !layers) return;
             const step = e.shiftKey ? 10 : 1;
             const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
@@ -275,19 +278,19 @@ export default function LayerComposer({ files, jobId, onClose }) {
                 ctx.drawImage(L.img, 0, 0);
             }
             const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `arranged_${String(jobId || 'layers').slice(0, 8)}.png`;
-            document.body.appendChild(a); a.click(); a.remove();
+            // Saved by this page itself in Discovery too: no machine has this picture. There
+            // a window asks where to save it first, so the address lives for a while.
+            const href = URL.createObjectURL(blob);
+            saveAs(href, `arranged_${String(jobId || 'layers').slice(0, 8)}.png`);
             savedLayers.current = layers;
-            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            setTimeout(() => URL.revokeObjectURL(href), 600_000);
         } finally { setSaving(false); }
     };
 
     const L = layers?.[sel];
 
-    return createPortal(
-        <div className="fixed inset-0 z-[200] bg-background/95 backdrop-blur-sm flex flex-col" data-layer-composer>
+    return (
+        <Overlay><div className="fixed inset-0 z-[200] bg-background/95 backdrop-blur-sm flex flex-col" data-layer-composer>
             <div className="flex items-center gap-3 px-4 py-2.5 border-b border-border">
                 <Layers size={16} className="text-primary" />
                 <span className="text-sm font-semibold">Arrange layers</span>
@@ -343,7 +346,6 @@ export default function LayerComposer({ files, jobId, onClose }) {
                 onConfirm={onClose}
                 onClose={() => setAskClose(false)}
             />
-        </div>,
-        document.body
+        </div></Overlay>
     );
 }

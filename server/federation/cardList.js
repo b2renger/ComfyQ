@@ -77,6 +77,7 @@ function cardList(ctx) {
             id: w.id, name: w.name, title: w.title, summary: w.summary, description: w.description,
             category: w.category, estimatedDurationSec: w.estimatedDurationSec,
             promptGuides: entry.summary?.promptGuides || [],
+            resultViewer: entry.summary?.resultViewer || null,       // 'layers': its pictures are one, cut in layers
             ingredients,
             example: exampleOf(examples.get(w.id), ingredients, ctx.config.comfy_ui),
         });

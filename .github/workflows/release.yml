@@ -60,6 +60,16 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      # The Gallery draws a result with the viewers of the student page: one file, built
+      # from client/ and not committed. Without it the app would open and show nothing,
+      # so a release that lacks it stops here.
+      - name: Build the viewers of the Gallery
+        shell: bash
+        run: |
+          npm ci --prefix client
+          npm run viewer --prefix desktop
+          test -s desktop/renderer/viewer/view.js || { echo "::error::desktop/renderer/viewer/view.js was not built"; exit 1; }
+
       # macOS is ad-hoc signed by desktop/scripts/afterPack.cjs (codesign --sign -) so
       # arm64 builds aren't reported "damaged". electron-builder's own signing is off
       # (mac.identity: null in electron-builder.yml), so CSC_* settings such as

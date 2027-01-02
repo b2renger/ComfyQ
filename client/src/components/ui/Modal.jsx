@@ -12,7 +12,7 @@ const lockScroll = () => {
 };
 const unlockScroll = () => {
     lockCount = Math.max(0, lockCount - 1);
-    if (lockCount === 0) document.body.style.overflow = 'unset';
+    if (lockCount === 0) document.body.style.overflow = '';
 };
 
 // The open modals, the last one on top: Escape closes only that one.

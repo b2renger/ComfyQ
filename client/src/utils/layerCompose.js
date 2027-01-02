@@ -11,6 +11,9 @@
 export const IDENTITY = Object.freeze({ x: 0, y: 0, s: 1, r: 0 });
 const rad = d => d * Math.PI / 180;
 
+/** What a person reads for the layer `i` of `n`, the front one first. */
+export const layerName = (i, n) => `Layer ${i + 1}${i === n - 1 ? ' (background)' : ''}`;
+
 // Picture pixel of the layer -> picture pixel of the composition.
 export function toWorld(p, t, pivot) {
     const c = Math.cos(rad(t.r)), sn = Math.sin(rad(t.r));

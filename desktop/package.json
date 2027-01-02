@@ -8,8 +8,12 @@
         "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
     },
     "scripts": {
+        "_comment_viewer": "renderer/viewer/view.js is the student page's own result viewers in one file, built from ../client and not committed. Needs `npm ci` in client once.",
+        "viewer": "npm --prefix ../client run build:discovery",
+        "prestart": "npm run viewer",
         "start": "electron .",
         "_comment_dist": "`npm run dist` builds an unsigned installer for the host OS only (no upload). Releases for all platforms are cut by CI: `npm run release:patch` bumps the version, tags it, and pushes — .github/workflows/release.yml then builds + publishes to GitHub Releases.",
+        "predist": "npm run viewer",
         "dist": "electron-builder",
         "release:patch": "node scripts/release.mjs patch",
         "release:minor": "node scripts/release.mjs minor",

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
+    "build:discovery": "vite build --config vite.discovery.config.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },

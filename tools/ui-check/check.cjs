@@ -84,14 +84,17 @@ const GROUPS = {
         for (const [n, prompt, createdBy, userId = 'examples'] of [[1, 'SHOWCASE', 'library-sweep'], [2, 'ROOM ONE', 'speciality:interior'], [3, 'ROOM TWO', 'speciality:interior'], [4, 'LAMP', 'speciality:industrial'], [5, 'OF BEA', null, 'bea']])
             server.job({ userId, workflowId: T2I, prompt, createdBy, scheduledAt: at + n * 1000 }, { status: 'completed' });
         const p = await open();
-        const seen = () => p.ev("['SHOWCASE', 'ROOM ONE', 'ROOM TWO', 'LAMP', 'OF BEA'].map(w => [document.body.innerText.indexOf(w), w]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).map(([, w]) => w).join(', ')");
+        // In the grid alone: the card being served shows its example above it.
+        const seen = () => p.ev("['SHOWCASE', 'ROOM ONE', 'ROOM TWO', 'LAMP', 'OF BEA'].map(w => [[...document.querySelectorAll('.group.cursor-pointer')].map(c => c.innerText).join(' ').indexOf(w), w]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).map(([, w]) => w).join(', ')");
         const press = async (text) => { await p.ev(`[...document.querySelectorAll('button[aria-pressed]')].find(b => b.textContent.startsWith(${JSON.stringify(text)})).click()`); await sleep(400); };
         await p.until("[...document.querySelectorAll('button')].some(b => b.textContent === 'Examples')");
         await press('Examples');
         check('the Examples tab holds the examples alone, the newest first', await seen() === 'LAMP, ROOM TWO, ROOM ONE, SHOWCASE', await seen());
         await press('Interior architecture');
         check("a field's examples stand alone, in the order they were made", await seen() === 'ROOM ONE, ROOM TWO', await seen());
-        check('each field says how many it has, and one without examples is not offered', await p.ev("[...document.querySelectorAll('[aria-label=\"Examples by speciality\"] button')].map(b => b.innerText.trim()).join(' | ')") === 'Every example 4 | Interior architecture 2 | Industrial design 1');
+        check('each field says how many it has, and one without examples is not offered', await p.ev("[...document.querySelectorAll('[aria-label=\"Examples by speciality\"] button')].map(b => b.innerText.trim()).join(' | ')") === 'Every example 4 | Interior architecture 2 | Industrial design 1 | Benchmark 1');
+        await press('Benchmark');
+        check('Benchmark holds those of no field', await seen() === 'SHOWCASE', await seen());
         await shot(p, 'examples');
         await press('All Jobs');
         check('the field does not hide anything in All Jobs', await seen() === 'OF BEA, LAMP, ROOM TWO, ROOM ONE, SHOWCASE', await seen());
@@ -235,11 +238,19 @@ const GROUPS = {
         server.set({ active: LAYERS, uploadDelay: 0 });
         server.job({ userId: 'ana', workflowId: LAYERS, scheduledAt: past(10), prompt: 'three layers please' }, done(20, 3));
         const p = await open(); await words(p, 'three layers'); await sleep(600);
+        const saves = () => p.ev("!!document.querySelector('.fixed button[title=\"Download this view\"]')");
+        check('layers open put back together, which is no file to download', await p.ev("[...document.querySelectorAll('.fixed button[title]')].map(b => b.title).filter(t => /layers?( |$)/i.test(t)).join(' | ')") === 'All the layers | Layer 1 | Layer 2 | Layer 3 (background) | See every layer in place, and move, scale or rotate each one' && !(await saves()));
+        await p.click('button[title="Layer 1"]'); check('and each one is', await saves()); await p.click('button[title="All the layers"]');
         const big = await p.ev("(() => { const r = [...document.querySelectorAll('.fixed img')].filter(i => i.naturalWidth && i.getBoundingClientRect().width > 150).pop().getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()");
         await p.clickAt(big.x, big.y); await sleep(500);
         const shown = () => p.ev("[...document.querySelector('button[title^=\"Next (right\"]').parentElement.querySelectorAll('img')].map(i => i.src.split('/').pop()).join()");
         const first = await shown(); await p.click('button[title^="Next (right"]'); await sleep(300);
         check('the mouse goes to the next picture in the zoom viewer', await shown() !== first);
+        // A layer is in "All the layers" too: a picture React keeps fires no second load.
+        const there = () => p.ev("getComputedStyle(document.querySelector('button[title^=\"Next (right\"]').parentElement.querySelector('img')).visibility === 'visible' && !document.body.innerText.includes('loading…')");
+        const next = [await there()];
+        for (const way of ['Next (right', 'Previous (left', 'Previous (left', 'Previous (left']) { await p.click(`button[title^="${way}"]`); await sleep(300); next.push(await there()); }
+        check('and every one of them shows, back and forth', next.every(Boolean), next);
         await p.escape(); await sleep(300);
         check('Escape closes the viewer, not the result', !(await p.ev("!!document.querySelector('button[title^=\"Zoom in\"]')")) && await p.ev("/generation details/i.test(document.body.innerText)"));
         await p.click('button', 'Arrange'); await sleep(900); await p.clickAt(1100, 85); await sleep(300);
@@ -262,7 +273,7 @@ const GROUPS = {
         for (const f of files) fs.copyFileSync(path.join(rig.REPO, 'tools/test-suite/standard/voice.mp3'), path.join(dir, f));
         server.job({ userId: 'ana', workflowId: STEMS, scheduledAt: past(10), prompt: 'four sounds' }, { ...done(20), outputs: JSON.stringify(files.map(filename => ({ filename, kind: 'audio', type: 'output' }))) });
         const p = await open(); await sleep(400);
-        check('a job with several sounds says how many', await p.has('4 sounds'));
+        check('a job with several sounds has them all in its card', await p.ev("[...document.querySelectorAll('.group.cursor-pointer input[type=range]')].map(i => i.getAttribute('aria-label')).join()") === 'Place in vocals,Place in drums,Place in bass,Place in other');
         await words(p, 'four sounds'); await sleep(900);
         const players = "[...document.querySelectorAll('.fixed audio')]";
         check('each sound has its player, its name and its place', (await p.ev(`${players}.map(a => a.getAttribute('aria-label')).join()`)) === 'vocals,drums,bass,other', await p.ev("document.querySelector('.fixed')?.innerText"));

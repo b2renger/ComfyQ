@@ -12,6 +12,10 @@ export const SPECIALITIES = [
     { key: 'graphic-motion', label: 'Graphic & motion design' },
 ];
 
+// The examples of no field: the standard run of every card, by the machine's own test
+// suite. Chosen like a field on the Examples tab, and never an example's own.
+export const BENCHMARK = 'benchmark';
+
 const LABELS = new Map(SPECIALITIES.map(s => [s.key, s.label]));
 
 /** The label of a speciality key; an unknown key is shown as it is rather than hidden. */
@@ -22,7 +26,7 @@ export const specialityLabel = (key) => LABELS.get(key) || key || '';
 // remembered and the page works the same.
 const STORE_KEY = 'comfyq.speciality';
 export const loadSpeciality = () => {
-    try { const v = localStorage.getItem(STORE_KEY); return v && LABELS.has(v) ? v : ''; } catch { return ''; }
+    try { const v = localStorage.getItem(STORE_KEY); return v && (LABELS.has(v) || v === BENCHMARK) ? v : ''; } catch { return ''; }
 };
 export const saveSpeciality = (key) => {
     try { if (key) localStorage.setItem(STORE_KEY, key); else localStorage.removeItem(STORE_KEY); } catch { /* not remembered */ }

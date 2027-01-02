@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut, Maximize2, Scan, Download, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getImageUrl, getDownloadUrl, isSvg } from '../../utils/api';
+import { getImageUrl, fileName } from '../../utils/api';
+import { groundOf } from '../../utils/pixels';
+import { saveFile } from '../../utils/saveFile';
+import Overlay from './Overlay';
 
 // Full-size image inspector — a near-fullscreen pan/zoom overlay so designers
 // can check details (grain, edges, text) at 1:1 pixels BEFORE downloading.
 //
-// Rendered through a portal to document.body on purpose: it opens from inside
+// Rendered through a portal (Overlay.jsx) on purpose: it opens from inside
 // the lightbox Modal, whose wrapper carries a `zoom-in-95` transform — a nested
 // position:fixed element would be positioned against that box instead of the
 // viewport (same reason MaskDrawField portals its paint modal).
@@ -16,7 +18,7 @@ import { getImageUrl, getDownloadUrl, isSvg } from '../../utils/api';
 // (p - offset) / scale. Zooming keeps whatever sits under the cursor pinned by
 // solving that relation for the new offset.
 //
-// `images`: [{ filename, label }] — pass one for a single result; with several,
+// `images`: [{ filename, label }] (or { layers, label }, see ImageGallery) — pass one for a single result; with several,
 // the arrows (and ←/→) step through them, re-fitting on each change.
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 16;
@@ -152,36 +154,27 @@ const ImageZoomViewer = ({ images = [], index = 0, onIndexChange, onClose }) => 
         return () => { document.body.style.overflow = prev; };
     }, []);
 
-    const download = () => {
-        const a = document.createElement('a');
-        a.href = getDownloadUrl(cur.filename);
-        a.download = cur.filename.split('/').pop();
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-    };
-
     const pct = Math.round(t.s * 100);
     const isFit = Math.abs(t.s - fitScale) < 0.005;
     const isActual = Math.abs(t.s - 1) < 0.005;
 
-    return createPortal(
-        <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col select-none">
+    return (
+        <Overlay><div className="on-black fixed inset-0 z-[100] bg-black/95 flex flex-col select-none">
             {/* Header — what you are looking at, and its true pixel size */}
             <div className="shrink-0 flex items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0">
                     <div className="text-sm font-medium truncate text-white">
-                        {cur?.label || cur?.filename?.split('/').pop() || 'Image'}
+                        {cur?.label || fileName(cur?.filename) || 'Image'}
                     </div>
                     <div className="text-[11px] text-white/50 font-mono">
                         {nat ? `${nat.w} × ${nat.h} px` : 'loading…'}{n > 1 ? ` · ${i + 1} / ${n}` : ''}
                     </div>
                 </div>
                 <div className="ml-auto flex items-center gap-1.5">
-                    <button onClick={download} title="Download this image"
+                    {cur?.filename && <button onClick={() => saveFile(cur.filename)} title="Download this image"
                         className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors">
                         <Download size={18} />
-                    </button>
+                    </button>}
                     <button onClick={onClose} title="Close (Esc)"
                         className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors">
                         <X size={20} />
@@ -199,24 +192,25 @@ const ImageZoomViewer = ({ images = [], index = 0, onIndexChange, onClose }) => 
                 onPointerCancel={endDrag}
                 onDoubleClick={onDoubleClick}
             >
-                {cur && (
+                {(cur?.layers || (cur ? [cur.filename] : [])).map((file, k) => (
                     <img
-                        key={cur.filename}
-                        src={getImageUrl(cur.filename)}
+                        key={`${i} ${file}`}         // a layer is also in the picture they make together: each view loads its own
+                        src={getImageUrl(file)}
                         alt={cur.label || 'Full size'}
                         draggable={false}
-                        onLoad={(e) => setNat({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
+                        onLoad={k ? undefined : (e) => setNat({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
                         style={{
                             transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`,
                             transformOrigin: '0 0',
                             // Past ~1.5x the point is to inspect real pixels, so
                             // show them sharp instead of interpolated.
                             imageRendering: t.s > 1.5 ? 'pixelated' : 'auto',
-                            visibility: nat ? 'visible' : 'hidden'
+                            visibility: nat ? 'visible' : 'hidden',
+                            '--square': `${14 / t.s}px`      // the checkerboard is the window's, not the picture's
                         }}
-                        className={`absolute top-0 left-0 max-w-none ${isSvg(cur.filename) ? 'bg-white' : ''}`}
+                        className={`absolute top-0 left-0 max-w-none ${k ? '' : groundOf(file)}`}
                     />
-                )}
+                ))}
 
                 {n > 1 && (
                     <>
@@ -255,8 +249,7 @@ const ImageZoomViewer = ({ images = [], index = 0, onIndexChange, onClose }) => 
             <div className="shrink-0 pb-3 text-center text-[11px] text-white/35">
                 Scroll to zoom · drag to pan · double-click for 100% · Esc to close
             </div>
-        </div>,
-        document.body
+        </div></Overlay>
     );
 };
 

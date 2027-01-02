@@ -13,9 +13,9 @@ import { useInView } from '../hooks/useInView';
 import ImageLightbox from '../components/ImageLightbox';
 import JobActionDialog from '../components/JobActionDialog';
 import { getUserColor } from '../utils/userColor';
-import { getDisplayPrompt } from '../utils/jobDisplay';
+import { getDisplayPrompt, inWords } from '../utils/jobDisplay';
 import { cardLabel } from '../utils/cardLabel';
-import { SPECIALITIES, loadSpeciality, saveSpeciality, orderSpecialityExamples } from '../utils/specialities';
+import { BENCHMARK, SPECIALITIES, loadSpeciality, saveSpeciality, orderSpecialityExamples } from '../utils/specialities';
 import WorkflowInfoCard from '../components/WorkflowInfoCard';
 
 /**
@@ -165,7 +165,7 @@ const SchedulerPage = () => {
                 if (activeTab === 'mine' && job.user_id !== username) return false;
                 if (modelFilter !== 'all' && job.workflow_id !== modelFilter) return false;
                 if (activeTab === 'all' && userFilter !== 'all' && job.user_id !== userFilter) return false;
-                if (activeTab === 'examples' && (job.user_id !== 'examples' || (speciality && job.speciality !== speciality))) return false;
+                if (activeTab === 'examples' && (job.user_id !== 'examples' || (speciality && (job.speciality || BENCHMARK) !== speciality))) return false;
                 if (q) {
                     // Search the resolved display prompt so jobs whose headline
                     // `prompt` was empty (LTX-style with positive_prompt) still
@@ -177,7 +177,7 @@ const SchedulerPage = () => {
                 return true;
             })
             // The newest first; the examples of one field in the order of their project.
-            .sort((a, b) => (activeTab === 'examples' && speciality ? a.time_slot - b.time_slot : b.time_slot - a.time_slot));
+            .sort((a, b) => (activeTab === 'examples' && speciality && speciality !== BENCHMARK ? a.time_slot - b.time_slot : b.time_slot - a.time_slot));
     }, [state.jobs, activeTab, userFilter, searchQuery, username, modelFilter, speciality]);
 
     // How many cards are mounted at once. A workshop's history runs into the
@@ -221,7 +221,7 @@ const SchedulerPage = () => {
     // How many examples each field has; '' counts them all. Empty on a machine without examples.
     const exampleCounts = useMemo(() => {
         const n = new Map();
-        for (const j of state.jobs || []) if (j.user_id === 'examples') for (const k of new Set(['', j.speciality || ''])) n.set(k, (n.get(k) || 0) + 1);
+        for (const j of state.jobs || []) if (j.user_id === 'examples') for (const k of ['', j.speciality || BENCHMARK]) n.set(k, (n.get(k) || 0) + 1);
         return n;
     }, [state.jobs]);
 
@@ -484,7 +484,7 @@ const SchedulerPage = () => {
                     // unstyled — status drives that via className.
                     content: `<div class="flex items-center space-x-2 w-full truncate">
                                 <span class="font-bold text-[10px]" style="color:${color.ring}">${escapeHtml(isMine ? 'ME' : shortId)}</span>
-                                <span class="font-medium text-xs truncate">${escapeHtml(promptText)}</span>
+                                <span class="font-medium text-xs truncate">${escapeHtml(inWords(promptText))}</span>
                               </div>`,
                     start: new Date(job.time_slot),
                     end: new Date(job.time_slot + durationMsOf(job)),
@@ -599,7 +599,7 @@ const SchedulerPage = () => {
                             </div>
                         )}
                         {servedModels.map((wf, i) => (
-                            <WorkflowInfoCard key={wf.id || i} wf={wf} className="mt-2 max-w-2xl"
+                            <WorkflowInfoCard key={wf.id || i} wf={wf} card={workflowsById?.[wf.id]} className="mt-2 max-w-2xl"
                                 example={exampleFor(wf.id)} onOpenExample={setLightboxJob}
                                 specialityExamples={specialityExamplesFor(wf.id)} />
                         ))}
@@ -801,7 +801,7 @@ const SchedulerPage = () => {
                     {activeTab === 'examples' && (
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Examples by speciality">
-                                {[{ key: '', label: 'Every example' }, ...SPECIALITIES.filter(s => exampleCounts.has(s.key) || s.key === speciality)].map(s => (
+                                {[{ key: '', label: 'Every example' }, ...[...SPECIALITIES, { key: BENCHMARK, label: 'Benchmark' }].filter(s => exampleCounts.has(s.key) || s.key === speciality)].map(s => (
                                     <button
                                         key={s.key}
                                         onClick={() => setSpeciality(s.key)}

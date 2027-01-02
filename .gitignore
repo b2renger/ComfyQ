@@ -35,6 +35,8 @@ server/build/
 
 # Desktop (Electron fleet monitor) packaged installers
 desktop/dist/
+# The student page's viewers as one file for Discovery: `npm --prefix client run build:discovery`
+desktop/renderer/viewer/
 
 # ============ Logs ============
 logs/

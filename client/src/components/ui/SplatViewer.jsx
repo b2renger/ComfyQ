@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { Sparkles, Loader2, AlertTriangle } from 'lucide-react';
+import { FOV, frameBall } from '../../utils/modelFrame';
 
 // Gaussian-splat viewer — the splat counterpart to ModelViewer.jsx (which
 // renders polygon meshes via GLTFLoader). Splats can't go through GLTFLoader;
@@ -16,18 +17,39 @@ import { Sparkles, Loader2, AlertTriangle } from 'lucide-react';
 // on a worker, so an on-demand "render once per OrbitControls change" left
 // wheel-zoom and right-click-pan looking dead (the sort landed a frame later
 // with nothing to trigger the redraw). A steady loop is Spark's documented
-// pattern and is cheap here because SplatViewer only mounts in the lightbox —
-// one instance — never in the many-card grid (grids show a placeholder).
+// pattern and is cheap in the result window, where there is one. In a grid
+// (`compact`) the loop sleeps a moment after the last thing that moved: long
+// enough for the sort to land.
 //
 // Note: Spark recommends `antialias: false` on the WebGLRenderer — MSAA does
 // nothing for splat accumulation and costs performance.
 //
-// `compact` mode hides the help overlay for small thumbnails. The wrapper
-// swallows only the click so a tap doesn't bubble to a parent onClick — it must
-// NOT swallow pointerup/pointerdown/wheel (see the note by `stop`), or
-// OrbitControls' document-level pointerup never fires and rotate/zoom/pan break.
-const SplatViewer = ({ url, className = '', compact = false }) => {
+// `compact`, `turning`, `onReady` and `onFail` are ModelViewer's, and so is the
+// note about the click that is swallowed. Lens, side and ground too, so that a
+// splat and its mesh stand the same.
+const AWAKE_MS = 1500;
+
+// The ball that holds the splats a person sees. The box of all of them is no good:
+// a few stray ones far away, nearly transparent, make the object a dot.
+function ballOf(splats) {
+    const axes = [[], [], []], at = new THREE.Vector3();
+    splats.forEachSplat((_i, center, _scales, _turn, opacity) => {
+        if (opacity < 0.1) return;
+        at.copy(center).applyMatrix4(splats.matrixWorld);
+        axes[0].push(at.x); axes[1].push(at.y); axes[2].push(at.z);
+    });
+    if (!axes[0].length) return { center: at.set(0, 0, 0), radius: 1 };
+    const ends = axes.map(a => { const s = Float32Array.from(a).sort(), cut = Math.floor(s.length * 0.002); return [s[cut], s[s.length - 1 - cut]]; });
+    const box = new THREE.Box3(new THREE.Vector3(...ends.map(e => e[0])), new THREE.Vector3(...ends.map(e => e[1])));
+    return box.getBoundingSphere(new THREE.Sphere());
+}
+
+const SplatViewer = ({ url, className = '', compact = false, turning = false, onReady = null, onFail = null }) => {
     const mountRef = useRef(null);
+    const now = useRef({});                          // what the loop below reads at each frame
+    now.current = { turning: turning && !window.matchMedia('(prefers-reduced-motion: reduce)').matches, onReady, onFail };
+    const wakeRef = useRef(() => {});
+    useEffect(() => { if (turning) wakeRef.current(); }, [turning]);
     const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
     const [errorMsg, setErrorMsg] = useState('');
 
@@ -39,12 +61,11 @@ const SplatViewer = ({ url, className = '', compact = false }) => {
         const height = mount.clientHeight;
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x111111);
+        const camera = new THREE.PerspectiveCamera(FOV, (width / height) || 1, 0.01, 1000);
 
-        const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 1000);
-        camera.position.set(0, 0, 3);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+        let renderer;
+        try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); }
+        catch (err) { setErrorMsg(err.message); setStatus('error'); now.current.onFail?.(); return undefined; }   // no WebGL here, or none left
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(width, height);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -59,60 +80,59 @@ const SplatViewer = ({ url, className = '', compact = false }) => {
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
-        controls.enableZoom = true;       // scroll to zoom
-        controls.enablePan = true;        // right-click to pan
+        controls.enableZoom = controls.enablePan = !compact;   // scroll to zoom, right-click to pan
+        if (compact) renderer.domElement.style.touchAction = 'pan-y';
         controls.screenSpacePanning = true;
         controls.zoomToCursor = true;
 
-        // Continuous render loop — Spark's recommended pattern. Unlike
-        // ModelViewer (render-on-demand, because dozens of GLB thumbnails share
-        // the grid), SplatViewer only ever mounts in the lightbox gallery, one
-        // instance at a time, so a steady loop is cheap. It also lets Spark
-        // re-sort splats every frame as the camera moves and gives damped
-        // zoom/pan/rotate — the render-on-demand variant fought Spark's async
-        // sort, which is why wheel-zoom and right-click-pan didn't update.
-        renderer.setAnimationLoop(() => {
+        // The loop (see above), and when it may sleep.
+        let asleep = 0, last = performance.now(), loadedAt = 0, shown = false, touched = false, slow = 0;
+        const frame = () => {
             if (disposed) return;
-            controls.update();
+            const t = performance.now();            // the browser's own stamp runs late when a frame is slow
+            // Without a graphics card a splat takes seconds to draw, and a grid of them would
+            // hold the whole page: after two such waits it moves only by hand. (They come in pairs,
+            // one slow and one at once, so they are counted, not looked for in a row.)
+            if (compact && shown && t - last > 400) slow++;
+            const { turning, onReady: told } = now.current, turn = turning && slow < 2;
+            controls.autoRotate = turn && !touched;
+            controls.enableDamping = slow < 2;
+            controls.autoRotateSpeed = 5;
+            controls.update(Math.min(0.1, (t - last) / 1000));
+            last = t;
             renderer.render(scene, camera);
-        });
+            // The first sort has landed by now: this is a picture of it.
+            if (loadedAt && !shown && t - loadedAt > 500) { shown = true; told?.(renderer.domElement); }
+            if (compact && (slow > 1 || (t > asleep && !(turn && !touched)))) renderer.setAnimationLoop(null);
+        };
+        const wake = () => {
+            const t = performance.now();
+            if (t > asleep) last = t;               // it slept: that was no slow frame
+            asleep = t + AWAKE_MS;
+            if (!disposed) renderer.setAnimationLoop(frame);
+        };
+        wakeRef.current = wake;
+        controls.addEventListener('start', () => { touched = true; wake(); });
+        controls.addEventListener('change', wake);
+        wake();
 
         // Spark splats use a Y-down convention vs three.js Y-up; a 180° flip
         // about X (quaternion (1,0,0,0)) brings them upright. Matches Spark's
         // own hello-world example.
+        let radius = 0;
         const splats = new SplatMesh({
             url,
             onLoad: () => {
                 if (disposed) return;
 
-                // Frame the splat from its bounding box (computed from splat
-                // centers). Transform the local box by the mesh world matrix so
-                // the flip above is accounted for, then place the camera so the
-                // bounding sphere fits the FOV with margin.
                 splats.updateMatrixWorld(true);
-                let center = new THREE.Vector3(0, 0, 0);
-                let maxDim = 1;
-                try {
-                    const box = splats.getBoundingBox(true).applyMatrix4(splats.matrixWorld);
-                    if (box && isFinite(box.min.x) && !box.isEmpty()) {
-                        const size = box.getSize(new THREE.Vector3());
-                        center = box.getCenter(new THREE.Vector3());
-                        maxDim = Math.max(size.x, size.y, size.z) || 1;
-                    }
-                } catch {
-                    // getBoundingBox can throw on degenerate splats — fall back
-                    // to the default framing below.
-                }
-
-                const fovRad = (camera.fov * Math.PI) / 180;
-                const distance = (maxDim / 2) / Math.tan(fovRad / 2) * 1.6;
-                camera.position.set(center.x + distance, center.y + distance * 0.4, center.z + distance);
-                camera.near = distance / 100;
-                camera.far = distance * 100;
-                camera.updateProjectionMatrix();
-                controls.target.copy(center);
-                controls.update();
-
+                const ball = ballOf(splats);
+                controls.target.copy(ball.center);
+                camera.position.copy(ball.center);
+                radius = ball.radius || 1;
+                frameBall(camera, controls, radius);
+                loadedAt = performance.now();
+                wake();
                 setStatus('ready');
             },
             onProgress: undefined
@@ -127,6 +147,7 @@ const SplatViewer = ({ url, className = '', compact = false }) => {
             console.error('[SplatViewer] splat load failed:', err);
             setErrorMsg(err?.message || 'Failed to load Gaussian splat');
             setStatus('error');
+            now.current.onFail?.();
         });
 
         const ro = new ResizeObserver(() => {
@@ -136,6 +157,8 @@ const SplatViewer = ({ url, className = '', compact = false }) => {
             renderer.setSize(w, h);
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
+            if (radius && !touched) frameBall(camera, controls, radius);
+            wake();
         });
         ro.observe(mount);
 
@@ -149,27 +172,21 @@ const SplatViewer = ({ url, className = '', compact = false }) => {
             try { splats.dispose(); } catch { /* already torn down */ }
             try { spark.dispose(); } catch { /* already torn down */ }
             renderer.dispose();
+            renderer.forceContextLoss();        // see ModelViewer.jsx
             if (renderer.domElement.parentNode === mount) {
                 mount.removeChild(renderer.domElement);
             }
         };
-    }, [url]);
+    }, [url, compact]);
 
-    // Stop ONLY the click — that's what bubbles to a parent's onClick (eg a
-    // Scheduler card that opens the lightbox). A real drag emits no click, so
-    // rotate/zoom/pan never trigger it. Do NOT also stop pointerdown/pointerup/
-    // wheel here: OrbitControls binds pointermove/pointerup on the canvas's
-    // ownerDocument (not the canvas) and only clears its drag state in the
-    // pointerup handler. React 17+ delegates events at the root container —
-    // above this wrapper — so stopping pointerup blocks that native event from
-    // ever reaching document. The drag then never ends (state stuck off-NONE),
-    // and since onMouseWheel bails while state !== NONE, wheel-zoom dies too.
-    // That was the "grabs the click but never releases, can't pan/zoom" bug.
-    const stop = (e) => e.stopPropagation();
+    // Stop ONLY the click, and never pointerdown, pointerup or the wheel: see ModelViewer.
+    const from = useRef([0, 0]);
+    const stop = (e) => { if (!compact || Math.hypot(e.clientX - from.current[0], e.clientY - from.current[1]) > 4) e.stopPropagation(); };
 
     return (
         <div
-            className={`relative w-full h-full bg-black ${className}`}
+            className={`relative w-full h-full model-ground ${className}`}
+            onPointerDown={(e) => { from.current = [e.clientX, e.clientY]; }}
             onClick={stop}
         >
             <div ref={mountRef} className="w-full h-full" />

@@ -10,6 +10,10 @@ contextBridge.exposeInMainWorld('fleet', {
     // and a file of one of them, saved where the person says.
     readResults: (key, recent) => ipcRenderer.invoke('read-results', key, recent),
     saveResult: (url) => ipcRenderer.invoke('save-result', url),
+    // The name of the person: { name, asked, from }, told at the start and when it changes.
+    // setName(null): not now.
+    onName: (cb) => ipcRenderer.on('name', (_e, data) => cb(data)),
+    setName: (name) => ipcRenderer.invoke('set-name', name),
     // A sentence to show for a moment: a download that failed.
     onSaid: (cb) => ipcRenderer.on('said', (_e, text) => cb(text)),
     // A web page (a prompt guide), in the system browser.

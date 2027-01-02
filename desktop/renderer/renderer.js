@@ -17,6 +17,8 @@ const othersEl = document.getElementById('others');
 const othersGridEl = document.getElementById('othersGrid');
 const infoEl = document.getElementById('info');
 const infoHeadEl = document.getElementById('infoHead');
+const infoBodyEl = document.getElementById('infoBody');
+const infoExampleEl = document.getElementById('infoExample');
 const infoMainEl = document.getElementById('infoMain');
 const infoFootEl = document.getElementById('infoFoot');
 const galleryViewEl = document.getElementById('galleryView');
@@ -68,6 +70,8 @@ themeBtn.addEventListener('click', () => {
     const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
     applyTheme(next);
     try { localStorage.setItem('comfyq-fleet-theme', next); } catch { /* ignore */ }
+    drawCards(last.peers || [], last.selfIps || []);             // ComfyQ's components are told the theme
+    renderGallery();
 });
 
 // Workflow group → icon, matching the ComfyQ admin library's filter chips (the
@@ -96,8 +100,8 @@ const ICON = {
 };
 const svg = (name) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.grid}</svg>`;
 // What a file or an ingredient is, as an icon and as a word.
-const KIND_ICON = { image: 'picture', video: 'film', audio: 'music', model3d: 'box', splat: 'box', mask: 'brush', text: 'type', table: 'grid', file: 'file' };
-const KIND_WORD = { image: 'Picture', video: 'Film', audio: 'Sound', model3d: '3D model', splat: '3D model', mask: 'Painted area', text: 'Text', table: 'Table', file: 'File' };
+const KIND_ICON = { image: 'picture', svg: 'picture', video: 'film', audio: 'music', model3d: 'box', splat: 'box', mask: 'brush', text: 'type', table: 'grid', file: 'file' };
+const KIND_WORD = { image: 'Picture', svg: 'Vector drawing', video: 'Film', audio: 'Sound', model3d: '3D model', splat: '3D model', mask: 'Painted area', text: 'Text', table: 'Table', file: 'File' };
 // fine-grained category → group (mirrors WorkflowSelector's CATEGORY_GROUP).
 // Generation and editing are separate groups; i2v is generation, not an edit.
 const CATEGORY_GROUP = {
@@ -213,7 +217,7 @@ function thingHtml(p, m, { label = '', auto = false, controls = false } = {}) {
     if (m.kind === 'text' && m.text) return `<span class="m-text">${esc(controls ? m.text : m.text.slice(0, 600))}</span>`;
     const icon = `<span class="m-none">${svg(KIND_ICON[m.kind])}<b>${esc(calledOf(m))}</b></span>`;
     const name = esc(label || KIND_WORD[m.kind]), src = esc(mediaUrl(p, m.still ? { file: m.still } : m));
-    if (m.kind === 'image' || m.still) return `${icon}<img class="m" loading="lazy" decoding="async" src="${src}" alt="${name}">`;
+    if (m.kind === 'image' || m.kind === 'svg' || m.still) return `${icon}<img class="m" loading="lazy" decoding="async" src="${src}" alt="${name}">`;
     if (m.kind === 'video') return `${icon}<video class="m" data-src="${src}" muted loop playsinline preload="metadata"${auto ? ' data-auto' : ''}${controls ? ' controls' : ''} aria-label="${name}"></video>`;
     if (m.kind === 'audio') return `${icon}${controls ? `<audio controls preload="none" src="${src}" aria-label="${name}"></audio>` : ''}`;
     return icon;
@@ -385,6 +389,15 @@ function exampleAt(p, info) {
     const ex = info && info.example, at = ex && (ex.at ? machineOf(ex.at) : p);
     return at ? { ex, at } : {};
 }
+// The same example as the Gallery draws a job, by ComfyQ's own component. Null: there is none,
+// or the component was not built, and flowHtml() says what it can.
+function exampleJob(p, wf) {
+    const info = window.ComfyQView && infoOf(p, wf), { ex, at } = exampleAt(p, info);
+    if (!ex) return null;
+    const named = (m, rows, i) => ({ ...m, label: ((m.key ? rows.find(n => n.key === m.key) : i && ex.gets.length === rows.length && rows[i - 1]) || {}).label || '' });
+    return { at, it: { id: `card|${p._key}|${wf.id}`, card: wf.id, prompt: '', caption: ex.caption, example: true, resultViewer: info.resultViewer || '',
+        inputs: ex.needs.map(m => named(m, info.needs)), outputs: ex.gets.map((m, i, all) => named({ ...m, key: '' }, info.gets, all.length > 1 && i + 1)) } };
+}
 const LOOKABLE = { image: 0, video: 0, audio: 1, text: 2, model3d: 3, file: 4 };
 function flowHtml(p, wf, big) {
     const info = infoOf(p, wf), { ex, at } = exampleAt(p, info);
@@ -458,7 +471,7 @@ function cardParts(p, selfIps, wf) {
     }
     const info = infoOf(p, wf) || {}, sum = wf.summary || info.summary || wf.description;
     return {
-        media: flowHtml(p, wf, false),
+        media: exampleJob(p, wf) ? '' : flowHtml(p, wf, false),
         main: `
             <h2 class="card-title">${esc(titleOf(wf))}</h2>
             ${modelOf(wf) ? `<div class="card-model" title="${esc(modelOf(wf))}">${esc(modelOf(wf))}</div>` : ''}
@@ -514,7 +527,11 @@ function drawCard(key, p, selfIps, wf) {
     views.set(key, v);
     Object.assign(v, { p, wf });
     v.el.className = `card${classify(p) === 'stale' ? ' stale' : ''}${isSelf(p, selfIps) ? ' self' : ''}${pageOf(p, wf) && wf ? ' clickable' : ''}${wf ? '' : ' small'}`;
+    const shown = wf && exampleJob(p, wf);
+    if (!shown) undraw(v.media);
     for (const part of Object.keys(parts)) setHtml(v[part], parts[part]);
+    v.media.classList.toggle('drawn', !!shown);
+    if (shown) draw(v.media, shown.at, shown.it, true, true);
     return v.el;
 }
 
@@ -536,7 +553,7 @@ function drawCards(peers, selfIps) {
             catch (e) { console.warn('[Discovery] a card could not be drawn:', e.message); }
         }
     }
-    for (const key of [...views.keys()]) if (!book.has(key) && !rest.has(key)) views.delete(key);
+    for (const [key, v] of [...views]) if (!book.has(key) && !rest.has(key)) { undraw(v.media); views.delete(key); }
     // A card filtered out is only taken off the page: back, it is as it was left.
     const cards = [...book.keys()].map(key => views.get(key)), shown = cards.filter(v => fits(v, cardFilters));
     const others = cardFilters.gets.length || cardFilters.needs.length ? [] : [...rest.keys()].map(key => views.get(key)).filter(v => fits(v, cardFilters));
@@ -552,7 +569,7 @@ for (const id of ['mBar', 'mMachine', 'mAlone', 'mNeeds', 'mGets', 'mSaid', 'mCl
 const NO_FILTER = { machine: '', needs: [], alone: false, gets: [] };
 let cardFilters = NO_FILTER;
 const FLOW_KINDS = [['', 'All'], ['text', 'Text'], ['image', 'Picture'], ['video', 'Film'], ['audio', 'Sound'], ['model3d', '3D model']];
-const SAME_KIND = { splat: 'model3d', mask: 'image', table: 'text' };     // a painted area is painted on a picture
+const SAME_KIND = { splat: 'model3d', svg: 'image', mask: 'image', table: 'text' };     // a painted area is painted on a picture
 const GROUP_GIVES = { '3d': 'model3d', audio: 'audio', description: 'text', image: 'image', 'image-edit': 'image', video: 'video', 'video-edit': 'video', motion: 'video' };
 
 // A card fits when it takes everything chosen and gives everything chosen; `alone`: and asks
@@ -672,9 +689,9 @@ let infoKey = '';
 function openInfo(key) {
     infoCard = views.get(infoKey = key) || null;
     if (!infoCard) return;
+    infoEl.showModal();              // before it is drawn: a viewer looks at its own size
     renderInfo();
-    infoEl.showModal();
-    infoMainEl.scrollTop = 0;
+    infoBodyEl.scrollTop = 0;
 }
 function infoHtml(p, wf) {
     const info = infoOf(p, wf) || { needs: [], gets: [], promptGuides: [] };
@@ -685,7 +702,7 @@ function infoHtml(p, wf) {
         info.gets.length ? `<section><h3>You get</h3>${list(info.gets, g => `<li>${svg(KIND_ICON[g.kind])}<div><b>${esc(g.label || KIND_WORD[g.kind])}</b></div></li>`)}</section>` : '',
     ].join('');
     const text = wf.description || info.description, sum = wf.summary || info.summary, { ex, at } = exampleAt(p, info);
-    return `${ex ? flowHtml(p, wf, true) : ''}
+    return `${ex && !window.ComfyQView ? flowHtml(p, wf, true) : ''}
         ${ex && (ex.caption || at !== p) ? `<p class="caption"><b>This example${at !== p ? ` was made on ${esc(at.name || 'another machine')}` : ''}.</b> ${esc(ex.caption)}</p>` : ''}
         ${sum ? `<p class="lead">${esc(sum)}</p>` : ''}
         ${cols ? `<div class="cols">${cols}</div>` : ''}
@@ -698,11 +715,14 @@ function renderInfo() {
     const { p, wf } = infoCard, here = views.has(infoKey);
     setHtml(infoHeadEl, `<h2 id="infoTitle" class="card-title">${esc(titleOf(wf))}</h2>
         ${modelOf(wf) ? `<div class="card-model">${esc(modelOf(wf))}</div>` : ''}${here ? factsHtml(p, wf, last.selfIps) : '<p class="card-facts">This machine has left the list.</p>'}`);
+    const shown = exampleJob(p, wf);
+    infoExampleEl.classList.toggle('hidden', !shown);
+    if (shown) draw(infoExampleEl, shown.at, shown.it, false); else undraw(infoExampleEl);
     setHtml(infoMainEl, infoHtml(p, wf));
     setHtml(infoFootEl, `${here ? openHtml(p, wf) : ''}${p.accessLocked ? '<span class="foot-note">You will be asked for this machine\'s password.</span>' : ''}`);
 }
 infoEl.addEventListener('close', () => {                  // told a moment later: another card may be open by then
-    if (!infoEl.open) { infoCard = null; setHtml(infoMainEl, ''); }     // its films and sounds stop
+    if (!infoEl.open) { infoCard = null; undraw(infoExampleEl); setHtml(infoMainEl, ''); }     // its films and sounds stop
 });
 infoEl.addEventListener('click', (e) => {
     const link = e.target.closest('[data-link]');

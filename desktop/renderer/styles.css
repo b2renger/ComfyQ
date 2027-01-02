@@ -182,7 +182,8 @@ body {
 .range-row .to { color: var(--muted); font-size: 12px; }
 .range-row .btn-ghost { margin-left: 6px; }
 
-.add-row .peerbar-form { display: flex; gap: 8px; flex: 1; }
+.add-row .peerbar-form, .name-form { display: flex; gap: 8px; flex: 1; }
+.name-form { flex: 0 1 300px; }
 .peerbar-form input {
     flex: 1;
     min-width: 180px;
@@ -271,6 +272,7 @@ body {
 .card.self { border-color: var(--accent); }
 .card-media { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 10px; }
 .card-media:empty, .card-actions:empty { display: none; }
+.card-media.drawn { padding: 4px; aspect-ratio: 16 / 9; overflow: hidden; }         /* by ComfyQ's own component, as a tile of the Gallery */
 .card-main { padding: 14px 16px 12px; }
 .card-title { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 700; }
 .card-model { margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--muted); }
@@ -309,12 +311,12 @@ body {
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
 .card-actions .btn { flex: 1 1 0; white-space: nowrap; }
 
-/* ---- what goes in → what comes out ---- */
+/* ---- what goes in → what comes out, whole and never cropped (owner, 2027-01-02) ---- */
 .box {
     position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden;
     background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
 }
-.box .m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg); }
+.box .m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--bg); }
 .flow-out .m, .flow.big .box .m { inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 8px; }
 .box .m.gone { visibility: hidden; }                 /* it did not come: the icon under it shows. Still laid out, so that it is seen as on the screen and asked again */
 .box:has(> img.m:not(.gone), > video.m:not(.gone)) > .m-none b { display: none; }   /* wider than a tall picture, it showed on both sides */
@@ -409,6 +411,7 @@ body {
 .sheet-head .card-title { font-size: 20px; }
 .sheet-main { padding: 18px 20px; overflow-y: auto; }
 .sheet-main > :first-child { margin-top: 0; }
+.sheet-main > .v-media { height: min(50vh, 460px); margin-bottom: 18px; border-radius: 10px; overflow: hidden; }
 .sheet-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border); }
 .foot-note { color: var(--muted); font-size: 12.5px; }
 .sheet h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
@@ -460,6 +463,7 @@ body {
 .g-row select { flex: 0 1 180px; min-width: 120px; }
 .g-row input::placeholder { color: var(--muted); }
 .g-kinds { flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 6px; }
+.g-whose { flex: none; }
 .g-kinds button {
     padding: 5px 11px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 999px;
     font: inherit; font-size: 12.5px; cursor: pointer;
@@ -484,13 +488,17 @@ body {
 .g-said { min-height: 20px; font-size: 12.5px; color: var(--muted); }
 #gCount:empty { margin-right: -10px; } /* no gap before the notes */
 .g-notes { display: flex; flex-wrap: wrap; gap: 2px 16px; }
-.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px 14px; padding: 16px 20px 20px; }
+.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 16px; padding: 16px 20px 20px; }
 .g-grid:empty { display: none; }
-.tile { display: block; min-width: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.t-media { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 7px; }
+/* What is drawn in it is whole, never cropped (owner, 2027-01-02): posters and screens are read to their edges. */
+.tile { min-width: 0; cursor: pointer; }
+.t-media { position: relative; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 7px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.t-media > .box { width: 100%; height: 100%; border: 0; }
+.box.k-svg .m { background: #fff; }
 .tile:hover .t-media { border-color: var(--accent); }
-.t-title, .t-by { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.t-title { font-size: 13px; font-weight: 600; }
+.t-words { display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 4px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.t-title, .t-by { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.t-title { font-size: 13.5px; line-height: 1.35; font-weight: 600; }
 .t-by { margin-top: 1px; font-size: 12px; color: var(--muted); }
 #gMore { display: block; margin: 0 auto 28px; padding: 9px 22px; font-size: 13px; }
 
@@ -498,8 +506,8 @@ body {
 .viewer[open] { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
 /* Dark in both themes, as a film's own buttons are. */
 .v-media { --bg: #09090b; --text: #e4e4e7; --muted: #a1a1aa; display: grid; min-height: 0; padding: 14px; background: var(--bg); color: var(--text); }
+.v-media > * { min-width: 0; min-height: 0; }
 .v-media .box { border: 0; align-content: center; gap: 14px; }
-.v-media .box .m { object-fit: contain; }
 .v-media .box.k-text { place-items: start; align-content: start; overflow-y: auto; }
 .v-media .box.k-text::after { display: none; }
 .v-media .m-text { font-size: 15px; line-height: 1.6; max-width: 72ch; padding: 20px; }
@@ -510,9 +518,22 @@ body {
 .v-close { margin-left: auto; }
 .v-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; }
 .v-text h3 { margin-top: 16px; }
+.v-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.v-files li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.v-files span { min-width: 0; overflow-wrap: anywhere; }
+.v-files .btn { flex: none; padding: 5px 10px; font-size: 12px; }
 .v-text .long { font-size: 13px; }
 .v-text .machine-facts { margin-top: 18px; }
 .viewer .sheet-foot { padding: 12px 16px; }
+.viewer .sheet-foot:not(:has(button)) { display: none; }
+
+.who { width: min(440px, 92vw); }
+.who form { padding: 22px 24px 20px; }
+.who h2 { font-size: 20px; }
+.who p { margin: 8px 0 14px; color: var(--muted); font-size: 13.5px; }
+.who input { width: 100%; height: 38px; padding: 0 12px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px; }
+.who .who-said { min-height: 18px; margin: 6px 0 10px; color: var(--danger); font-size: 12.5px; }
+.who-foot { display: flex; justify-content: flex-end; gap: 10px; }
 
 /* ---- In-app machine tabs (embedded webviews) ---- */
 .topbar { flex: 0 0 auto; }

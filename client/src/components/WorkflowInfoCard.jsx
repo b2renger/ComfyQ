@@ -4,6 +4,7 @@ import Badge from './ui/Badge';
 import PromptGuideLinks from './PromptGuideLinks';
 import { IngredientsLine } from './Ingredients';
 import Marked from './Marked';
+import { ExampleTile } from './ResultTile';
 
 // A workflow card as a student reads it (owner, 2026-11-04: "students just
 // don't get them"). In order of what a student needs:
@@ -19,7 +20,7 @@ import Marked from './Marked';
 // `wf` = { name, title?, summary?, description?, category?, promptGuides?, ingredients?, busy? }.
 // `specialityExamples`: this card's examples made for a field of study, already
 // ordered and labelled (utils/specialities.js orderSpecialityExamples).
-const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compact = false, example = null, onOpenExample = null, specialityExamples = [] }) => {
+const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compact = false, example = null, onOpenExample = null, card = null, specialityExamples = [] }) => {
     if (!wf) return null;
     const title = wf.title || wf.name;
     const showName = wf.name && wf.name !== title;
@@ -41,14 +42,14 @@ const WorkflowInfoCard = ({ wf, label = 'Active workflow', className = '', compa
             {/* The card's example: one result from the library's test suite,
                 chosen to show what this workflow does best, with a caption. */}
             {example && onOpenExample && (
-                <button type="button" onClick={() => onOpenExample(example)}
-                    className="w-full text-left flex items-start gap-2 rounded-md border border-border bg-background/60 hover:border-primary/50 px-2.5 py-2 transition-colors">
-                    <Eye size={14} className="text-primary shrink-0 mt-0.5" />
-                    <span className="text-xs leading-relaxed">
-                        <span className="font-semibold text-foreground">See an example</span>
-                        {example.batch_label && <span className="text-muted"> — {example.batch_label}</span>}
-                    </span>
-                </button>
+                <div onClick={() => onOpenExample(example)}
+                    className="flex flex-wrap items-center gap-x-3 rounded-md border border-border bg-background/60 hover:border-primary/50 cursor-pointer transition-colors">
+                    <div className="w-64 max-w-full h-36 shrink-0"><ExampleTile job={example} card={card} /></div>
+                    <button type="button" className="flex-1 min-w-[11rem] text-left px-2.5 py-2 text-xs leading-relaxed whitespace-normal">
+                        <span className="font-semibold text-foreground"><Eye size={14} className="inline text-primary mr-1.5 -mt-0.5" />See an example</span>
+                        {example.batch_label && <span className="text-muted line-clamp-4">{example.batch_label}</span>}
+                    </button>
+                </div>
             )}
             {/* Examples made for the school's fields of study, beside the showcase:
                 a scenographer and a UX designer each see this card used on their

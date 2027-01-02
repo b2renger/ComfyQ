@@ -23,7 +23,9 @@ const PanoramaViewer = ({ url }) => {
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, (mount.clientWidth || 1) / (mount.clientHeight || 1), 0.1, 1100);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        let renderer;
+        try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+        catch { setStatus('error'); return undefined; }   // no WebGL here, or none left
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(mount.clientWidth, mount.clientHeight);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -113,6 +115,7 @@ const PanoramaViewer = ({ url }) => {
             material.dispose();
             geometry.dispose();
             renderer.dispose();
+            renderer.forceContextLoss();        // see ModelViewer.jsx
             if (canvas.parentNode === mount) mount.removeChild(canvas);
         };
     }, [url]);

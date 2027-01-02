@@ -60,6 +60,7 @@ let autoScan = true;
 let scanRange = null;            // optional user/extra override range: { base:"10.10", third:[16,17], fourth:[1,254] }
 let scanRanges = [];             // extra ranges seeded from fleet-config.json ("scanRanges")
 let cfgFile = null;
+let userName = null;             // whose results are "Mine": null = never asked, '' = left for later
 
 // Extra subnet(s) EVERY install scans on top of its own local subnet(s), so a
 // client on a different network (e.g. an "asus" router hanging off the main LAN)
@@ -166,6 +167,7 @@ function loadConfig() {
             if (typeof c.autoScan === 'boolean') autoScan = c.autoScan;
             if (c.scanRange) scanRange = rangeObject(c.scanRange);
             if (Array.isArray(c.scanRanges)) scanRanges = c.scanRanges.map(parseRangeSpec).filter(Boolean);
+            if (typeof c.name === 'string') userName = checkName(c.name).name || '';
         }
     } catch (e) {
         // Unreadable: start with the defaults, but keep the file, which holds the
@@ -180,10 +182,61 @@ function saveConfig() {
     // Written beside, then moved over: a computer switched off halfway keeps the old one.
     try {
         if (!cfgFile) return;
-        fs.writeFileSync(`${cfgFile}.tmp`, JSON.stringify({ staticPeers, autoScan, scanRange, scanRanges }, null, 2));
+        fs.writeFileSync(`${cfgFile}.tmp`, JSON.stringify({ staticPeers, autoScan, scanRange, scanRanges, name: userName }, null, 2));
         fs.renameSync(`${cfgFile}.tmp`, cfgFile);
     }
     catch (e) { console.warn('[FleetMonitor] could not save config:', e.message); }
+}
+
+// ---- the name of the person ----
+// Somebody gives their name once, here. Every ComfyQ page opened in a tab books under it,
+// and the Gallery finds their results by it. The same rules as on the page
+// (client/src/components/UsernameModal.jsx): ComfyQ's own two names are refused.
+function checkName(text) {
+    const name = typeof text === 'string' ? text.trim() : '';
+    if (!name || name.length > 80) return { ok: false, error: name ? 'This name is too long.' : 'Type your name.' };      // (80: what is kept of a job's)
+    if (['examples', 'storyboard'].includes(name.toLowerCase())) return { ok: false, error: `"${name}" is reserved for ComfyQ's own jobs. Choose another name.` };
+    return { ok: true, name };
+}
+// `text` null: not now. Discovery does not ask again by itself. `from`: 'page' when it was typed in a tab.
+function setName(text, from = '') {
+    const got = text === null ? { ok: true, name: userName || '' } : checkName(text);
+    if (got.ok) { userName = got.name; saveConfig(); pushName(from); }
+    return got;
+}
+function pushName(from = '') {
+    if (win && !win.isDestroyed()) win.webContents.send('name', { name: userName || '', asked: userName !== null, from });
+}
+
+// Every version of the page keeps the name in its localStorage, by address. It is written
+// there as soon as the page arrives in the tab, before its scripts read it; a page that was
+// quicker is loaded once more.
+// ★ The name can be changed in the page ("Not you?", for the next person at a shared
+// computer). It is then theirs for the rest as well: written over, it would book and delete
+// under the name of the person before them. So it is looked at every second, and a page
+// where it was changed or taken away is never written over.
+const tabNames = new Map();      // tab -> { origin, name: the one in its page when last looked at, busy }
+async function lookAtName(tab, arrived) {
+    const old = tabNames.get(tab);
+    if (!arrived && (!old || old.busy)) return;
+    const origin = (() => { try { return new URL(tab.getURL()).origin; } catch { return ''; } })();
+    const known = old && old.origin === origin ? old.name : undefined;      // another address keeps a name of its own
+    const seen = { origin, name: known, busy: true };
+    tabNames.set(tab, seen);
+    try {
+        const now = await tab.mainFrame.executeJavaScript(`(() => {
+            const { write, known } = ${JSON.stringify({ write: arrived ? userName : '', known })}, key = 'comfyq_username';
+            const had = localStorage.getItem(key) || '';
+            if (!write || had === write || (known !== undefined && had !== known)) return had;
+            localStorage.setItem(key, write);
+            if (document.readyState !== 'loading') location.reload();
+            return write;
+        })()`);
+        if (typeof now !== 'string') return;
+        if (now || !known) seen.name = now;               // taken away: what it was stays, so that it is not put back
+        if (now && now !== userName && (known === undefined ? !userName : now !== known)) setName(now, 'page');
+    } catch { /* no page there: it did not load, or it is leaving */ }
+    finally { seen.busy = false; }
 }
 
 // What somebody types to add a machine → "host" or "host:port", or null. They paste
@@ -255,12 +308,13 @@ const parseJson = (text) => JSON.parse(text, (k, v) => (k === 'toString' || k ==
 
 // One JSON answer of a machine: { status, json, from }, with status 0 when none came
 // whole. Three limits: silence, the whole time, the size.
-function getJson(host, port, path, { silenceMs = ANSWER_MS, wholeMs = ANSWER_MS, maxBytes = 1_000_000 } = {}) {
+function getJson(host, port, path, { silenceMs = ANSWER_MS, wholeMs = ANSWER_MS, maxBytes = 1_000_000, method = 'GET' } = {}) {
     return new Promise((settle) => {
         let deadline = null;
         const resolve = (status, json = null, from = host) => { clearTimeout(deadline); settle({ status, json, from }); };
-        const req = http.get({ host, port, path, timeout: silenceMs, headers: { 'User-Agent': OWN_AGENT } }, (res) => {
-            if (res.statusCode !== 200) { res.resume(); return resolve(res.statusCode); }
+        // IPv4, as machines announce themselves: "localhost" and a name then give the address the machine is heard at.
+        const req = http.request({ host, port, path, method, family: 4, timeout: silenceMs, headers: { 'User-Agent': OWN_AGENT } }, (res) => {
+            if (res.statusCode !== 200 || method === 'HEAD') { res.resume(); return resolve(res.statusCode); }
             const from = String(res.socket.remoteAddress || '').replace(/^::ffff:/, '');
             let b = '';
             res.setEncoding('utf8');     // an accent cut between two packets stays whole
@@ -278,6 +332,7 @@ function getJson(host, port, path, { silenceMs = ANSWER_MS, wholeMs = ANSWER_MS,
         // sweep stayed "searching" until the app restarted. On a normal reply
         // 'close' comes after 'end', and a second resolve() is a no-op.
         req.on('close', () => resolve(0));
+        req.end();
     });
 }
 
@@ -353,13 +408,15 @@ function cleanThing(o) {
 // GET /federation/cards: what each card served needs, does and gives, and its example.
 const CARD_KINDS = ['image', 'video', 'audio', 'model3d', 'splat', 'mask', 'text', 'table'];
 const cardKind = (x) => (CARD_KINDS.includes(x) ? x : 'file');
+// The kinds as ComfyQ names them (server/media/mediaTypes.js): its components ask for these.
+const asComfyQ = (t) => ({ ...t, kind: /\.svg$/i.test(t.file || '') ? 'svg' : /\.(spz|splat|ksplat)$/i.test(t.file || '') ? 'splat' : t.kind });
 function cleanExample(e) {
     if (!e || typeof e !== 'object') return null;
     const things = (x) => objects(x, 24).map((o) => {
         const t = cleanThing(o);
         // The machine's picture of a 3D model, a result file like any other.
         const still = t && t.kind === 'model3d' && fileName((o.still || {}).file);
-        return t && { ...t, key: words(o.key, 120), from: o.from === 'input' ? 'input' : 'output', ...(still && kindOf(still) === 'image' ? { still } : {}) };
+        return t && { ...asComfyQ(t), key: words(o.key, 120), from: o.from === 'input' ? 'input' : 'output', ...(still && kindOf(still) === 'image' ? { still } : {}) };
     }).filter(Boolean);
     const gets = things(e.gets);
     return gets.length ? { caption: words(e.caption, 600), needs: things(e.needs), gets } : null;
@@ -372,7 +429,7 @@ function cleanCards(raw) {
             description: words(c.description, 8000), category: words(c.category, 40), estimatedDurationSec: seconds(c.estimatedDurationSec),
             promptGuides: objects(c.promptGuides, 12).filter(g => webLink(g.url)).map(g => ({ label: words(g.label, 160), url: webLink(g.url), tip: words(g.tip, 600) })),
             needs: objects(ing.needs, 24).map(n => ({ key: words(n.key, 120), kind: cardKind(n.kind), label: words(n.label, 160), hint: words(n.hint, 400), required: n.required !== false })),
-            does: words(ing.does, 1200),
+            does: words(ing.does, 1200), resultViewer: c.resultViewer === 'layers' ? 'layers' : '',
             gets: objects(ing.gets, 12).map(g => ({ kind: cardKind(g.kind), label: words(g.label, 160) })),
             example: cleanExample(c.example),
         };
@@ -398,11 +455,11 @@ function formNeeds(raw) {
 // server that does not understand `user_id` answers with everybody's. And the name `examples`
 // could be taken by anybody before it was kept for them: a file counts only under the name
 // the example maker gives it (an upload carries a time in place of the 0).
+const exampleInput = (v) => (/^comfyq_session__0_\d+__[^/\\]+$/.test(words(v, 300)) ? fileName(v) : null);
 function cleanExamples(raw) {
     const out = new Map();
     for (const j of objects(raw && raw.jobs, 5000)) {
-        const made = j.user_id === 'examples' ? cleanJob(j) : [];
-        const { card, speciality, caption } = made[0] || {};
+        const { card, speciality, caption, outputs: made } = (j.user_id === 'examples' && cleanJob(j)) || {};
         if (!card || (out.has(card) && (speciality || !out.get(card).speciality))) continue;
         out.set(card, { speciality, caption, made, params: new Map(Object.entries(j.params && typeof j.params === 'object' ? j.params : {})) });
     }
@@ -417,7 +474,7 @@ function exampleOf(ex, card) {
         needs: card.needs.map(({ key, kind }) => {
             const v = ex.params.get(key);
             return kind === 'text' || kind === 'table' ? { key, text: v, from: 'input' }
-                : { key, file: /^comfyq_session__0_\d+__[^/\\]+$/.test(words(v, 300)) ? v : null, from: 'input' };
+                : { key, file: exampleInput(v), from: 'input' };
         }),
         gets: seen.length ? seen : ex.made.map(m => (m.text ? { text: m.text } : m)),
     });
@@ -428,28 +485,30 @@ function webLink(url) {
     try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
 }
 
-// The results of one row of GET /jobs, one per file or text it gave. Only `outputs`: the
-// names of the files a person sent (`input_files`, `params`) go no further than here.
+// One row of GET /jobs: what one job gave, or null. Of a person's job only what came out:
+// the names of the files they sent (`input_files`, `params`) go no further than here. An
+// example is nobody's, so what went in comes along.
 function cleanJob(j) {
-    if (typeof j.id !== 'string' || !/^[\w.:-]{1,120}$/.test(j.id) || (j.status && j.status !== 'completed')) return [];
+    if (typeof j.id !== 'string' || !/^[\w.:-]{1,120}$/.test(j.id) || (j.status && j.status !== 'completed')) return null;
     const slot = Number(j.time_slot) || 0, example = j.user_id === 'examples';
     // Of an example: the field of study it was made for, if any, and what to look at in it.
     const speciality = example && /^[a-z][a-z-]{0,40}$/.test(words(j.speciality, 99)) ? j.speciality : '';
-    const made = objects(j.outputs, 64).map(o => ({ node: o.nodeId, size: Number(o.sizeBytes) || 0, thing: o.type === 'input' ? null : cleanThing(o) }));
+    // The 3D models of the examples may have a picture (tools/maintenance/example_stills.cjs): readResults() looks.
+    const still = (file) => (example && /\.(glb|gltf)$/i.test(file || '') ? { still: `comfyq_stills/${file.split('/').pop()}.webp` } : {});
+    const made = objects(j.outputs, 64).map(o => ({ node: o.nodeId, size: Number(o.sizeBytes) || 0, temp: o.type === 'temp', thing: o.type === 'input' ? null : cleanThing(o) }));
     // Words that one box of the card both shows and saves in a text file are one result.
     for (const m of made) {
         const saved = m.node && m.thing && !m.thing.file && made.find(s => s.node === m.node && s.thing && s.thing.file && s.thing.kind === 'text' && !s.thing.text);
         if (saved) { saved.thing.text = m.thing.text; m.thing = null; }
     }
-    return made.map(({ thing, size }, n) => {
-        // The 3D models of the examples have a picture (tools/maintenance/example_stills.cjs). None there: the sign stays.
-        const still = example && thing && /\.(glb|gltf)$/i.test(thing.file || '') && { still: `comfyq_stills/${thing.file.split('/').pop()}.webp` };
-        return thing && {
-            ...thing, ...still, key: `${j.id}:${n}`, slot, at: Number(j.finished_at) || slot, size,
-            prompt: words(j.prompt, 4000), person: words(j.user_id, 80), example, speciality, caption: example ? words(j.batch_label, 600) : '',
-            card: cardId(j.workflow_id), title: '', model: ''
-        };
-    }).filter(Boolean);
+    const outputs = made.map(({ thing, size, temp }, n) => thing && { ...asComfyQ(thing), ...still(thing.file), key: `${j.id}:${n}`, size, temp }).filter(Boolean);
+    if (!outputs.length) return null;
+    const sent = example && j.params && typeof j.params === 'object' ? Object.values(j.params).map(exampleInput).filter(Boolean) : [];
+    return {
+        key: j.id, slot, at: Number(j.finished_at) || slot, prompt: words(j.prompt, 4000), person: words(j.user_id, 80),
+        example, speciality, caption: example ? words(j.batch_label, 600) : '', card: cardId(j.workflow_id), title: '', model: '', resultViewer: '',
+        inputs: [...new Set(sent)].slice(0, 24).map(file => ({ ...asComfyQ({ kind: kindOf(file), file, text: '' }), ...still(file), from: 'input' })), outputs,
+    };
 }
 
 // ★ /jobs gives its OLDEST rows first: a plain `limit` on a machine used all year leaves
@@ -468,7 +527,7 @@ async function readJobs(ask, recent) {
             const { status, json } = await ask(`/jobs?status=completed&limit=${JOBS_PAGE}&since=${from}${until}`);
             const rows = json && Array.isArray(json.jobs) ? json.jobs : null;
             if (!rows) return found.size ? done('ok', false, start) : done({ 401: 'locked', 403: 'locked', 404: 'none' }[status] || 'silent', false, start);
-            for (const j of objects(rows, JOBS_PAGE)) for (const r of cleanJob(j)) found.set(r.key, r);
+            for (const r of objects(rows, JOBS_PAGE).map(cleanJob)) if (r) found.set(r.key, r);
             const last = Number((rows[JOBS_PAGE - 1] || {}).time_slot);
             if (rows.length < JOBS_PAGE || !(last > from)) break;
             from = last;                 // that one again: two jobs may share a time
@@ -484,17 +543,32 @@ async function readResults(key, recent) {
     if (!rec) return { state: 'silent', items: [] };
     const ask = (path) => getJson(rec.host, rec.snap.apiPort, path, LONG_LIST);
     const got = await readJobs(ask, !!recent);
+    // A busy machine has more than the newest that are kept. The examples, and what this
+    // person made, are asked by name, or they would be gone after a few weeks of classes.
+    if (got.state === 'ok' && !got.whole && !recent) {
+        const there = new Set(got.items.map(r => r.key));
+        for (const who of ['examples', userName].filter(Boolean)) {
+            const { json } = await ask(`/jobs?status=completed&limit=5000&user_id=${encodeURIComponent(who)}`);
+            for (const r of objects(json && json.jobs, 5000).map(cleanJob)) if (r && r.person === who && !there.has(r.key)) { there.add(r.key); got.items.push(r); }
+        }
+    }
     // /jobs names a card by its id only. The machine's library has the names; it is asked
     // when a card is met for the first time, and one that left the library keeps its id.
     const names = rec.kept.names || (rec.kept.names = new Map());
     if (got.items.some(r => !names.has(r.card))) {
         const { json } = await ask('/workflows');
         if (json) {
-            for (const w of objects(json.workflows, 2000)) if (cardId(w.id)) names.set(w.id, { title: words(w.title || w.name, 200), model: words(w.name, 200) });
+            for (const w of objects(json.workflows, 2000)) if (cardId(w.id)) names.set(w.id, { title: words(w.title || w.name, 200), model: words(w.name, 200), resultViewer: w.resultViewer === 'layers' ? 'layers' : '' });
             for (const r of got.items) if (!names.has(r.card)) names.set(r.card, null);
         }
     }
     for (const r of got.items) Object.assign(r, names.get(r.card) || { title: r.card.replace(/[_-]+/g, ' ') || 'A result' });
+    // The picture of a 3D model is the name it would have: one that is not there is left out.
+    const stills = rec.kept.stills || (rec.kept.stills = new Set()), models = got.items.flatMap(r => [...r.inputs, ...r.outputs]).filter(t => t.still);
+    await Promise.all([...new Set(models.map(t => t.still))].filter(f => !stills.has(f)).map(async (f) => {
+        if ((await getJson(rec.host, rec.snap.apiPort, `/images/${f.split('/').map(encodeURIComponent).join('/')}`, { method: 'HEAD' })).status === 200) stills.add(f);
+    }));
+    for (const t of models) if (!stills.has(t.still)) delete t.still;
     return { ...got, recent: !!recent };
 }
 
@@ -565,7 +639,8 @@ function pushCards() {
 function mediaAllowed(url) {
     let u;
     try { u = new URL(url); } catch { return false; }
-    if (u.protocol !== 'http:' || !/^\/(images|input-media)\/./.test(u.pathname)) return false;
+    // And what made one result, in a zip: to be saved, never read by the page.
+    if (u.protocol !== 'http:' || !/^\/((images|input-media)\/.|jobs\/[\w.:-]+\/ingredients\.zip$)/.test(u.pathname)) return false;
     return [...peers.values()].some(rec => u.hostname === rec.host.toLowerCase() && Number(u.port || 80) === rec.snap.apiPort);
 }
 
@@ -574,8 +649,13 @@ function mediaAllowed(url) {
 // side alone is not enough: a device can claim any address, but a real machine never
 // lists the claimant's. (Cloned machines that share a virtual address used to be
 // folded into one card that way too.)
+// 127.0.0.1 is this computer, and no machine lists it: added by hand, this computer was
+// there twice as soon as its own announcement came in.
+const loopback = (host) => /^127\./.test(host);
+const isThisComputer = (host) => loopback(host) || Object.values(os.networkInterfaces()).flat().some(i => i && i.address === host);
 function sameMachine(rec, host, ips) {
-    return rec.host === host || ((rec.snap.ips || []).includes(host) && (ips || []).includes(rec.host));
+    return rec.host === host || ((rec.snap.ips || []).includes(host) && (ips || []).includes(rec.host))
+        || ((loopback(host) || loopback(rec.host)) && isThisComputer(host) && isThisComputer(rec.host));
 }
 
 // Key a snapshot in the peer map.
@@ -791,7 +871,7 @@ function createWindow() {
     });
     win.removeMenu();
     win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-    win.webContents.on('did-finish-load', () => { pushToRenderer(); pushCards(); });
+    win.webContents.on('did-finish-load', () => { pushToRenderer(); pushCards(); pushName(); });
 }
 
 // ---- Auto-update (electron-updater, GitHub provider; see electron-builder.yml) ----
@@ -849,6 +929,7 @@ ipcMain.handle('save-result', (_e, url) => {
     win.webContents.downloadURL(`${url}?download=1`);      // Electron asks where to save it
     return true;
 });
+ipcMain.handle('set-name', (_e, name) => setName(name));
 ipcMain.handle('open-link', (_e, url) => { if (webLink(url)) shell.openExternal(webLink(url)); });
 ipcMain.handle('get-static-peers', () => staticPeers.slice());
 ipcMain.handle('add-static-peer', (_e, host) => {
@@ -904,8 +985,11 @@ app.on('web-contents-created', (_e, contents) => {
             e.preventDefault();
             if (/^https?:\/\//i.test(url)) shell.openExternal(url);
         });
+        contents.on('did-navigate', () => lookAtName(contents, true));
+        contents.on('destroyed', () => tabNames.delete(contents));
     }
 });
+setInterval(() => { for (const tab of tabNames.keys()) lookAtName(tab, false); }, 1000);
 
 // ★ Electron grants a page everything it asks for when nobody answers: camera,
 // microphone, place, and starting another program by its own kind of link. The tabs
@@ -924,6 +1008,11 @@ function limitWindow() {
         if (state === 'interrupted' && win && !win.isDestroyed()) win.webContents.send('said', 'The file could not be downloaded.');
     }));
     session.defaultSession.webRequest.onBeforeRequest((d, answer) => answer({ cancel: !/^(file|devtools):/i.test(d.url) && !mediaAllowed(d.url) }));
+    // ComfyQ's viewers read a file themselves (a 3D model, a sound's wave, a layer): a page on
+    // the disk may do that only with a file that says so, and a machine does not.
+    session.defaultSession.webRequest.onHeadersReceived((d, answer) => answer(!mediaAllowed(d.url) ? {} : { responseHeaders: {
+        ...Object.fromEntries(Object.entries(d.responseHeaders || {}).filter(([k]) => k.toLowerCase() !== 'access-control-allow-origin')), 'Access-Control-Allow-Origin': ['*'],
+    } }));
 }
 
 // One copy at a time: two would each write their own list of machines over the other's.

@@ -3,13 +3,21 @@ import { useSocket } from '../context/SocketContext';
 import Card from './ui/Card';
 import Badge from './ui/Badge';
 import { Clock, Search, X, Download } from 'lucide-react';
+import Layers from './ui/Layers';
 import MediaPreview from './ui/MediaPreview';
 import WorkflowChip from './ui/WorkflowChip';
 import ProgressViz from './ui/ProgressViz';
-import { getImageUrl, getDownloadUrl } from '../utils/api';
+import { getImageUrl } from '../utils/api';
+import { saveFile } from '../utils/saveFile';
 import { getUserColor } from '../utils/userColor';
-import { getDisplayPrompt, getPrimaryDownloadFilename, getGenerationMs, formatDuration, statusBadgeVariant, failureText } from '../utils/jobDisplay';
+import { getDisplayPrompt, inWords, getPrimaryDownloadFilename, getGenerationMs, formatDuration, readResult, statusBadgeVariant, failureText } from '../utils/jobDisplay';
 import { computeEtaSeconds } from '../utils/jobEta';
+
+// The front layer alone is often almost empty: they are shown together.
+const Thumb = ({ job, resultViewer }) => {
+    const r = readResult(job, resultViewer);
+    return r.type === 'layers' ? <Layers files={r.pictures.map(o => o.filename).reverse()} /> : <MediaPreview filename={job.result_filename} />;
+};
 
 /**
  * My Jobs Panel Component
@@ -146,31 +154,20 @@ const MyJobsPanel = ({ onClose }) => {
                                 {job.result_filename && (
                                     <div className="flex flex-col items-center space-y-2">
                                         <div
-                                            className="w-12 h-12 rounded-lg overflow-hidden border border-border group-hover:border-primary/40 transition-colors bg-black cursor-pointer shadow-md"
+                                            className="w-24 h-18 p-0.5 rounded-lg overflow-hidden border border-border group-hover:border-primary/40 transition-colors bg-background cursor-pointer shadow-md"
                                             onClick={() => window.open(getImageUrl(job.result_filename), '_blank')}
                                             title="Open preview in new tab"
                                         >
                                             {/* Sidebar thumb intentionally uses result_filename (PNG
-                                                preview for 3D jobs), not the GLB — a 48px WebGL
-                                                viewer is too small to be useful. The download button
+                                                preview for 3D jobs), not the GLB — a WebGL
+                                                viewer of this size is too small to be useful. The download button
                                                 below still grabs the GLB via getPrimaryDownloadFilename. */}
-                                            <MediaPreview
-                                                filename={job.result_filename}
-                                                className="transition-transform group-hover:scale-110"
-                                                showPlayIcon={false}
-                                            />
+                                            <Thumb job={job} resultViewer={workflowsById?.[job.workflow_id]?.resultViewer} />
                                         </div>
                                         <button
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                const dl = getPrimaryDownloadFilename(job);
-                                                if (!dl) return;
-                                                const link = document.createElement('a');
-                                                link.href = getDownloadUrl(dl);
-                                                link.download = dl;
-                                                document.body.appendChild(link);
-                                                link.click();
-                                                document.body.removeChild(link);
+                                                saveFile(getPrimaryDownloadFilename(job));
                                             }}
                                             className="p-1.5 rounded-md bg-white/5 hover:bg-primary/20 text-muted hover:text-primary transition-all duration-200 border border-border/50 hover:border-primary/30"
                                             title="Download Image"
@@ -185,7 +182,7 @@ const MyJobsPanel = ({ onClose }) => {
                                 const prompt = getDisplayPrompt(job);
                                 return (
                                     <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed italic pr-2" title={prompt}>
-                                        {prompt ? `"${prompt}"` : <span className="text-muted not-italic">no prompt</span>}
+                                        {prompt ? `"${inWords(prompt)}"` : <span className="text-muted not-italic">no prompt</span>}
                                     </p>
                                 );
                             })()}

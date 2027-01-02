@@ -85,7 +85,7 @@ function makeRouter({ queue, comfyConfig, registry }) {
                 index.push({ param: p.param, file: p.file, role: p.role });
             }
             archive.append(JSON.stringify(ingredients.buildSettings(job, registry, index), null, 2), { name: 'settings.json' });
-            archive.append(ingredients.readmeFor(missing), { name: 'README.txt' });
+            archive.append(ingredients.readmeFor(job, registry, present, missing), { name: 'README.txt' });
         }
         archive.finalize();
     });
