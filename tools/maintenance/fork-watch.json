@@ -268,6 +268,70 @@
       ]
     },
     {
+      "name": "ComfyUI-MeshMaterialFix",
+      "kind": "own fix pack",
+      "dir": "custom_nodes/ComfyUI-MeshMaterialFix",
+      "fork": "https://github.com/b2renger/ComfyUI-MeshMaterialFix",
+      "pinned": "cbea5c1",
+      "cards": [
+        "3d_ultratex_texture_3d_model",
+        "3d_mesh_remesh_decimate",
+        "3d_mesh_uv_unwrap"
+      ],
+      "changes": [
+        {
+          "what": "paint and points: Apply Texture to Mesh drops the loaded model's old colour (the factor, and the colours at its points), and its old metal and roughness when new maps replace them",
+          "why": "a GLB's factor multiplies its texture: a model ComfyUI had saved in its grey (0.22) and that is then painted shows at 22 % of its light",
+          "dropWhen": "ComfyUI's draft pull request 18720 (or another) is in a stable release, and the pack's log line says 'ComfyUI does this itself now: paint, points'",
+          "signals": [
+            {
+              "where": "comfy",
+              "pattern": "out_mesh\\.material\\s*=",
+              "paths": [
+                "comfy_extras/nodes_mesh_postprocess.py"
+              ],
+              "means": "Apply Texture to Mesh now handles the loaded model's material: restart ComfyUI and read the [MeshMaterialFix] line in its log",
+              "example": "            out_mesh.material = {k: v for k, v in out_mesh.material.items() if replaced.get(k) is None}"
+            }
+          ]
+        },
+        {
+          "what": "metal: a model whose metal and roughness map cannot be saved (it lost its UVs when it was reduced or remeshed) is saved without the two factors of that map",
+          "why": "metallicFactor 1 without its map means that all of the model is metal: dark grey in a room, nearly black on a page without an environment light",
+          "dropWhen": "ComfyUI drops the two factors with the map, and the pack's log line says 'ComfyUI does this itself now: metal'",
+          "signals": [
+            {
+              "where": "comfy",
+              "expect": "absent",
+              "pattern": "if mat\\.get\\(\"metallic_factor\", -1\\.0\\) >= 0\\.0",
+              "paths": [
+                "comfy_extras/nodes_save_3d.py"
+              ],
+              "means": "ComfyUI writes the metal of a saved model another way: restart ComfyUI and read the [MeshMaterialFix] line in its log",
+              "example": "        if mat.get(\"metallic_factor\", -1.0) >= 0.0:"
+            }
+          ]
+        },
+        {
+          "what": "white: a file with a material, no colour and no texture is read as white",
+          "why": "Get 3D Components forgets a colour that is exactly white, and Save 3D Model then writes ComfyUI's grey",
+          "dropWhen": "Get 3D Components keeps white, and the pack's log line says 'ComfyUI does this itself now: white'",
+          "signals": [
+            {
+              "where": "comfy",
+              "expect": "absent",
+              "pattern": "list\\(base_color\\) != \\[1\\.0, 1\\.0, 1\\.0, 1\\.0\\]",
+              "paths": [
+                "comfy_extras/mesh3d/fileio/gltf_read.py"
+              ],
+              "means": "ComfyUI reads a model's colour another way: restart ComfyUI and read the [MeshMaterialFix] line in its log",
+              "example": "    if base_color is not None and list(base_color) != [1.0, 1.0, 1.0, 1.0]:"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "ComfyUI-SYSTMS-Pose",
       "kind": "fork",
       "dir": "custom_nodes/ComfyUI-SYSTMS-Pose",

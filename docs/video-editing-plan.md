@@ -1,6 +1,6 @@
 # Precise video editing, and good restyles: what to build
 
-**Status: proposed on 2027-01-01, nothing built. Waiting for the owner.** First written after a quick read; the order and the five steps
+**Status: agreed by the owner on 2027-01-02 ("yes to all": the five steps in this order, the two downloads, the public node pack if it is better than ComfyUI's own nodes, no new card on MiniMax H3). Steps 2 to 5 are done: five cards and the node pack, on 2 January, validated by the owner the same day. Step 1 is written and partly tried; no default has changed.** What each step taught: [PROJECT-HISTORY](../PROJECT-HISTORY.md), 2027-01-02. First written after a quick read; the order and the five steps
 below come from the full study of the same evening: [what FreeDirector does, and what it gives our cards](reports/2027-01-01-2335-freedirector.html).
 
 The owner, 2027-01-01: "I am interested in having precise video editing workflows inside comfyQ", and "we are struggling with a good
@@ -39,7 +39,17 @@ its name (`nodes_sam3.py`), lays one film over another with a mask (`ImageCompos
 
 ## Five steps, in this order
 
-Every gain is an estimate, to be measured.
+What became of them, with the seconds measured on the RTX PRO 6000 (models loaded):
+
+| Step | Result | Seconds |
+|---|---|---|
+| 1. Settings | seven variants written, none in the library yet. ★ *Restyle a video, keep its shapes* with *Fast* on was going to be the default, after one film without a loss; a second film, a grey ship asked for in knitted wool, came back with moulded containers on three seeds, where twenty steps knit everything. So *Fast* stays off and the card says what it costs: 89 s instead of 176 in ComfyQ, the shapes kept, the material followed less. Judge the others on three films too. Timed so far, the four MiniMax H3 cards with their *Fast* switch on | 59 to 62 instead of 148 and 176 (outlines, shapes), 108 instead of 380 (edit in words), 109 instead of 226 (moves) |
+| 2. Restyle | *Restyle a film, one picture first* · FLUX.3 Klein, LTX 2.5. Ripple was chosen: depth lost the lips | 158 to 181 |
+| 3. Made exact | *Change one thing in a film, and nothing else* · Bernini-R | 217 |
+| 4. Colour | *Give a thing in a film another colour* · SAM 3.1, with [ComfyUI-PreciseVideoEdit](https://github.com/b2renger/ComfyUI-PreciseVideoEdit) | 13 to 16 |
+| 5. Remove | two cards: *Take someone out of a film* · Bernini-R, and *Take signs and other still things out of a film* · LTX 2.5. To replace a thing, step 3's card | 207 to 220, 101 to 132 |
+
+The steps as they were planned, with their estimates:
 
 ### 1. The settings of the cards we have
 

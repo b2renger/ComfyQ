@@ -18,19 +18,20 @@ screens in a device; words in motion; subtitles from speech; words behind a pers
 screens for a set; a still picture into a slow camera move; a logo drawn line by line; a route on a map. The realistic 3D turntable
 is LOL Motion's, on the person's own computer. The ideas with their pictures: [the page of the day](reports/2026-12-31-2106-code2video-ideas.html).
 
-**Convincing examples by speciality.** The owner, 2027-01-02, on the examples of the evening before: they lack variety, and the
-Gallery shows plain pictures where ComfyQ has a viewer for each kind of result. Asked for:
-- **Subjects.** Scenography: theatre stages, museum interiors, exhibitions. Architecture: buildings from outside and the city too. Industrial: technical
-  and electronic products, not a chair everywhere. Transport: motorbikes, trams, airplanes, bicycles. UX/UI: interfaces, screens, user scenarios.
-  Graphic design: illustration, photography, moving type.
-- **The Gallery** opens a result in the component ComfyQ shows a finished job with; more 3D, and better; a category for the benchmark of all cards; an
-  example understood at a glance, what went in beside what came out; no *Open on its machine*.
-- **Discovery 2.4.0 is released after that**, not before.
+**Convincing examples by speciality.** Done on 2027-01-02, and accepted by the owner the same day: 108 examples in six fields, each from its own source
+pictures, shown in the components ComfyQ shows a finished job with, in the student page and in the Gallery; a *Benchmark* category; no *Open on its
+machine*; the ingredients of each to download. Discovery 2.4.0 shows them.
 
 **Precise video editing, and restyles.** Asked for by the owner on 2027-01-01, who agreed on 2027-01-02 to a card that borrows from FreeDirector
-and runs on our models, and to the two small downloads of LTX 2.5; nothing built yet:
-[video-editing-plan.md](video-editing-plan.md). In order: the settings of the cards we have, a restyle card, *Change one thing* made exact,
-a colour card with a small public node pack, a card that removes or replaces a thing.
+and runs on our models, and to the two small downloads of LTX 2.5. Done the same day: five cards, validated by the owner, and a small public
+node pack. Left: the faster settings of seven older cards, each on three films. The first one tried on a second film lost the material that was
+asked for, and stays slow: [video-editing-plan.md](video-editing-plan.md).
+
+**A grey film drawn by code, finished by a video model.** Asked by the owner on 2027-01-02 about
+[code-driven-h3](https://github.com/xxheyu/code-driven-h3) (read, not run). Not as it is: it needs a cloud model for its scenes, about 210 GB of weights and two
+graphics cards. Its method fits: LOL Motion draws a rough film with the timing, a picture gives the look, and *Turn a 3D layout animation into a finished
+shot · LTX 2.5 Layout to Render* finishes it. ComfyQ has the last step today. To build, if the owner says yes: a guide film at 24 frames a second and a way
+to send a film to a card (LOL Motion's side), then a test of that card on guides with fast events.
 
 **Test on an RTX 3090.** The README says tested on 4090 and 5090. Run one full
 sweep on a 3090 before promising more. The 3D packs need a newer card, and they

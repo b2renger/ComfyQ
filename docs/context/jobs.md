@@ -31,6 +31,7 @@ Read before touching `server/queue/`, `server/executor/`, `server/media/`, `serv
 
 ## Deleting
 
+- **A job's ingredients** (`GET /jobs/:id/ingredients.zip`, [ingredientsStore.js](../../server/storage/ingredientsStore.js)): the files that went in, `settings.json`, and a `README.txt` that fills the form in. ★ `settings.json` has the keys of the graph (`size_13`), which no form shows: what a person copies is the README's list, by the labels of the card. An example has no snapshot, so its zip is made when it is asked for, from the files still in ComfyUI's `input/`. The student page offers it for every job; Discovery's Gallery for the examples only, and its window may load that one address besides the media (`mediaAllowed()` in [main.js](../../desktop/main.js)).
 - Deleting a job removes its results, its ingredients (copies of the uploads) and its chained frames, through `jobCleanup.removeJobArtifacts`. Check whether a job's inputs are shared before deleting them.
 - A running job is cut first (`JobExecutor.cutJob`): ComfyQ interrupts the prompt, waits until ComfyUI lets go of it (30 s at most), then removes what it wrote.
 - Cleaning outputs or history removes the showcase too: decided by the owner, no exemption.

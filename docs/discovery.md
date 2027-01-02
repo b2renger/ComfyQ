@@ -1,6 +1,6 @@
 # ComfyQ Discovery
 
-A small desktop app that shows every ComfyQ machine on the network: what each one can make, with an example, how busy it is, and one click to book on it. Its **Gallery** shows what everybody made on them. Teachers use it to see the whole building; students use it to find a free machine. It needs no setup and no central server.
+A small desktop app that shows every ComfyQ machine on the network: what each one can make, with an example, how busy it is, and one click to book on it. Its **Gallery** shows what you made, whatever the machine, and what everybody made. Teachers use it to see the whole building; students use it to find a free machine. It needs no setup and no central server.
 
 It only looks, downloads and opens pages: it sends no command to a machine. A machine's page opens in a tab of the app, and it is the normal ComfyQ page, so you book there as in a browser.
 
@@ -29,11 +29,19 @@ The warnings appear because the app is not signed with a paid certificate.
 
 ![ComfyQ Discovery with three machines: one with its queue opened, one that needs a password, one that works with sound](images/discovery.webp)
 
+### Your name
+
+The first time it starts, the app asks for your name. Every machine you open from it then knows you: you book under that name without typing it again, and the Gallery finds your results on all of them. It is no password: everybody on the network can see it.
+
+- **Later** closes the question. The Gallery asks again when you press **Mine**.
+- **⚙ Settings → Your name** changes it. A machine that is already open keeps the old name until you close its tab and open it again.
+- On a computer you share, press **Not you?** in the page of a machine, or change the name in Settings. A name typed in a page becomes the one of the whole app, which says so.
+
 ### Machines and workflows
 
 One card for each workflow a machine serves. From top to bottom:
 
-- **What goes in → what comes out**: a real example, made with this card. A film plays without sound, and a sound has a small player. When the machine has no example of the card, the one of another machine is shown. An icon stands there when none has one.
+- **What goes in → what comes out**: a real example, made with this card, whole and drawn as in the page of the machine. A film plays without sound, a sound has a small player, a 3D model turns under the mouse, and the layers of a picture stand apart and join under the pointer. When the machine has no example of the card, the one of another machine is shown. An icon stands there when none has one.
 - **What it is for**, then the name of the model, then two lines about it.
 - **Free now**, or how many wait; how long one result takes; which machine it is. **Password required** means the machine is kept for one group.
 - **Open** shows the machine's page in a tab, to book there. A click anywhere on the card does the same.
@@ -62,13 +70,19 @@ Click a card again if its page did not open: a machine that was restarting is th
 
 ### Gallery
 
-The second tab shows the results of every machine in the list, the newest first: pictures, films, sounds, 3D files and texts.
+![The Gallery of ComfyQ Discovery, on the examples of transportation design: each tile shows what went in, a sketch or a photo, and what came out: a picture, a 3D model or a film](images/discovery-gallery.webp)
 
-- **Find one:** type a word of the prompt, a person's name, a card or a model. You can also choose a kind, a machine, a card or a person; the choices add up.
-- **Look at one:** click it. You see it in large with its prompt, who made it, where and when. The ← and → keys go to the one before and the one after. **Download** saves the file, and **Open on its machine** shows the page of the machine that made it.
-- **See the examples:** the results made to show what a card does are hidden at first, because they are nobody's work. The block **Examples** has two rows. **Display** shows them with the rest, or **Only examples**. **Speciality** keeps those made for one field of study, such as *Scenography*; with *Only examples* they are in the order of the field's project. The number counts what the other filters leave: a field with *0* has nothing that fits them. Click **Examples** to fold the block; it then still says what is chosen.
+The second tab shows the results of every machine in the list, the newest first: pictures, films, sounds, 3D models and texts. A job is one tile, with all it gave. You use a result where it is: turn a 3D model, play a sound, let a film run under the pointer.
 
-Everybody on the network sees these results, as on the machine's own page. It shows results only, never the files people sent. A line under the filters names each machine whose results are missing: it needs a password, a teacher is setting it up, or it did not answer. A result deleted on its machine goes from the Gallery too, at the latest when you press **Refresh**. Of a machine with a long history you see about the 2,000 newest.
+- **Mine or everyone's:** the tab opens on **Mine**, what was made under your name on any machine. Capitals and accents do not matter. **Everyone's** shows all of it, and adds a list of persons to choose from.
+- **Find one:** type a word of the prompt, a card or a model; under *Everyone's* a person's name too. You can also choose a kind, a machine or a card; the choices add up.
+- **Look at one:** click it. You see it in large, as on the machine's own page, with its prompt, who made it, where and when. The ← and → keys go to the one before and the one after. **Download** saves the file; a result of several files, such as the tracks of a song, has a button for each. **Copy the text** copies what was written.
+- **Make an example again:** open it, then **Download the ingredients**. The zip holds the files that went in, every setting and the seed, and a `README.txt` that fills the form in with the names it shows. Open the same card on any machine that has it, upload the files and copy the values. Every example and every Benchmark result has the button. People's own work does not: the Gallery never shows what they sent.
+- **See the examples:** the results made to show what a card does are hidden at first, because they are nobody's work. Each shows what went in, an arrow, and what came out. The block **Examples** has two rows. **Display** shows them with the rest, or **Only examples**. **Speciality** keeps those made for one field of study, such as *Scenography*; with *Only examples* they are in the order of the field's project. **Benchmark** keeps those made for no field: each card, tried in the same way. The number counts what the other filters leave: a field with *0* has nothing that fits them. Click **Examples** to fold the block; it then still says what is chosen.
+
+An example that several machines have is shown once. Choose a machine to see those it has.
+
+Everybody on the network sees these results, as on the machine's own page. Of people's work it shows the results only, never the files they sent. A line under the filters names each machine whose results are missing: it needs a password, a teacher is setting it up, or it did not answer. A result deleted on its machine goes from the Gallery too, at the latest when you press **Refresh**. Of a machine with a long history you see about the 2,000 newest; the examples, and what was made under your name as you write it now, go further back.
 
 ### Two machines, one identity
 
@@ -101,7 +115,7 @@ The app looks in three ways at once, because school networks often block broadca
 2. **A search.** The app asks `http://<address>:3000/federation/self` at each address, in this order: its own /24, the **Search range**, the built-in range `10.10.14.1`–`10.10.18.254` (the lab where ComfyQ was made), then the rest of each local network. It asks at most **4,096 addresses**; on a larger network, the end of the list is skipped. Machines it found are then asked every 5 seconds. The cards and the machine's examples are asked for when it appears, serves something else or leaves its admin mode, then every hour; the results only while the Gallery is open. A machine with an older ComfyQ cannot describe its cards: the app then reads the booking form and the examples, and asks again every ten minutes, in case it was updated. Turn the search off with **Find machines automatically**.
 3. **Machines you added** by address or by name, asked every 5 seconds.
 
-What a machine sends is data from the network, and any device can send some. So a card's link goes to the address the message came from, not to one written in it, and a message that copies another machine's id gets a card of its own. What a machine answers about its cards (`/federation/cards`) and its results (`/jobs`) is cut to a fixed shape before it is shown, and the window loads nothing but the files (`/images`, `/input-media`) of the machines in its list, by name. The page in a tab may use the full screen and the clipboard, nothing else (no camera, no microphone), and a link to another site opens in your browser.
+What a machine sends is data from the network, and any device can send some. So a card's link goes to the address the message came from, not to one written in it, and a message that copies another machine's id gets a card of its own. What a machine answers about its cards (`/federation/cards`) and its results (`/jobs`) is cut to a fixed shape before it is shown, and the window loads nothing but the files (`/images`, `/input-media`) of the machines in its list, by name. Your name is kept in `fleet-config.json` and goes to the pages you open, into the same place where the page itself keeps it. The page in a tab may use the full screen and the clipboard, nothing else (no camera, no microphone), and a link to another site opens in your browser.
 
 The Search range **adds** to the search; it cannot narrow it. For a fixed installation, add ranges with the `COMFYQ_FED_SCAN` environment variable (comma-separated, for example `10.10.16.0/23`) or a `scanRanges` list in `fleet-config.json`. That file is in the app's data folder: a `ComfyQ Discovery` or `comfyq-desktop` folder under `%APPDATA%` (Windows), `~/Library/Application Support` (macOS) or `~/.config` (Linux).
 
@@ -115,6 +129,8 @@ npm run desktop           # start the app
 ```
 
 *"Electron failed to install correctly"*: run `npm run desktop:install` again.
+
+The Gallery draws results with the components of the student page, built into one file beside the page of the app. `npm run desktop` builds it each time. Without that file the app works, and the Gallery draws each result simply: a still for a 3D model, a player for a sound.
 
 ## Building and releasing (maintainers)
 
@@ -132,6 +148,7 @@ together with the tag**, both or neither — so every unpushed commit on `main`
 goes to GitHub with it; push or set aside anything that is not ready first. It refuses to run on any
 branch but `main`, or when `main` on GitHub has commits this copy lacks. A GitHub Actions
 workflow ([.github/workflows/release.yml](../.github/workflows/release.yml)) then runs the app's test,
+builds the viewers of the Gallery from `client/` (a release without them stops there),
 builds installers for **Windows, macOS, and Linux** into a **draft** release, checks that every file the
 `latest*.yml` update manifests name is there, and publishes it. If one system fails, the draft stays a
 draft and nobody is offered it: re-run the failed job on GitHub. Installed apps pick the update up on

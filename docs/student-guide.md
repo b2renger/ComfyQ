@@ -33,11 +33,11 @@ Open your job when it is done. Pictures, videos, sounds, 3D models and splats ea
 - **A job that failed** opens too: it says why, and *Use these settings* books it again without typing it all.
 - **Copy**, beside the prompt, copies the prompt as you wrote it.
 - **Download ingredients (.zip)** saves the input files and every setting, to make the same result later or on another machine.
-- **Arrange layers** opens on a picture split into layers: move, scale, rotate, hide or reorder them, then **Save picture**.
+- **A picture split into layers** opens on all of them together, then each one. **Arrange layers** is at the end of the row: move, scale, rotate, hide or reorder them, then **Save picture**.
 
 ## Learn from the examples
 
-The **Examples** tab, beside *My Generations* and *All Jobs*, holds a finished example for almost every card, with its prompt, its settings and a caption that says what to look at. Press your field of study (*Scenography*, *Interior architecture*, *UX/UI design*…) to see a whole project of that field, in the order it was made; the page remembers your choice. The model filter shows one card only. If the example is for the card being served, **Use these settings** is the quickest way to start.
+The **Examples** tab, beside *My Generations* and *All Jobs*, holds a finished example for almost every card, with its prompt, its settings and a caption that says what to look at. Press your field of study (*Scenography*, *Interior architecture*, *UX/UI design*…) to see a whole project of that field, in the order it was made; the page remembers your choice. *Benchmark* holds the others, one for almost every card. The model filter shows one card only. If the example is for the card being served, **Use these settings** is the quickest way to start.
 
 ## Good to know
 

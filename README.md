@@ -6,7 +6,7 @@ One computer in the room has the graphics card. ComfyQ runs on it. Everyone else
 
 ![The page a student sees: what the machine makes at the moment, the button to schedule a job, the timeline of everyone's jobs, and their own results on the right](docs/images/student-page.webp)
 
-Under the hood the work is done by [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a well-known tool for running open AI models. ComfyUI is made for one expert at a time. ComfyQ adds what a class needs: a queue, simple forms, and a library of **130 ready-made workflows**. Everything runs on your own machine; no prompt (the text you write) and no picture is sent to an online AI service.
+Under the hood the work is done by [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a well-known tool for running open AI models. ComfyUI is made for one expert at a time. ComfyQ adds what a class needs: a queue, simple forms, and a library of **135 ready-made workflows**. Everything runs on your own machine; no prompt (the text you write) and no picture is sent to an online AI service.
 
 A few words used everywhere:
 
@@ -45,14 +45,14 @@ A few words used everywhere:
 | **Git for Windows** | To get ComfyQ, to update it and to add node packs | Not needed while it runs. |
 | **Internet** | To install, to update and to fetch models | Not needed to make things, with one exception: eleven cards fetch a model the first time they run. Run a card once before the class. |
 
-How many of the 130 cards fit, from the most graphics memory each one used when we ran it on our machines:
+How many of the 135 cards fit, from the most graphics memory each one used when we ran it on our machines:
 
 | Graphics memory | Cards that fit | What that covers |
 |---|---|---|
-| 12 GB | 45 | sound, captions, most 3D, the films drawn without AI, a few image cards |
-| 16 GB | 47 | the same, and two more |
-| 24 GB | 72 | most image generation and editing, almost all 3D |
-| 32 GB | 130 | all of them |
+| 12 GB | 43 | sound, captions, most 3D, the films drawn without AI, a few image cards |
+| 16 GB | 48 | the same, and five more |
+| 24 GB | 71 | most image generation and editing, almost all 3D |
+| 32 GB | 135 | all of them |
 
 ComfyUI can move part of a model to normal memory when the graphics memory is too small, so some of the others may still run, more slowly. We have not measured that.
 
@@ -107,9 +107,11 @@ More in the [student guide](docs/student-guide.md).
 
 ### Find every machine: ComfyQ Discovery
 
-Download the installer from the [Releases page](https://github.com/b2renger/ComfyQ/releases) (`.exe` for Windows, `.dmg` for macOS, `.AppImage` for Linux) and open it. Each machine appears with what it can make, an example of it, and how busy it is; click one to book on it. The **Gallery** tab shows what was made on all of them.
+Download the installer from the [Releases page](https://github.com/b2renger/ComfyQ/releases) (`.exe` for Windows, `.dmg` for macOS, `.AppImage` for Linux) and open it. Each machine appears with what it can make, an example of it, and how busy it is; click one to book on it. The **Gallery** tab shows what you made on any of them, and what everybody made.
 
 ![ComfyQ Discovery with three machines: one with its queue opened, one that needs a password, one that works with sound](docs/images/discovery.webp)
+
+![The Gallery of ComfyQ Discovery, on the examples of transportation design: each tile shows what went in, a sketch or a photo, and what came out: a picture, a 3D model or a film](docs/images/discovery-gallery.webp)
 
 The app is not signed, so Windows and macOS warn you the first time. [The Discovery guide](docs/discovery.md) says what to press, and what to do on a school network that hides the machines.
 

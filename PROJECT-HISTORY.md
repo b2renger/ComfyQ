@@ -4,6 +4,99 @@ The dated log of the project: every decision, bug, measurement and the reason be
 
 Entries are records of their date. Numbers and behaviours in them may be out of date, and a later entry or a `⚠ superseded` note says so. Links to removed bundles are records too. Everything below was moved from CLAUDE.md on 2026-11-06, verbatim.
 
+## 2027-01-02, the afternoon: yes to all; the ingredients of every example; Discovery 2.4.0
+
+The owner, 15:34, on the pages of the day: "yes to all even the message to comfyUI", and "yes to all, we just need from the bechmarks and the showcase examples to be able to download the ingredients to be able to reproduce. […] consolidate, be sure everything is documented, commit clean push a prepare the release so I can update everywhere." At 15:37, on the film editing page: "yes to all good job, I stand by your recommendations."
+
+- **The ingredients.** The zip existed for every job (`GET /jobs/:id/ingredients.zip`) and the student page had its button; Discovery did not. Now the large view of an example or a Benchmark result has *Download the ingredients*. Not of a person's work: the Gallery shows what people made, never what they sent. Discovery's window may load that one address besides the media, of the machines in its list.
+  - ★ **The zip could not be used to make the thing again**: `settings.json` names the settings by the keys of the graph (`resolutionselector_megapixels_13`), which no form shows. Its `README.txt` is now the form filled in: the card's name, then each field by its label, top to bottom, with the words of a menu and the names of the files.
+  - All 247 examples of the RTX PRO 6000 computer were read: no file gone, no seed missing. Two do not know the two LoRA fields, which are newer than they are; the README says to leave a field it does not name. Four belong to cards that were removed.
+  - In the list of files of a result, the words that all the names share are the card's: `video_edit_sam3_recolour_surface_found` is "found". The long names pushed their buttons out of the panel.
+- **The five film cards are validated**: 49 experimental cards are left.
+- ★★ **One film is not a test.** I had recommended *Fast* on by default for *Restyle a video, keep its shapes* (MiniMax H3), after one film without a loss, and the owner agreed. Before the change a second film was made, a grey 3D ship asked for in knitted wool: with four steps the shapes and the camera hold, and the containers come back moulded, on three seeds; with twenty steps everything is knitted. So the default stays, the card says what *Fast* costs, and the owner was told. 89 s warm instead of 176 in ComfyQ, 52 to 63 straight in ComfyUI.
+- **[ComfyUI-MeshMaterialFix](https://github.com/b2renger/ComfyUI-MeshMaterialFix) is public** (cbea5c1) and installed on the RTX PRO 6000 computer; its log line is the expected one. Tried for real: UltraTex painted again the sage green chair of 1 January from the same grey model and the same picture. The colour factor is 1 where it was 0.22, and the chair is pale green where it was nearly black. The two old low-poly examples and the files that other examples start from are repaired, their stills drawn again. Story and limits: [forks.md](docs/forks.md).
+- **ComfyUI's makers are told**: [issue 18820](https://github.com/Comfy-Org/ComfyUI/issues/18820), with four graphs, their models and a log (`reproduce/` in the pack), and a line under their draft 18720.
+- **code-driven-h3**, asked about by the owner, was read and not run: what fits is its method, not its program. [The roadmap](docs/roadmap.md) says what it would take.
+
+## 2027-01-02: one way to show a result, everywhere; one name for a person; examples by speciality made again
+
+The owner, 00:11: "We should see the real result in the component we use to visualisze the job. in each card when we are in a specific tab", and "I think the name of the user should be stored in comfyQ discovery and then passed on for each job. By default the gallery should only show the generations of the user whatever the machine." At 00:20: "Whole pictures, in both: the new examples have many posters and screens", and "yes to all" on the FreeDirector study.
+
+### The components
+
+- **One set of components shows a result** in the result window, on a job's card, in the examples and in Discovery: `ResultView` (large) and `ResultTile` (small: what went in, an arrow, what came out), on one reading of a job (`readResult()` in [jobDisplay.js](client/src/utils/jobDisplay.js)). Discovery has no React: the same components are built into one file, `desktop/renderer/viewer/view.js`, which the release builds and refuses to go without.
+- ★ **Why some layers were black**: a tile for each file, and a layer that is almost empty on a black ground. Layers are one result: shown put together, in a tile they stand apart, and join under the pointer. What is transparent has a checkerboard, a dark one when the marks themselves are light.
+- **Nothing is cut** to fit its frame any more: a poster stands whole.
+- A film is shown by the fullest of five moments, and plays; a 3D model is turned in the tile itself, eight alive at most.
+- *Machines and workflows* and *More information* draw the example the same way.
+- A prompt on a tile reads as words: `<image2>` is "picture 2", and a caption in JSON its first sentence. The result window has it as it was typed.
+
+### The Gallery
+
+- One tile for each **job**, not for each file. *Mine* by default, on every machine of the network; *Everyone's* is a choice. ***Benchmark*** after the six fields of study: the examples of no field. The large view has *Download* and no *Open on its machine*.
+- **A person's name is asked once by Discovery** and given to the page of each machine it opens; a name typed in a page comes back to Discovery.
+
+### The examples by speciality, made a third time
+
+108 examples in six fields, from 34 source pictures made for them (`sources-<key>.suite.csv`, FLUX.2 Klein 9B, in `tools/test-suite/standard/`). Scenography: an
+opera from its card model to its two light cues, a children's show in paper, an owl costume, a museum room, an exhibition around one automaton, a stand. Interior
+architecture: a public library from its grey model to a winter evening, a reading room, a tiled façade, a city block, a street given back to people, a pavilion.
+Industrial: a synthesizer, a drill, a rescue lamp, an espresso machine, a knitted shoe. Transport: a motorbike, a tram, an airplane, a cargo bike, a ferry. UX/UI: a hiking
+app, the dashboard of a greenhouse, a ticket machine, a persona and its storyboard, a family of icons. Graphic and motion: a picture book, a tea tin, a magazine cover, a dance
+film, three concert posters, the identity of a pool. Each was judged before its caption was written, and a third of them were made again. Two hours on the card for the whole.
+
+- ★ **A sketch stays a sketch at the trained strength.** `image_qwen_image_2_1_control_canny` and `_depth` at 1.0 kept the paper white and the pencil grey: the public library was a
+  tidy drawing. At 0.6 it is a photograph, with the same volumes. Both cards now say so.
+- ★ **3D models are judged from four sides.** The motorbike had three wheels from behind and TRELLIS.2 folded the tram; both looked right from the front. BLIP-3D makes the tram.
+- **A package in 3D takes two steps.** Pixal3D kept the lettering but tilted the tin as its picture is tilted; TRELLIS.2 Turbo stood it up and garbled the lettering. So: the blank tin
+  in 3D, then UltraTex paints it from the picture of the printed one. UltraTex paints each side for itself: a wide name met itself at the seams (BRACTÉEE) until the label was made
+  narrower than half the tin, and a pale ghost of one letter stayed beside it until the name was no wider than the plant: one third of the tin. The back is invented: one seed wrote
+  *SARL CTÉE* there, the next one spelt it right. Look at the back before you keep a seed.
+  The blank tin is **white enamel**: in dark grey paint TRELLIS.2 read bare metal, and the model came out nearly black with a chipped rim.
+- **Words in the negative put the thing in the film**: "no second hand near the bit" gave one. The drill left alone in the air came from "her left arm hangs": the model let go of it.
+- `video_ltx2_5_flf2v` between a grey street and the same street with trees is a cross-fade, whatever the words. A walk into the finished picture replaced it.
+- **The specks on small 3D models were ours.** `SaveGLB` asks for textures without mipmaps, so a tile reads one point in twenty. Mipmaps made it worse (the pieces of the texture
+  sheets bleed into each other); drawing at twice the size and letting the browser reduce it cleans them (`drawnAt`, `client/src/utils/modelFrame.js`). The stills are drawn so too.
+- **The order of a field** slid when one of its rows was run again: the import spaced the starts, the Gallery sorts by the end (`inOrder`, `tools/maintenance/exampleRules.cjs`).
+
+### The joined decisions
+
+- **Joi-C1-Avatar's weights are deleted** (20 GB; the owner, 00:20: "yes delete avatar").
+- **Precise video editing**: the five steps of [the plan](docs/video-editing-plan.md) are agreed. What came of them is below.
+
+### Precise video editing: five new cards, and a node pack
+
+Four of them find the thing by its name with SAM 3.1, keep the film's shape, size (1920 at most), speed and sound, and put the original pixels back outside
+the mask; they save a second picture, the middle frame with only what was found in colour. The fifth redraws the whole film, and saves the first picture it follows. About fifty trials on a ComfyUI of their own (port 8290, the
+models shared), on four films; what is said below was seen in the films, not read in a model card.
+
+| Card | Model | Seconds in the trials, RTX PRO 6000 | In ComfyQ: warm / cold, and the most memory |
+|---|---|---|---|
+| *Change one thing in a film, and nothing else* (`video_edit_bernini_r_exact_edit`) | Wan 2.2 Bernini-R | 217 warm, 260 to 290 cold | 275 / 278, 30.2 GB |
+| *Restyle a film, one picture first* (`video_edit_ltx2_5_restyle_first_picture`) | FLUX.3 Klein, then LTX 2.5 with the Ripple LoRA | 158 to 181 warm, 181 to 262 cold | 160 / 175, 30.0 GB |
+| *Take someone out of a film* (`video_edit_bernini_r_remove`) | Wan 2.2 Bernini-R | 207 to 220 warm, 220 to 287 cold | 275 / 279, 30.2 GB |
+| *Take signs and other still things out of a film* (`video_edit_ltx2_5_remove_still_things`) | LTX 2.5 with Lightricks' inpainting LoRA | 101 to 132 warm, 137 to 173 cold | 145 / 149, 29.9 GB |
+| *Give a thing in a film another colour* (`video_edit_sam3_recolour_surface`) | none: SAM 3.1 for the mask, our node for the colour | 13 to 16 warm, 37 cold | 15 / 20, 2.6 GB |
+
+- **The original outside the mask** holds: measured before saving, no pixel differs outside the mask and its soft edge, in every frame. With the old Bernini-R cards the face
+  was drawn again.
+- ★ **Ripple, not depth, carries a restyle.** From the same repainted first picture, the depth control of LTX 2.5 took 77 to 87 s and invented a mouth and a look; Ripple takes twice as long and keeps
+  the lips of somebody who speaks. Said alone, "claymation" turned a bright sky nearly black: say what the background becomes.
+- ★ **An inpainting model fills the hole of a dancer with another dancer.** LTX 2.5 drew a man in grey, then a woman in white, in the place of the one taken out: the hole that moves keeps the shape and the pace of a
+  person. A larger margin or a box changed who came, not that somebody came. For things that stand still it is the better one: all the signs of a market at once, where Bernini-R left one in the foreground although the
+  mask had it. Hence two cards.
+- ★ **What the removal sentence taught** (Bernini-R). "…with its shadow" made the model *draw* a dog's shadow. Without "and everything it wears, holds or carries", the dog's bandana stayed, as two telephones
+  and then as a cup. Now the word "dog" is enough; with the first sentence the dog stayed. What was behind is invented: a green roof stands where the dancer hid the city.
+- **The colour node** ([ComfyUI-PreciseVideoEdit](https://github.com/b2renger/ComfyUI-PreciseVideoEdit), Apache 2.0, our code) is there because ComfyUI's own colour nodes cannot do it: on the same loose mask they change the
+  colour of the pixels around the hoodie by 37 to 53 levels for blue or green, ours by 8 to 11, and the one that keeps the film's brightness cannot make white or black from orange. The first version passed its drawn test and failed on film: a coarse mask over an arm that moves. The check `coarse
+  mask of a thing that moves` fails on that version (24.9 dB, 26 asked).
+- ★ **Enlarge before you call a colour clean.** Published at 14:40, the node put grey specks on the chin above the collar: skin in shade has nearly the hue of an orange cloth. At normal size nobody saw them, four times
+  larger everybody does. The first repair cured the chin and painted the floor beside a chair's legs; only the fourth film showed it. Version 0.1.1 (834617d) keeps the floor and, but for one fleck in one instant, the
+  chin; its new check fails on 0.1.0. A line of one pixel of orange stays between the collar and the neck. Test on SAM's own mask: one taken from an earlier result had a hole, and showed a pink armrest that the real film does not have.
+- CSS names are not tailors' names: `navy` is a bright blue on a hoodie, a navy cloth is `#1f2b47`. The card says so.
+- ★ **Memory**: Bernini-R loads two models of 15 GB in turn. Held to 24 GB of graphics memory, *Change one thing* takes the same time and gives the same film. In Windows' memory, two 1080p runs of
+  Bernini-R one after the other in the same ComfyUI brought the machine under 25 GB free, because the finished film stays in the cache; with the memory emptied between them, never under 36.
+
 ## 2027-01-02: the owner on the examples, and what is pushed
 
 The owner, 00:04, on the examples by speciality made the evening before: "lacks variety and are not convincing"; a wish for each field; "I suspect you do not use the components we use in app and you just display pictures, videos etc. We should see the real result in the component we use to visualisze the job"; more and better 3D; a category with the benchmark; "graphical and self explanatory"; no button that opens the machine. On FreeDirector: "if we can have a take at a workflow with things borrowed from them and our models it could be nice. I am for the small downloads you suggested." And at 00:05: commit, update the documentation and push, "but we will wait a little for a better presentation of the examples before releasing new dicovery".
@@ -75,7 +168,7 @@ The owner, 16:49: "Well avatar is no good ltx is way better, is that something w
 
 - Three films of the same portrait and the same voice (Joi-C1-Avatar Turbo, of December 2026, built on MiniMax H3): with its enlarging step, at 720, and tonight at 448 × 448 without enlarging, in case that step
   was what spoiled the face. It was not: the same few gestures, and a face that blurs each time it moves. Its strength is speed, 45 pictures a second, which a card that makes a file does not need.
-- **No card.** *Make a portrait speak a recording* on LTX 2.5 stays the one to use. The pack was never installed in the serving ComfyUI; its weights (20 GB, `models/joi_c1_avatar/`) wait for the owner's word to be deleted.
+- **No card.** *Make a portrait speak a recording* on LTX 2.5 stays the one to use. The pack was never installed in the serving ComfyUI; its weights (20 GB, `models/joi_c1_avatar/`) wait for the owner's word to be deleted. (Deleted on 2027-01-02, with the owner's yes.)
 
 ### Precise video editing: two projects read, a plan written, nothing built
 

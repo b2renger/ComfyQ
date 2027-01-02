@@ -3,7 +3,7 @@
 For a machine that already has ComfyQ and ComfyUI on its drive, and is behind this repository. Written 2027-01-01 for the step to
 ComfyUI 0.50.0. A new machine, or one you would rather replace whole, gets a copy of the drive: [Copying a prepared drive](cloning-the-drive.md).
 
-Most of it is waiting for downloads, about 6 GB of models. Nobody can book on the machine meanwhile.
+Most of it is waiting for downloads, about 8 GB of models. Nobody can book on the machine meanwhile.
 
 ## 1. Free the machine
 
@@ -36,27 +36,31 @@ Then double-click **Start-ComfyQ.bat**. It installs what changed by itself, and 
 
 Do **not** run the portable's own `update_comfyui_and_python_dependencies.bat`: it replaces torch, and the 3D cards stop working.
 
-## 4. Install the one new pack
+## 4. Install the three new packs
 
-**Manage ComfyUI → Node packs** lists what the library needs and does not find. What came on 31 December 2026 is one pack, for the
-twelve *Motion graphics* cards. Under **Install a pack by URL**:
+**Manage ComfyUI → Node packs** lists what the library needs and does not find. Three came lately: one for the
+twelve *Motion graphics* cards, one for *Give a thing in a film another colour · SAM 3.1*, and one that no card asks for, so that list does
+not name it: it corrects the 3D models that ComfyUI saves too dark ([what it does](forks.md)). Under **Install a pack by URL**, one after the other:
 
 ```
 https://github.com/b2renger/ComfyUI-Code2Video
+https://github.com/b2renger/ComfyUI-PreciseVideoEdit
+https://github.com/b2renger/ComfyUI-MeshMaterialFix
 ```
 
-Then press **pip** beside it in the list of installed packs: it needs about twenty small packages, and none of them touches torch.
+Then press **pip** beside **ComfyUI-Code2Video** in the list of installed packs: it needs about twenty small packages, and none of them touches torch.
+The two others need none.
 
 ## 5. Put the repairs back, and restart
 
 **Maintenance → Maintenance scripts**, in this order: **Repair the ComfyUI install**, **Re-apply the custom-node fixes**,
 **Re-apply the comfy-kitchen fixes**. Read the last line of each: it says what was done, or FAILED with the reason.
-Then **Restart ComfyUI**.
+Then **Restart ComfyUI**. Its log then has the line `[MeshMaterialFix] on: paint, points, metal, white.`
 
 ## 6. Fetch the missing models
 
 In the library, a card with a red label lacks a model: open the label, and press **fetch to rig**. Coming from the library of
-30 December 2026, it is about 6 GB:
+30 December 2026, it is about 8 GB:
 
 | Card | File, in `ComfyUI/models/` | Size |
 |---|---|---|
@@ -64,6 +68,11 @@ In the library, a card with a red label lacks a model: open the label, and press
 | the same | `vae/ae.safetensors` | 0.3 GB |
 | Write subtitles under a clip from what is said in it | the folder `whisper/whisper-large-v3-turbo/` | 1.6 GB |
 | Replace a person in a video with someone from a picture · MiniMax H3 | `loras/h3_character_swap_v1.5.safetensors` | 0.2 GB |
+| Restyle a film, one picture first · FLUX.3 Klein, LTX 2.5 | `loras/LTX25_Ripple_v11.safetensors` | 0.7 GB |
+| Take signs and other still things out of a film · LTX 2.5 | `loras/ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors` | 1.3 GB |
+
+The last one is behind a licence page, accepted on 2 January 2027 with the account whose token ComfyQ uses. On a machine with the token of another
+account, accept it first on [its page](https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-In-Outpainting).
 
 The Whisper folder cannot be fetched with the button, because it is a folder. Copy it from a machine that has it, or take the files from
 [its page](https://huggingface.co/openai/whisper-large-v3-turbo/tree/main): `model.safetensors` and the small `.json` and `.txt` files,
@@ -82,10 +91,15 @@ Once the Kandinsky card works, its old folder `models/kandinsky_sr/` (9.8 GB) an
 - A card without a time for this machine's graphics card still works. **Calibrate** gives it one.
 - **Activate & serve** a card, book it from a phone or another computer, and look at the result.
 
+## ComfyQ Discovery, on each person's computer
+
+It is not part of the machine. On Windows and Linux the app finds version 2.4.0 by itself at its next start, and asks to restart. On a Mac, download it
+again from the [Releases page](https://github.com/b2renger/ComfyQ/releases/latest). It works with machines that are not updated yet: those show fewer pictures.
+
 ## What a pull does not bring
 
 **The examples.** The *Examples* tab of the student page shows results kept on each machine's drive: the pictures and films are
-not in git. To have the six projects by speciality on another machine, run them there (about an hour and a half for the six on an RTX PRO 6000),
+not in git. To have the examples by speciality on another machine, run them there (two hours for the six fields on an RTX PRO 6000),
 in admin mode, with nobody using the machine:
 
 ```

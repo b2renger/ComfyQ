@@ -87,7 +87,7 @@ Read the release notes (`gh release view vX -R comfyanonymous/ComfyUI`). Note ev
 
 ## 4. Regression
 
-The six speciality suites have pinned seeds, so they are the pixel test. ★ They were made again on 2027-01-01, on ComfyUI 0.50.0 and from [the standard test files](../tools/test-suite/standard/README.md): nothing older compares with them. Run each into a scratch folder, never into the live reports:
+The six speciality suites have pinned seeds, so they are the pixel test. ★ They were made again on 2027-01-02, on ComfyUI 0.50.0 and from [source pictures of each field](../tools/test-suite/standard/README.md): nothing older compares with them. Run each into a scratch folder, never into the live reports:
 
 ```
 node tools/test-suite/run-suite.cjs speciality-<key> --data-dir server/data/regression-<date>/<key>

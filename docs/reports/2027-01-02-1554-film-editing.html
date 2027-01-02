@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyQ, 2027-01-02: five new cards to edit a film precisely</title>
+<meta name="date" content="2027-01-02">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">ComfyQ, the afternoon. <time datetime="2027-01-02">Saturday 2 January 2027</time></p>
+<h1>Five new cards to edit a film precisely</h1>
+<p>You asked for precise edits, good restyles and more speed. Four kinds of edit now work: change one thing, change its colour, take something out, restyle the whole film. Everything that is not edited stays your own film, pixel for pixel. The colour card takes 15 seconds; the others take 2½ to 4½ minutes for five seconds of film. The small node pack for the colour is public. The <i>Fast</i> switch of the four older MiniMax H3 cards saves between half and two thirds of the time, but it stays off: see <a href="#q3">why</a>.</p>
+<nav><a href="#done">Done</a> <a href="#questions">Your answers</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="done">
+<h2>Done</h2>
+<p>In each film below, yours is on the left and the result on the right. You name the thing in one or two English words; SAM 3.1 finds it in every image.</p>
+
+<article id="done-colour">
+<h3>Give a thing another colour: 15 seconds</h3>
+<figure><video src="assets/2027-01-02/edit-colour-dancer.mp4" controls muted loop preload="metadata"></video><figcaption>Asked for: <q>hoodie</q>, in navy, then in white. The folds and the shadows are those of the film.</figcaption></figure>
+<figure><video src="assets/2027-01-02/edit-colour-apron.mp4" controls muted loop preload="metadata"></video><figcaption>Asked for: <q>apron</q>, in red. The hands, the face and the flowers do not change. The belt became red with the apron, and a little red stays in the shade of the shirt.</figcaption></figure>
+<p>No model draws anything here, so a face is never drawn again. ComfyUI's own nodes give two ways: one leaves a wide border of the new colour around the hoodie, the other cannot make it white or black. So there is a small pack of ours, as you agreed: <a href="https://github.com/b2renger/ComfyUI-PreciseVideoEdit">ComfyUI-PreciseVideoEdit</a>, public, Apache 2.0, with an example and its measurements. It is installed here.</p>
+</article>
+
+<article id="done-exact">
+<h3>Change one thing, and nothing else: about 4½ minutes</h3>
+<figure><video src="assets/2027-01-02/edit-exact-dancer.mp4" controls muted loop preload="metadata"></video><figcaption>Asked for: <q>hoodie</q>, and <q>a chunky hand-knitted wool sweater, cream white, with thick cable stitches</q>.</figcaption></figure>
+<figure><video src="assets/2027-01-02/edit-exact-talk.mp4" controls muted loop preload="metadata"></video><figcaption>Asked for: <q>sweater</q>, and <q>a hand-knitted Fair Isle sweater in thick wool, cream white, with bands of small navy and rust patterns across the chest</q>. The film keeps its voice.</figcaption></figure>
+<p class="proof">Bernini-R draws the change, then the original film is put back around it. Measured on every image before saving: no pixel differs outside the thing and its edge. With the older card, the face was drawn again.</p>
+</article>
+
+<article id="done-remove">
+<h3>Take something out: two cards, because no model does both</h3>
+<figure><video src="assets/2027-01-02/edit-remove-wrong.mp4" controls muted loop preload="metadata"></video><figcaption>The dancer, in three columns. On the left the film. In the middle LTX 2.5: it fills the hole with somebody else. On the right Bernini-R: an empty roof. The green roof behind is invented, because the film never shows what the dancer hid.</figcaption></figure>
+<figure><video src="assets/2027-01-02/edit-remove-signs.mp4" controls muted loop preload="metadata"></video><figcaption>The signs of a market, with LTX 2.5. All the signs in front are gone at once, even where a hand passes before them. Bernini-R left one of them.</figcaption></figure>
+<ul>
+<li><strong>Take someone out of a film</strong> (Bernini-R), for a person, an animal, or a thing that moves: about 4½ minutes.</li>
+<li><strong>Take signs and other still things out of a film</strong> (LTX 2.5), with the file whose licence you accepted: about 2½ minutes.</li>
+</ul>
+<p>This morning I wrote that removing was not ready. What changed is mostly the sentence given to Bernini-R. Asked to remove a dog <q>with its shadow</q>, it drew a shadow; not told about what the dog wore, it kept the bandana, and turned it into a cup.</p>
+</article>
+
+<article id="done-restyle">
+<h3>Restyle a whole film from one picture: about 3 minutes</h3>
+<figure><video src="assets/2027-01-02/edit-restyle-ink.mp4" controls muted loop preload="metadata"></video><figcaption>The film, an ink drawing, and clay. The lips follow the words in both.</figcaption></figure>
+<figure><video src="assets/2027-01-02/edit-restyle-clay.mp4" controls muted loop preload="metadata"></video><figcaption>Clay again. Her face keeps its expressions, and the bouquet its moves.</figcaption></figure>
+<figure><video src="assets/2027-01-02/edit-restyle-clip.mp4" controls muted loop preload="metadata"></video><figcaption><q>A hand-painted gouache illustration, flat warm colours, visible brush strokes, soft paper grain</q>.</figcaption></figure>
+<p>FLUX.3 Klein repaints the first image, from your words or from a style picture, then LTX 2.5 with the Ripple adapter carries it through the film. You also get that first picture, to judge the style before you run a longer film.</p>
+<figure><img src="assets/2027-01-02/edit-restyle-lips.webp" alt="Nine instants of a man who speaks, in three rows: the film, the guide that sees distances, Ripple. Only Ripple's lips match the film's every time." loading="lazy"><figcaption>Why Ripple: nine instants of a man who speaks. At the top the film, in the middle the other guide, which sees only distances, at the bottom Ripple. The other guide is twice as fast, but it loses the lips.</figcaption></figure>
+</article>
+</section>
+
+<section id="questions">
+<h2>Your answers, and what came of them</h2>
+<p>At 15:37: <q>yes to all good job, I stand by your recommendations.</q></p>
+<article id="q1">
+<h3>The five cards: validated</h3>
+<p>They are in the library, in <i>Edit a video</i>, without the mark <i>experimental</i>. Begin with the colour card: it is the fastest, and the most different from what we had.</p>
+</article>
+<article id="q2">
+<h3>Commit and push: done</h3>
+<p>With the rest of the work of 2 January. The <a href="../updating-a-machine.md">guide</a> names the new packs and the two new files, 2 GB.</p>
+</article>
+<article id="q3">
+<h3>The Fast switch: still off, and here I did not do what I had recommended</h3>
+<p>I had written: on by default for <i>Restyle a video, keep its shapes</i>, where I saw no loss. That was one film. Before changing the card I made a second one, a grey 3D model of a ship asked for in knitted wool, and then two more seeds of it. Each time the shapes and the camera hold as well as in the slow film. But each time the containers come out moulded, like those of a plastic toy; only the hull, the tower and the foam are wool. In the slow film all of it is wool.</p>
+<p>A card that restyles must follow the words about the material. So the switch stays off, and the card now says what it is good for: trying ideas, in about half the time (89 seconds instead of 176 in ComfyQ). If you prefer it on, it is one word to me. The ship is the third pair on the page that stays on this computer: <code>server/data/film-edit/fast-or-slow/index.html</code>, in the ComfyQ folder.</p>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol id="queue">
+<li><strong>The faster settings, the rest</strong>: the other cards, each on three films, in a quiet hour of the graphics card. This first step of the five is not finished, and the ship shows why three films and not one. The fast <i>Edit a video, sound and all</i> took 108 seconds where the card takes 380 today; its slow film is still to be made. No default changes before you have seen them.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Worth knowing for your students</h3>
+<ul id="found">
+<li><strong>Say what is behind</strong> when you restyle. <q>Claymation</q> alone turned a bright sky nearly black.</li>
+<li><strong>Colours have web names</strong>: <q>navy</q> is a bright blue on a hoodie. A navy cloth is <code>#1f2b47</code>.</li>
+<li><strong>Name the part</strong> when only a part must change: <q>armchair</q> recolours the wood with the fabric.</li>
+<li>Each card also gives a picture of what was found. If it is all dark, try another word.</li>
+</ul>
+<h3>What they do not do well</h3>
+<ul id="not-done">
+<li>Bernini-R draws at about 0.4 megapixel. In a film of 1920 pixels, what it changed is softer than what is around it.</li>
+<li>What was hidden is invented. Text or a face behind what you remove does not come back.</li>
+<li>When somebody runs, a faint shadow can stay for an instant. A larger margin takes more of it.</li>
+<li>Where the thing and its background have the same colour, the colour card leaves small smears. Enlarged four times, the orange hoodie keeps a thin line of its old colour beside the neck, its outline is a little jagged, and one grey fleck shows on the jaw for an instant.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">About fifty trials on four films, on a ComfyUI apart from the one people use, then each card once inside ComfyQ. The seconds are those of ComfyQ on the RTX PRO 6000, the models already loaded; those of question 3 come from the ComfyUI of the trials, and count the loading.</p>
+</section>
+
+</main>
+<footer><a href="index.html">Every report, newest first</a>. The long account: PROJECT-HISTORY.md, at the root of the repository.</footer>
+</body>
+</html>

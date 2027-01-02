@@ -26,7 +26,7 @@ For users, changed together with the behaviour they describe: [README.md](README
 
 ## Now
 
-- **130 bundles** in `workflows/`, **49 flagged experimental**, waiting for the owner to try them.
+- **135 bundles** in `workflows/`, **49 flagged experimental**, waiting for the owner to try them.
 - **ComfyUI 0.50.0** on torch 2.8.0+cu128.
 - **Discovery 2.3.0**, released 2027-01-01 (pictures on the cards, the Gallery).
 - **The MCP server** answers on every machine ([docs/mcp.md](docs/mcp.md)); in LlmOnLan it is tested, not released.

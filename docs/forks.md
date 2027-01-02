@@ -48,9 +48,28 @@ A fork is temporary. **We track ComfyUI's development (stable releases AND maste
 
 [b2renger/ComfyUI-CrossDriveViewFix](https://github.com/b2renger/ComfyUI-CrossDriveViewFix), at **2cbccdc**. A `prestartup_script.py` makes `os.path.commonpath` return `""` on "Paths don't have the same drive", so ComfyUI's `/view` answers 403 instead of crashing with a 500 when a 3D path was stored under another drive letter. **Drop when:** core's `/view` handles paths on another drive (watched: the unguarded `commonpath` line in `server.py` changing). Still needed on 0.49.3 and on master (checked 2026-12-21).
 
+### ComfyUI-MeshMaterialFix — our own fix pack, for 3D models that come out dark
+
+[b2renger/ComfyUI-MeshMaterialFix](https://github.com/b2renger/ComfyUI-MeshMaterialFix), at **cbea5c1**. Not for portability: for a fault of ComfyUI (the owner, 2027-01-02: "an external fix documented, publicly released and re-appliable after each comfy update"). The report with the pictures: [2027-01-02-1554-dark-3d-models.html](reports/2027-01-02-1554-dark-3d-models.html).
+
+ComfyUI carries a model's material (colour, metal and roughness, as plain numbers) from a loaded file to the saved one, also when the picture those numbers belong to has changed. The rule of the pack: **a factor belongs to its picture; it leaves when that picture is replaced or cannot be saved, and is never touched otherwise.** It wraps three functions in memory when ComfyUI starts, and changes no file of ComfyUI.
+
+| Correction, as the log names it | The fault | Drop when |
+|---|---|---|
+| `paint` | a painted model keeps its old colour, which multiplies the paint (ComfyUI's grey for a bare model is 0.22: the paint shows at 22 % of its light) | ComfyUI's draft [pull request 18720](https://github.com/Comfy-Org/ComfyUI/pull/18720) is in a stable release: it has the same rule |
+| `points` | the same, with the colours kept at the points of the shape (a mesh made from a splat) | *Apply Texture to Mesh* drops them itself |
+| `metal` | a textured model that is reduced or remeshed loses its metal map and keeps its "metal 1": all of it is metal | ComfyUI drops the two numbers with the map |
+| `white` | a plain white model is saved in ComfyUI's grey | *Get 3D Components* keeps white |
+
+★ **It tests itself at every start**, on one triangle. Each correction whose fault is gone stays off, and the log says so: `[MeshMaterialFix] on: paint, points, metal, white.` is the normal line; "ComfyUI does this itself now: …" and "This node pack can be removed." are the signs to retire it. When ComfyUI's code has changed too much for the trial, the correction stays off and the line says "look for a new version". So after a ComfyUI update: read that line. `fork_watch.cjs` only says when to look: it searches the source of ComfyUI for a change near each fault (none of its own for `points`), and a correction made elsewhere would not wake it.
+
+★ **No card may need it.** A class machine can be without the pack, and the files travel between machines: the UV card keeps the neutral paint in its own graph, and `server/workflows/unwrappedMesh.test.js` stays. The pack's node *Repair a dark 3D model* is for graphs made by hand in ComfyUI, not for a card.
+
+Files already saved: `python_embeded\python.exe -s ComfyUI\custom_nodes\ComfyUI-MeshMaterialFix\repair.py --check ComfyUI\output` names the faulty ones; without `--check` it writes a `-repaired.glb` beside each.
+
 ## Not forks, tracked elsewhere
 
 - Hand patches to ComfyUI's own files waiting for a release: [tools/maintenance/comfyui-waiting.json](../tools/maintenance/comfyui-waiting.json), checked by ComfyQ's updater.
 - comfy-kitchen fixes (upstream issue #274, the same fault in the two-step INT8 attention, not reported, and the window-attention cache): [tools/maintenance/fix_comfy_kitchen.py](../tools/maintenance/fix_comfy_kitchen.py), re-applied by the updater.
-- Our own packs that are not workarounds (ComfyUI-BLIP-3D, ComfyUI-Face-Keyframes, ComfyUI-Song-Stems) are not watched here.
+- Our own packs that are not workarounds (ComfyUI-BLIP-3D, ComfyUI-Face-Keyframes, ComfyUI-Song-Stems, ComfyUI-PreciseVideoEdit) are not watched here.
 - [ComfyUI-Code2Video](https://github.com/b2renger/ComfyUI-Code2Video) is a fork that is not a workaround and stays: its films (`code2video/films/`) are ours. From the original (jtydhr88, v1.3.1) it takes the renderer, and it leaves out the agent route, which has no login and runs Python scripts, and Blender. Merge a new release of the original by hand, when a card needs something in it.

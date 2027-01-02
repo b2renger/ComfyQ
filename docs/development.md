@@ -77,7 +77,10 @@ npm run server           # server only
 npm run client           # client only
 npm run test:storyboard  # every unit test (server + client utils); no ComfyUI or GPU needed
 npm run test:ui          # the student page, its form and the admin panel, in a real browser; no ComfyUI or GPU needed
+npm --prefix client run build:discovery   # the page's result viewers as one file, for Discovery's Gallery
 ```
+
+`build:discovery` writes `desktop/renderer/viewer/view.js`, which is not committed: `npm run desktop` and `npm run dist` build it first, and so does the release. It needs the client's packages (the main install has them). What it draws, and what its page must allow: [interface.md](context/interface.md#the-same-components-in-discovery).
 
 Despite its name, `test:storyboard` is the whole unit-test suite, and there is no `npm test`. It runs every `*.test.js`, `*.test.mjs` and `*.test.cjs` file it finds with Node's own test runner, so a new test needs no registration, and one failure does not hide the others; then the doc checker and two checks of generated files.
 

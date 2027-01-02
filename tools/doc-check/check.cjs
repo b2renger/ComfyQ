@@ -188,7 +188,7 @@ function checkDoc(rel, ctx) {
             const p = m[1].replace(/[.,;:)]+$/, '');
             if (!REPO_ROOTS.test(p)) continue;
             // server/data (the runtime folder) and what a build makes are gitignored: absent from a fresh checkout or a worktree.
-            if (/[<>*{}…|]|\.\.\.|^(server\/data|(client|server|desktop)\/dist)(\/|$)/.test(p) || /node_modules/.test(p)) continue;
+            if (/[<>*{}…|]|\.\.\.|^(server\/data|(client|server|desktop)\/dist|desktop\/renderer\/viewer)(\/|$)/.test(p) || /node_modules/.test(p)) continue;
             const clean = p.split(/[#?]/)[0].replace(/:\d+(-\d+)?$/, '');
             checked.path++;
             if (!existsAsWritten(path.join(root, clean))) add(rel, n, 'path', `\`${p}\` does not exist`);
