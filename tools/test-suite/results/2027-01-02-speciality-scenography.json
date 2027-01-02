@@ -1,0 +1,2744 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-02T08:09:21.707Z",
+ "finishedAt": "2027-01-02T08:13:18.448Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-02T08:09:21.751Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "d62668c",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-scenography",
+  "file": "./tools/test-suite/speciality-scenography.suite.csv",
+  "description": "Scenography: six small projects. An opera from its white card model to its stage, a light cue, the film between the two cues and its music; a children's show in paper and its projection; a costume from the drawing to a film and a 3D model; the room of a museum, its visitors, a walk and a 360 panorama; an exhibition around one object, in 3D, behind glass and on its poster; a stand for a fair from a line drawing to 3D. Every row starts from a file of tools/test-suite/standard, directly or through a row above it, but for the ones that take words only, so it runs on any machine after a git pull (the sources are made by sources-scenography.suite.csv). Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality scenography)."
+ },
+ "summary": {
+  "ran": 18,
+  "succeeded": 18,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 5,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "3d_blip3d_image_to_model@owl-3d",
+   "variantOf": "3d_blip3d_image_to_model",
+   "variant": "owl-3d",
+   "name": "BLIP-3D · image to PBR 3D model (non-commercial)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:36:25.550Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_blip3d_image_to_model_1798875392383_00001_.glb",
+     "bytes": 12055380,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_blip3d_image_to_model_1798875392383_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "3 — A costume",
+    "note": "DRAFT The costume as a 3D model to turn on the stage plan: made from the one photo. Turn it: the back of the cape and of the mask, which the photo does not show, are invented to match.",
+    "inputs": {
+     "loadimage_image_11": {
+      "empty": true
+     },
+     "loadimage_image_12": {
+      "empty": true
+     },
+     "loadimage_image_13": {
+      "empty": true
+     },
+     "loadimage_image_1": {
+      "from": "image_edit_flux2_klein_9b_image_edit@owl-costume",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame; its front, or the side you know best)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@owl-costume",
+     "value": "comfyq__b60408be__bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+     "staged": "comfyq__b60408be__bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png"
+    },
+    {
+     "key": "loadimage_image_11",
+     "label": "Another view of the same object (optional): from the side, for example",
+     "type": "image",
+     "node": "11.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_12",
+     "label": "Another view (optional): from behind, for example",
+     "type": "image",
+     "node": "12.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_13",
+     "label": "Another view (optional): any other angle",
+     "type": "image",
+     "node": "13.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "blip3dimageto3d_seed_5",
+     "label": "Seed (each seed gives a different object)",
+     "type": "number",
+     "node": "5.seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "blip3dimageto3d_faces_5",
+     "label": "Face count of the model (lower = lighter file)",
+     "type": "number",
+     "node": "5.faces",
+     "from": "the graph default",
+     "value": 200000
+    },
+    {
+     "key": "blip3dimageto3d_texture_size_5",
+     "label": "Texture size (colour, metal and roughness maps)",
+     "type": "select",
+     "node": "5.texture_size",
+     "from": "the test suite",
+     "value": "4096"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 37,
+   "coldSec": 99,
+   "modelLoadSec": 62,
+   "vramPeakGb": 5.12,
+   "steps": 72,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:38:16.001Z",
+   "wallSec": 110
+  },
+  {
+   "id": "3d_pixal3d_trellis2_image_to_model@rhinoceros-3d",
+   "variantOf": "3d_pixal3d_trellis2_image_to_model",
+   "variant": "rhinoceros-3d",
+   "name": "Pixal3D / TRELLIS.2 (built-in nodes) — image to PBR-textured 3D model",
+   "category": "3d",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:43:14.226Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_pixal3d_trellis2_image_to_model_1798875800291_00001.glb",
+     "bytes": 58535420,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_pixal3d_trellis2_image_to_model_1798875800291_00001.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "dino_v3_l_naf_fp32.safetensors",
+    "moge_2_vitl_normal_fp16.safetensors",
+    "pixal3d_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "5 — An exhibition around one object",
+    "note": "DRAFT A clockwork rhinoceros as a 3D model to turn round: from one photo of the object. Look at the copper plates and their rivets, the enamel saddle, the walnut base, then go round to the side that the photo does not show.",
+    "inputs": {
+     "loadimage_image_122": {
+      "asset": "standard/automaton.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_122",
+     "label": "Object image (whole subject in frame)",
+     "type": "image",
+     "node": "122.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bed52f74__automaton.jpg",
+     "sourcePath": "./tools/test-suite/standard/automaton.jpg",
+     "staged": "comfyq__bed52f74__automaton.jpg"
+    },
+    {
+     "key": "primitiveboolean_value_316",
+     "label": "Use TRELLIS.2 instead of Pixal3D",
+     "type": "checkbox",
+     "node": "316.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "comfyswitchnode_switch_248",
+     "label": "Auto-remove background (turn off only for a transparent PNG)",
+     "type": "checkbox",
+     "node": "248.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "trellis2upsamplestage_target_resolution_94",
+     "label": "Shape detail (voxel resolution — higher = finer, more memory & time)",
+     "type": "number",
+     "node": "94.target_resolution",
+     "from": "the graph default",
+     "value": 1536
+    },
+    {
+     "key": "decimatemesh_target_face_count_186",
+     "label": "Target face count (polygon budget of the final mesh)",
+     "type": "number",
+     "node": "186.target_face_count",
+     "from": "the graph default",
+     "value": 700000
+    },
+    {
+     "key": "primitiveint_value_288",
+     "label": "Texture resolution (colour, metallic and roughness maps)",
+     "type": "number",
+     "node": "288.value",
+     "from": "the graph default",
+     "value": 4096
+    },
+    {
+     "key": "ksampler_seed_3",
+     "label": "Seed",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 177,
+   "coldSec": 181,
+   "modelLoadSec": 4,
+   "vramPeakGb": 13.04,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:46:25.613Z",
+   "wallSec": 191
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@seed-stand-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "seed-stand-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:10:44.000Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798877448923_00001_.glb",
+     "bytes": 33939072,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798877448923_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "6 — A stand for a fair",
+    "note": "DRAFT The stand in 3D, to walk round before building it: made from the picture above. Look through the doorway and the round window, and over the two walls.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_canny@seed-stand",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@seed-stand",
+     "value": "comfyq__b346c711__bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png",
+     "staged": "comfyq__b346c711__bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the graph default",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 4096
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 138,
+   "coldSec": 145,
+   "modelLoadSec": 7,
+   "vramPeakGb": 13.1,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:13:18.444Z",
+   "wallSec": 154
+  },
+  {
+   "id": "audio_stable_audio_3_medium@eclipse-music",
+   "variantOf": "audio_stable_audio_3_medium",
+   "variant": "eclipse-music",
+   "name": "Stable Audio 3 Medium — text to audio",
+   "category": "audio",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:32:56.185Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_audio_stable_audio_3_medium_1798875182241_00001.mp3",
+     "bytes": 1790674,
+     "kind": "audio",
+     "seconds": 60,
+     "sampleRate": 44100,
+     "channels": 2,
+     "peak": 0.87628,
+     "rms": 0.13753,
+     "flags": [],
+     "file": "bench_audio_stable_audio_3_medium_1798875182241_00001.mp3"
+    },
+    {
+     "kind": "text",
+     "file": "node 52:42",
+     "text": "60",
+     "chars": 2,
+     "flags": [],
+     "stray": true
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "stable_audio_3_medium.safetensors",
+    "t5gemma_b_b_ul2.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 — An opera: from the card model to the stage",
+    "note": "DRAFT One minute of music for the eclipse, from a description: no musician and no recording went in. Listen for the order that was asked for: nearly silent, then one great bell in the middle, then a slow fade.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "description_52_31",
+     "label": "Description",
+     "type": "textarea",
+     "node": "52:31.value",
+     "from": "the test suite",
+     "value": "TrackType: Music, VocalType: Instrumental. Contemporary classical opera score for a solar eclipse on stage, with bowed double basses and cellos holding low chords, slow soft timpani, high glass harmonica tones and one great tubular bell, solemn, tense and spacious, beginning almost silent, rising to the single bell stroke in the middle and then dying away, recorded live in a large concert hall with a long natural reverb, 56 BPM"
+    },
+    {
+     "key": "category_52_43",
+     "label": "Category",
+     "type": "select",
+     "node": "52:43.choice",
+     "from": "the test suite",
+     "value": "Music"
+    },
+    {
+     "key": "enhance_prompt_52_35",
+     "label": "Enhance prompt with AI (a small Qwen 3.5 model rewrites your description first; adds about 15 seconds)",
+     "type": "checkbox",
+     "node": "52:35.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "duration_seconds_52_36",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "52:36.value",
+     "from": "the test suite",
+     "value": 60
+    },
+    {
+     "key": "steps_52_3",
+     "label": "Steps",
+     "type": "number",
+     "node": "52:3.steps",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "seed_52_3",
+     "label": "Seed",
+     "type": "number",
+     "node": "52:3.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 4,
+   "coldSec": 12,
+   "modelLoadSec": 9,
+   "vramPeakGb": 4.97,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:33:19.484Z",
+   "wallSec": 23
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@owl-costume",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "owl-costume",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:34:10.334Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+     "bytes": 1172947,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGB",
+     "mean": 201.06,
+     "std": 67.05,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "3 — A costume",
+    "note": "DRAFT The costume drawing becomes a costume that is worn: the same round mask, the same cape of big feathers from white to teal, the same pose. The wash of the brush is now felt, papier-mâché and leather.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/costume-sketch.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bf2083d4__costume-sketch.jpg",
+     "sourcePath": "./tools/test-suite/standard/costume-sketch.jpg",
+     "staged": "comfyq__bf2083d4__costume-sketch.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this costume drawing into a realistic full-length studio photograph of the finished costume, worn by an adult actor, in the same pose, at the same size and in the same place in the frame. The mask is a real sculpted and painted papier-mâché owl head that covers the whole head, matte white, with two large amber glass eyes and a short black beak. The cape is made of overlapping layers of large rounded feathers cut in thick wool felt, white at the shoulders, then pale grey, then charcoal, then teal at the hem. Grey wool trousers, black leather boots standing flat on the floor. Plain white background, soft even light from the front, sharp from head to boots. The paper, the ink lines, the pencil lines and the colour swatches are gone."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 42,
+   "modelLoadSec": 20,
+   "vramPeakGb": 19.1,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:35:00.809Z",
+   "wallSec": 50
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@sea-giant",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "sea-giant",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:38:16.006Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png",
+     "bytes": 1208997,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 159.68,
+     "std": 66.75,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 — A museum",
+    "note": "DRAFT An empty gallery becomes the room of an exhibition: the skeleton of an invented sea animal hangs along the whole room, and one wall is painted aubergine. The glass roof, the floor and the far doorway are those of the photo.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/gallery-empty.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b2840eae__gallery-empty.jpg",
+     "sourcePath": "./tools/test-suite/standard/gallery-empty.jpg",
+     "staged": "comfyq__b2840eae__gallery-empty.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Install an exhibition in this empty museum gallery, keeping the room, its glass roof with white beams, its floor, its far doorway and the camera exactly the same. The complete skeleton of an enormous invented sea animal hangs from the roof beams on thin steel cables, along the whole length of the room and high above the floor: a long curved spine, a rib cage as wide as a car, four broad paddle-shaped fins and a long skull with one short horn, in pale ivory bone. The left wall is painted a deep aubergine purple and carries a row of six framed engravings; the right wall stays white. On the floor under the skeleton stands one long low plinth in pale green with three large fossil shells. The ladder and the crates are gone. Soft daylight falls from the glass roof and draws the faint shadow of the ribs on the floor. Realistic photograph."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 25,
+   "modelLoadSec": 4,
+   "vramPeakGb": 18.71,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:38:49.123Z",
+   "wallSec": 33
+  },
+  {
+   "id": "image_edit_flux3_klein_image_edit@eclipse-cue",
+   "variantOf": "image_edit_flux3_klein_image_edit",
+   "variant": "eclipse-cue",
+   "name": "FLUX.3 Klein — edit a picture",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:29:42.336Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png",
+     "bytes": 679807,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 14.13,
+     "std": 29.16,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 — An opera: from the card model to the stage",
+    "note": "DRAFT The same stage under its second light cue: an eclipse. The round opening is now a black disc with a ring of light, the set is violet, the chorus holds small lanterns. Compare the two: the stairs, the walls and the singers have not moved.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_control_depth@opera-stage",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "54.image",
+     "from": "output of image_qwen_image_2_1_control_depth@opera-stage",
+     "value": "comfyq__bcd6b9ea__bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+     "staged": "comfyq__bcd6b9ea__bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "Turn <ref_image_0> into the same opera stage at the moment of the eclipse, seen from the same seat. The round opening at the top of the stairs is now a black disc ringed by a thin, brilliant white halo. The set has gone from daylight to night: the staircase and the tall side walls are a deep violet, with one cold silver light running down the middle of the steps. Each singer of the chorus holds a small lit lantern at chest height, which warms their face and their saffron yellow robe. The staircase, the side walls, the place and the size of every singer, the black proscenium and the camera stay exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 50
+    },
+    {
+     "key": "cfg",
+     "label": "Guidance (CFG)",
+     "type": "number",
+     "node": "7.cfg",
+     "from": "the graph default",
+     "value": 3.5
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 68,
+   "coldSec": 81,
+   "modelLoadSec": 13,
+   "vramPeakGb": 11.38,
+   "steps": 50,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:31:12.536Z",
+   "wallSec": 90
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@visitors",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "visitors",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:38:49.127Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png",
+     "bytes": 1277583,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 155.72,
+     "std": 68.86,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Add six adult museum visitors of natural scale to the gallery room from image 1, making the suspended skeleton appear massive above them.\",\"content_change_instructions\":[{\"type\":\"character_add\",\"desc\":\"Add a couple of adult visitors standing in the center-left area near the maroon wall, looking up at the framed black-and-white landscape engravings on the wall.\"},{\"type\":\"character_add\",\"desc\":\"Add an adult woman wearing a bright yellow raincoat standing in the center of the room, looking upward toward the suspended skeleton's ribcage and spine.\"},{\"type\":\"character_add\",\"desc\":\"Add an adult man wearing a grey backpack standing on the right side next to the light green display plinth.\"},{\"type\":\"character_add\",\"desc\":\"Add two adult visitors walking into the museum room through the doorway in the background center.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The large suspended fossilized whale skeleton with tusk and long flippers from image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The row of five framed black-and-white landscape engravings along the maroon wall on the left from image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The light green rectangular display plinth holding three seashells in the center from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The museum room architecture from image 1, including the deep maroon left wall, the white right wall, the glass-paneled roof structure, and the reflective grey tiled floor.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The clean, bright museum lighting, sharp natural shadows on the floor, and realistic photographic style from image 1.\"}]}}",
+     "chars": 1776,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 — A museum",
+    "note": "DRAFT Visitors walk in and give the room its scale: six people added, each with a shadow on the floor. The skeleton, the walls and the light are the pixels of the picture before.",
+    "inputs": {
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_55": {
+      "from": "image_edit_flux2_klein_9b_image_edit@sea-giant",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@sea-giant",
+     "value": "comfyq__bbefa1d2__bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png",
+     "staged": "comfyq__bbefa1d2__bench_image_edit_flux2_klein_9b_image_edit_1798875499508_00001_.png"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Add six adult visitors to the museum room, at their natural size, so that the skeleton looks huge above them: a couple on the left looking at the framed engravings, a woman in a yellow raincoat standing in the middle of the room and looking up at the ribs, a man with a grey rucksack beside the long plinth, and two people walking in through the far doorway. Each of them has a soft shadow on the floor. Keep the skeleton, the walls, the engravings, the plinth, the shells, the floor, the glass roof, the light and the camera unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 73,
+   "coldSec": 86,
+   "modelLoadSec": 13,
+   "vramPeakGb": 19.13,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:40:23.561Z",
+   "wallSec": 94
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@seed-stand",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "seed-stand",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:09:59.299Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png",
+     "bytes": 2235817,
+     "kind": "image",
+     "width": 1440,
+     "height": 1440,
+     "mode": "RGBA",
+     "mean": 228.66,
+     "std": 42.2,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.9,
+      "std": 0.3,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798877404368_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "6 — A stand for a fair",
+    "note": "DRAFT A line drawing of a stand becomes its model, seen from above: every line stays where it was drawn. The yellow wall, the lilac wall, the birch floor and the giant seeds come from the words.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/stand-sketch.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Photograph of a precise model of an exhibition stand about garden seeds, seen from above at three quarters, alone on a pure white background. A square platform in pale birch plywood; two tall walls that meet at the back corner, the left one painted lemon yellow with a large round window, the right one painted soft lilac with an arched doorway; three broad birch steps along the front left side to sit on; on the platform, a white cylinder plinth with a giant brown pine cone, a white cube plinth with a giant walnut, and a long low white counter with four giant striped beans. Painted wood and real materials, thick clean edges, soft even studio light, no cast shadow on the white background, crisp focus from front to back."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__ba120a45__stand-sketch.jpg",
+     "sourcePath": "./tools/test-suite/standard/stand-sketch.jpg",
+     "staged": "comfyq__ba120a45__stand-sketch.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.6
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 29,
+   "coldSec": 35,
+   "modelLoadSec": 5,
+   "vramPeakGb": 23.67,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:10:43.995Z",
+   "wallSec": 45
+  },
+  {
+   "id": "image_qwen_image_2_1_control_depth@opera-stage",
+   "variantOf": "image_qwen_image_2_1_control_depth",
+   "variant": "opera-stage",
+   "name": "Qwen Image 2.1 - draw from depth (ControlNet depth)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:28:51.367Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+     "bytes": 1224395,
+     "kind": "image",
+     "width": 1776,
+     "height": 1184,
+     "mode": "RGBA",
+     "mean": 54.05,
+     "std": 74.3,
+     "min": 0,
+     "max": 253,
+     "alpha": {
+      "mean": 254.83,
+      "std": 0.37,
+      "min": 253,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 — An opera: from the card model to the stage",
+    "note": "DRAFT The white card model becomes the real stage: the staircase, the round opening, the side walls and the two groups of figures are where the model puts them. The green stone, the yellow robes and the light come from the words.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/stage-model.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Production photograph of an opera on the stage of a large modern theatre, seen straight on from the middle of the stalls. A monumental staircase of about twenty wide steps in pale jade green stone fills the stage and rises to a back wall with one huge round opening, through which a bright white sky glows like a full sun. On each side stand four tall smooth walls of the same jade green, one behind the other, catching a long soft light from the left. Two groups of chorus singers in long saffron yellow robes stand on the lower steps, real people, very small against the height of the set. A plain black proscenium frames the stage, and the orchestra pit in front of it is in the dark. Clear bright stage light, deep space, realistic photograph, 35 mm lens, sharp from front to back."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9410884__stage-model.jpg",
+     "sourcePath": "./tools/test-suite/standard/stage-model.jpg",
+     "staged": "comfyq__b9410884__stage-model.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.75
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "3:2 (Photo)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 39,
+   "coldSec": 41,
+   "modelLoadSec": 3,
+   "vramPeakGb": 24.83,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:29:42.331Z",
+   "wallSec": 51
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@behind-glass",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "behind-glass",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:09:21.755Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798877368774_00001.png",
+     "bytes": 1436111,
+     "kind": "image",
+     "width": 1152,
+     "height": 1152,
+     "mode": "RGBA",
+     "mean": 39.09,
+     "std": 35.63,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.19,
+      "min": 253,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798877368774_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "5 — An exhibition around one object",
+    "note": "DRAFT The same object in the exhibition, behind glass: the photo on white went in. The rhinoceros now stands in its case, lit from above, in front of the title of the exhibition on the wall.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/automaton.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Museum photograph of an exhibition about clockwork machines. The clockwork rhinoceros of <image1>, with the same copper plates and rivets, the same horn, the same plum red enamel saddle with its small white flowers, the same brass key and the same walnut base, stands on a tall square plinth painted dark green, under a large square glass case with thin brass edges. Two small spotlights light it from above, and there are faint reflections in the glass. Behind it, a wall painted the same dark green carries the title of the exhibition in very tall cream capital letters: \"AUTOMATES\". On the far right, a woman with short grey hair, in a black coat, leans forward to look at the object closely. The room is well lit: a soft even light falls on the wall, so that the whole title is easy to read above the glass case, with nobody in front of it. Calm, precise light, realistic photograph."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bcd0711e__automaton.jpg",
+     "sourcePath": "./tools/test-suite/standard/automaton.jpg",
+     "staged": "comfyq__bcd0711e__automaton.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 19,
+   "coldSec": 26,
+   "modelLoadSec": 7,
+   "vramPeakGb": 19.52,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:09:59.298Z",
+   "wallSec": 38
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@paper-show",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "paper-show",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:33:19.488Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798875204073_00001.png",
+     "bytes": 1361607,
+     "kind": "image",
+     "width": 1344,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 104.77,
+     "std": 80.73,
+     "min": 0,
+     "max": 254,
+     "alpha": {
+      "mean": 254.78,
+      "std": 0.41,
+      "min": 250,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798875204073_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "2 — A children's show in paper",
+    "note": "DRAFT A paper theatre from the table, now life-size on stage: the whale, the red boat, the waves and the pink islands keep their colours and their places. Three performers give the size: they stand among the waves and push them.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/paper-theatre.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Make the small paper theatre of <image1> life-size: a production photograph of a show for children on a real stage, seen straight on from the stalls. Keep the same scenery, the same colours and the same place for everything: the rows of curling waves in mint green and dark green, the red boat with its yellow sail, the large white whale, the pink islands, the hanging white clouds, the pale yellow sky with its coral red sun. Each layer is now a tall flat of painted board, twice as high as a person, standing on a real wooden stage floor. One adult performer in a striped sailor jersey stands in the red boat and holds its mast, and two adult performers in plain white overalls stand between the rows of waves and push them with both hands. Above the scenery, black curtains and a row of stage lanterns; at the bottom of the picture, the dark edge of the stage. Bright, cheerful stage light, soft shadows on the painted sky, realistic photograph."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b3520bf8__paper-theatre.jpg",
+     "sourcePath": "./tools/test-suite/standard/paper-theatre.jpg",
+     "staged": "comfyq__b3520bf8__paper-theatre.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 26,
+   "modelLoadSec": 12,
+   "vramPeakGb": 18.74,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:33:54.968Z",
+   "wallSec": 35
+  },
+  {
+   "id": "image_qwen_image_2512_360_panorama@sculpture-court",
+   "variantOf": "image_qwen_image_2512_360_panorama",
+   "variant": "sculpture-court",
+   "name": "Qwen-Image 2512 — 360° panorama / HDRI from a description",
+   "category": "t2i",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:42:05.716Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2512_360_panorama_1798875732193~pano_exr32_00001.exr",
+     "bytes": 58093833,
+     "kind": "other",
+     "flags": [],
+     "file": "bench_image_qwen_image_2512_360_panorama_1798875732193~pano_exr32_00001.exr"
+    },
+    {
+     "path": "output/bench_image_qwen_image_2512_360_panorama_1798875732193~pano_png16_00001.png",
+     "bytes": 17831593,
+     "kind": "image",
+     "width": 4096,
+     "height": 2048,
+     "mode": "RGB",
+     "mean": 132.59,
+     "std": 58.67,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_qwen_image_2512_360_panorama_1798875732193~pano_png16_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 — A museum",
+    "note": "DRAFT Stand in the middle of a museum's sculpture court: open it and look around: a giant stone hand, a sleeping head, a bronze heron, and two floors of arcades on every side. It was made from the description of the place alone.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "place_2",
+     "label": "The place — what surrounds the camera (and the camera, e.g. “sharp realistic photograph”)",
+     "type": "textarea",
+     "node": "2.value",
+     "from": "the test suite",
+     "value": "the middle of the large inner court of a museum of sculpture, laid out as an indoor garden under a high roof of glass and slender white iron arches: two storeys of pale limestone arcades close the court on all four sides, a colossal open hand in white marble stands on a low plinth on a short green lawn, a giant sleeping head in pink granite lies on the next lawn, a tall heron in dark bronze stands beside a small round stone basin, a wide stone staircase rises at one end, pale gravel paths cross in the centre and stone benches stand along them, shot on a full-frame mirrorless camera, sharp realistic photograph"
+    },
+    {
+     "key": "time_of_day_3",
+     "label": "Time of day",
+     "type": "select",
+     "node": "3.value",
+     "from": "the test suite",
+     "value": "3"
+    },
+    {
+     "key": "season_4",
+     "label": "Season",
+     "type": "select",
+     "node": "4.value",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "clouds_5",
+     "label": "Sky (the exact clouds follow the season)",
+     "type": "select",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "1"
+    },
+    {
+     "key": "camera_height_6",
+     "label": "Camera height",
+     "type": "select",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "seam_fix_9",
+     "label": "Repair the left/right seam (a second pass over the join)",
+     "type": "checkbox",
+     "node": "9.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "seam_denoise_10",
+     "label": "Seam repair strength (0.5–0.7)",
+     "type": "number",
+     "node": "10.value",
+     "from": "the graph default",
+     "value": 0.6
+    },
+    {
+     "key": "quality_mode_11",
+     "label": "Quality mode — no Lightning LoRA, several times slower",
+     "type": "checkbox",
+     "node": "11.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "steps_8",
+     "label": "Steps in fast mode (8 recommended, 6–10)",
+     "type": "number",
+     "node": "8.value",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "quality_steps_12",
+     "label": "Steps in quality mode (25–40)",
+     "type": "number",
+     "node": "12.value",
+     "from": "the graph default",
+     "value": 30
+    },
+    {
+     "key": "quality_cfg_13",
+     "label": "Guidance in quality mode (CFG 2.5–4)",
+     "type": "number",
+     "node": "13.value",
+     "from": "the graph default",
+     "value": 3
+    },
+    {
+     "key": "negative_49",
+     "label": "Negative prompt (only used in quality mode)",
+     "type": "textarea",
+     "node": "49.text",
+     "from": "the graph default",
+     "value": "illustration, cartoon, drawing, painting, anime, 3d render, cgi, video game, flat colors, cel shading, smooth plastic surfaces, oversaturated, blurry, text, watermark, frame"
+    },
+    {
+     "key": "seed_7",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.value",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 20,
+   "coldSec": 57,
+   "modelLoadSec": 37,
+   "vramPeakGb": 26.87,
+   "steps": 15,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:43:14.222Z",
+   "wallSec": 69
+  },
+  {
+   "id": "video_code2video_camera_move_in_picture@paper-loop",
+   "variantOf": "video_code2video_camera_move_in_picture",
+   "variant": "paper-loop",
+   "name": "Code2Video + Depth Anything 3 · slow camera move in a still picture",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:33:54.972Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_camera_move_in_picture_1798875239549_00001_.mp4",
+     "bytes": 2924503,
+     "kind": "video",
+     "frames": 300,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 180.76,
+       "std": 65.22,
+       "min": 1,
+       "max": 252,
+       "at": 0
+      },
+      {
+       "mean": 175.65,
+       "std": 67.39,
+       "min": 0,
+       "max": 251,
+       "at": 150
+      },
+      {
+       "mean": 180.83,
+       "std": 65.23,
+       "min": 2,
+       "max": 253,
+       "at": 298
+      }
+     ],
+     "mean": 179.08,
+     "std": 67.39,
+     "flags": [],
+     "file": "bench_video_code2video_camera_move_in_picture_1798875239549_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "2 — A children's show in paper",
+    "note": "DRAFT The paper model itself as a projection that loops: the camera slides along the waves and comes back, so the film can run all evening. The near waves move more than the sun; every pixel is the photo's own.",
+    "inputs": {
+     "source_image": {
+      "asset": "standard/paper-theatre.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__ba606c5f__paper-theatre.jpg",
+     "sourcePath": "./tools/test-suite/standard/paper-theatre.jpg",
+     "staged": "comfyq__ba606c5f__paper-theatre.jpg"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "select",
+     "node": "2.move",
+     "from": "the test suite",
+     "value": "to the right"
+    },
+    {
+     "key": "strength",
+     "label": "Strength",
+     "type": "select",
+     "node": "2.strength",
+     "from": "the test suite",
+     "value": "medium"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 10
+    },
+    {
+     "key": "loop",
+     "label": "There and back, to play as a loop",
+     "type": "checkbox",
+     "node": "2.loop",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 5,
+   "coldSec": 6,
+   "modelLoadSec": 1,
+   "vramPeakGb": 0.8,
+   "steps": 300,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:34:10.330Z",
+   "wallSec": 15
+  },
+  {
+   "id": "video_code2video_words_in_picture@automates-poster",
+   "variantOf": "video_code2video_words_in_picture",
+   "variant": "automates-poster",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a subject, in a picture",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:47:13.805Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798876038516~code2video_finished_picture_00001_.png",
+     "bytes": 923226,
+     "kind": "image",
+     "width": 1152,
+     "height": 1152,
+     "mode": "RGB",
+     "mean": 167.13,
+     "std": 82.69,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798876038516~code2video_finished_picture_00001_.png"
+    },
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798876038516~code2video_words_in_picture_00001_.mp4",
+     "bytes": 1033275,
+     "kind": "video",
+     "frames": 150,
+     "fps": 30,
+     "width": 1152,
+     "height": 1152,
+     "samples": [
+      {
+       "mean": 183.48,
+       "std": 81.68,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 164.93,
+       "std": 82.03,
+       "min": 0,
+       "max": 255,
+       "at": 75
+      },
+      {
+       "mean": 162.83,
+       "std": 81.9,
+       "min": 0,
+       "max": 255,
+       "at": 148
+      }
+     ],
+     "mean": 170.41,
+     "std": 82.03,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798876038516~code2video_words_in_picture_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "5 — An exhibition around one object",
+    "note": "DRAFT The poster of the exhibition, still and as a film: half of the title stands behind the animal and half in front. You get a five-second film and the finished picture, in the letters that were typed.",
+    "inputs": {
+     "source_image": {
+      "asset": "standard/automaton.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b00edb35__automaton.jpg",
+     "sourcePath": "./tools/test-suite/standard/automaton.jpg",
+     "staged": "comfyq__b00edb35__automaton.jpg"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "AUTO"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "MATES"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "rhinoceros"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words, such as #ffffff (empty: white, or black on a bright picture)",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#0b5c43"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 900
+    },
+    {
+     "key": "closer",
+     "label": "In the film, the picture comes slowly closer",
+     "type": "checkbox",
+     "node": "2.closer",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "seconds",
+     "label": "Length of the film (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the graph default",
+     "value": 5
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 6,
+   "modelLoadSec": 3,
+   "vramPeakGb": 1.84,
+   "steps": 150,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:47:28.788Z",
+   "wallSec": 15
+  },
+  {
+   "id": "video_ltx2_5_flf2v@eclipse",
+   "variantOf": "video_ltx2_5_flf2v",
+   "variant": "eclipse",
+   "name": "LTX 2.5 — first & last frame to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:31:12.540Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_flf2v_1798875077170_00001_.mp4",
+     "bytes": 526172,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 57.79,
+       "std": 78.58,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 18.36,
+       "std": 30.1,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 11.22,
+       "std": 25.08,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 29.12,
+     "std": 78.58,
+     "flags": [],
+     "file": "bench_video_ltx2_5_flf2v_1798875077170_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "1 — An opera: from the card model to the stage",
+    "note": "DRAFT The eclipse played as a film between the two cues: the first picture and the last are the two above. In five seconds a black disc crosses the opening, the daylight leaves the steps and the lanterns are lit.",
+    "inputs": {
+     "loadimage_image_31": {
+      "from": "image_qwen_image_2_1_control_depth@opera-stage",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png"
+     },
+     "loadimage_image_39": {
+      "from": "image_edit_flux3_klein_image_edit@eclipse-cue",
+      "source": "output/bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_31",
+     "label": "First frame",
+     "type": "image",
+     "node": "31.image",
+     "from": "output of image_qwen_image_2_1_control_depth@opera-stage",
+     "value": "comfyq__bcb5a374__bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png",
+     "staged": "comfyq__bcb5a374__bench_image_qwen_image_2_1_control_depth_1798874936213_00001.png"
+    },
+    {
+     "key": "loadimage_image_39",
+     "label": "Last frame",
+     "type": "image",
+     "node": "39.image",
+     "from": "output of image_edit_flux3_klein_image_edit@eclipse-cue",
+     "value": "comfyq__bcb5a374__bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png",
+     "staged": "comfyq__bcb5a374__bench_image_edit_flux3_klein_image_edit_1798874987427_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_251_252",
+     "label": "Prompt (motion + sound)",
+     "type": "textarea",
+     "node": "251:252.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame and the provided end image as the final frame anchor. The camera stays completely still, in the middle of the stalls of an opera house. A black disc slides slowly across the bright round opening at the top of the stairs until it covers it and only a thin ring of white light is left. As it slides, the daylight drains from the jade green steps, the tall walls turn deep violet, and one after the other the singers of the chorus lift small lanterns whose warm light reaches their faces and their yellow robes. The singers stand in their places on the steps. Sound: a long low chord of cellos and basses, one slow stroke of a bass drum, then a choir humming quietly in a large hall."
+    },
+    {
+     "key": "primitiveboolean_value_251_250",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "251:250.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_251_215",
+     "label": "Width (px, multiple of 64)",
+     "type": "number",
+     "node": "251:215.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_251_216",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "251:216.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_251_198",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "251:198.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_251_205",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "251:205.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_251_196",
+     "label": "Seed",
+     "type": "number",
+     "node": "251:196.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 62,
+   "coldSec": 94,
+   "modelLoadSec": 32,
+   "vramPeakGb": 30.2,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 30.1 to 30.2 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:32:56.181Z",
+   "wallSec": 104
+  },
+  {
+   "id": "video_ltx2_5_i2v@museum-walk",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "museum-walk",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:40:23.565Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798875628354_00001_.mp4",
+     "bytes": 2251524,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 150.78,
+       "std": 68.76,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 146.29,
+       "std": 67.96,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 143.78,
+       "std": 66.11,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 146.95,
+     "std": 68.76,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798875628354_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "4 — A museum",
+    "note": "DRAFT A walk through the exhibition, under the ribs: five seconds of film made from the picture above. The ribs pass overhead faster than the far wall, and the visitors start to move.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_ideogram4_6_image_edit@visitors",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@visitors",
+     "value": "comfyq__b70177e4__bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png",
+     "staged": "comfyq__b70177e4__bench_image_edit_ideogram4_6_image_edit_1798875533677_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous shot: the camera glides slowly forward through the museum room at eye level, straight towards the far doorway, and the ribs of the great hanging skeleton pass overhead one after the other. The woman in the yellow raincoat follows the spine with her eyes and takes a few steps to the side; the couple on the left lean towards an engraving; the two people in the doorway walk into the room. The skeleton hangs perfectly still, and the daylight from the glass roof stays soft and even. Sound: slow footsteps on stone, low voices and the long echo of a large museum room."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 47,
+   "coldSec": 92,
+   "modelLoadSec": 45,
+   "vramPeakGb": 30.01,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:42:05.715Z",
+   "wallSec": 102
+  },
+  {
+   "id": "video_ltx2_5_i2v@owl-wings",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "owl-wings",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:35:00.814Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798875305517_00001_.mp4",
+     "bytes": 2071842,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 768,
+     "height": 1152,
+     "samples": [
+      {
+       "mean": 196.29,
+       "std": 65.5,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 150.42,
+       "std": 73.97,
+       "min": 0,
+       "max": 251,
+       "at": 60
+      },
+      {
+       "mean": 198.95,
+       "std": 61.58,
+       "min": 0,
+       "max": 254,
+       "at": 119
+      }
+     ],
+     "mean": 181.89,
+     "std": 73.97,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798875305517_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-scenography",
+    "stage": "3 — A costume",
+    "note": "DRAFT The actor opens the cape, and it becomes two wings: the movement is the only thing added to the photo above. Watch the layers of felt spread, and the mask tilt.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_flux2_klein_9b_image_edit@owl-costume",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@owl-costume",
+     "value": "comfyq__bbe62503__bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png",
+     "staged": "comfyq__bbe62503__bench_image_edit_flux2_klein_9b_image_edit_1798875254878_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous full-length shot, the camera stays still. The actor in the owl costume slowly raises both arms to the sides, and the wide cape opens like two wings, its layers of felt feathers spreading one after the other from white to teal. The owl mask tilts to one side, then the other, as an owl does. Then the actor lowers both arms, and the heavy cape falls back into place and sways. Plain white studio. Sound: the heavy rustle of felt, the creak of a wooden floor, and one soft call of an owl in an empty hall."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 47,
+   "coldSec": 75,
+   "modelLoadSec": 28,
+   "vramPeakGb": 30.01,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:36:25.549Z",
+   "wallSec": 85
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 3
+}

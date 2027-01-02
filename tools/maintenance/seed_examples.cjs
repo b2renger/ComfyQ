@@ -118,7 +118,7 @@ console.log('sweep       %s  (%d bundles, finished %s)', path.basename(latest), 
 const { loadSuite } = require(path.join(REPO, 'server', 'benchmark', 'suitePlan'));
 // The same-run check and the output filter live in exampleRules.cjs, where they
 // are tested (exampleRules.test.cjs).
-const { sameRun, showableOutputs, wholeValue } = require(path.join(__dirname, 'exampleRules.cjs'));
+const { inOrder, sameRun, showableOutputs, wholeValue } = require(path.join(__dirname, 'exampleRules.cjs'));
 // A speciality is a project told in the order of its table. The report keeps every run it ever saw, in the order
 // they ran: a row taken out of the table would come back, and one run again would be shown after the end.
 if (SPECIALITY) {
@@ -296,11 +296,7 @@ for (const r of rows) {
     });
     made++;
 }
-// The pages show a speciality by date: each example is at least a second after the one before it in the table.
-if (SPECIALITY) fresh.forEach((e, i) => {
-    const late = i ? fresh[i - 1].at + 1000 - e.at : 0;
-    if (late > 0) { e.at += late; e.fin += late; }
-});
+if (SPECIALITY) inOrder(fresh);
 
 // ★ Replace, then write, in one step. The earlier examples used to be deleted first,
 // for every row that looked seedable; a row whose result was not on the disk then

@@ -388,6 +388,21 @@ const entry = { id: 'edit', effective: { exposedParameters: [
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* temp */ }
     }
 
+    // --- no MiniMax H3 in what is published ------------------------------------
+    // Its licence excludes the European Union for its results too, and the results of these
+    // suites go into the repository or its reports. A card's name does not always say it
+    // (image_tatami_text_to_pbr draws with it), so the model files it loads are what is read.
+    {
+        const dir = path.resolve(__dirname, '..', '..', 'tools', 'test-suite');
+        const H3 = /"[^"]*(?:minimax|(?<![a-z0-9])(?:fast|p[-_])?h3(?![0-9])|h3splat|pika)[^"]*\.(?:safetensors|gguf|ckpt|pth)"/i;
+        const loadsH3 = id => H3.test(fs.readFileSync(path.resolve(__dirname, '..', '..', 'workflows', id, `${id}.api.json`), 'utf8'));
+        assert.ok(loadsH3('image_tatami_text_to_pbr') && loadsH3('video_fastvideo_fasth3_t2v') && !loadsH3('image_tatami_texture_to_pbr'), 'the H3 check still recognises a card that loads it');
+        for (const f of fs.readdirSync(dir).filter(f => /^(speciality-[a-z-]+|sources-[a-z-]+|standard)\.suite\.csv$/.test(f))) {
+            const h3 = loadSuite(f.replace(/\.suite\.csv$/, '')).runs.filter(r => loadsH3(r.workflow)).map(r => r.id);
+            assert.deepStrictEqual(h3, [], `${f}: these rows load MiniMax H3, whose results cannot be published here`);
+        }
+    }
+
     // --- the speciality suites fit the library and never calibrate -----------
     // They make examples for a field of study; the library suite owns runtime.json.
     {
@@ -409,7 +424,8 @@ const entry = { id: 'edit', effective: { exposedParameters: [
                 other.push(...from.filter(x => x.startsWith('asset:') && !x.startsWith('asset:standard/')).map(x => `${run.id}: ${x}`));
             }
             assert.deepStrictEqual(other, [], `${f}: these files are not in the repository`);
-            assert.ok(typed.length <= 2, `${f}: these rows start from no file: ${typed.join(', ')}`);
+            // A song, a panorama or an illustration begins with words; the rest of a project does not.
+            assert.ok(typed.length <= 4, `${f}: these rows start from no file: ${typed.join(', ')}`);
         }
     }
 

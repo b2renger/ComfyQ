@@ -34,7 +34,7 @@ them into the `examples` jobs students can browse in the **Examples** tab.
 | file | what it is |
 |---|---|
 | [`library.suite.csv`](library.suite.csv) | every workflow in the library, in five stages with a showcase example each, then the comparisons and the options (rebuilt 2026-11-04 from per-family research). Since 2026-11-09 a batch table ([docs/batch-format.md](../../docs/batch-format.md)): open, edit, save and run it from the admin panel's **Batches** tab, nothing to upload. One row per run; its id is the card, or `card@variant`; the suite's own columns are `stage`, `caption` and `keepRuntime`; an input is `file:NAME`, with steps when it is prepared (`file:clip.mp4 \| frame(0) \| crop(0, 0.16, 1, 0.91)`), or `empty` to leave it empty on purpose. The JSON it replaced is in git history |
-| `speciality-<key>.suite.csv` | one suite per field the school teaches (2026-11-16, made again on 2027-01-01 from the standard files): [scenography](speciality-scenography.suite.csv), [interior architecture](speciality-interior.suite.csv), [industrial design](speciality-industrial.suite.csv), [transportation design](speciality-transportation.suite.csv), [UX/UI design](speciality-uxui.suite.csv), [graphic and motion design](speciality-graphic-motion.suite.csv). Not every card, but the projects a student of that field would do: see *Speciality suites* below |
+| `speciality-<key>.suite.csv` | one suite per field the school teaches (2026-11-16, made again on 2027-01-02 from source pictures of each field's own, which come with git): [scenography](speciality-scenography.suite.csv), [interior architecture](speciality-interior.suite.csv), [industrial design](speciality-industrial.suite.csv), [transportation design](speciality-transportation.suite.csv), [UX/UI design](speciality-uxui.suite.csv), [graphic and motion design](speciality-graphic-motion.suite.csv). Not every card, but the projects a student of that field would do: see *Speciality suites* below |
 | [`standard/`](standard/README.md) | the standard test files: what every card is measured and swept on, made by machine, published with the repository. [`standard.test.cjs`](standard.test.cjs) holds the rule that every input of every card names one |
 | [`standard.suite.csv`](standard.suite.csv) | the recipe of the standard files, not a test of the library: run it only to make them again (see [their page](standard/README.md)) |
 | [`archive_report.cjs`](archive_report.cjs) | keeps a run's REPORT in the repo, not its media: `node tools/test-suite/archive_report.cjs` writes the library report and every speciality report to [`results/`](results/) as `<date>-<suite>.json` (settings, seeds, inputs, timings, VRAM, output sizes), absolute paths rewritten as `output/`, `input/`, `assets/`; it never overwrites an archive. The pictures, videos and 3D files stay on the drive (about 1 GB a full run) |
@@ -113,10 +113,10 @@ randomises every seed.
 
 The library suite shows what each card is best at; a speciality suite shows the
 cards on the projects of one field of study, so a scenography student opens a
-model box relit for a cue and a UX student a paper wireframe turned into a screen.
-Each is a short project told in stages: one of the [standard files](standard/README.md)
-(the chair, the room, the poster, the dancer, the street), then the edits, the other
-views, the 3D model and the films made FROM it.
+model box lit for a cue and a UX student a paper wireframe turned into a screen.
+Each is five or six short projects told in stages: a source picture of that field (a card model,
+a sketch, a clay render, a phone snapshot; [standard files](standard/README.md)), then the
+edits, the 3D model and the films made FROM it. The sources are made by `sources-<key>.suite.csv`.
 
 - **They start from the committed files** (owner, 2027-01-01), so any machine can run
   them after a `git pull`: an input is a standard file or the result of a row above
@@ -134,6 +134,16 @@ views, the 3D model and the films made FROM it.
 - **An option a row leaves empty takes the card's `warmupParams`**, the values a timed
   run uses, where a booking would leave it empty. Give the row its own words: the title
   of a show once came out with a second word, DAYS, that belonged to the measurement.
+- **What the runs of 2027-01-02 taught**, before you write a row:
+  - *From a sketch to a photo* (`image_qwen_image_2_1_control_canny` and `_depth`): at the trained strength, 1.0, a sketch stays a
+    sketch and blank paper stays blank. Set `controlnet_strength_903` to 0.6 (0.75 for a stage seen in a photo), and describe what
+    the drawing shows, with its numbers: two floors, six round windows, three sections.
+  - **Look at a 3D model from four sides.** One that is right from the front had three wheels, or a folded tram, from behind. Full wheels
+    come out better than spokes. Fine lettering is garbled by the image-to-3D cards: make the model without it, then paint it with
+    `3d_ultratex_texture_3d_model`, from a picture whose label is narrower than half the object (each side is painted for itself,
+    and wide labels meet and overlap).
+  - **A film does what its words name**, also after *no* or *never*: say where the second hand is, not that it must not come near.
+    Between two very different pictures `video_ltx2_5_flf2v` cross-fades; start from the last one and walk into it instead.
 - **Run each into its own report**, never the library's:
 
 ```bash

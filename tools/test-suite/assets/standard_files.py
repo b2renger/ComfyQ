@@ -3,6 +3,7 @@
 usage (ComfyUI's python: it needs Pillow, numpy and PyAV):
   python -I standard_files.py <library-sweep-latest.json> [blender.exe]
 
+The report of a `sources-<key>` suite, the source pictures of a speciality, becomes one JPEG a row.
 Takes what the report holds and leaves the other files alone, so the steps of the README can be
 run one after the other. Pictures become JPEG and say in their EXIF that they are AI-generated and
 by what; films and sounds say it in their `comment`. Look at every file before committing it."""
@@ -67,7 +68,13 @@ def sound(src, name, model, layout, rate, bits):
 
 def main(report, blender=None):
     got = {}
-    for r in json.load(open(report, encoding='utf-8'))['results']:
+    rep = json.load(open(report, encoding='utf-8'))
+    if str(rep['suite'].get('name') if isinstance(rep['suite'], dict) else rep['suite']).startswith('sources-'):
+        for r in rep['results']:
+            for o in (r.get('outputs') or [])[:1]:
+                n = r['id'].split('@')[-1] + '.jpg'; jpg(Image.open(o['path']), n, FLUX, 88); print(f'{os.path.getsize(at(n)) / 1e6:6.2f} MB  {n}')
+        return
+    for r in rep['results']:
         for o in (r.get('outputs') or [])[:1]: got[r['id'].split('@')[-1] if not r['id'].startswith('3d_') else 'chair3d'] = o['path']
     made = set(got)
     for n in ('person', 'portrait', 'room', 'chair', 'cat', 'glass', 'drawing', 'style', 'texture', 'poster',

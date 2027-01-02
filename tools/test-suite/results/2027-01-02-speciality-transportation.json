@@ -1,0 +1,2843 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-02T08:57:15.935Z",
+ "finishedAt": "2027-01-02T08:59:51.858Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-02T08:57:15.992Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "d62668c",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-transportation",
+  "file": "./tools/test-suite/speciality-transportation.suite.csv",
+  "description": "Transportation design: five ways to travel. An electric motorbike from the marker sketch to a mountain road, a tram from an outline to its stop at nightfall, a small electric airplane from a clay render to the sky, a cargo bike from a workshop prototype to a street, a river ferry from a scale model to the water. Every row starts from a file of tools/test-suite/standard (made by sources-transportation.suite.csv), directly or through a row above it, so it runs on any machine after a git pull. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality transportation)."
+ },
+ "summary": {
+  "ran": 19,
+  "succeeded": 19,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 0,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "3d_blip3d_image_to_model@ferry-3d",
+   "variantOf": "3d_blip3d_image_to_model",
+   "variant": "ferry-3d",
+   "name": "BLIP-3D · image to PBR 3D model (non-commercial)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:05:02.138Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_blip3d_image_to_model_1798877106937_00001_.glb",
+     "bytes": 6906096,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_blip3d_image_to_model_1798877106937_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "5 — A river ferry, from the scale model to the water",
+    "note": "DRAFT The photo of a scale model becomes a ferry in 3D: made from one side only. Turn it: the deck, the long cabin, the wheelhouse and the dark roof are separate volumes, in the colours of the model.",
+    "inputs": {
+     "loadimage_image_1": {
+      "asset": "standard/ferry-model.jpg"
+     },
+     "loadimage_image_11": {
+      "empty": true
+     },
+     "loadimage_image_12": {
+      "empty": true
+     },
+     "loadimage_image_13": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame; its front, or the side you know best)",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__ba449d4b__ferry-model.jpg",
+     "sourcePath": "./tools/test-suite/standard/ferry-model.jpg",
+     "staged": "comfyq__ba449d4b__ferry-model.jpg"
+    },
+    {
+     "key": "loadimage_image_11",
+     "label": "Another view of the same object (optional): from the side, for example",
+     "type": "image",
+     "node": "11.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_12",
+     "label": "Another view (optional): from behind, for example",
+     "type": "image",
+     "node": "12.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_13",
+     "label": "Another view (optional): any other angle",
+     "type": "image",
+     "node": "13.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "blip3dimageto3d_seed_5",
+     "label": "Seed (each seed gives a different object)",
+     "type": "number",
+     "node": "5.seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "blip3dimageto3d_faces_5",
+     "label": "Face count of the model (lower = lighter file)",
+     "type": "number",
+     "node": "5.faces",
+     "from": "the graph default",
+     "value": 200000
+    },
+    {
+     "key": "blip3dimageto3d_texture_size_5",
+     "label": "Texture size (colour, metal and roughness maps)",
+     "type": "select",
+     "node": "5.texture_size",
+     "from": "the graph default",
+     "value": "2048"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 42,
+   "coldSec": 105,
+   "modelLoadSec": 63,
+   "vramPeakGb": 5.12,
+   "steps": 72,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:06:56.483Z",
+   "wallSec": 114
+  },
+  {
+   "id": "3d_blip3d_image_to_model@tram-3d",
+   "variantOf": "3d_blip3d_image_to_model",
+   "variant": "tram-3d",
+   "name": "BLIP-3D · image to PBR 3D model (non-commercial)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:58:23.057Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_blip3d_image_to_model_1798880306617_00001_.glb",
+     "bytes": 7517332,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_blip3d_image_to_model_1798880306617_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — A tram, from the outline to its stop",
+    "note": "The tram in 3D, with its roof and its other side: made from one picture. Look at it from above and from behind, where the drawing said nothing: a 3D program can now place it in a street and light it.",
+    "inputs": {
+     "loadimage_image_11": {
+      "empty": true
+     },
+     "loadimage_image_12": {
+      "empty": true
+     },
+     "loadimage_image_13": {
+      "empty": true
+     },
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_canny@tram-photo",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame; its front, or the side you know best)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@tram-photo",
+     "value": "comfyq__b812710d__bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "staged": "comfyq__b812710d__bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+    },
+    {
+     "key": "loadimage_image_11",
+     "label": "Another view of the same object (optional): from the side, for example",
+     "type": "image",
+     "node": "11.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_12",
+     "label": "Another view (optional): from behind, for example",
+     "type": "image",
+     "node": "12.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_13",
+     "label": "Another view (optional): any other angle",
+     "type": "image",
+     "node": "13.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "blip3dimageto3d_seed_5",
+     "label": "Seed (each seed gives a different object)",
+     "type": "number",
+     "node": "5.seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "blip3dimageto3d_faces_5",
+     "label": "Face count of the model (lower = lighter file)",
+     "type": "number",
+     "node": "5.faces",
+     "from": "the graph default",
+     "value": 200000
+    },
+    {
+     "key": "blip3dimageto3d_texture_size_5",
+     "label": "Texture size (colour, metal and roughness maps)",
+     "type": "select",
+     "node": "5.texture_size",
+     "from": "the graph default",
+     "value": "2048"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 81,
+   "modelLoadSec": 60,
+   "vramPeakGb": 5.12,
+   "steps": 72,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:59:51.854Z",
+   "wallSec": 89
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@moto-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "moto-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:57:15.996Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798880242109_00001_.glb",
+     "bytes": 27554680,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798880242109_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — A motorbike, from the sketch to the road",
+    "note": "The motorbike in 3D, from one studio photograph: turn it, and the fairing closes over the other side, which nobody has drawn. Full wheels were drawn on purpose: thin spokes come out badly in 3D.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_image_edit@moto-photo",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_image_edit@moto-photo",
+     "value": "comfyq__bf8f45be__bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+     "staged": "comfyq__bf8f45be__bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the test suite",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 4096
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 2027
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 50,
+   "coldSec": 56,
+   "modelLoadSec": 6,
+   "vramPeakGb": 7.95,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:58:23.056Z",
+   "wallSec": 67
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@plane-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "plane-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:59:01.501Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798876746109_00001_.glb",
+     "bytes": 19068864,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798876746109_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — A small electric airplane, from clay to the sky",
+    "note": "DRAFT The airplane in 3D, with its livery: made from the picture above. Turn it, and the coral goes round to the other side; the belly, which nobody has seen, is there too.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_edit_flux2_klein_9b_image_edit@plane-livery",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@plane-livery",
+     "value": "comfyq__b5dc6afe__bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+     "staged": "comfyq__b5dc6afe__bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the test suite",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 2048
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 30,
+   "coldSec": 37,
+   "modelLoadSec": 6,
+   "vramPeakGb": 7.42,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:59:47.303Z",
+   "wallSec": 46
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@tram-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "tram-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:55:17.910Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798876522867_00001_.glb",
+     "bytes": 33577028,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798876522867_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — A tram, from the outline to its stop",
+    "note": "DRAFT The tram in 3D, with its roof and its other side: made from the picture above. Look at it from above and from behind, where the drawing said nothing: a 3D program can now place it in a street and light it.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_canny@tram-photo",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@tram-photo",
+     "value": "comfyq__bba53bb2__bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "staged": "comfyq__bba53bb2__bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the test suite",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 4096
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 46,
+   "coldSec": 52,
+   "modelLoadSec": 6,
+   "vramPeakGb": 7.51,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:56:19.742Z",
+   "wallSec": 62
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@bike-finished",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "bike-finished",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:01:57.106Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+     "bytes": 820405,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 199.82,
+     "std": 50.67,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "4 — A cargo bike, from the workshop to the street",
+    "note": "DRAFT A workshop prototype becomes the finished cargo bike: the phone snapshot of raw tubes, clamps and plywood went in. The frame, the wheels and the box are at the same place, with the paint and the finish the team has in mind.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/cargo-bike-prototype.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bc208628__cargo-bike-prototype.jpg",
+     "sourcePath": "./tools/test-suite/standard/cargo-bike-prototype.jpg",
+     "staged": "comfyq__bc208628__cargo-bike-prototype.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this phone snapshot of a rough workshop prototype into a studio photograph of the finished cargo bike. Keep the exact side view facing left, the same size and place in the frame, the same line of the frame, and the two wheels, the big front box, the saddle and the handlebars each at its place. The raw welded steel tubes become smooth tubes in glossy lemon yellow paint with clean joints. The rough plywood box becomes a clean box of pale birch plywood with rounded corners and a black rubber edge. Black tyres, black mudguards, a black saddle, a closed black chain case, one small round headlamp. The clamps, the screws and the tape are gone. The workshop becomes a seamless pale grey studio background with soft even light and a soft shadow under the tyres. Plain unmarked surfaces."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 39,
+   "modelLoadSec": 17,
+   "vramPeakGb": 19.63,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 19.62 to 19.63 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:02:46.914Z",
+   "wallSec": 50
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@plane-livery",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "plane-livery",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:58:08.186Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+     "bytes": 1130756,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 217.75,
+     "std": 52.6,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — A small electric airplane, from clay to the sky",
+    "note": "DRAFT A grey clay airplane gets its livery: a grey render went in, the kind any 3D program gives. The fuselage, the thick wing and the two fans have not moved, only the paint, the metal and the glass are new.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/plane-clay.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b8165851__plane-clay.jpg",
+     "sourcePath": "./tools/test-suite/standard/plane-clay.jpg",
+     "staged": "comfyq__b8165851__plane-clay.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this grey clay render into a realistic studio photograph of the finished airplane. Keep the airplane exactly as it is: the same three-quarter view from above, the same size and place in the frame, the outline of every part, the plump fuselage, the row of round windows, the clean wing with its turned-up tips, the two fat ducted fans at the rear and the T-shaped tail. The lower half of the fuselage, the tail, the two fans and the wing tips are glossy coral; the upper half of the fuselage and the wing are pearl grey; one fine white line separates the two colours along the side. The rims of the fans are polished metal, the windows are dark glass. The background stays plain white, with soft even light from all sides. Plain livery without letters, numbers or logo."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 42,
+   "modelLoadSec": 21,
+   "vramPeakGb": 19.5,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:59:01.497Z",
+   "wallSec": 53
+  },
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@moto-road",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "moto-road",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:52:10.804Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png",
+     "bytes": 1875857,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 99.74,
+     "std": 58.3,
+     "min": 0,
+     "max": 254,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — A motorbike, from the sketch to the road",
+    "note": "DRAFT The motorbike in deep red, on a mountain road: a colour, a rider and a place, asked for in one request. Compare the fairing and the wheels with the blue one: the shape and the view are the same.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_image_edit@moto-photo",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "output of image_qwen_image_2_1_image_edit@moto-photo",
+     "value": "comfyq__b9599d91__bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+     "staged": "comfyq__b9599d91__bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, repaint the ice blue fairing of the motorbike in deep metallic cherry red, put a rider on it, and place it on an empty mountain road in the early morning. The rider, an adult in a plain matte black full-face helmet with a dark visor, a light grey riding jacket, black gloves, black trousers and black boots, leans forward with both hands on the handlebars and both feet on the footrests. The road is smooth dark asphalt that climbs in a long bend between green slopes, with pale granite peaks and a clear sky behind, low sun from the left and long soft shadows. Keep the shape of the motorbike, its one-piece fairing, its slit headlamp, its black seat, its two solid disc wheels, its size, its place in the frame and the three-quarter front view exactly the same. Plain unmarked bodywork, no number plate, no writing."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 12,
+   "coldSec": 24,
+   "modelLoadSec": 11,
+   "vramPeakGb": 11.35,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:52:42.242Z",
+   "wallSec": 31
+  },
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@plane-flying",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "plane-flying",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:59:47.308Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png",
+     "bytes": 1144123,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 169.72,
+     "std": 40.23,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — A small electric airplane, from clay to the sky",
+    "note": "DRAFT The airplane in flight, high above a pale sea: the white background became the open air. The view, the livery and the place in the frame are those of the picture above: only the light on the paint has changed.",
+    "inputs": {
+     "image": {
+      "from": "image_edit_flux2_klein_9b_image_edit@plane-livery",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@plane-livery",
+     "value": "comfyq__b5fba004__bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png",
+     "staged": "comfyq__b5fba004__bench_image_edit_flux2_klein_9b_image_edit_1798876694819_00001_.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, replace the plain white background with the open air, as in an aerial photograph taken from another aircraft: far below, out of focus, a calm pale turquoise sea with a thin line of white beach and a few small clouds, in clear morning light from the upper right, with soft reflections on the paint. Keep the airplane exactly the same: its shape, its coral and pearl grey livery, its dark windows, its two ducted fans, its T-shaped tail, its size, its place in the frame and the three-quarter view from above. Plain livery without letters, numbers or logo."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 12,
+   "coldSec": 23,
+   "modelLoadSec": 11,
+   "vramPeakGb": 11.34,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:00:18.464Z",
+   "wallSec": 31
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@bike-florist",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "bike-florist",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:03:30.723Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798877015293_00001_.png",
+     "bytes": 1379148,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 166.53,
+     "std": 59.73,
+     "min": 1,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798877015293_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Place the yellow cargo bike from image 1 onto a quiet spring morning city street with a florist riding it and filled with flowers.\",\"content_change_instructions\":[{\"type\":\"background_variation\",\"desc\":\"Replace the solid light grey studio background from image 1 with a quiet city street on a spring morning, featuring pale plastered houses with tall windows slightly out of focus in the background, a young plane tree, and light grey stone paving underfoot.\"},{\"type\":\"character_add\",\"desc\":\"Add a woman in her fifties with short grey hair, wearing a white short-sleeved shirt and a dark green apron, seated on the black saddle of the cargo bike from image 1, holding the handlebars with both hands and resting her feet on the pedals while looking forward.\"},{\"type\":\"object_add\",\"desc\":\"Add multiple bunches of red and pink tulips, lush pink peonies, and green eucalyptus foliage wrapped in kraft paper inside the birch plywood cargo box on the left side of the bike from image 1.\"},{\"type\":\"text_add\",\"desc\":\"Add the text \\\"FLEURS\\\" painted in large dark green block capitals across the visible side panel of the birch plywood cargo box on the center-left.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The yellow cargo bike from image 1, including its bright yellow frame, black handlebar, front headlight, black saddle, rear luggage rack with black pouch, thin-spoked wheels with black tires and mudguards, and the birch plywood box structure, maintaining its side profile facing left.\"}],\"style_change_instructions\":[{\"type\":\"color_palette\",\"desc\":\"Change the lighting from the neutral studio lighting of image 1 to warm, low-angle morning sunlight coming from the right side of the frame.\"}],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The clean, realistic photographic style and sharp focus on the foreground subject from image 1.\"}]}}",
+     "chars": 1944,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "4 — A cargo bike, from the workshop to the street",
+    "note": "DRAFT A florist on the cargo bike, on her delivery round: the studio picture became a street in spring, with a rider, a load and one word painted on the box, spelled as it was typed. The bike itself is the one above.",
+    "inputs": {
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_55": {
+      "from": "image_edit_flux2_klein_9b_image_edit@bike-finished",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@bike-finished",
+     "value": "comfyq__b3fe967f__bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+     "staged": "comfyq__b3fe967f__bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "A florist rides this cargo bike through a quiet city street on a spring morning. She is a woman in her fifties with short grey hair, a white shirt and a dark green apron, sitting on the saddle with both hands on the handlebars and her feet on the pedals, looking ahead. The front box is full of bunches of tulips, peonies and eucalyptus wrapped in paper, and the word \"FLEURS\" is painted in large dark green capitals on the side of the box. The studio background becomes the street: pale plastered houses with tall windows, a young plane tree, light grey paving, low sun from the right, the houses a little out of focus. Keep the bike itself unchanged: the same side view facing left, the same size and place in the picture, the yellow frame, the birch plywood box, the black tyres and mudguards. No other words."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 77,
+   "coldSec": 82,
+   "modelLoadSec": 5,
+   "vramPeakGb": 19.02,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:05:02.134Z",
+   "wallSec": 91
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@tram-photo",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "tram-photo",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:54:29.342Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "bytes": 943705,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 208.76,
+     "std": 69.51,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.87,
+      "std": 0.33,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — A tram, from the outline to its stop",
+    "note": "DRAFT An outline drawing becomes a tram in its colours: every window, every door and the bellows between the two sections are where the line put them. Green, white and pink came from words: change them and run it again.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/tram-outline.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Photograph of a modern low-floor city tram with three sections, seen from three quarters at the front and slightly from above, following the drawing line for line. The lower body is glossy jade green, the upper body is off-white, the roof is light grey, the double doors are candy pink. The tall curved windscreen and the side windows are dark tinted glass with soft reflections, the round headlamps are white, the bellows between the sections is dark grey, the skirts that cover the wheels are light grey. The destination display above the windscreen is black and empty. The tram stands alone on a seamless white background like a precise catalogue picture, large soft light from above, a soft shadow under it, crisp panel lines, plain unmarked bodywork, no writing."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__be2444a5__tram-outline.jpg",
+     "sourcePath": "./tools/test-suite/standard/tram-outline.jpg",
+     "staged": "comfyq__be2444a5__tram-outline.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "3:2 (Photo)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 37,
+   "modelLoadSec": 23,
+   "vramPeakGb": 22.63,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:55:17.906Z",
+   "wallSec": 49
+  },
+  {
+   "id": "image_qwen_image_2_1_control_depth@ferry-river",
+   "variantOf": "image_qwen_image_2_1_control_depth",
+   "variant": "ferry-river",
+   "name": "Qwen Image 2.1 - draw from depth (ControlNet depth)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:06:56.488Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png",
+     "bytes": 1370484,
+     "kind": "image",
+     "width": 1376,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 130.59,
+     "std": 63,
+     "min": 0,
+     "max": 245,
+     "alpha": {
+      "mean": 254.68,
+      "std": 0.47,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "5 — A river ferry, from the scale model to the water",
+    "note": "DRAFT The scale model becomes the real ferry on its river: the table turned into water and the wooden figures into passengers, each where the model had it. The hull, the cabin and the wheelhouse keep their volumes.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/ferry-model.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Photograph of a small electric passenger ferry on a wide calm river at sunrise, seen from three quarters and slightly above, its bow towards the left. It has a wide flat steel hull painted mint green with a black rubber fender all around, a pale wooden deck with a short ramp at the bow, a long low white cabin with large dark windows, and on its roof a small square wheelhouse and flat dark solar panels. Four adult passengers in coloured coats stand on the open deck. The ferry glides slowly forward, with a soft bow wave and a light wake on the water. Thin mist lies over the river, the sky is pale pink and pearl grey, and behind the mist one sees poplars and the slate roofs of a small town on the far bank. Realistic photograph, natural colours, fine detail, plain hull without letters or flag."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b7f7bd7c__ferry-model.jpg",
+     "sourcePath": "./tools/test-suite/standard/ferry-model.jpg",
+     "staged": "comfyq__b7f7bd7c__ferry-model.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.6
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "16:9 (Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 24,
+   "coldSec": 28,
+   "modelLoadSec": 4,
+   "vramPeakGb": 23.66,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:07:32.289Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@bike-colours",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "bike-colours",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:02:46.919Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798876971606_00001.png",
+     "bytes": 1205997,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 195.25,
+     "std": 52.56,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.21,
+      "min": 239,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798876971606_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "4 — A cargo bike, from the workshop to the street",
+    "note": "DRAFT Four colours for the same bike, on one sheet: one picture went in, a sheet to choose from came out. Same bike, same view, and only the frame changes: yellow, forest green, coral, violet.",
+    "inputs": {
+     "loadimage_image_470": {
+      "from": "image_edit_flux2_klein_9b_image_edit@bike-finished",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Make a colour sheet for the cargo bike in <image1>. The picture is divided into four equal rectangles, two above and two below, without borders. The same whole bike stands in each rectangle, in the same side view facing left, at the same size and with space around it. Only the colour of the frame changes, and behind each bike lies a flat pale tint of the same colour: top left, a lemon yellow frame on pale yellow; top right, a forest green frame on pale green; bottom left, a coral red frame on pale pink; bottom right, a violet frame on pale lilac. The birch plywood box, the black tyres, the saddle, the mudguards and the handlebars are identical in the four. Crisp catalogue photography, even light, no writing."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@bike-finished",
+     "value": "comfyq__be5dafd8__bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png",
+     "staged": "comfyq__be5dafd8__bench_image_edit_flux2_klein_9b_image_edit_1798876924122_00001_.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 15,
+   "coldSec": 34,
+   "modelLoadSec": 20,
+   "vramPeakGb": 18.73,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:03:30.719Z",
+   "wallSec": 44
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@moto-photo",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "moto-photo",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:50:44.219Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png",
+     "bytes": 1121739,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 219.04,
+     "std": 64.82,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.88,
+      "std": 0.33,
+      "min": 250,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798876247809_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — A motorbike, from the sketch to the road",
+    "note": "DRAFT A marker sketch becomes a motorbike in the studio: the line of the fairing, the slit of the headlamp and the two full wheels are those of the drawing. The ice blue paint and the smoked windscreen came from words.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/moto-sketch.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Turn the sketch <image1> into a studio photograph of the electric motorbike it shows: the same three-quarter front view, the same size and place in the frame, the same outline of every part, the one-piece fairing from the windscreen to the tail, the closed belly, the single seat, the narrow slit headlamp and the two solid disc wheels. The fairing is satin ice blue with one fine shut line. The seat, the belly and the wide tyres are matte black, the smooth discs of the wheels are dark grey metal, the low windscreen is dark smoked. It stands upright, alone on a seamless white background, one large softbox above, a gentle shadow under the tyres, crisp focus from the front wheel to the tail. Plain unmarked bodywork. No rider, no pencil line, no marker, no construction line left, no writing."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bc40b49e__moto-sketch.jpg",
+     "sourcePath": "./tools/test-suite/standard/moto-sketch.jpg",
+     "staged": "comfyq__bc40b49e__moto-sketch.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 15,
+   "coldSec": 19,
+   "modelLoadSec": 5,
+   "vramPeakGb": 18.73,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:51:11.453Z",
+   "wallSec": 27
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@tram-evening",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "tram-evening",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:56:19.746Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png",
+     "bytes": 2062371,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGBA",
+     "mean": 44.35,
+     "std": 33.41,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.94,
+      "std": 0.24,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — A tram, from the outline to its stop",
+    "note": "DRAFT The same tram on its line, at nightfall: the white page became an avenue after the rain, with a stop, people who wait and a destination in lights. The tram is the one above, seen from a little further away.",
+    "inputs": {
+     "loadimage_image_470": {
+      "from": "image_qwen_image_2_1_control_canny@tram-photo",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Photograph of the tram in <image1> in service at nightfall, in a wide city avenue just after the rain. The tram is exactly the one in <image1>: the same three sections, the same jade green lower body, off-white upper body and candy pink doors, the same dark windscreen and round headlamps, the same three-quarter front view with its front towards the left. It is seen from a little further away than in <image1>, and it runs on grooved rails set in wet granite paving, with free track in front of it on the left along the low platform of a tram stop. Its headlamps are on, warm light fills the inside, where a few passengers stand and sit, and the black display above the windscreen reads \"2 JARDINS\" in amber letters. Five adults in autumn coats wait on the platform beside a simple glass shelter. Tall plane trees and pale stone apartment houses with lit windows line the avenue under a deep blue evening sky, and the lights are reflected in the wet paving. No other lettering, no logo."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "output of image_qwen_image_2_1_control_canny@tram-photo",
+     "value": "comfyq__b3911295__bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png",
+     "staged": "comfyq__b3911295__bench_image_qwen_image_2_1_control_canny_1798876475849_00001.png"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 21,
+   "modelLoadSec": 7,
+   "vramPeakGb": 18.77,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:56:48.942Z",
+   "wallSec": 29
+  },
+  {
+   "id": "video_ltx2_5_flf2v@plane-paint",
+   "variantOf": "video_ltx2_5_flf2v",
+   "variant": "plane-paint",
+   "name": "LTX 2.5 — first & last frame to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:00:18.468Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_flf2v_1798876823099_00001_.mp4",
+     "bytes": 1205616,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 222.27,
+       "std": 57.34,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 195.38,
+       "std": 56.56,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 164.87,
+       "std": 41.09,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 194.17,
+     "std": 57.34,
+     "flags": [],
+     "file": "bench_video_ltx2_5_flf2v_1798876823099_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "3 — A small electric airplane, from clay to the sky",
+    "note": "DRAFT The airplane goes from grey clay to the sky: the clay render is the first picture of this film of five seconds, and the flight above is the last. Nothing moves between the two but the paint, the light and the air.",
+    "inputs": {
+     "loadimage_image_31": {
+      "asset": "standard/plane-clay.jpg"
+     },
+     "loadimage_image_39": {
+      "from": "image_edit_flux3_klein_distilled_image_edit@plane-flying",
+      "source": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_31",
+     "label": "First frame",
+     "type": "image",
+     "node": "31.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b8bb5be6__plane-clay.jpg",
+     "sourcePath": "./tools/test-suite/standard/plane-clay.jpg",
+     "staged": "comfyq__b8bb5be6__plane-clay.jpg"
+    },
+    {
+     "key": "loadimage_image_39",
+     "label": "Last frame",
+     "type": "image",
+     "node": "39.image",
+     "from": "output of image_edit_flux3_klein_distilled_image_edit@plane-flying",
+     "value": "comfyq__b8bb5be6__bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png",
+     "staged": "comfyq__b8bb5be6__bench_image_edit_flux3_klein_distilled_image_edit_1798876790839_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_251_252",
+     "label": "Prompt (motion + sound)",
+     "type": "textarea",
+     "node": "251:252.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame and the provided end image as the final frame anchor. The camera stays locked on the airplane, which keeps the same place, the same size and the same view from beginning to end. The grey clay model floats on white. A gust of air runs along it from the nose to the tail, and behind the gust the clay turns into glossy paint, coral below and pearl grey above, up to the top of the tail, and the windows darken into glass. At the same time the white around it opens like mist blown away and uncovers the turquoise sea and the small clouds far below. The airplane hangs in flight, rocking very slightly. Sound: silence, one long breath of wind, then the steady soft hum of two electric fans and rushing air. No text, no black frames."
+    },
+    {
+     "key": "primitiveboolean_value_251_250",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "251:250.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_251_215",
+     "label": "Width (px, multiple of 64)",
+     "type": "number",
+     "node": "251:215.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_251_216",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "251:216.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_251_198",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "251:198.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_251_205",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "251:205.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_251_196",
+     "label": "Seed",
+     "type": "number",
+     "node": "251:196.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 62,
+   "coldSec": 89,
+   "modelLoadSec": 27,
+   "vramPeakGb": 29.57,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:01:57.106Z",
+   "wallSec": 99
+  },
+  {
+   "id": "video_ltx2_5_i2v@ferry-crossing",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "ferry-crossing",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:07:32.294Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798877256836_00001_.mp4",
+     "bytes": 1255668,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1280,
+     "height": 704,
+     "samples": [
+      {
+       "mean": 127.27,
+       "std": 60.5,
+       "min": 0,
+       "max": 241,
+       "at": 0
+      },
+      {
+       "mean": 127.05,
+       "std": 60.71,
+       "min": 0,
+       "max": 242,
+       "at": 60
+      },
+      {
+       "mean": 127.15,
+       "std": 60.92,
+       "min": 0,
+       "max": 243,
+       "at": 119
+      }
+     ],
+     "mean": 127.16,
+     "std": 60.92,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798877256836_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "5 — A river ferry, from the scale model to the water",
+    "note": "DRAFT The ferry's first crossing, in the morning mist: five seconds of film from the picture above: the wake spreads, the mist drifts, the far bank slides past. The water, the motor and the horn were made with it.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_qwen_image_2_1_control_depth@ferry-river",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_qwen_image_2_1_control_depth@ferry-river",
+     "value": "comfyq__b6c3bf61__bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png",
+     "staged": "comfyq__b6c3bf61__bench_image_qwen_image_2_1_control_depth_1798877219990_00001.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous wide shot, the camera glides alongside the ferry at a distance and at the same speed. The ferry moves steadily forward to the left across the calm river, the water folds away from its bow and a long wake spreads behind it. The mist drifts slowly between the boat and the far bank, and the poplars slide past in the background. The passengers on the deck stand quietly, and one of them turns to look at the river. The ferry keeps its shape, its plain mint green hull and its place in the frame. Sound: water lapping along the hull, the low hum of an electric motor, one short deep horn, a few distant gulls. No text, no black frames."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1280
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 704
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 48,
+   "coldSec": 97,
+   "modelLoadSec": 49,
+   "vramPeakGb": 29.94,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:09:18.489Z",
+   "wallSec": 106
+  },
+  {
+   "id": "video_ltx2_5_i2v@moto-ride",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "moto-ride",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:52:42.242Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798876366918_00001_.mp4",
+     "bytes": 3445757,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 96.17,
+       "std": 56.45,
+       "min": 0,
+       "max": 251,
+       "at": 0
+      },
+      {
+       "mean": 86.09,
+       "std": 41.48,
+       "min": 0,
+       "max": 241,
+       "at": 60
+      },
+      {
+       "mean": 83.92,
+       "std": 32.86,
+       "min": 0,
+       "max": 245,
+       "at": 119
+      }
+     ],
+     "mean": 88.73,
+     "std": 56.45,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798876366918_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "1 — A motorbike, from the sketch to the road",
+    "note": "DRAFT The red motorbike on its first morning ride: the camera rides backwards in front of it, so the front stays the one that was drawn. Listen with the sound on: the electric whine and the wind were made with the film.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_flux3_klein_distilled_image_edit@moto-road",
+      "source": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_flux3_klein_distilled_image_edit@moto-road",
+     "value": "comfyq__b86164fd__bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png",
+     "staged": "comfyq__b86164fd__bench_image_edit_flux3_klein_distilled_image_edit_1798876334329_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous tracking shot: the camera travels backwards just in front of the motorbike at the same speed, so the motorbike keeps the same size, the same three-quarter front view and the same place in the middle of the frame. Its two wheels spin, the asphalt streams under the tyres and the green slopes slide past on both sides. The rider leans gently into the bend, the red fairing tilts with the rider and the low sun runs along it. The bodywork stays plain and unmarked. Sound: the rising electric whine of the motor, tyres humming on the asphalt, rushing wind. No text, no black frames."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 47,
+   "coldSec": 97,
+   "modelLoadSec": 50,
+   "vramPeakGb": 29.95,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:54:29.338Z",
+   "wallSec": 107
+  },
+  {
+   "id": "video_ltx2_5_i2v@tram-arrives",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "tram-arrives",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:56:48.947Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798876613908_00001_.mp4",
+     "bytes": 2048718,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 42.29,
+       "std": 31.81,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 44.94,
+       "std": 34.39,
+       "min": 0,
+       "max": 254,
+       "at": 60
+      },
+      {
+       "mean": 44.79,
+       "std": 35.51,
+       "min": 0,
+       "max": 251,
+       "at": 119
+      }
+     ],
+     "mean": 44.01,
+     "std": 35.51,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798876613908_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-transportation",
+    "stage": "2 — A tram, from the outline to its stop",
+    "note": "DRAFT The tram comes in to the stop and opens its doors: a film from the picture above, the camera still on the platform. Watch the pink doors in the last seconds, with the sound on: the hum and the bell were made with the film.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_qwen_image_2_1_image_edit@tram-evening",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_qwen_image_2_1_image_edit@tram-evening",
+     "value": "comfyq__bd6cadd2__bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png",
+     "staged": "comfyq__bd6cadd2__bench_image_qwen_image_2_1_image_edit_1798876583270_00001.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous shot, the camera locked off at the edge of the platform. The tram glides slowly forward along its rails towards the left, its headlamps shining on the wet paving, then slows down smoothly and stops beside the platform. The candy pink doors slide open, warm light falls on the paving, and the people who were waiting step forward. The tram keeps its shape, its colours and its plain front from beginning to end. Sound: the soft electric hum of the tram falling in pitch, steel wheels on the rails, two notes of its bell, the doors sliding open, quiet voices. No text, no black frames."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 48,
+   "coldSec": 70,
+   "modelLoadSec": 22,
+   "vramPeakGb": 30.08,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:58:08.185Z",
+   "wallSec": 79
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 2
+}

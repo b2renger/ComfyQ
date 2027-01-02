@@ -1,0 +1,3354 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-02T14:06:30.379Z",
+ "finishedAt": "2027-01-02T14:08:18.589Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-02T14:06:30.421Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "d62668c",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-graphic-motion",
+  "file": "./tools/test-suite/speciality-graphic-motion.suite.csv",
+  "description": "Graphic and motion design: a picture book, a botanical plate that becomes a tin, an art-directed still life and its cover, a dance film with its title and its linocut, a series of three concert posters, and the identity of a swimming pool. The projects start from files of tools/test-suite/standard, the posters and the three lines of the pool from words alone, so they run on any machine after a git pull; the recipes of the files are in sources-graphic-motion.suite.csv. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality graphic-motion)."
+ },
+ "summary": {
+  "ran": 21,
+  "succeeded": 21,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 4,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "3d_pixal3d_trellis2_image_to_model@artichoke-tin-3d",
+   "variantOf": "3d_pixal3d_trellis2_image_to_model",
+   "variant": "artichoke-tin-3d",
+   "name": "Pixal3D / TRELLIS.2 (built-in nodes) — image to PBR-textured 3D model",
+   "category": "3d",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:28:35.817Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_pixal3d_trellis2_image_to_model_1798878520409_00001.glb",
+     "bytes": 43977044,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_pixal3d_trellis2_image_to_model_1798878520409_00001.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - From the garden to the tin",
+    "note": "DRAFT The tin in 3D, from that one picture: turn it round, the printed body and the brass lid are on the model. The back was never seen, so it is invented.",
+    "inputs": {
+     "loadimage_image_122": {
+      "from": "image_qwen_image_2_1_image_edit@artichoke-tin",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_122",
+     "label": "Object image (whole subject in frame)",
+     "type": "image",
+     "node": "122.image",
+     "from": "output of image_qwen_image_2_1_image_edit@artichoke-tin",
+     "value": "comfyq__b6cf1c50__bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png",
+     "staged": "comfyq__b6cf1c50__bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png"
+    },
+    {
+     "key": "primitiveboolean_value_316",
+     "label": "Use TRELLIS.2 instead of Pixal3D",
+     "type": "checkbox",
+     "node": "316.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "comfyswitchnode_switch_248",
+     "label": "Auto-remove background (turn off only for a transparent PNG)",
+     "type": "checkbox",
+     "node": "248.switch",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "trellis2upsamplestage_target_resolution_94",
+     "label": "Shape detail (voxel resolution — higher = finer, more memory & time)",
+     "type": "number",
+     "node": "94.target_resolution",
+     "from": "the test suite",
+     "value": 1536
+    },
+    {
+     "key": "decimatemesh_target_face_count_186",
+     "label": "Target face count (polygon budget of the final mesh)",
+     "type": "number",
+     "node": "186.target_face_count",
+     "from": "the test suite",
+     "value": 700000
+    },
+    {
+     "key": "primitiveint_value_288",
+     "label": "Texture resolution (colour, metallic and roughness maps)",
+     "type": "number",
+     "node": "288.value",
+     "from": "the test suite",
+     "value": 4096
+    },
+    {
+     "key": "ksampler_seed_3",
+     "label": "Seed",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 56
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 159,
+   "coldSec": 164,
+   "modelLoadSec": 4,
+   "vramPeakGb": 10.72,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:31:28.625Z",
+   "wallSec": 173
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@artichoke-tin-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "artichoke-tin-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:59:56.964Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798880400536_00001_.glb",
+     "bytes": 30965836,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798880400536_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - From the garden to the tin",
+    "note": "A package in 3D, from one picture of it: turn it round, the printed body and the brass lid are on the model. The back was never seen, so it is invented.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_image_edit@artichoke-tin",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_image_edit@artichoke-tin",
+     "value": "comfyq__beb864e7__bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png",
+     "staged": "comfyq__beb864e7__bench_image_qwen_image_2_1_image_edit_1798878488964_00001.png"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the test suite",
+     "value": 700000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 4096
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 78,
+   "coldSec": 81,
+   "modelLoadSec": 3,
+   "vramPeakGb": 10.62,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T09:01:26.252Z",
+   "wallSec": 89
+  },
+  {
+   "id": "3d_trellis2_turbo_image_to_model@blank-tin-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "blank-tin-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T10:14:31.424Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb",
+     "bytes": 9319512,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - From the garden to the tin",
+    "note": "An unprinted tin in 3D, from one photo: a blank package to dress. The brass lid, the rims and the round body are real volumes, and there is nothing to read on it yet.",
+    "inputs": {
+     "loadimage_image_1": {
+      "asset": "standard/blank-tin.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b8668873__blank-tin.jpg",
+     "sourcePath": "./tools/test-suite/standard/blank-tin.jpg",
+     "staged": "comfyq__b8668873__blank-tin.jpg"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the test suite",
+     "value": 200000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 2048
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 69,
+   "coldSec": 76,
+   "modelLoadSec": 7,
+   "vramPeakGb": 8.05,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T10:15:56.688Z",
+   "wallSec": 85
+  },
+  {
+   "id": "3d_ultratex_texture_3d_model@artichoke-tin-3d",
+   "variantOf": "3d_ultratex_texture_3d_model",
+   "variant": "artichoke-tin-3d",
+   "name": "UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T14:06:30.425Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_00001_.glb",
+     "bytes": 18092996,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_00001_.glb"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_albedo_00001.png",
+     "bytes": 10790903,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "RGB",
+     "mean": 110.01,
+     "std": 74.7,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_albedo_00001.png"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_metallic_00001.png",
+     "bytes": 1100015,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "L",
+     "mean": 154.93,
+     "std": 57.34,
+     "min": 85,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_metallic_00001.png"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_roughness_00001.png",
+     "bytes": 726036,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "L",
+     "mean": 125.14,
+     "std": 51.36,
+     "min": 36,
+     "max": 201,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798898796654~ultratex_texture_3d_model_roughness_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - From the garden to the tin",
+    "note": "A tea tin in 3D, printed from one picture: the blank model and the picture of the dressed tin went in. Turn it: the label is on the front and again on the back, with plain plum between them.",
+    "inputs": {
+     "loadimage_image_14": {
+      "from": "image_qwen_image_2_1_image_edit@artichoke-tin",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png"
+     },
+     "load3dadvanced_model_file_234": {
+      "from": "3d_trellis2_turbo_image_to_model@blank-tin-3d",
+      "source": "output/bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb",
+      "path": "output/bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "load3dadvanced_model_file_234",
+     "label": "3D model with a UV map (GLB, GLTF or OBJ)",
+     "type": "model3d",
+     "node": "234.model_file",
+     "from": "output of 3d_trellis2_turbo_image_to_model@blank-tin-3d",
+     "value": "comfyq__b4ce550a__bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb",
+     "sourcePath": "output/bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb",
+     "staged": "comfyq__b4ce550a__bench_3d_trellis2_turbo_image_to_model_1798884876057_00001_.glb"
+    },
+    {
+     "key": "loadimage_image_14",
+     "label": "Picture of the object as it should look",
+     "type": "image",
+     "node": "14.image",
+     "from": "output of image_qwen_image_2_1_image_edit@artichoke-tin",
+     "value": "comfyq__b4ce550a__bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png",
+     "staged": "comfyq__b4ce550a__bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png"
+    },
+    {
+     "key": "createcamerainfo_yaw_300",
+     "label": "How the object sits in the picture",
+     "type": "select",
+     "node": "300.mode.yaw",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "ksampler_seed_20",
+     "label": "Seed (changes surface detail only)",
+     "type": "number",
+     "node": "20.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 95,
+   "coldSec": 97,
+   "modelLoadSec": 2,
+   "vramPeakGb": 12.07,
+   "steps": 14,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T14:08:18.585Z",
+   "wallSec": 108
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@badger-painted",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "badger-painted",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:23:44.470Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+     "bytes": 1310552,
+     "kind": "image",
+     "width": 1360,
+     "height": 768,
+     "mode": "RGB",
+     "mean": 101.82,
+     "std": 63.08,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - A picture book",
+    "note": "DRAFT A pencil rough becomes a finished picture-book page: the badger, the ladder, the moon and the roofs stayed where the pencil put them; the colours and the gouache come from the text.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/badger-rough.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b726d971__badger-rough.jpg",
+     "sourcePath": "./tools/test-suite/standard/badger-rough.jpg",
+     "staged": "comfyq__b726d971__badger-rough.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the test suite",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this pencil rough into the finished illustration of a children's picture book, painted in gouache on textured paper. The same scene, drawn cleanly: a badger with a black and white striped face, in a long pale pink raincoat and red rubber boots, stands near the top of a very tall thin ladder and wipes a huge full moon with a cloth. The moon is pale lemon yellow, one clean wiped patch on it shines brighter. The night sky is deep emerald green with a few tiny stars. The village roofs along the bottom are coral, lilac and plum, with two lit yellow windows and a curl of white smoke, and a black cat sits on a roof, seen from behind. A red bucket hangs from the ladder. Matte opaque paint, visible dry brush marks, simple rounded shapes, soft edges, no outlines, warm humour. Remove every pencil line, construction line and smudge. Keep the composition, the pose and the size and place of every element exactly as in the rough. No words."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 43,
+   "modelLoadSec": 22,
+   "vramPeakGb": 19.38,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:24:36.996Z",
+   "wallSec": 53
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@skirt-linocut",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "skirt-linocut",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:34:20.886Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png",
+     "bytes": 1503509,
+     "kind": "image",
+     "width": 896,
+     "height": 1152,
+     "mode": "RGB",
+     "mean": 188.59,
+     "std": 65.16,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "4 - A dance evening",
+    "note": "DRAFT The photo cut in linoleum, in two inks: black and yellow on white paper, with the marks of the gouge. Same dancer, same pose, same frame.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/pleated-skirt.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b9c761cb__pleated-skirt.jpg",
+     "sourcePath": "./tools/test-suite/standard/pleated-skirt.jpg",
+     "staged": "comfyq__b9c761cb__pleated-skirt.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the test suite",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this photograph into a hand-printed linocut in two inks, black and bright yellow, on white paper. The backdrop is one flat layer of yellow ink with a few small carved marks left around the figure. The skirt is white paper with bold black carved lines for its pleats. The top, the hair and the shadow are solid black. The skin is solid black with white carved lines that draw the face, the arms and the feet. Only flat black, flat yellow and white, no grey, no gradient, no photograph left, thick clean gouge cuts, slightly uneven ink. Keep exactly the same dancer, the same pose, the same size and place in the picture, the same framing. No words."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 41,
+   "modelLoadSec": 20,
+   "vramPeakGb": 19.49,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:35:11.498Z",
+   "wallSec": 51
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@poster-drums",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "poster-drums",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T09:01:26.253Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798880490294_00001_.png",
+     "bytes": 3847604,
+     "kind": "image",
+     "width": 1184,
+     "height": 1760,
+     "mode": "RGB",
+     "mean": 149.24,
+     "std": 71.92,
+     "min": 1,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798880490294_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Transform the poster from image 1 into a new poster in the same series, replacing the pink background and trumpet with a lemon yellow background and a violet snare drum, updating the top title and event date.\",\"content_change_instructions\":[{\"type\":\"background_variation\",\"desc\":\"Replace the solid light pink background from image 1 with a flat, saturated lemon yellow background across the entire canvas.\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Modify the large dark aubergine title text at the top from \\\"CUIVRES\\\" in image 1 to \\\"PEAUX\\\", keeping the same condensed sans-serif font, dark aubergine color, and width.\"},{\"type\":\"object_reference:object_modify\",\"desc\":\"Replace the yellow trumpet in the center of image 1 with an enormous violet snare drum viewed from the side, constructed from flat solid shapes with subtle dark aubergine outlines.\"},{\"type\":\"object_add\",\"desc\":\"Add two long white drumsticks with round tips crossed in an X in front of the violet snare drum, positioned so one tip extends downward and overlaps the lower edge of the word \\\"PEAUX\\\".\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Modify the dark aubergine date text in the bottom-left corner from \\\"Samedi 12 juin, 20 h 30\\\" in image 1 to \\\"Samedi 26 juin, 20 h 30\\\", preserving the exact same font, size, and placement.\"}],\"content_that_stay_the_same\":[{\"type\":\"text_reference:text_same\",\"desc\":\"The dark aubergine text \\\"Kiosque du parc\\\" in the bottom-left corner from image 1.\"},{\"type\":\"layout_reference\",\"desc\":\"The overall poster layout, margins, text hierarchy, and positioning of the title at the top, central illustration, and bottom-left text from image 1.\"}],\"style_change_instructions\":[{\"type\":\"color_palette\",\"desc\":\"Change the background color from soft pastel pink to vibrant saturated lemon yellow.\"},{\"type\":\"color_palette\",\"desc\":\"Change the main instrument illustration from bright yellow to solid violet.\"}],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The flat cut-paper graphic style, solid color blocking, and minimalist typographic design from image 1.\"}]}}",
+     "chars": 2143,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "5 - Three concerts, three posters",
+    "note": "The third poster closes the series: a violet drum on yellow, with the same grid and the same letters. Only the instrument, the colours, the word and the date changed.",
+    "inputs": {
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_55": {
+      "from": "image_ideogram4_6_t2i@poster-brass",
+      "source": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+      "path": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "output of image_ideogram4_6_t2i@poster-brass",
+     "value": "comfyq__b83e350a__bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "sourcePath": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "staged": "comfyq__b83e350a__bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Make the third poster of the same series from this one. Keep the same layout, the same margins, the same typefaces and sizes, the same dark aubergine for all the words, and the same flat cut-paper style. Change only these things. The flat pink background becomes one flat, clean, saturated lemon yellow (#FFE11A) from edge to edge, as bright as the pink was, never beige or tan. The giant word \"CUIVRES\" becomes \"PEAUX\", as wide as before. The yellow trumpet becomes one enormous violet snare drum seen from the side, built from the same kind of flat solid shapes with a few aubergine lines, at the same size. Exactly two long white drumsticks with round tips lie crossed in an X in front of the drum, and one tip overlaps only the lower edge of the word. The line \"Samedi 12 juin, 20 h 30\" becomes \"Samedi 26 juin, 20 h 30\". The line \"Kiosque du parc\" stays the same."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 95,
+   "coldSec": 108,
+   "modelLoadSec": 13,
+   "vramPeakGb": 19.53,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T09:03:22.841Z",
+   "wallSec": 117
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@poster-strings",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "poster-strings",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:37:54.789Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798879079456_00001_.png",
+     "bytes": 4136097,
+     "kind": "image",
+     "width": 1184,
+     "height": 1760,
+     "mode": "RGB",
+     "mean": 137.01,
+     "std": 57.89,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798879079456_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Modify the poster from image 1 to feature a cello instead of a trumpet, change the main title to 'CORDES', update the date text, and change the background color to mint green.\",\"content_change_instructions\":[{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the large dark aubergine text \\\"CUIVRES\\\" at the top of image 1 with \\\"CORDES\\\" in the same bold condensed sans-serif typeface, spanning the same width across the top.\"},{\"type\":\"object_reference:object_modify\",\"desc\":\"Replace the yellow trumpet in the center of image 1 with an enormous bright red cello featuring a wooden bow, rendered as flat solid shapes with thin dark aubergine outlines, tilted diagonally across the center and lower-middle area.\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Modify the dark aubergine subtitle text in the bottom-left from \\\"Samedi 12 juin, 20 h 30\\\" in image 1 to \\\"Samedi 19 juin, 20 h 30\\\" while preserving the same font and placement.\"},{\"type\":\"background_variation\",\"desc\":\"Change the solid pink background from image 1 to a solid flat mint green background.\"}],\"content_that_stay_the_same\":[{\"type\":\"text_reference:text_same\",\"desc\":\"The dark aubergine text \\\"Kiosque du parc\\\" positioned in the bottom-left area from image 1.\"},{\"type\":\"layout_reference\",\"desc\":\"The overall poster layout, margins, typography hierarchy, and positioning of the title, central illustration, and bottom text from image 1.\"}],\"style_change_instructions\":[{\"type\":\"color_palette\",\"desc\":\"Shift the color palette from pink and yellow to mint green and bright red.\"}],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The flat cut-paper graphic design style with solid color blocks and thin dark aubergine line accents from image 1.\"}]}}",
+     "chars": 1786,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "5 - Three concerts, three posters",
+    "note": "DRAFT The second poster, made from the first: the trumpet becomes a cello and the pink a mint green; the letters, the margins and the two lines hold the series together.",
+    "inputs": {
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_55": {
+      "from": "image_ideogram4_6_t2i@poster-brass",
+      "source": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+      "path": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "output of image_ideogram4_6_t2i@poster-brass",
+     "value": "comfyq__bdd4fec8__bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "sourcePath": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "staged": "comfyq__bdd4fec8__bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Make the second poster of the same series from this one. Keep the same layout, the same margins, the same typefaces and sizes, the same dark aubergine for all the words, and the same flat cut-paper style. Change only these things. The flat pink background becomes flat mint green. The giant word \"CUIVRES\" becomes \"CORDES\", as wide as before. The yellow trumpet becomes one enormous bright red cello with its bow, built from the same kind of flat solid shapes with a few aubergine lines, tilted in the same way, at the same size, its neck overlapping only the lower edge of the word. The line \"Samedi 12 juin, 20 h 30\" becomes \"Samedi 19 juin, 20 h 30\". The line \"Kiosque du parc\" stays the same."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 80,
+   "coldSec": 86,
+   "modelLoadSec": 6,
+   "vramPeakGb": 19.61,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:39:30.298Z",
+   "wallSec": 96
+  },
+  {
+   "id": "image_edit_ming_image_0_2_design_layer@poster-layers",
+   "variantOf": "image_edit_ming_image_0_2_design_layer",
+   "variant": "poster-layers",
+   "name": "Ming-Image 0.2 Design-Layer — picture to transparent layers",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:41:03.562Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798879268375_00001_.png",
+     "bytes": 829037,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGBA",
+     "mean": 84.71,
+     "std": 56.27,
+     "min": 12,
+     "max": 240,
+     "alpha": {
+      "mean": 38.07,
+      "std": 89.53,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798879268375_00001_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798879268375_00002_.png",
+     "bytes": 773064,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGBA",
+     "mean": 54.12,
+     "std": 13.8,
+     "min": 2,
+     "max": 75,
+     "alpha": {
+      "mean": 39.22,
+      "std": 90.95,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798879268375_00002_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798879268375_00003_.png",
+     "bytes": 591106,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGBA",
+     "mean": 58.33,
+     "std": 8.43,
+     "min": 1,
+     "max": 76,
+     "alpha": {
+      "mean": 5.74,
+      "std": 35.59,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798879268375_00003_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798879268375_00004_.png",
+     "bytes": 1341069,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGBA",
+     "mean": 190.11,
+     "std": 3.25,
+     "min": 175,
+     "max": 215,
+     "alpha": {
+      "mean": 255,
+      "std": 0,
+      "min": 253,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798879268375_00004_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 34",
+     "text": "Decompose this image into 4 layers with the following specifications:\n\nNumber of layers: 4\nLayer 1: The enormous flat yellow trumpet with its aubergine lines, whole, cut out.\r\nLayer 2: The giant condensed aubergine capitals \"CUIVRES\" across the top.\r\nLayer 3: The two lines of aubergine text at the bottom left, \"Samedi 12 juin, 20 h 30\" and \"Kiosque du parc\".\r\nLayer 4: The flat pink background, with no text and no trumpet.",
+     "chars": 425,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "5 - Three concerts, three posters",
+    "note": "DRAFT The brass poster taken apart into four layers: the trumpet in front, the word whole again behind it, the two lines, the pink ground. Press Arrange layers to make another layout.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_ideogram4_6_t2i@poster-brass",
+      "source": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+      "path": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to split",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_ideogram4_6_t2i@poster-brass",
+     "value": "comfyq__b6ecc785__bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "sourcePath": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "staged": "comfyq__b6ecc785__bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+    },
+    {
+     "key": "primitivestring_value_20",
+     "label": "Number of layers (the background counts as one)",
+     "type": "select",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": "4"
+    },
+    {
+     "key": "primitivestringmultiline_value_21",
+     "label": "Layer descriptions (one line per layer, front to back: \"Layer 1: …\"; empty = Gemma writes them)",
+     "type": "textarea",
+     "node": "21.value",
+     "from": "the test suite",
+     "value": "Layer 1: The enormous flat yellow trumpet with its aubergine lines, whole, cut out.\r\nLayer 2: The giant condensed aubergine capitals \"CUIVRES\" across the top.\r\nLayer 3: The two lines of aubergine text at the bottom left, \"Samedi 12 juin, 20 h 30\" and \"Kiosque du parc\".\r\nLayer 4: The flat pink background, with no text and no trumpet."
+    },
+    {
+     "key": "primitiveboolean_value_30",
+     "label": "When the box is empty, Gemma describes the layers",
+     "type": "checkbox",
+     "node": "30.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "randomnoise_noise_seed_14",
+     "label": "Seed",
+     "type": "number",
+     "node": "14.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 85,
+   "coldSec": 122,
+   "modelLoadSec": 36,
+   "vramPeakGb": 27.27,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:43:14.299Z",
+   "wallSec": 131
+  },
+  {
+   "id": "image_ideogram4_6_t2i@poster-brass",
+   "variantOf": "image_ideogram4_6_t2i",
+   "variant": "poster-brass",
+   "name": "Ideogram 4.6 · text to image (non-commercial)",
+   "category": "t2i",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:37:06.224Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_ideogram4_6_t2i_1798879032276_00001_.png",
+     "bytes": 3574577,
+     "kind": "image",
+     "width": 1184,
+     "height": 1760,
+     "mode": "RGB",
+     "mean": 164.9,
+     "std": 63.58,
+     "min": 1,
+     "max": 242,
+     "flags": [],
+     "file": "bench_image_ideogram4_6_t2i_1798879032276_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"high_level_description\":\"A concert poster, first of a series of three, for an evening of brass music: on a flat pink ground, one enormous yellow trumpet cut from flat geometric shapes crosses the poster, its bell overlapping the lower edge of the giant aubergine word \\\"CUIVRES\\\" at the top; two lines of information stand at the bottom left.\",\"style_description\":{\"aesthetics\":\"Contemporary printed concert poster: one giant word, one giant object, three flat colours, strong scale, strict left margin, razor-sharp edges, a faint screen-print grain.\",\"lighting\":\"Flat, no light, no shadow.\",\"medium\":\"graphic_design\",\"art_style\":\"Flat cut-paper shapes with heavy condensed grotesque capitals\",\"color_palette\":[\"#FF8FB8\",\"#FFC914\",\"#3A0F33\"]},\"compositional_deconstruction\":{\"background\":\"One flat pink colour from edge to edge, empty.\",\"elements\":[{\"type\":\"text\",\"bbox\":[50,60,290,940],\"text\":\"CUIVRES\",\"desc\":\"Giant heavy condensed aubergine sans-serif capitals on one line across the full width at the top\",\"color_palette\":[\"#3A0F33\"]},{\"type\":\"obj\",\"bbox\":[235,60,810,940],\"desc\":\"One enormous trumpet seen from the side, built from flat solid yellow shapes with a few aubergine lines for its valves and tubes, tilted upwards, its wide bell at the top right overlapping only the lower edge of the word\",\"color_palette\":[\"#FFC914\",\"#3A0F33\"]},{\"type\":\"text\",\"bbox\":[835,60,890,760],\"text\":\"Samedi 12 juin, 20 h 30\",\"desc\":\"Bold aubergine sans-serif on one line, left aligned\",\"color_palette\":[\"#3A0F33\"]},{\"type\":\"text\",\"bbox\":[895,60,945,760],\"text\":\"Kiosque du parc\",\"desc\":\"Regular aubergine sans-serif on one line, left aligned\",\"color_palette\":[\"#3A0F33\"]}]}}",
+     "chars": 1669,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "5 - Three concerts, three posters",
+    "note": "DRAFT The first poster of a series, made from words alone: one giant word, one giant trumpet, two lines. Each element was given its place, and each letter is as typed.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt_5",
+     "label": "Describe the picture (put the exact words in quotes and say where they go), or lay it out with Compose visually",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "{\"high_level_description\":\"A concert poster, first of a series of three, for an evening of brass music: on a flat pink ground, one enormous yellow trumpet cut from flat geometric shapes crosses the poster, its bell overlapping the lower edge of the giant aubergine word \\\"CUIVRES\\\" at the top; two lines of information stand at the bottom left.\",\"style_description\":{\"aesthetics\":\"Contemporary printed concert poster: one giant word, one giant object, three flat colours, strong scale, strict left margin, razor-sharp edges, a faint screen-print grain.\",\"lighting\":\"Flat, no light, no shadow.\",\"medium\":\"graphic_design\",\"art_style\":\"Flat cut-paper shapes with heavy condensed grotesque capitals\",\"color_palette\":[\"#FF8FB8\",\"#FFC914\",\"#3A0F33\"]},\"compositional_deconstruction\":{\"background\":\"One flat pink colour from edge to edge, empty.\",\"elements\":[{\"type\":\"text\",\"bbox\":[50,60,290,940],\"text\":\"CUIVRES\",\"desc\":\"Giant heavy condensed aubergine sans-serif capitals on one line across the full width at the top\",\"color_palette\":[\"#3A0F33\"]},{\"type\":\"obj\",\"bbox\":[235,60,810,940],\"desc\":\"One enormous trumpet seen from the side, built from flat solid yellow shapes with a few aubergine lines for its valves and tubes, tilted upwards, its wide bell at the top right overlapping only the lower edge of the word\",\"color_palette\":[\"#FFC914\",\"#3A0F33\"]},{\"type\":\"text\",\"bbox\":[835,60,890,760],\"text\":\"Samedi 12 juin, 20 h 30\",\"desc\":\"Bold aubergine sans-serif on one line, left aligned\",\"color_palette\":[\"#3A0F33\"]},{\"type\":\"text\",\"bbox\":[895,60,945,760],\"text\":\"Kiosque du parc\",\"desc\":\"Regular aubergine sans-serif on one line, left aligned\",\"color_palette\":[\"#3A0F33\"]}]}}"
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt (off by default): Ideogram rewrites a short description into the detailed caption it reads, about 2½ minutes more. Turn it on for a one-line idea. A caption from Compose visually is always sent as it is.",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "aspect_ratio",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "16.aspect_ratio",
+     "from": "the test suite",
+     "value": "2:3 (Portrait Photo)"
+    },
+    {
+     "key": "megapixels",
+     "label": "Size in megapixels (2 = 1184 × 1760 at 2:3)",
+     "type": "number",
+     "node": "16.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another picture, and with Magic Prompt another rewrite)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 19,
+   "coldSec": 38,
+   "modelLoadSec": 19,
+   "vramPeakGb": 16.94,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:37:54.785Z",
+   "wallSec": 49
+  },
+  {
+   "id": "image_krea2_turbo_style_reference@snail-hotel",
+   "variantOf": "image_krea2_turbo_style_reference",
+   "variant": "snail-hotel",
+   "name": "Krea 2 Turbo — generate in the style of 1–2 pictures",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:24:37.000Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_krea2_turbo_style_reference_1798878282023_00001_.png",
+     "bytes": 1440804,
+     "kind": "image",
+     "width": 1368,
+     "height": 768,
+     "mode": "RGB",
+     "mean": 112.86,
+     "std": 50.26,
+     "min": 17,
+     "max": 244,
+     "flags": [],
+     "file": "bench_image_krea2_turbo_style_reference_1798878282023_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - A picture book",
+    "note": "DRAFT A second page in the same style, for a new subject: the painted page goes in as the model of style, and the text only asks for a snail that carries a small hotel.",
+    "inputs": {
+     "loadimage_image_77": {
+      "empty": true
+     },
+     "loadimage_image_78": {
+      "empty": true
+     },
+     "loadimage_image_69": {
+      "from": "image_edit_flux2_klein_9b_image_edit@badger-painted",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "primitivestringmultiline_value_30_19",
+     "label": "Prompt — what to draw (the style comes from the references)",
+     "type": "textarea",
+     "node": "30:19.value",
+     "from": "the test suite",
+     "value": "a giant snail slowly crossing a village square at night, seen from the side; its shell is a small round hotel with lit windows, a striped awning and a tiny balcony where a mouse in a nightcap waters a flower pot"
+    },
+    {
+     "key": "loadimage_image_69",
+     "label": "Style reference 1",
+     "type": "image",
+     "node": "69.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@badger-painted",
+     "value": "comfyq__be599c80__bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+     "staged": "comfyq__be599c80__bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png"
+    },
+    {
+     "key": "loadimage_image_77",
+     "label": "Style reference 2 — optional",
+     "type": "image",
+     "node": "77.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_78",
+     "label": "Style reference 3 — optional, beyond the 1–2 the LoRA was trained on",
+     "type": "image",
+     "node": "78.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_30_15",
+     "label": "Style strength (1.0 tested; lower if the subject distorts)",
+     "type": "number",
+     "node": "30:15.strength_model",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "primitiveboolean_value_30_24",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "30:24.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_71",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "71.aspect_ratio",
+     "from": "the test suite",
+     "value": "16:9 (Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_71",
+     "label": "Size in megapixels (1 = 1024×1024)",
+     "type": "number",
+     "node": "71.megapixels",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "basicscheduler_steps_30_60",
+     "label": "Steps (8 is the Turbo setting)",
+     "type": "number",
+     "node": "30:60.steps",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "randomnoise_noise_seed_30_63",
+     "label": "Seed",
+     "type": "number",
+     "node": "30:63.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 38,
+   "modelLoadSec": 24,
+   "vramPeakGb": 20.52,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:25:24.903Z",
+   "wallSec": 48
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@artichoke-plate",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "artichoke-plate",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:27:11.697Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png",
+     "bytes": 1939164,
+     "kind": "image",
+     "width": 1024,
+     "height": 1376,
+     "mode": "RGBA",
+     "mean": 235.4,
+     "std": 37.49,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.96,
+      "std": 0.22,
+      "min": 247,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - From the garden to the tin",
+    "note": "DRAFT A garden snapshot becomes a botanical plate: the watering can and the fence are gone, and the plant is drawn with its flower, its bud cut in half and its name.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/artichoke.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Turn the plant of the photograph <image1> into a botanical plate, as in a scientific book of plants. Hand-painted watercolour with very fine engraved ink lines on smooth white paper. In the middle, the artichoke plant of <image1>, upright and whole, with its thick stem, its large cut silver-green leaves, its open violet flower head at the top and its smaller closed green head on the side stem, every vein and every scale drawn with precision. At the bottom left, a closed artichoke head cut in half, which shows its layers and its pale heart, with the small letter \"a\". At the bottom right, one single scale and one single violet floret, with the small letter \"b\". At the very bottom, centred, the name \"Cynara scolymus\" in thin italic serif letters. Wide white margins, no garden, no soil, no shadow, no other text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b7793351__artichoke.jpg",
+     "sourcePath": "./tools/test-suite/standard/artichoke.jpg",
+     "staged": "comfyq__b7793351__artichoke.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 20,
+   "coldSec": 40,
+   "modelLoadSec": 20,
+   "vramPeakGb": 19.77,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:28:03.973Z",
+   "wallSec": 52
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@artichoke-tin",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "artichoke-tin",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T13:58:01.375Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png",
+     "bytes": 1180808,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 194.16,
+     "std": 88.36,
+     "min": 3,
+     "max": 255,
+     "alpha": {
+      "mean": 254.93,
+      "std": 0.26,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798898285996_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "qwen_image_2.1_vae_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "2 - From the garden to the tin",
+    "note": "A drawing dresses a blank tin: two pictures go in, the white tin for the shape and the botanical plate for the drawing. The name and the plum ground come from the text.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/blank-tin.jpg"
+     },
+     "loadimage_image_475": {
+      "from": "image_qwen_image_2_1_image_edit@artichoke-plate",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Dress the blank tin of <image1> as the finished package of a herbal tea. The tin keeps its exact shape, its size, its place, its brass lid, its view from three quarters and slightly above, and the pure white background of <image1>. Its white body is now printed all around in deep matte plum. In the middle of the front, one single upright motif, very narrow, no wider than one third of the tin, with wide plain plum on its left and on its right: the artichoke plant of the plate <image2>, slender, its silver-green leaves folded close to the stem and its violet flower head on top, painted in the same fine watercolour and ink, without the white paper, without the letters and the Latin name of the plate. Centred under the plant, the name \"BRACTÉE\" in small cream capitals, no wider than the plant, and under it the small line \"tisane d'artichaut\" in cream letters, narrower still. Realistic product photograph, soft even light, crisp printing, no other text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b3cfe096__blank-tin.jpg",
+     "sourcePath": "./tools/test-suite/standard/blank-tin.jpg",
+     "staged": "comfyq__b3cfe096__blank-tin.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "output of image_qwen_image_2_1_image_edit@artichoke-plate",
+     "value": "comfyq__b3cfe096__bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png",
+     "staged": "comfyq__b3cfe096__bench_image_qwen_image_2_1_image_edit_1798878439268_00001.png"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 16,
+   "coldSec": 36,
+   "modelLoadSec": 20,
+   "vramPeakGb": 21.5,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T13:58:46.425Z",
+   "wallSec": 45
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@pears-art-directed",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "pears-art-directed",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:31:28.630Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png",
+     "bytes": 1498100,
+     "kind": "image",
+     "width": 1024,
+     "height": 1344,
+     "mode": "RGBA",
+     "mean": 128.4,
+     "std": 72.43,
+     "min": 1,
+     "max": 254,
+     "alpha": {
+      "mean": 254.91,
+      "std": 0.28,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - Three pears",
+    "note": "DRAFT A kitchen snapshot becomes an art-directed still life: the same three pears, with another ground and another light. Nothing was bought, built or lit.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/pears.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Turn the snapshot <image1> into an art-directed still life for a food magazine. Keep the three green pears exactly as they are, with their shapes, their stems and their sizes beside each other: the big one in the middle and a small one on each side. They are seen from closer and fill more of the picture: the neck and the stem of the big one rise into the top quarter of the picture. Everything else changes. They stand on a smooth block of glossy cherry red, which fills the lowest fifth of the picture, in front of one seamless flat candy pink wall. The chopping board, the tiles, the socket, the cloth and the bottle are gone. Hard direct sunlight from the upper left gives the pears bright highlights, rich greens with fine speckles on the skin, and long sharp dark red shadows on the block. On both sides of the neck of the big pear, the upper part of the picture is an empty plain pink wall. Medium format studio photography, crisp from front to back, no text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b5be7112__pears.jpg",
+     "sourcePath": "./tools/test-suite/standard/pears.jpg",
+     "staged": "comfyq__b5be7112__pears.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 19,
+   "coldSec": 26,
+   "modelLoadSec": 6,
+   "vramPeakGb": 19.69,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:32:03.776Z",
+   "wallSec": 35
+  },
+  {
+   "id": "video_code2video_logo_line_by_line@swimmer-drawn",
+   "variantOf": "video_code2video_logo_line_by_line",
+   "variant": "swimmer-drawn",
+   "name": "Code2Video · a logo drawn line by line",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:43:14.303Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_logo_line_by_line_1798879398843_00001_.mp4",
+     "bytes": 296598,
+     "kind": "video",
+     "frames": 150,
+     "fps": 30,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 254.57,
+       "std": 0,
+       "min": 254,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 250.47,
+       "std": 27.65,
+       "min": 25,
+       "max": 255,
+       "at": 75
+      },
+      {
+       "mean": 230.2,
+       "std": 65.32,
+       "min": 13,
+       "max": 255,
+       "at": 148
+      }
+     ],
+     "mean": 245.08,
+     "std": 65.32,
+     "flags": [],
+     "file": "bench_video_code2video_logo_line_by_line_1798879398843_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "6 - The identity of a swimming pool",
+    "note": "DRAFT A logo that draws itself, line after line: the arm, the head and the water are traced, then the logo takes its colours. What stays at the end is your own file.",
+    "inputs": {
+     "source_image": {
+      "asset": "standard/swim-logo.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your logo (PNG, transparent if you can)",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b43217bc__swim-logo.jpg",
+     "sourcePath": "./tools/test-suite/standard/swim-logo.jpg",
+     "staged": "comfyq__b43217bc__swim-logo.jpg"
+    },
+    {
+     "key": "line",
+     "label": "A line under the logo at the end (optional)",
+     "type": "text",
+     "node": "2.line",
+     "from": "the test suite",
+     "value": "Bassin Nord, piscine de quartier"
+    },
+    {
+     "key": "style",
+     "label": "Pen",
+     "type": "select",
+     "node": "2.style",
+     "from": "the test suite",
+     "value": "solid"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour, for a transparent logo",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#ffffff"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the line of text",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#0b4f57"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 2,
+   "coldSec": 3,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.03,
+   "steps": 150,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:43:25.723Z",
+   "wallSec": 11
+  },
+  {
+   "id": "video_code2video_words_in_motion@pool-teaser",
+   "variantOf": "video_code2video_words_in_motion",
+   "variant": "pool-teaser",
+   "name": "Code2Video · words in motion",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:43:25.727Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_words_in_motion_1798879409207_00001_.mp4",
+     "bytes": 291300,
+     "kind": "video",
+     "frames": 129,
+     "fps": 30,
+     "width": 1080,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 70.54,
+       "std": 0,
+       "min": 70,
+       "max": 70,
+       "at": 0
+      },
+      {
+       "mean": 132.19,
+       "std": 38.48,
+       "min": 56,
+       "max": 255,
+       "at": 64
+      },
+      {
+       "mean": 85.06,
+       "std": 41.99,
+       "min": 55,
+       "max": 255,
+       "at": 127
+      }
+     ],
+     "mean": 95.93,
+     "std": 41.99,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_motion_1798879409207_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "6 - The identity of a swimming pool",
+    "note": "DRAFT Three short lines that land one after the other: breathe in, dive, float. The ground jumps from teal to coral at each beat. Only the words were typed.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt",
+     "label": "Your words, one line for each moment (*between stars* = second colour)",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "On *inspire*\r\nOn *plonge*\r\nOn *flotte*"
+    },
+    {
+     "key": "style",
+     "label": "Movement",
+     "type": "select",
+     "node": "2.style",
+     "from": "the test suite",
+     "value": "slam"
+    },
+    {
+     "key": "each",
+     "label": "Seconds for each line",
+     "type": "number",
+     "node": "2.each",
+     "from": "the test suite",
+     "value": 1.1
+    },
+    {
+     "key": "hold",
+     "label": "Extra seconds on the last one",
+     "type": "number",
+     "node": "2.hold",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "flip",
+     "label": "Every second line on the second colour",
+     "type": "checkbox",
+     "node": "2.flip",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "square 1080 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#0b4f57"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#ffffff"
+    },
+    {
+     "key": "accent",
+     "label": "Second colour",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#ff6a55"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Montserrat"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 900
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 2,
+   "coldSec": 2,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.03,
+   "steps": 129,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:43:35.449Z",
+   "wallSec": 10
+  },
+  {
+   "id": "video_code2video_words_in_picture@pears-cover",
+   "variantOf": "video_code2video_words_in_picture",
+   "variant": "pears-cover",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a subject, in a picture",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:32:03.781Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798878728375~code2video_finished_picture_00001_.png",
+     "bytes": 1324118,
+     "kind": "image",
+     "width": 1024,
+     "height": 1344,
+     "mode": "RGB",
+     "mean": 134.58,
+     "std": 75.65,
+     "min": 1,
+     "max": 254,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798878728375~code2video_finished_picture_00001_.png"
+    },
+    {
+     "path": "output/bench_video_code2video_words_in_picture_1798878728375~code2video_words_in_picture_00001_.mp4",
+     "bytes": 888052,
+     "kind": "video",
+     "frames": 150,
+     "fps": 30,
+     "width": 1024,
+     "height": 1344,
+     "samples": [
+      {
+       "mean": 122.87,
+       "std": 70.29,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 129.81,
+       "std": 73.84,
+       "min": 0,
+       "max": 253,
+       "at": 75
+      },
+      {
+       "mean": 130.09,
+       "std": 73.65,
+       "min": 0,
+       "max": 253,
+       "at": 148
+      }
+     ],
+     "mean": 127.59,
+     "std": 73.84,
+     "flags": [],
+     "file": "bench_video_code2video_words_in_picture_1798878728375~code2video_words_in_picture_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "3 - Three pears",
+    "note": "DRAFT A title that stands behind the pears: the neck of the tall one passes in front of the letters. You get a film in which the words rise, and the finished cover as a picture.",
+    "inputs": {
+     "source_image": {
+      "from": "image_qwen_image_2_1_image_edit@pears-art-directed",
+      "source": "output/bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_image_edit@pears-art-directed",
+     "value": "comfyq__b31ac695__bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png",
+     "staged": "comfyq__b31ac695__bench_image_qwen_image_2_1_image_edit_1798878693181_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "POIRES"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "Le cahier d'automne"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "pear"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words, such as #ffffff (empty: white, or black on a bright picture)",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#fff4e6"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "EB Garamond"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 700
+    },
+    {
+     "key": "closer",
+     "label": "In the film, the picture comes slowly closer",
+     "type": "checkbox",
+     "node": "2.closer",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seconds",
+     "label": "Length of the film (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 5
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 6,
+   "modelLoadSec": 3,
+   "vramPeakGb": 1.81,
+   "steps": 150,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:32:18.809Z",
+   "wallSec": 15
+  },
+  {
+   "id": "video_edit_code2video_words_behind_person@danse-title",
+   "variantOf": "video_edit_code2video_words_behind_person",
+   "variant": "danse-title",
+   "name": "Code2Video + SAM 3.1 · large words behind and in front of a person, in a clip",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:33:46.438Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_code2video_words_behind_person_1798878832866_00001_.mp4",
+     "bytes": 1976480,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 896,
+     "height": 1152,
+     "samples": [
+      {
+       "mean": 184.65,
+       "std": 48.46,
+       "min": 0,
+       "max": 253,
+       "at": 0
+      },
+      {
+       "mean": 164.39,
+       "std": 69.44,
+       "min": 0,
+       "max": 254,
+       "at": 60
+      },
+      {
+       "mean": 161.65,
+       "std": 65.62,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 170.23,
+     "std": 69.44,
+     "flags": [],
+     "file": "bench_video_edit_code2video_words_behind_person_1798878832866_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "4 - A dance evening",
+    "note": "DRAFT A title behind a dancer who moves: DANSE stands in the picture between the yellow wall and her skirt, and the evening and the hour pass in front.",
+    "inputs": {
+     "source_video": {
+      "from": "video_ltx2_5_i2v@skirt-turns",
+      "source": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+      "path": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_video",
+     "label": "Your clip (best when the camera does not move)",
+     "type": "video",
+     "node": "1.file",
+     "from": "output of video_ltx2_5_i2v@skirt-turns",
+     "value": "comfyq__b4dd2181__bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+     "sourcePath": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+     "staged": "comfyq__b4dd2181__bench_video_ltx2_5_i2v_1798878743359_00001_.mp4"
+    },
+    {
+     "key": "prompt",
+     "label": "Words behind, 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.text",
+     "from": "the test suite",
+     "value": "DANSE"
+    },
+    {
+     "key": "front",
+     "label": "Words in front (optional), 1 to 4 short lines",
+     "type": "textarea",
+     "node": "2.front",
+     "from": "the test suite",
+     "value": "SAMEDI 21 H"
+    },
+    {
+     "key": "subject",
+     "label": "What stands between them, in English (person, chair, car…)",
+     "type": "text",
+     "node": "6.text",
+     "from": "the test suite",
+     "value": "person"
+    },
+    {
+     "key": "place",
+     "label": "Where the words behind stand",
+     "type": "select",
+     "node": "2.place",
+     "from": "the test suite",
+     "value": "upper"
+    },
+    {
+     "key": "front_place",
+     "label": "Where the words in front stand",
+     "type": "select",
+     "node": "2.front_place",
+     "from": "the test suite",
+     "value": "lower"
+    },
+    {
+     "key": "entrance",
+     "label": "How they appear",
+     "type": "select",
+     "node": "2.entrance",
+     "from": "the test suite",
+     "value": "rise"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#e0261c"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Bebas Neue"
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "node": "2.weight",
+     "from": "the test suite",
+     "value": 400
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 20,
+   "coldSec": 23,
+   "modelLoadSec": 3,
+   "vramPeakGb": 2.47,
+   "steps": 121,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:34:20.882Z",
+   "wallSec": 34
+  },
+  {
+   "id": "video_edit_ltx2_5_restyle_iclora@film-linocut",
+   "variantOf": "video_edit_ltx2_5_restyle_iclora",
+   "variant": "film-linocut",
+   "name": "LTX 2.5 ReStyle IC-LoRA — restyle a video from a style picture (two passes, keeps the sound)",
+   "category": "video-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T08:35:11.502Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_edit_ltx2_5_restyle_iclora_1798878916191_00001_.mp4",
+     "bytes": 7873678,
+     "kind": "video",
+     "frames": 113,
+     "fps": 24,
+     "width": 1024,
+     "height": 1280,
+     "samples": [
+      {
+       "mean": 183.82,
+       "std": 58.59,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 178.11,
+       "std": 60.61,
+       "min": 0,
+       "max": 255,
+       "at": 56
+      },
+      {
+       "mean": 185.7,
+       "std": 55.74,
+       "min": 0,
+       "max": 255,
+       "at": 111
+      }
+     ],
+     "mean": 182.54,
+     "std": 60.61,
+     "flags": [],
+     "file": "bench_video_edit_ltx2_5_restyle_iclora_1798878916191_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ltx2.3_restyle_ic_lora_cseti_v0.1.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "4 - A dance evening",
+    "note": "DRAFT The whole film repainted as a linocut: the film gives the movement, the printed picture gives the look. Each turn and each pleat is the one of the film.",
+    "inputs": {
+     "loadimage_image_2004": {
+      "from": "image_edit_flux2_klein_9b_image_edit@skirt-linocut",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png"
+     },
+     "loadvideo_file_5001": {
+      "from": "video_ltx2_5_i2v@skirt-turns",
+      "source": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+      "path": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadvideo_file_5001",
+     "label": "Source video (the clip to restyle)",
+     "type": "video",
+     "node": "5001.file",
+     "from": "output of video_ltx2_5_i2v@skirt-turns",
+     "value": "comfyq__b3980fe3__bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+     "sourcePath": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+     "staged": "comfyq__b3980fe3__bench_video_ltx2_5_i2v_1798878743359_00001_.mp4"
+    },
+    {
+     "key": "loadimage_image_2004",
+     "label": "Style picture (cropped to the clip's shape)",
+     "type": "image",
+     "node": "2004.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@skirt-linocut",
+     "value": "comfyq__b3980fe3__bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png",
+     "staged": "comfyq__b3980fe3__bench_image_edit_flux2_klein_9b_image_edit_1798878865432_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_5508",
+     "label": "Prompt (\"Make it … style.\" naming your picture's style)",
+     "type": "textarea",
+     "node": "5508.value",
+     "from": "the test suite",
+     "value": "Make it linocut print style: flat black and bright yellow inks on white paper, bold carved lines, no grey, no gradients."
+    },
+    {
+     "key": "ltxicloraloadermodelonly_strength_model_5607",
+     "label": "Style strength (1.3 restyles the clip; 1.5 draws everything, faces included, after the picture)",
+     "type": "number",
+     "node": "5607.strength_model",
+     "from": "the test suite",
+     "value": 1.5
+    },
+    {
+     "key": "comfyswitchnode_switch_5556",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "5556.switch",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "ltxaddvideoicloraguide_strength_5012",
+     "label": "Guide strength (how strictly the source video is followed)",
+     "type": "number",
+     "node": "5012.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "primitivefloat_value_9300",
+     "label": "Duration (seconds from the start of the clip)",
+     "type": "number",
+     "node": "9300.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "resizeimagemasknode_resize_type_shorter_size_5026",
+     "label": "Working size (shorter side of the first pass; the result is twice this)",
+     "type": "number",
+     "node": "5026.resize_type.shorter_size",
+     "from": "the test suite",
+     "value": 512
+    },
+    {
+     "key": "randomnoise_noise_seed_4832",
+     "label": "Seed",
+     "type": "number",
+     "node": "4832.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 72,
+   "coldSec": 105,
+   "modelLoadSec": 33,
+   "vramPeakGb": 30.01,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:37:06.220Z",
+   "wallSec": 115
+  },
+  {
+   "id": "video_ltx2_5_i2v@badger-film",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "badger-film",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:25:24.907Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798878329602_00001_.mp4",
+     "bytes": 1094839,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1280,
+     "height": 704,
+     "samples": [
+      {
+       "mean": 102.35,
+       "std": 59.22,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 107.04,
+       "std": 61.68,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 108.53,
+       "std": 61.7,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 105.97,
+     "std": 61.7,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798878329602_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "1 - A picture book",
+    "note": "DRAFT The page comes to life: the badger wipes the moon, the moon lights up the roofs, and the paint stays paint from the first frame to the last.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_flux2_klein_9b_image_edit@badger-painted",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@badger-painted",
+     "value": "comfyq__ba52152f__bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png",
+     "staged": "comfyq__ba52152f__bench_image_edit_flux2_klein_9b_image_edit_1798878229069_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous shot of a painted picture book that comes to life, and the camera stays still. Right away the badger wipes the moon with wide round strokes of the cloth, its elbow going up and down, and its raincoat flaps a little in the wind. Where the cloth passes, the moon turns brighter, until the whole moon glows and its pale light spreads over the village roofs. The bucket swings on its hook, white smoke curls out of the chimney, and the black cat on the roof slowly moves its tail. The whole picture stays a gouache painting with matte colours, dry brush marks and paper grain, with the same shapes and the same colours. Sound: a squeaky cloth on glass, a creaking ladder, a soft night wind and a small slow music box."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1280
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 704
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 48,
+   "coldSec": 98,
+   "modelLoadSec": 50,
+   "vramPeakGb": 29.89,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:27:11.693Z",
+   "wallSec": 107
+  },
+  {
+   "id": "video_ltx2_5_i2v@skirt-turns",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "skirt-turns",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:32:18.813Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798878743359_00001_.mp4",
+     "bytes": 1753025,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 896,
+     "height": 1152,
+     "samples": [
+      {
+       "mean": 185.83,
+       "std": 48.51,
+       "min": 0,
+       "max": 252,
+       "at": 0
+      },
+      {
+       "mean": 183.92,
+       "std": 55.5,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 183.84,
+       "std": 50.32,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 184.53,
+     "std": 55.5,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798878743359_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-graphic-motion",
+    "stage": "4 - A dance evening",
+    "note": "DRAFT One fashion photo becomes a film: she turns, and the white pleats open like a wheel. The camera does not move, so that a title can stand behind her.",
+    "inputs": {
+     "loadimage_image_395": {
+      "asset": "standard/pleated-skirt.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "named by the test suite",
+     "value": "comfyq__be108168__pleated-skirt.jpg",
+     "sourcePath": "./tools/test-suite/standard/pleated-skirt.jpg",
+     "staged": "comfyq__be108168__pleated-skirt.jpg"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous full-length shot, and the camera is locked and does not move at all. Right away the dancer pushes off with her foot and turns on the spot, one full smooth turn and then a second one, with her arms stretched out; the wide white pleated skirt lifts and opens around her like a wheel, every pleat spreading, then falls and wraps around her legs as she stops, facing the camera again with her chin up. She stays in the centre of the picture, and her whole body is visible from head to feet at all times, with the empty yellow space above her head. The bright yellow backdrop stays perfectly plain. Soft studio light, natural movement of heavy cotton. Sound: the sweep of the pleats, a bare foot turning on the floor, a slow double bass and hand claps."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 896
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 54,
+   "coldSec": 78,
+   "modelLoadSec": 24,
+   "vramPeakGb": 29.85,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:33:46.434Z",
+   "wallSec": 88
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}

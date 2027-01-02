@@ -26,6 +26,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setSize(${SIZE}, ${SIZE});
+renderer.setPixelRatio(2);          // then reduced, as the viewer does: one point of a 4096 texture in six left specks
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const light = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture;
 window.draw = async (url) => {
@@ -39,7 +40,11 @@ window.draw = async (url) => {
     camera.position.set(1, 0.4, 1).setLength(far);
     camera.near = far / 100; camera.far = far * 100; camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
     renderer.render(scene, camera);
-    return renderer.domElement.toDataURL('image/webp', 0.88);
+    const small = document.createElement('canvas'), pen = small.getContext('2d');
+    small.width = small.height = ${SIZE};
+    pen.imageSmoothingQuality = 'high';
+    pen.drawImage(renderer.domElement, 0, 0, ${SIZE}, ${SIZE});
+    return small.toDataURL('image/webp', 0.88);
 };
 </script>`;
 

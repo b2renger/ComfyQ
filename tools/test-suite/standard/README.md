@@ -55,6 +55,76 @@ either, nor a file from the assets folder.
 | `talk.mp4` | the man of `portrait.jpg` saying `voice.mp3`, 8 s, to be subtitled | row `talk`, from those two |
 | `song.mp3` | a song, 40 s | row `song` |
 
+## The source pictures of the examples by speciality
+
+Each field the school teaches starts from its own pictures, so that its examples do not all show the same room and the
+same chair (the owner, 2027-01-02). A file here is made by the row of the same name in `sources-<field>.suite.csv`, with
+FLUX.2 Klein 9B, and used by `speciality-<field>.suite.csv` only: no card's gauge needs it.
+
+**Scenography** ([rows](../sources-scenography.suite.csv))
+
+| file | what it is |
+|---|---|
+| `stage-model.jpg` | the white card model of an opera set on a table, for its stage, its light cue and its film |
+| `paper-theatre.jpg` | a small theatre of cut paper in layers, for a show on stage and a looping projection |
+| `costume-sketch.jpg` | an ink and watercolour costume drawing, for the costume, its film and its 3D model |
+| `gallery-empty.jpg` | an empty museum gallery, for an exhibition, its visitors and a walk through it |
+| `automaton.jpg` | one museum object on white, a clockwork rhinoceros, for its 3D model, its glass case and its poster |
+| `stand-sketch.jpg` | the line drawing of an exhibition stand seen from above, for its model and its 3D model |
+
+**Interior architecture** ([rows](../sources-interior.suite.csv))
+
+| file | what it is |
+|---|---|
+| `massing-model.jpg` | the grey card model of a library between its neighbours, for the building, its winter evening and its film |
+| `facade-sketch.jpg` | the pencil sketch of a narrow façade, for the photo of the house and its tiled version |
+| `zellige.jpg` | a wall of handmade yellow tiles, flat and evenly lit, for its maps and for a façade |
+| `block-plan.jpg` | the coloured plan of a city block, for its view from the air |
+| `street-before.jpg` | a grey street with parked cars and an empty plot, for a building, a new street and a walk down it |
+| `pavilion.jpg` | a small building on white, the same on its four sides, for its 3D model and its second version |
+
+**Industrial design** ([rows](../sources-industrial.suite.csv))
+
+| file | what it is |
+|---|---|
+| `synth-sketch.jpg` | the marker sketch of a small synthesizer, for its photograph, its exploded view, its film and its 3D model |
+| `drill-drawing.jpg` | the clean side outline of a cordless drill, for its photograph, which the joiner then holds |
+| `rescue-lamp-clay.jpg` | the grey clay render of a rescue lamp, for its photograph, its 3D model and its poster |
+| `espresso-machine.jpg` | one household machine on white, with its cup, for two 3D models, a new colour and a film |
+| `knit-shoe.jpg` | one knitted sports shoe on white, for its 3D model, its turning film and its box |
+
+**Transportation design** ([rows](../sources-transportation.suite.csv))
+
+| file | what it is |
+|---|---|
+| `moto-sketch.jpg` | the marker sketch of an electric motorbike, for its photograph, its 3D model, its second colour and its film |
+| `tram-outline.jpg` | the clean outline of a tram, for its photograph, its 3D model, its stop at nightfall and its film |
+| `plane-clay.jpg` | the grey clay render of a small electric airplane, for its livery, its 3D model, its flight and its film |
+| `cargo-bike-prototype.jpg` | the phone snapshot of a rough cargo bike in a workshop, for the finished bike, its colours and its street |
+| `ferry-model.jpg` | the painted scale model of a river ferry, for its 3D model, the real ferry and its film |
+
+**UX/UI design** ([rows](../sources-uxui.suite.csv))
+
+| file | what it is |
+|---|---|
+| `hike-wireframe.jpg` | the paper wireframe of a phone screen, without a word, for the cards that follow a drawing |
+| `trail-phone.jpg` | a phone with an empty screen held up on a mountain path, for the cards that bring a screen into a photo |
+| `greenhouse-wireframe.jpg` | the sketch of a wide dashboard, without a word, for the cards that follow a drawing |
+| `greenhouse-desk.jpg` | a large empty monitor on a workbench in a greenhouse, for the cards that bring a screen into a photo |
+| `ticket-machine.jpg` | a ticket machine with an empty screen and a finger in front of it, for the cards that change one part of a photo |
+| `new-flat.jpg` | a young woman with a lampshade under a ceiling that is too high, the person of a user scenario |
+
+**Graphic and motion design** ([rows](../sources-graphic-motion.suite.csv))
+
+| file | what it is |
+|---|---|
+| `badger-rough.jpg` | the pencil rough of a picture-book page, for the cards that finish a drawing |
+| `artichoke.jpg` | a snapshot of a flowering artichoke in a vegetable garden, a plant to draw |
+| `blank-tin.jpg` | an unprinted metal tin on white, a blank package to dress |
+| `pears.jpg` | a snapshot of three pears in a kitchen, a photo to art-direct |
+| `pleated-skirt.jpg` | a fashion photo of a dancer in a wide pleated skirt, for the films and the titles |
+| `swim-logo.jpg` | a flat logo of four solid shapes on white, for the card that draws a logo |
+
 ## Making one again
 
 The rows are those of [standard.suite.csv](../standard.suite.csv), with their prompts and seeds.
@@ -68,6 +138,8 @@ From the root of ComfyQ, in admin mode, with ComfyUI's python as `<python>`:
 node tools/test-suite/run-suite.cjs standard --only image_flux2_klein_9b_t2i@cat --data-dir <a scratch folder>
 <python> -I tools/test-suite/assets/standard_files.py <that folder>/library-sweep-latest.json [blender.exe]
 ```
+
+The source pictures of a speciality are made the same way from `sources-<field>`, a whole field or one row with `--only`.
 
 The second command writes what the report holds, and what is made from it. Rows that start from
 a finished file (the edits) come after it. Blender is needed for the chair's views only.

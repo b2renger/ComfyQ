@@ -126,4 +126,15 @@ function wholeValue(ing, literal) {
     return (typeof literal === 'string' && literal.length === ing.truncated && literal.startsWith(kept)) ? literal : null;
 }
 
-module.exports = { sameRun, sameMedia, isSeedIngredient, showableOutputs, rowFrom, wholeValue };
+// The pages tell a speciality by date: one of them reads when a job started (`at`), another when it ended (`fin`).
+// So an example that comes before its time, because a row above it was run again, is moved after the END of the one
+// above it, and keeps its own length. Spacing the starts alone put the longest run after its followers.
+function inOrder(examples) {
+    examples.forEach((e, i) => {
+        const late = i ? examples[i - 1].fin + 1000 - e.at : 0;
+        if (late > 0) { e.at += late; e.fin += late; }
+    });
+    return examples;
+}
+
+module.exports = { inOrder, sameRun, sameMedia, isSeedIngredient, showableOutputs, rowFrom, wholeValue };

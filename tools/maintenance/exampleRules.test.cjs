@@ -4,7 +4,7 @@
 // ("the same run"), and which outputs an example shows. Fixtures use the shapes
 // the sweep really records (librarySweep._resolveSuiteParams / _ingredients).
 const assert = require('assert');
-const { sameRun, sameMedia, isSeedIngredient, showableOutputs, wholeValue } = require('./exampleRules.cjs');
+const { inOrder, sameRun, sameMedia, isSeedIngredient, showableOutputs, wholeValue } = require('./exampleRules.cjs');
 
 let passed = 0;
 function check(name, fn) {
@@ -110,6 +110,13 @@ check('a cut value is made whole only by the text it was cut from', () => {
     assert.strictEqual(wholeValue(cut, 'short default'), null, 'FastVideo omniref: the default is shorter than the cut');
     assert.strictEqual(wholeValue(cut, 'x'.repeat(2000) + 'other'), null, 'same start, different length');
     assert.strictEqual(wholeValue({ value: 'whole' }, 'anything'), 'whole', 'a value that was not cut stays');
+});
+
+check('the examples of a speciality keep the order of the table, by their start and by their end', () => {
+    // The second was run again, hours later, and is a long one; the third is from the first evening.
+    const shown = inOrder([{ n: 1, at: 1000, fin: 5000 }, { n: 2, at: 900000, fin: 965000 }, { n: 3, at: 7000, fin: 9000 }]);
+    for (const by of ['at', 'fin']) assert.deepStrictEqual([...shown].sort((a, b) => a[by] - b[by]).map(e => e.n), [1, 2, 3], by);
+    assert.strictEqual(shown[2].fin - shown[2].at, 2000, 'its length is its own');
 });
 
 console.log(`${passed} passed`);

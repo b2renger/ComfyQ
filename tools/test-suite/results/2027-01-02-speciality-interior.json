@@ -1,0 +1,2872 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-02T09:03:27.998Z",
+ "finishedAt": "2027-01-02T09:05:10.602Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-02T09:03:28.051Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "d62668c",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-interior",
+  "file": "./tools/test-suite/speciality-interior.suite.csv",
+  "description": "Interior architecture: a public library from its grey model to its street, a winter evening and a film; the reading room made from the photo of a studio; a façade from a sketch to its tiles; a city block from its plan, a house in an empty plot and a street given back to people, with a walk down it; a pavilion in 3D in two materials; a house to look around in. Every row starts from a file of tools/test-suite/standard, directly or through a row above it, but for the ones that take words only, so it runs on any machine after a git pull (the sources are made by sources-interior.suite.csv). Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality interior)."
+ },
+ "summary": {
+  "ran": 20,
+  "succeeded": 20,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 28,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "3d_trellis2_turbo_image_to_model@pavilion-3d",
+   "variantOf": "3d_trellis2_turbo_image_to_model",
+   "variant": "pavilion-3d",
+   "name": "TRELLIS.2 Turbo · picture to 3D model (experimental)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:47:12.366Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb",
+     "bytes": 24063424,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "birefnet.safetensors",
+    "dino_v3_vit_l.safetensors",
+    "trellis_2_shape_vae_bf16.safetensors",
+    "trellis_2_texture_vae_bf16.safetensors",
+    "trellis_2_turbo_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "5 — A pavilion to turn, a house to stand in",
+    "note": "DRAFT A garden pavilion as a 3D model to turn round: from one picture of it. Go round the four arches, look up under the roof, then down on the lantern.",
+    "inputs": {
+     "loadimage_image_1": {
+      "asset": "standard/pavilion.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture of the object (one object, whole in frame)",
+     "type": "image",
+     "node": "1.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b929b258__pavilion.jpg",
+     "sourcePath": "./tools/test-suite/standard/pavilion.jpg",
+     "staged": "comfyq__b929b258__pavilion.jpg"
+    },
+    {
+     "key": "remove_bg_switch_13",
+     "label": "Remove the background (off if the picture already has a transparent one)",
+     "type": "checkbox",
+     "node": "13.switch",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "decimate_target_face_count_42",
+     "label": "Triangles in the model",
+     "type": "number",
+     "node": "42.target_face_count",
+     "from": "the test suite",
+     "value": 200000
+    },
+    {
+     "key": "bake_texture_size_45",
+     "label": "Texture size",
+     "type": "number",
+     "node": "45.texture_size",
+     "from": "the test suite",
+     "value": 4096
+    },
+    {
+     "key": "structure_seed_21",
+     "label": "Seed (another number gives another try)",
+     "type": "number",
+     "node": "21.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 141,
+   "coldSec": 148,
+   "modelLoadSec": 7,
+   "vramPeakGb": 12.73,
+   "steps": 5,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 9.89 to 12.73 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:49:50.894Z",
+   "wallSec": 159
+  },
+  {
+   "id": "3d_ultratex_texture_3d_model@pavilion-charred-3d",
+   "variantOf": "3d_ultratex_texture_3d_model",
+   "variant": "pavilion-charred-3d",
+   "name": "UltraTex (FLUX.2 Klein base 9B) — texture a 3D model from one picture (PBR)",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:50:25.859Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_00001_.glb",
+     "bytes": 25221376,
+     "kind": "model3d",
+     "flags": [],
+     "format": "glb",
+     "file": "bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_00001_.glb"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_albedo_00001.png",
+     "bytes": 11947626,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "RGB",
+     "mean": 130.17,
+     "std": 88.26,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_albedo_00001.png"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_metallic_00001.png",
+     "bytes": 3081774,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "L",
+     "mean": 74.15,
+     "std": 88.36,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_metallic_00001.png"
+    },
+    {
+     "path": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_roughness_00001.png",
+     "bytes": 3270157,
+     "kind": "image",
+     "width": 4096,
+     "height": 4096,
+     "mode": "L",
+     "mean": 151.4,
+     "std": 57.02,
+     "min": 54,
+     "max": 255,
+     "flags": [],
+     "file": "bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_roughness_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors",
+    "flux-2-klein-9b_empty_prompt.safetensors",
+    "flux-2-klein-base-9b_int8_convrot.safetensors",
+    "ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors",
+    "ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors",
+    "ultratex_flux2_vae_fp32.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "5 — A pavilion to turn, a house to stand in",
+    "note": "DRAFT The 3D pavilion painted in the second proposal: the 3D model and the picture above went in. The black boards, the larch arches and the green roof now cover the model on every side.",
+    "inputs": {
+     "loadimage_image_14": {
+      "from": "image_edit_flux2_klein_9b_image_edit@pavilion-charred",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png"
+     },
+     "load3dadvanced_model_file_234": {
+      "from": "3d_trellis2_turbo_image_to_model@pavilion-3d",
+      "source": "output/bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb",
+      "path": "output/bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "load3dadvanced_model_file_234",
+     "label": "3D model with a UV map (GLB, GLTF or OBJ)",
+     "type": "model3d",
+     "node": "234.model_file",
+     "from": "output of 3d_trellis2_turbo_image_to_model@pavilion-3d",
+     "value": "comfyq__b4c08dcd__bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb",
+     "sourcePath": "output/bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb",
+     "staged": "comfyq__b4c08dcd__bench_3d_trellis2_turbo_image_to_model_1798872438428_00001_.glb"
+    },
+    {
+     "key": "loadimage_image_14",
+     "label": "Picture of the object as it should look",
+     "type": "image",
+     "node": "14.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@pavilion-charred",
+     "value": "comfyq__b4c08dcd__bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png",
+     "staged": "comfyq__b4c08dcd__bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png"
+    },
+    {
+     "key": "createcamerainfo_yaw_300",
+     "label": "How the object sits in the picture",
+     "type": "select",
+     "node": "300.mode.yaw",
+     "from": "the test suite",
+     "value": "45"
+    },
+    {
+     "key": "ksampler_seed_20",
+     "label": "Seed (changes surface detail only)",
+     "type": "number",
+     "node": "20.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 88,
+   "coldSec": 90,
+   "modelLoadSec": 3,
+   "vramPeakGb": 11.98,
+   "steps": 14,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:52:06.052Z",
+   "wallSec": 100
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit_ref@townhouse-tiled",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit_ref",
+   "variant": "townhouse-tiled",
+   "name": "Flux2 Klein 9B — image edit (with reference)",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:51:16.711Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_ref_1798879881623_00001_.png",
+     "bytes": 1357715,
+     "kind": "image",
+     "width": 832,
+     "height": 1248,
+     "mode": "RGB",
+     "mean": 129.52,
+     "std": 67.94,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_ref_1798879881623_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "3 — A façade and its material",
+    "note": "The tiles of a sample cover a whole façade: two pictures went in, the white house and the yellow tiles. The arches, the windows, the balconies and the shop are those of the white house.",
+    "inputs": {
+     "loadimage_image_81": {
+      "asset": "standard/zellige.jpg"
+     },
+     "loadimage_image_76": {
+      "from": "image_qwen_image_2_1_control_canny@townhouse",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "output of image_qwen_image_2_1_control_canny@townhouse",
+     "value": "comfyq__bb707ff0__bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png",
+     "staged": "comfyq__bb707ff0__bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png"
+    },
+    {
+     "key": "loadimage_image_81",
+     "label": "Reference image",
+     "type": "image",
+     "node": "81.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bb707ff0__zellige.jpg",
+     "sourcePath": "./tools/test-suite/standard/zellige.jpg",
+     "staged": "comfyq__bb707ff0__zellige.jpg"
+    },
+    {
+     "key": "cliptextencode_text_92_113",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "92:113.text",
+     "from": "the test suite",
+     "value": "Cover the whole wall of the house in image 1 with the glazed yellow tiles of image 2: small square handmade tiles in rows, each one a slightly different yellow, from butter to honey, with thin pale joints, following the curve of the arches, the sides of the windows and the round windows at the top. The tiles are small, about fifteen of them across one window, and they catch the soft morning light with gentle reflections. Keep the shape of the house, its arches, its windows and white frames, its balconies and railings, the dark green shopfront, the flowers, the pavement, the neighbouring walls, the light and the camera of image 1 exactly as they are."
+    },
+    {
+     "key": "cliptextencode_text_92_87",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "92:87.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "randomnoise_noise_seed_92_105",
+     "label": "Seed",
+     "type": "number",
+     "node": "92:105.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "flux2scheduler_steps_92_115",
+     "label": "Steps",
+     "type": "number",
+     "node": "92:115.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "cfgguider_cfg_92_114",
+     "label": "CFG",
+     "type": "number",
+     "node": "92:114.cfg",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_92_109",
+     "label": "Batch size",
+     "type": "number",
+     "node": "92:109.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 36,
+   "coldSec": 53,
+   "modelLoadSec": 18,
+   "vramPeakGb": 20.57,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:52:19.894Z",
+   "wallSec": 63
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@block-from-the-air",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "block-from-the-air",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:52:19.898Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798879944753_00001_.png",
+     "bytes": 2003949,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 102.95,
+     "std": 63.99,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798879944753_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "4 — A city block",
+    "note": "A drawn plan becomes the block seen from the air: the houses, the garden with its crossing paths, the round fountain and the canal follow the plan. The streets and the roofs around it were invented to go with it.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/block-plan.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b7f5e2b4__block-plan.jpg",
+     "sourcePath": "./tools/test-suite/standard/block-plan.jpg",
+     "staged": "comfyq__b7f5e2b4__block-plan.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 11
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this drawn plan into a vertical aerial photograph of the real place, taken by a drone looking straight down, in clear summer midday light with short shadows. Every building, street, tree and path stays exactly where the plan has it. The pink buildings become apartment houses with warm terracotta tile roofs, chimneys, roof windows, a few dark slate roofs, a few flat green planted roofs and solar panels. The garden in the middle becomes real lawns with pale gravel paths, round tree crowns and flower beds. The small square at the top right becomes stone paving around a round fountain with a ring of trees. The grey streets become asphalt with white zebra crossings, parked bicycles and a few cars. The blue band at the bottom becomes a canal of dark green water with two long wooden boats. The white paper around the plan becomes the rest of the town: neighbouring roofs, courtyards, pavements and trees, up to every edge of the picture. Realistic photograph, very fine detail, no drawing line left, no white paper, no words."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 27,
+   "modelLoadSec": 5,
+   "vramPeakGb": 18.85,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:52:56.328Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@pavilion-charred",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "pavilion-charred",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T06:49:50.898Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png",
+     "bytes": 1219619,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 194.35,
+     "std": 84.89,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798872594398_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "5 — A pavilion to turn, a house to stand in",
+    "note": "DRAFT The same pavilion in charred wood instead of brick: a second proposal on the same picture. The four arches, the roof, the lantern and the steps have the same shape and the same place.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/pavilion.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__be26fb96__pavilion.jpg",
+     "sourcePath": "./tools/test-suite/standard/pavilion.jpg",
+     "staged": "comfyq__be26fb96__pavilion.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Change only the materials of this garden pavilion, and keep its shape, its arches, its roof, its lantern, its steps, its four round bushes, the three-quarter view, its size and place in the frame, the plain white background and the soft even light exactly the same. The brick walls are now upright boards of charred black timber with a fine cracked grain; the white stone arches and the cornice are now pale golden larch; the blue-grey zinc roof is now covered with a thick green carpet of moss and small plants; the lantern on top is now polished copper."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 27,
+   "modelLoadSec": 5,
+   "vramPeakGb": 19.25,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:50:25.855Z",
+   "wallSec": 35
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@reading-room",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "reading-room",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:47:49.729Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png",
+     "bytes": 1446895,
+     "kind": "image",
+     "width": 1232,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 128.86,
+     "std": 76.79,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "2 — The reading room",
+    "note": "A white studio becomes a public reading room: an oak bookcase to the ceiling, an opal lamp over the same table, a green rug and a green bench, curtains, an olive tree. Same windows, same stools, same camera.",
+    "inputs": {
+     "loadimage_image_76": {
+      "asset": "standard/room.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bf829f5c__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__bf829f5c__room.jpg"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Turn this studio into a warm public reading room, keeping the room, its tall windows, the long oak table in the middle, the floor and the camera exactly the same: the white shelves on the back wall become a floor-to-ceiling oak bookcase filled with books, one large round opal glass lamp hangs on a thin black cable above the middle of the table, open books and two small brass reading lamps stand on the table, a deep green wool rug lies under it, a long upholstered bench in moss green runs along the right wall, sheer linen curtains hang beside the windows and an olive tree in a clay pot stands in the back right corner. Calm morning daylight from the windows on the left."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 21,
+   "coldSec": 42,
+   "modelLoadSec": 20,
+   "vramPeakGb": 19.21,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:48:42.367Z",
+   "wallSec": 53
+  },
+  {
+   "id": "image_edit_flux2_klein_9b_image_edit@street-for-people",
+   "variantOf": "image_edit_flux2_klein_9b_image_edit",
+   "variant": "street-for-people",
+   "name": "Flux2 Klein 9B — image edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T06:44:35.102Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+     "bytes": 1941055,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 143.18,
+     "std": 63.49,
+     "min": 1,
+     "max": 254,
+     "flags": [],
+     "file": "bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "4 — A city block",
+    "note": "DRAFT The same street without its cars: trees, long benches, a cycle path and a café terrace take the place of the asphalt. The houses, the new pink one included, and the camera are the same.",
+    "inputs": {
+     "loadimage_image_76": {
+      "from": "image_edit_ideogram4_6_image_edit@infill-housing",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_76",
+     "label": "Source image",
+     "type": "image",
+     "node": "76.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@infill-housing",
+     "value": "comfyq__b40a206b__bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png",
+     "staged": "comfyq__b40a206b__bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png"
+    },
+    {
+     "key": "flux2scheduler_steps_75_62",
+     "label": "Steps",
+     "type": "number",
+     "node": "75:62.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "randomnoise_noise_seed_75_73",
+     "label": "Seed",
+     "type": "number",
+     "node": "75:73.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    },
+    {
+     "key": "cliptextencode_text_75_74",
+     "label": "Prompt",
+     "type": "textarea",
+     "node": "75:74.text",
+     "from": "the test suite",
+     "value": "Redesign this street for people, keeping every house, the new pale pink apartment house on the right and the camera exactly the same. The asphalt and the parked cars are replaced by light stone paving from wall to wall. Two rows of young birch trees in full leaf grow in long planted beds with tall grasses and white flowers; long curved wooden benches run along the beds, and a few adults sit and talk on them. A smooth ochre red cycle path runs down the middle towards the end of the street, and two cyclists ride on it, one towards the camera and one away. On the left, a small café terrace with round white tables and mint green parasols. Soft sunlight after the rain, gentle shadows of leaves on the paving. Realistic photograph."
+    },
+    {
+     "key": "cliptextencode_text_75_67",
+     "label": "Negative prompt",
+     "type": "textarea",
+     "node": "75:67.text",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "emptyflux2latentimage_batch_size_75_66",
+     "label": "Batch size",
+     "type": "number",
+     "node": "75:66.batch_size",
+     "from": "the graph default",
+     "value": 1
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 22,
+   "coldSec": 27,
+   "modelLoadSec": 5,
+   "vramPeakGb": 19.23,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:45:11.378Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_edit_flux3_klein_image_edit@library-winter",
+   "variantOf": "image_edit_flux3_klein_image_edit",
+   "variant": "library-winter",
+   "name": "FLUX.3 Klein — edit a picture",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:44:34.627Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png",
+     "bytes": 1819385,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 92.73,
+     "std": 50.46,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "1 — A public library, from the model to the street",
+    "note": "The same library on a winter evening, under the snow: a light study from one picture. The snow lies on the roofs and the street, the reading floor glows, and the building and the camera have not moved.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_control_depth@library",
+      "source": "output/bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "54.image",
+     "from": "output of image_qwen_image_2_1_control_depth@library",
+     "value": "comfyq__b57fd18d__bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png",
+     "staged": "comfyq__b57fd18d__bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "Turn <ref_image_0> into the same street corner on a winter evening, just after sunset: deep blue dusk in the sky, fresh snow on the roofs, on the overhangs, on the pavement and on the branches of the trees, which have lost their leaves. All the windows of the library are lit from inside with a warm even light, which shows the bookshelves and the readers and falls on the snow in front of the glass ground floor; a few windows of the houses beside it are lit too. The people on the pavement wear winter coats. Keep the library, its three stacked volumes, its copper fins, its windows, the neighbouring houses, the trees, their places and the camera exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the graph default",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the graph default",
+     "value": 50
+    },
+    {
+     "key": "cfg",
+     "label": "Guidance (CFG)",
+     "type": "number",
+     "node": "7.cfg",
+     "from": "the graph default",
+     "value": 3.5
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 67,
+   "coldSec": 80,
+   "modelLoadSec": 13,
+   "vramPeakGb": 11.36,
+   "steps": 50,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:46:03.608Z",
+   "wallSec": 89
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@infill-housing",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "infill-housing",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:43:09.586Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png",
+     "bytes": 1060185,
+     "kind": "image",
+     "width": 1248,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 149.39,
+     "std": 54.44,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798872194491_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Add a modern five-storey apartment building into the vacant plot on the right side of the street from image 1, replacing the fence, weeds, and rubble.\",\"content_change_instructions\":[{\"type\":\"object_add\",\"desc\":\"Add a new five-storey modern apartment building in the center-right and right background, filling the gap between the existing buildings from wall to wall and aligned with their front facades. Construct the building with smooth pale pink concrete walls, deep square loggias featuring green potted plants and pale yellow sun blinds, a high glazed entrance hall on the ground floor, and a green planted roof terrace.\"},{\"type\":\"object_remove\",\"desc\":\"Remove the black metal fence, the patch of weeds, the scattered rubble, and the muddy water puddles from the right foreground and right sidewalk in image 1, replacing them with clean, paved grey sidewalk and asphalt.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The row of parked cars along the left side of the street from image 1, including the silver hatchback in the foreground and the dark blue car behind it.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The multi-story residential houses on the left side of the street from image 1, with their pale yellow, grey, and white facades.\"},{\"type\":\"background_reference\",\"desc\":\"The asphalt road, the overcast pale grey sky, and the distant buildings visible down the center of the street from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The realistic photographic style and soft, diffused overcast daylight illumination from image 1.\"}]}}",
+     "chars": 1701,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "4 — A city block",
+    "note": "DRAFT Five floors of housing built in an empty plot: the photo of the street went in with its gap between two houses. Only the plot has changed: the cars, the houses and the sky are the photo's own pixels.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/street-before.jpg"
+     },
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__ba4c27b8__street-before.jpg",
+     "sourcePath": "./tools/test-suite/standard/street-before.jpg",
+     "staged": "comfyq__ba4c27b8__street-before.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Build a new five-storey apartment house in the empty plot on the right, between the two existing houses, filling the gap from wall to wall and lined up with their fronts: walls of smooth pale pink concrete, deep square loggias with plants and pale yellow sun blinds, a high glazed entrance hall on the ground floor, a planted roof terrace. It is seen in the same perspective as the street and lit by the same overcast daylight. The fence, the weeds and the rubble are gone. Keep the two neighbouring houses, the houses on the left, the road, the parked cars, the sky and the camera unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 69,
+   "coldSec": 76,
+   "modelLoadSec": 6,
+   "vramPeakGb": 18.23,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:44:35.097Z",
+   "wallSec": 86
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@oak-floor",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "oak-floor",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:36:08.204Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798871772842_00001_.png",
+     "bytes": 764178,
+     "kind": "image",
+     "width": 1216,
+     "height": 832,
+     "mode": "RGB",
+     "mean": 183.92,
+     "std": 54.39,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798871772842_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Replace the dark grey concrete floor of the room in image 1 with the light oak wood plank flooring from image 2.\",\"content_change_instructions\":[{\"type\":\"spot_change\",\"desc\":\"Replace the dark grey concrete floor across the bottom of image 1 with the light brown oak wood plank flooring from image 2, featuring horizontal grain texture, subtle natural knots, and a satin finish running from the foreground to the rear wall in the room's perspective.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The central light brown wooden table, the matching wooden stools, the white wall-mounted shelving unit with cardboard boxes, and the paper craft models on the table from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The white interior walls, the tall multi-pane windows on the left, and the white ceiling from image 1.\"},{\"type\":\"layout_reference\",\"desc\":\"The wide-angle perspective and camera framing from image 1.\"}],\"style_change_instructions\":[{\"type\":\"color_palette\",\"desc\":\"Change the floor surface from dark grey matte concrete to warm light brown oak wood with satin sheen.\"}],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The bright, natural daylight streaming through the windows and the clean architectural photography style from image 1.\"}]}}",
+     "chars": 1353,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "2 — The reading room",
+    "note": "DRAFT The floor of the second picture, laid in the room: the oak boards run to the back wall in the perspective of the photo, with the shadow of the table on them. Everything above the floor is the photo.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/room.jpg"
+     },
+     "loadimage_image_64": {
+      "asset": "standard/texture.jpg"
+     },
+     "loadimage_image_65": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b14c2839__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__b14c2839__room.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Replace the dark floor of the room with the oak floorboards from image 2. The boards run from the front of the picture to the back wall, in the perspective of the room, with a satin finish that softly reflects the light of the windows and keeps the shadows of the table and the stools. Keep the table, the stools, the shelves, the walls, the windows and the framing unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b14c2839__texture.jpg",
+     "sourcePath": "./tools/test-suite/standard/texture.jpg",
+     "staged": "comfyq__b14c2839__texture.jpg"
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 65,
+   "coldSec": 77,
+   "modelLoadSec": 12,
+   "vramPeakGb": 19.01,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:37:34.674Z",
+   "wallSec": 86
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@block-from-the-air",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "block-from-the-air",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T06:42:23.824Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798872148663_00001.png",
+     "bytes": 2841953,
+     "kind": "image",
+     "width": 1440,
+     "height": 1440,
+     "mode": "RGBA",
+     "mean": 190.59,
+     "std": 66.96,
+     "min": 4,
+     "max": 255,
+     "alpha": {
+      "mean": 254.95,
+      "std": 0.23,
+      "min": 249,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798872148663_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "4 — A city block",
+    "note": "DRAFT A drawn plan becomes the block seen from the air: the houses, the two courtyards, the round fountain, the canal and every tree follow the plan. Lay one on the other.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/block-plan.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Aerial photograph taken by a drone looking straight down on a city block in summer, in clear midday light with short shadows. Around the block, apartment houses with roofs of pink clay tiles, dark slate and flat green planted roofs with a few solar panels; inside, one large green courtyard with lawns, pale curving paths that cross in the middle, and round trees along its four sides. At one corner, a small paved square with a round stone fountain and a ring of trees. Pale streets with zebra crossings and a few parked bicycles surround the block, and along the lower edge runs a canal of dark green water with two long wooden boats. Seen exactly from above, no horizon, realistic photograph, very fine detail."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bf334c36__block-plan.jpg",
+     "sourcePath": "./tools/test-suite/standard/block-plan.jpg",
+     "staged": "comfyq__bf334c36__block-plan.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 30,
+   "coldSec": 36,
+   "modelLoadSec": 7,
+   "vramPeakGb": 23.91,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:43:09.585Z",
+   "wallSec": 46
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@townhouse",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "townhouse",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:50:11.048Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png",
+     "bytes": 2829992,
+     "kind": "image",
+     "width": 1184,
+     "height": 1776,
+     "mode": "RGBA",
+     "mean": 132.37,
+     "std": 70.86,
+     "min": 0,
+     "max": 251,
+     "alpha": {
+      "mean": 254.83,
+      "std": 0.37,
+      "min": 252,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798879816163_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "3 — A façade and its material",
+    "note": "A sketched façade becomes the photograph of a town house: the arched windows, the balconies, the door and the shop are where the pen put them. The render, the neighbours and the morning light come from the words.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/facade-sketch.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Architectural photograph of a narrow three-storey town house, seen straight on from across the street, its whole façade in the frame. The wall is smooth off-white lime render. On the ground floor, an arched dark green painted wooden door on the left and one tall shop window with a dark green painted wooden frame on the right, and a flower shop behind the glass; on each of the two floors above, two tall arched windows with white frames and a small balcony with a thin black iron railing; at the top, a parapet with a row of six small round windows. It stands in a row of older houses in pale stone and soft pink render, which continue on both sides, a strip of stone pavement in front. Soft morning light from the left, fine shadows under the arches, straight vertical lines, realistic photograph, crisp detail. No words, no signs."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b5d5380e__facade-sketch.jpg",
+     "sourcePath": "./tools/test-suite/standard/facade-sketch.jpg",
+     "staged": "comfyq__b5d5380e__facade-sketch.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.6
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "2:3 (Portrait Photo)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 30,
+   "coldSec": 56,
+   "modelLoadSec": 25,
+   "vramPeakGb": 23.74,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:51:16.707Z",
+   "wallSec": 66
+  },
+  {
+   "id": "image_qwen_image_2_1_control_depth@library",
+   "variantOf": "image_qwen_image_2_1_control_depth",
+   "variant": "library",
+   "name": "Qwen Image 2.1 - draw from depth (ControlNet depth)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:43:37.303Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png",
+     "bytes": 3178165,
+     "kind": "image",
+     "width": 1776,
+     "height": 1184,
+     "mode": "RGBA",
+     "mean": 143.29,
+     "std": 62.58,
+     "min": 0,
+     "max": 254,
+     "alpha": {
+      "mean": 254.85,
+      "std": 0.36,
+      "min": 251,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_depth_1798879420840_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "1 — A public library, from the model to the street",
+    "note": "A card model becomes a public library in its town: the three stacked volumes and the houses beside them are where the model puts them. The green copper, the glass, the streets and the people come from the words.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/massing-model.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "Architectural photograph of a newly built public library on a city street corner, seen from a first-floor window across the street. Three long volumes are stacked one on the other, each shifted a little to the side, so that it overhangs the one below. The ground floor is glass from floor to ceiling, with bookshelves and readers visible inside; the two upper volumes are clad in close vertical fins of weathered copper with a soft matte grey-green patina, with wide bands of windows between them. On both sides stand older five-storey houses in pale stone and cream render with grey zinc roofs. Young trees in leaf line the pavement, a few adults walk by and one pushes a bicycle. Streets with pale paving and dark asphalt go on to every edge of the picture, and the roofs of the town fill the background. Clear morning sun from the left, crisp soft-edged shadows, a light blue sky with thin clouds. Realistic photograph, straight vertical lines, fine detail."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b5c5cdc7__massing-model.jpg",
+     "sourcePath": "./tools/test-suite/standard/massing-model.jpg",
+     "staged": "comfyq__b5c5cdc7__massing-model.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.6
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "3:2 (Photo)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 47,
+   "coldSec": 49,
+   "modelLoadSec": 3,
+   "vramPeakGb": 24.19,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:44:34.623Z",
+   "wallSec": 57
+  },
+  {
+   "id": "image_qwen_image_2512_360_panorama@courtyard-house",
+   "variantOf": "image_qwen_image_2512_360_panorama",
+   "variant": "courtyard-house",
+   "name": "Qwen-Image 2512 — 360° panorama / HDRI from a description",
+   "category": "t2i",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:52:30.656Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2512_360_panorama_1798872754107~pano_exr32_00001.exr",
+     "bytes": 46621757,
+     "kind": "other",
+     "flags": [],
+     "file": "bench_image_qwen_image_2512_360_panorama_1798872754107~pano_exr32_00001.exr"
+    },
+    {
+     "path": "output/bench_image_qwen_image_2512_360_panorama_1798872754107~pano_png16_00001.png",
+     "bytes": 14177638,
+     "kind": "image",
+     "width": 4096,
+     "height": 2048,
+     "mode": "RGB",
+     "mean": 135.26,
+     "std": 64.29,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_qwen_image_2512_360_panorama_1798872754107~pano_png16_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "qwen-360-diffusion-2512-int8-bf16-v2.safetensors",
+    "qwen-image-2512-lightning-4steps-v1.0-fp32.safetensors",
+    "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "qwen_image_2512_fp8_e4m3fn.safetensors",
+    "realesrgan_x4plus.pth"
+   ],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "5 — A pavilion to turn, a house to stand in",
+    "note": "DRAFT Stand in the middle of a courtyard house: open it and look around: each side of the court opens on another room, the living room, the kitchen, the library and the bedroom. Made from the description of the place alone.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "place_2",
+     "label": "The place — what surrounds the camera (and the camera, e.g. “sharp realistic photograph”)",
+     "type": "textarea",
+     "node": "2.value",
+     "from": "the test suite",
+     "value": "the small garden court in the exact middle of a low modern house: a square green lawn with a few large stone slabs and one cherry tree in blossom, and on all four sides tall sliding glass doors wide open onto the rooms of the house under a thin white overhanging roof: on the first side a living room with a long moss green sofa and a stone fireplace, on the second side a kitchen with a long oak table and white tiles, on the third side a library with bookshelves from floor to ceiling, on the fourth side a quiet bedroom with white linen curtains, shot on a full-frame mirrorless camera, sharp realistic photograph"
+    },
+    {
+     "key": "time_of_day_3",
+     "label": "Time of day",
+     "type": "select",
+     "node": "3.value",
+     "from": "the test suite",
+     "value": "5"
+    },
+    {
+     "key": "season_4",
+     "label": "Season",
+     "type": "select",
+     "node": "4.value",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "clouds_5",
+     "label": "Sky (the exact clouds follow the season)",
+     "type": "select",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "1"
+    },
+    {
+     "key": "camera_height_6",
+     "label": "Camera height",
+     "type": "select",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "seam_fix_9",
+     "label": "Repair the left/right seam (a second pass over the join)",
+     "type": "checkbox",
+     "node": "9.value",
+     "from": "the graph default",
+     "value": true
+    },
+    {
+     "key": "seam_denoise_10",
+     "label": "Seam repair strength (0.5–0.7)",
+     "type": "number",
+     "node": "10.value",
+     "from": "the graph default",
+     "value": 0.6
+    },
+    {
+     "key": "quality_mode_11",
+     "label": "Quality mode — no Lightning LoRA, several times slower",
+     "type": "checkbox",
+     "node": "11.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "steps_8",
+     "label": "Steps in fast mode (8 recommended, 6–10)",
+     "type": "number",
+     "node": "8.value",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "quality_steps_12",
+     "label": "Steps in quality mode (25–40)",
+     "type": "number",
+     "node": "12.value",
+     "from": "the graph default",
+     "value": 30
+    },
+    {
+     "key": "quality_cfg_13",
+     "label": "Guidance in quality mode (CFG 2.5–4)",
+     "type": "number",
+     "node": "13.value",
+     "from": "the graph default",
+     "value": 3
+    },
+    {
+     "key": "negative_49",
+     "label": "Negative prompt (only used in quality mode)",
+     "type": "textarea",
+     "node": "49.text",
+     "from": "the graph default",
+     "value": "illustration, cartoon, drawing, painting, anime, 3d render, cgi, video game, flat colors, cel shading, smooth plastic surfaces, oversaturated, blurry, text, watermark, frame"
+    },
+    {
+     "key": "seed_7",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.value",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 20,
+   "coldSec": 57,
+   "modelLoadSec": 36,
+   "vramPeakGb": 26.96,
+   "steps": 15,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:53:35.755Z",
+   "wallSec": 65
+  },
+  {
+   "id": "image_tatami_texture_to_pbr@yellow-tile-maps",
+   "variantOf": "image_tatami_texture_to_pbr",
+   "variant": "yellow-tile-maps",
+   "name": "Comfy Tatami — texture picture to PBR maps",
+   "category": "3d",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:40:11.459Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_tatami_texture_to_pbr_1798872016454~tatami_ao_00001.png",
+     "bytes": 663004,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "L",
+     "mean": 248.91,
+     "std": 8.67,
+     "min": 162,
+     "max": 254,
+     "flags": [],
+     "file": "bench_image_tatami_texture_to_pbr_1798872016454~tatami_ao_00001.png"
+    },
+    {
+     "path": "output/bench_image_tatami_texture_to_pbr_1798872016454~tatami_basecolor_00001.png",
+     "bytes": 2973573,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "RGB",
+     "mean": 159.48,
+     "std": 16.87,
+     "min": 102,
+     "max": 227,
+     "flags": [],
+     "file": "bench_image_tatami_texture_to_pbr_1798872016454~tatami_basecolor_00001.png"
+    },
+    {
+     "path": "output/bench_image_tatami_texture_to_pbr_1798872016454~tatami_height_00001.png",
+     "bytes": 2705044,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "I;16",
+     "mean": 222.36,
+     "std": 53.92,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_tatami_texture_to_pbr_1798872016454~tatami_height_00001.png"
+    },
+    {
+     "path": "output/bench_image_tatami_texture_to_pbr_1798872016454~tatami_normal_00001.png",
+     "bytes": 930050,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "RGB",
+     "mean": 134.84,
+     "std": 3.88,
+     "min": 83,
+     "max": 173,
+     "flags": [],
+     "file": "bench_image_tatami_texture_to_pbr_1798872016454~tatami_normal_00001.png"
+    },
+    {
+     "path": "output/bench_image_tatami_texture_to_pbr_1798872016454~tatami_roughness_00001.png",
+     "bytes": 615871,
+     "kind": "image",
+     "width": 2048,
+     "height": 2048,
+     "mode": "L",
+     "mean": 98.62,
+     "std": 17,
+     "min": 80,
+     "max": 180,
+     "flags": [],
+     "file": "bench_image_tatami_texture_to_pbr_1798872016454~tatami_roughness_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "comfy_tatami_ao.safetensors",
+    "comfy_tatami_basecolor.safetensors",
+    "comfy_tatami_height.safetensors",
+    "comfy_tatami_normal.safetensors",
+    "comfy_tatami_roughness.safetensors",
+    "marigold_v2_albedo_conditioning.safetensors",
+    "marigold_v2_albedo_vae.safetensors",
+    "marigold_v2_depth_conditioning.safetensors",
+    "marigold_v2_depth_log_stage2_vae.safetensors",
+    "marigold_v2_normals_conditioning.safetensors",
+    "marigold_v2_normals_vae.safetensors",
+    "qwen_image_edit_2509_int8_convrot.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "3 — A façade and its material",
+    "note": "DRAFT A photo of glazed tiles becomes a 3D material: five pictures of the same size for Blender, Unreal or Rhino: colour, relief, height, roughness and shadow in the joints. Look at how the height gives each tile its own level.",
+    "inputs": {
+     "loadimage_image_99": {
+      "asset": "standard/zellige.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_99",
+     "label": "Picture of the surface: flat, from straight above, evenly lit",
+     "type": "image",
+     "node": "99.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b72878ff__zellige.jpg",
+     "sourcePath": "./tools/test-suite/standard/zellige.jpg",
+     "staged": "comfyq__b72878ff__zellige.jpg"
+    },
+    {
+     "key": "primitiveboolean_value_112",
+     "label": "The picture already repeats without a seam (a tileable texture): keep the maps tileable too",
+     "type": "checkbox",
+     "node": "112.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "imagescaletototalpixels_megapixels_111",
+     "label": "Size of the maps in megapixels (4 = 2048×2048 for a square picture)",
+     "type": "number",
+     "node": "111.megapixels",
+     "from": "the graph default",
+     "value": 4
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 27,
+   "coldSec": 56,
+   "modelLoadSec": 29,
+   "vramPeakGb": 20.5,
+   "steps": 1,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:41:16.929Z",
+   "wallSec": 65
+  },
+  {
+   "id": "video_code2video_3d_model_shot@pavilion-turn",
+   "variantOf": "video_code2video_3d_model_shot",
+   "variant": "pavilion-turn",
+   "name": "Code2Video · camera move round a 3D model",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:52:06.056Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798872730699~code2video_3d_shot_00001_.mp4",
+     "bytes": 2753040,
+     "kind": "video",
+     "frames": 192,
+     "fps": 24,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 205.18,
+       "std": 55.19,
+       "min": 0,
+       "max": 238,
+       "at": 0
+      },
+      {
+       "mean": 198.77,
+       "std": 59.17,
+       "min": 0,
+       "max": 242,
+       "at": 96
+      },
+      {
+       "mean": 205.41,
+       "std": 54.84,
+       "min": 0,
+       "max": 245,
+       "at": 190
+      }
+     ],
+     "mean": 203.12,
+     "std": 59.17,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798872730699~code2video_3d_shot_00001_.mp4"
+    },
+    {
+     "path": "output/bench_video_code2video_3d_model_shot_1798872730699~code2video_3d_shot_first_frame_00001_.png",
+     "bytes": 475318,
+     "kind": "image",
+     "width": 1920,
+     "height": 1080,
+     "mode": "RGB",
+     "mean": 204.5,
+     "std": 55.15,
+     "min": 0,
+     "max": 237,
+     "flags": [],
+     "file": "bench_video_code2video_3d_model_shot_1798872730699~code2video_3d_shot_first_frame_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "5 — A pavilion to turn, a house to stand in",
+    "note": "DRAFT The camera goes once round the painted pavilion: eight seconds, in its own materials and with its shadow. The end meets the start, so the film can loop on a stand or on a web page.",
+    "inputs": {
+     "model_3d": {
+      "from": "3d_ultratex_texture_3d_model@pavilion-charred-3d",
+      "source": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_00001_.glb",
+      "path": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_00001_.glb"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "model_3d",
+     "label": "3D model (GLB, GLTF, OBJ or STL)",
+     "type": "model3d",
+     "node": "1.model_file",
+     "from": "output of 3d_ultratex_texture_3d_model@pavilion-charred-3d",
+     "value": "comfyq__bf3a5c1e__bench_3d_ultratex_texture_3d_model_1798872630516_ultratex_texture_3d_model_00001_.glb",
+     "sourcePath": "output/bench_3d_ultratex_texture_3d_model_1798872630516~ultratex_texture_3d_model_00001_.glb",
+     "staged": "comfyq__bf3a5c1e__bench_3d_ultratex_texture_3d_model_1798872630516_ultratex_texture_3d_model_00001_.glb"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "select",
+     "node": "2.move",
+     "from": "the test suite",
+     "value": "full turn"
+    },
+    {
+     "key": "side",
+     "label": "Where it begins, in degrees round the model (0 = in front)",
+     "type": "number",
+     "node": "2.side",
+     "from": "the test suite",
+     "value": 30
+    },
+    {
+     "key": "height",
+     "label": "How high the camera is, in degrees (from outside)",
+     "type": "number",
+     "node": "2.height",
+     "from": "the test suite",
+     "value": 18
+    },
+    {
+     "key": "look",
+     "label": "Look of the model",
+     "type": "select",
+     "node": "2.look",
+     "from": "the test suite",
+     "value": "its own materials"
+    },
+    {
+     "key": "up",
+     "label": "Which way is up in your file",
+     "type": "select",
+     "node": "2.up",
+     "from": "the test suite",
+     "value": "Y"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 8
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#dfe3dc"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 8,
+   "coldSec": 15,
+   "modelLoadSec": 7,
+   "vramPeakGb": 0.02,
+   "steps": 192,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:52:30.652Z",
+   "wallSec": 25
+  },
+  {
+   "id": "video_ltx2_5_flf2v@before-after",
+   "variantOf": "video_ltx2_5_flf2v",
+   "variant": "before-after",
+   "name": "LTX 2.5 — first & last frame to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:48:42.372Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_flf2v_1798879727076_00001_.mp4",
+     "bytes": 1564351,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 179.22,
+       "std": 58.57,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 142.32,
+       "std": 67.72,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 125.53,
+       "std": 76.67,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 149.02,
+     "std": 76.67,
+     "flags": [],
+     "file": "bench_video_ltx2_5_flf2v_1798879727076_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "2 — The reading room",
+    "note": "Before and after in five seconds, the camera still: the white studio is the first picture of the film and the reading room the last. The rug, the lamp, the bookcase and the bench arrive in between.",
+    "inputs": {
+     "loadimage_image_31": {
+      "asset": "standard/room.jpg"
+     },
+     "loadimage_image_39": {
+      "from": "image_edit_flux2_klein_9b_image_edit@reading-room",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_31",
+     "label": "First frame",
+     "type": "image",
+     "node": "31.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b3a25e9b__room.jpg",
+     "sourcePath": "./tools/test-suite/standard/room.jpg",
+     "staged": "comfyq__b3a25e9b__room.jpg"
+    },
+    {
+     "key": "loadimage_image_39",
+     "label": "Last frame",
+     "type": "image",
+     "node": "39.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@reading-room",
+     "value": "comfyq__b3a25e9b__bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png",
+     "staged": "comfyq__b3a25e9b__bench_image_edit_flux2_klein_9b_image_edit_1798879676110_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_251_252",
+     "label": "Prompt (motion + sound)",
+     "type": "textarea",
+     "node": "251:252.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame and the provided end image as the final frame anchor. The camera stays completely still in front of the long oak table in the bright white studio. Like a time-lapse of the works, the reading room is built piece by piece: the green rug rolls out under the table, the shelves on the back wall grow into a tall oak bookcase full of books, the green bench slides into place along the right wall, the linen curtains fall beside the windows, the olive tree arrives in its corner and the large round opal glass lamp comes down on its cable above the table. The daylight from the windows stays the same throughout. Sounds of wood being set down, books sliding onto shelves and a calm piano melody."
+    },
+    {
+     "key": "primitiveboolean_value_251_250",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "251:250.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_251_215",
+     "label": "Width (px, multiple of 64)",
+     "type": "number",
+     "node": "251:215.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_251_216",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "251:216.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_251_198",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "251:198.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_251_205",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "251:205.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_251_196",
+     "label": "Seed",
+     "type": "number",
+     "node": "251:196.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 62,
+   "coldSec": 79,
+   "modelLoadSec": 17,
+   "vramPeakGb": 29.63,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:50:11.044Z",
+   "wallSec": 89
+  },
+  {
+   "id": "video_ltx2_5_flf2v@street-works",
+   "variantOf": "video_ltx2_5_flf2v",
+   "variant": "street-works",
+   "name": "LTX 2.5 — first & last frame to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:52:56.332Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_flf2v_1798879981068_00001_.mp4",
+     "bytes": 2986509,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 143.96,
+       "std": 58.87,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 139.05,
+       "std": 46.1,
+       "min": 7,
+       "max": 253,
+       "at": 60
+      },
+      {
+       "mean": 140.03,
+       "std": 62.51,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 141.01,
+     "std": 62.51,
+     "flags": [],
+     "file": "bench_video_ltx2_5_flf2v_1798879981068_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "4 — A city block",
+    "note": "DRAFT The works of two years in a film of five seconds: it begins on the photo of the street and ends on the project. The cars leave, the pink house rises in the gap, the paving and the trees arrive.",
+    "inputs": {
+     "loadimage_image_31": {
+      "asset": "standard/street-before.jpg"
+     },
+     "loadimage_image_39": {
+      "from": "image_edit_flux2_klein_9b_image_edit@street-for-people",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_31",
+     "label": "First frame",
+     "type": "image",
+     "node": "31.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b7fcfe91__street-before.jpg",
+     "sourcePath": "./tools/test-suite/standard/street-before.jpg",
+     "staged": "comfyq__b7fcfe91__street-before.jpg"
+    },
+    {
+     "key": "loadimage_image_39",
+     "label": "Last frame",
+     "type": "image",
+     "node": "39.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@street-for-people",
+     "value": "comfyq__b7fcfe91__bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+     "staged": "comfyq__b7fcfe91__bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_251_252",
+     "label": "Prompt (motion + sound)",
+     "type": "textarea",
+     "node": "251:252.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame and the provided end image as the final frame anchor. The camera stays completely still in the middle of the street, like a time-lapse of two years of works. Nothing fades and nothing dissolves: every thing is solid, and it arrives or leaves on its own, one after the other. First the parked cars disappear one by one and the grey asphalt is lifted away. In the empty plot on the right, the pale pink apartment house rises floor by floor until it closes the gap. Light stone paving spreads from the foreground to the end of the street, the long planted beds fill with grasses, the birch trees grow and open their leaves, the benches and the café tables are set down, and at the end people sit and two cyclists ride along the red path as the sun comes out. The old houses on both sides stay as they are. Sound: distant hammering and a crane, then birds, bicycle bells and quiet conversation."
+    },
+    {
+     "key": "primitiveboolean_value_251_250",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "251:250.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_251_215",
+     "label": "Width (px, multiple of 64)",
+     "type": "number",
+     "node": "251:215.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_251_216",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "251:216.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_251_198",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "251:198.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_251_205",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "251:205.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_251_196",
+     "label": "Seed",
+     "type": "number",
+     "node": "251:196.noise_seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 62,
+   "coldSec": 102,
+   "modelLoadSec": 40,
+   "vramPeakGb": 29.33,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:54:48.263Z",
+   "wallSec": 112
+  },
+  {
+   "id": "video_ltx2_5_i2v@library-approach",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "library-approach",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:46:03.609Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798879568263_00001_.mp4",
+     "bytes": 4963988,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 90.59,
+       "std": 49.36,
+       "min": 0,
+       "max": 254,
+       "at": 0
+      },
+      {
+       "mean": 83.14,
+       "std": 63.33,
+       "min": 0,
+       "max": 253,
+       "at": 60
+      },
+      {
+       "mean": 93.66,
+       "std": 58.67,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 89.13,
+     "std": 63.33,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798879568263_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "1 — A public library, from the model to the street",
+    "note": "The camera comes down to a lit library in the snow: a film of five seconds made from one picture. Watch the edges of the building stay straight while the camera comes closer.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_flux3_klein_image_edit@library-winter",
+      "source": "output/bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_flux3_klein_image_edit@library-winter",
+     "value": "comfyq__b8d13a37__bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png",
+     "staged": "comfyq__b8d13a37__bench_image_edit_flux3_klein_image_edit_1798879479187_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous, slow shot: the camera floats down from the first floor and forward across the street, towards the glass ground floor of the library, and comes to rest on the pavement in front of it. It stays outside: at the end, the lit glass front fills the width of the picture, with the copper volume above it, and the readers behind the glass are seen whole, at their natural size among the bookshelves. Large snowflakes fall straight down, and a few pass close to the lens. A person in a long winter coat walks along the pavement and leaves footprints in the fresh snow. Behind the glass, a reader takes a book from a shelf. The building is solid and still, its lines straight. Sound: a city muffled by snow, soft footsteps crunching, then a faint murmur of voices."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 48,
+   "coldSec": 97,
+   "modelLoadSec": 49,
+   "vramPeakGb": 29.85,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:47:49.725Z",
+   "wallSec": 106
+  },
+  {
+   "id": "video_ltx2_5_i2v@street-alive",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "street-alive",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T09:03:28.055Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798880612824_00001_.mp4",
+     "bytes": 5505705,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 139.71,
+       "std": 60.89,
+       "min": 2,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 145.24,
+       "std": 62.74,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 130.64,
+       "std": 61.88,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 138.53,
+     "std": 62.74,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798880612824_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-interior",
+    "stage": "4 — A city block",
+    "note": "DRAFT A walk down the redesigned street: a film of five seconds made from its picture.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_flux2_klein_9b_image_edit@street-for-people",
+      "source": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+      "path": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_flux2_klein_9b_image_edit@street-for-people",
+     "value": "comfyq__b230ce05__bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png",
+     "staged": "comfyq__b230ce05__bench_image_edit_flux2_klein_9b_image_edit_1798872279858_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous shot at walking pace: the camera glides straight forward along the light paving, beside the ochre red cycle path, between the two rows of young birch trees. The trees and the benches slide past on both sides, and the leaves and the tall grasses stir in a light wind. The people on the benches talk and laugh quietly, and turn their heads to each other. One cyclist rides towards the camera on the red path and passes by. Sun and leaf shadows move on the paving. The houses are solid and still, their lines straight. Sound: birds, leaves in the wind, a bicycle bell, quiet conversation."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the graph default",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 48,
+   "coldSec": 93,
+   "modelLoadSec": 45,
+   "vramPeakGb": 29.85,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T09:05:10.598Z",
+   "wallSec": 103
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}

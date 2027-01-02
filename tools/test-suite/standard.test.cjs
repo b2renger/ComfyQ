@@ -6,7 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { WorkflowRegistry } = require('../../server/workflows/workflowRegistry');
-const { MEDIA_TYPES, STANDARD_DIR, assetFile } = require('../../server/benchmark/suitePlan');
+const { MEDIA_TYPES, STANDARD_DIR, assetFile, loadSuite, parseMediaSpec } = require('../../server/benchmark/suitePlan');
 const { classify } = require('../../server/media/mediaTypes');
 
 let passed = 0;
@@ -40,9 +40,24 @@ check('every input of every card names a standard file, or is left empty on purp
     assert.deepStrictEqual(wrong, []);
 });
 
+// The sources of the examples of a field of study are here too (2027-01-02): named by its table, not by a card.
+check('every standard file a speciality names is here', () => {
+    const missing = [];
+    for (const f of fs.readdirSync(__dirname).filter(x => /^speciality-[a-z-]+\.suite\.csv$/.test(x))) {
+        for (const run of loadSuite(f.replace(/\.suite\.csv$/, '')).runs) for (const v of Object.values(run.params)) {
+            const m = parseMediaSpec(v) || {};
+            for (const asset of (m.from || [m.asset]).filter(x => /^asset:standard\//.test(x || ''))) {
+                used.add(asset.slice('asset:standard/'.length));
+                if (!assetFile(null, asset)) missing.push(`${run.id}: ${asset}`);
+            }
+        }
+    }
+    assert.deepStrictEqual(missing, []);
+});
+
 check('no file is there for nothing, and the page beside them names each one', () => {
     const page = fs.readFileSync(path.join(STANDARD_DIR, 'README.md'), 'utf8');
-    assert.deepStrictEqual(files.filter(f => !used.has(f)), [], 'named by no card');
+    assert.deepStrictEqual(files.filter(f => !used.has(f)), [], 'named by no card and no speciality');
     assert.deepStrictEqual(files.filter(f => !page.includes(`\`${f}\``)), [], 'not in README.md');
 });
 
@@ -50,7 +65,7 @@ check('they stay small, since git keeps every version for good', () => {
     const mb = (f) => fs.statSync(path.join(STANDARD_DIR, f)).size / 1e6;
     assert.deepStrictEqual(files.filter(f => mb(f) > 5), [], 'over 5 MB');
     const total = files.reduce((n, f) => n + mb(f), 0);
-    assert.ok(total <= 20, `${total.toFixed(1)} MB in all, over 20`);
+    assert.ok(total <= 32, `${total.toFixed(1)} MB in all, over 32`);
 });
 
 console.log(`\nstandard: ${passed} checks passed`);

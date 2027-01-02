@@ -1,0 +1,2878 @@
+{
+ "type": "summary",
+ "startedAt": "2027-01-02T08:54:49.225Z",
+ "finishedAt": "2027-01-02T08:55:59.840Z",
+ "state": "done",
+ "machine": {
+  "at": "2027-01-02T08:54:49.272Z",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+  "vramTotalGb": 95.59,
+  "comfyui": "0.50.0",
+  "pytorch": "2.8.0+cu128",
+  "python": "3.12.10",
+  "argv": [
+   "--listen",
+   "--port",
+   "--disable-auto-launch",
+   "--windows-standalone-build",
+   "--fast",
+   "--reserve-vram"
+  ],
+  "comfyRoot": "comfyui",
+  "assetsDir": "assets",
+  "scanDirs": [
+   "/_demo_workflows"
+  ],
+  "comfyqCommit": "d62668c",
+  "comfyqBranch": "main"
+ },
+ "suite": {
+  "name": "speciality-uxui",
+  "file": "./tools/test-suite/speciality-uxui.suite.csv",
+  "description": "UX/UI design: a hiking app from its paper wireframe to the trail, the dashboard of a greenhouse, a ticket machine used by a hand, the scenario of one invented person, and a family of icons. The projects start from files of tools/test-suite/standard, the icons from words alone, so they run on any machine after a git pull; the recipes of the files are in sources-uxui.suite.csv. Every run becomes an example for students of this speciality, beside the card's showcase (tools/maintenance/seed_examples.cjs --speciality uxui)."
+ },
+ "summary": {
+  "ran": 17,
+  "succeeded": 17,
+  "failed": 0,
+  "withFlaggedOutput": 0,
+  "noOutput": 0,
+  "distinctModelsOpened": 10,
+  "recorderAvailable": true
+ },
+ "results": [
+  {
+   "id": "image_edit_flux3_klein_distilled_image_edit@hike-night",
+   "variantOf": "image_edit_flux3_klein_distilled_image_edit",
+   "variant": "hike-night",
+   "name": "FLUX.3 Klein distilled — fast picture edit",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:21:13.120Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png",
+     "bytes": 2105519,
+     "kind": "image",
+     "width": 1088,
+     "height": 1920,
+     "mode": "RGB",
+     "mean": 40.35,
+     "std": 39.93,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 - A hiking app",
+    "note": "The hiking app in night mode: the white turns to deep navy, the stars come out over the three peaks, and each word keeps its place and stays easy to read.",
+    "inputs": {
+     "image": {
+      "from": "image_qwen_image_2_1_control_canny@hike-screen",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "11.image",
+     "from": "output of image_qwen_image_2_1_control_canny@hike-screen",
+     "value": "comfyq__b25b465d__bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "staged": "comfyq__b25b465d__bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "textarea",
+     "node": "301.value",
+     "from": "the test suite",
+     "value": "In <ref_image_0>, convert the app screen to its night mode. The white interface becomes deep navy blue, the three pale pink squares and the card of the height profile become a slightly lighter navy blue. The title \"Les Trois Pics\" and the figures \"12 km\", \"850 m\" and \"5 h\" become bright off-white. The pink profile line and the raspberry pink button with its white word \"Partir\" stay as they are. The photograph at the top shows the same ridge with the same three peaks from the same place at night, under a clear dark blue sky full of stars, without the sun, with pale moonlight on the snow. Keep every word, its size, its position and the whole layout exactly the same."
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "textarea",
+     "node": "300.value",
+     "from": "the test suite",
+     "value": ""
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "checkbox",
+     "node": "51.switch",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "node": "17.resolution.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "node": "7.steps",
+     "from": "the test suite",
+     "value": 16
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "node": "7.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 25,
+   "coldSec": 37,
+   "modelLoadSec": 12,
+   "vramPeakGb": 12.68,
+   "steps": 16,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:22:00.354Z",
+   "wallSec": 47
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@greenhouse-at-work",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "greenhouse-at-work",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:10:17.660Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798870222208_00001_.png",
+     "bytes": 1823218,
+     "kind": "image",
+     "width": 1536,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 150.43,
+     "std": 80.2,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798870222208_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Display the full greenhouse dashboard graphic from image 2 on the blank screen of the monitor in image 1 while keeping the surrounding greenhouse scene and gardener unchanged.\",\"content_change_instructions\":[{\"type\":\"ui_change\",\"desc\":\"Replace the blank white screen of the large black monitor in the center of image 1 with the complete dashboard layout from image 2, displaying the dark green title \\\"Serre 4\\\", the rounded status cards with text \\\"24 °C\\\", \\\"68 %\\\", and \\\"412 L\\\" in the top-right, the upper-left card with a coral red wavy line graph, the upper-right card with a stylized illustration of a greenhouse with small green plants, and the lower-right card with a green vertical bar chart featuring one red bar.\"}],\"content_that_stay_the_same\":[{\"type\":\"character_reference:character_same\",\"desc\":\"The elderly gardener with short grey hair wearing a dark green jumpsuit and suspenders from image 1, standing on the left side with their back partially turned to the viewer.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The large black computer monitor on its stand, the silver metal workbench, the pair of brown leather work gloves, and the two small terracotta plant pots on the right side from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The greenhouse interior from image 1, including the lush green leafy plants on both sides, the arched glass roof with white metal framing, and the neutral daylight.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The realistic photographic style, soft daylight illumination, and natural color palette from image 1.\"}]}}",
+     "chars": 1680,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ideogram_4.6_int8_convrot.safetensors",
+    "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 - The dashboard of a greenhouse",
+    "note": "DRAFT The dashboard at work, on the gardener's monitor: the empty screen of the photo now shows the dashboard, and the greenhouse around it did not move.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/greenhouse-desk.jpg"
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_64": {
+      "from": "image_qwen_image_2_1_control_canny@greenhouse-dashboard",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bb304ffb__greenhouse-desk.jpg",
+     "sourcePath": "./tools/test-suite/standard/greenhouse-desk.jpg",
+     "staged": "comfyq__bb304ffb__greenhouse-desk.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Show the dashboard from image 2 on the empty grey screen of the large monitor: the whole dashboard, straight and sharp, filling the screen of the monitor exactly from edge to edge, with its title \"Serre 4\", its figures \"24 °C\", \"68 %\" and \"412 L\", its coral curve, its greenhouse photograph and its green bars unchanged. Keep the monitor, its black frame, the gardener, the workbench, the pots, the plants, the glass roof, the daylight and the framing unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "output of image_qwen_image_2_1_control_canny@greenhouse-dashboard",
+     "value": "comfyq__bb304ffb__bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+     "staged": "comfyq__bb304ffb__bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png"
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 80,
+   "coldSec": 86,
+   "modelLoadSec": 6,
+   "vramPeakGb": 19.08,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:11:52.980Z",
+   "wallSec": 95
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@ticket-in-french",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "ticket-in-french",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:15:48.453Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png",
+     "bytes": 964099,
+     "kind": "image",
+     "width": 1536,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 113.79,
+     "std": 95.2,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Translate all English text on the yellow touchscreen display from image 1 into French while preserving the layout, graphics, and surrounding scene.\",\"content_change_instructions\":[{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the black text \\\"Where to?\\\" at the top of the yellow screen from image 1 with the French translation \\\"Où allez-vous ?\\\" in the same bold sans-serif font and position.\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the black text \\\"Beach\\\" below the umbrella icon in the top-left white button from image 1 with \\\"Plage\\\".\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the black text \\\"Market\\\" below the fish icon in the top-right white button from image 1 with \\\"Marché\\\".\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the black text \\\"Park\\\" below the tree icon in the bottom-left white button from image 1 with \\\"Parc\\\".\"},{\"type\":\"text_reference:text_modify\",\"desc\":\"Replace the black text \\\"Harbour\\\" below the anchor icon in the bottom-right white button from image 1 with \\\"Port\\\".\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The red ticket vending machine with its rectangular screen, yellow display background, four white rectangular buttons, and the rectangular metal ticket dispenser slot at the bottom from image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The hand wearing a dark navy jacket pointing at the bottom-right button from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The light grey square tiled wall background behind the machine from image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The black line-art pictograms for umbrella, fish, tree, and anchor from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The clean commercial product photography style, bright lighting, and high-contrast graphic interface design from image 1.\"}]}}",
+     "chars": 1979,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 - A ticket machine",
+    "note": "DRAFT The same ticket machine, in French: five texts are replaced in the same letters and at the same places, accents included. Everything else is the same picture.",
+    "inputs": {
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     },
+     "loadimage_image_55": {
+      "from": "image_edit_ideogram4_6_image_edit@ticket-screen",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@ticket-screen",
+     "value": "comfyq__bf9f2abf__bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png",
+     "staged": "comfyq__bf9f2abf__bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "Translate the text on the yellow touch screen into French, in the same typeface, sizes, colours and places. \"Where to?\" becomes \"Où allez-vous ?\". \"Beach\" becomes \"Plage\". \"Market\" becomes \"Marché\". \"Park\" becomes \"Parc\". \"Harbour\" becomes \"Port\". Keep the pictograms, the white tiles, the yellow background, the machine, the hand, the wall and the framing unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 73,
+   "coldSec": 76,
+   "modelLoadSec": 3,
+   "vramPeakGb": 19.46,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:17:13.959Z",
+   "wallSec": 86
+  },
+  {
+   "id": "image_edit_ideogram4_6_image_edit@ticket-screen",
+   "variantOf": "image_edit_ideogram4_6_image_edit",
+   "variant": "ticket-screen",
+   "name": "Ideogram 4.6 · image edit (non-commercial)",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:14:31.588Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png",
+     "bytes": 959452,
+     "kind": "image",
+     "width": 1536,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 113.86,
+     "std": 95.22,
+     "min": 0,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_edit_ideogram4_6_image_edit_1798870476144_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Add a bright yellow destination selection interface onto the blank screen of the ticket machine from image 1 while keeping the rest of the scene unchanged.\",\"content_change_instructions\":[{\"type\":\"ui_change\",\"desc\":\"Replace the blank grey screen of the ticket machine in image 1 with a full-screen bright yellow interface. At the top-left, display the bold black text \\\"Where to?\\\". Below it, place four large white rounded square tiles arranged in a two-by-two grid: top-left tile contains a black parasol icon and the bold black text \\\"Beach\\\"; top-right tile contains a black fish icon and the bold black text \\\"Market\\\"; bottom-left tile contains a black tree icon and the bold black text \\\"Park\\\"; bottom-right tile contains a black anchor icon and the bold black text \\\"Harbour\\\".\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference:object_same\",\"desc\":\"The dark red ticket machine body, the recessed rectangular slot, and the blank grey screen bezel from image 1.\"},{\"type\":\"character_reference:character_same\",\"desc\":\"The hand and dark navy blue sleeve extending from the right side of the frame and pointing at the screen from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The white grid-tiled wall background behind the machine from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The clean commercial product photography style, even studio lighting, and sharp focus from image 1.\"}]}}",
+     "chars": 1513,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 - A ticket machine",
+    "note": "DRAFT An empty ticket machine gets its interface: four large destinations, black on yellow, right under the finger. The machine, the hand and the tiles are those of the photo.",
+    "inputs": {
+     "loadimage_image_55": {
+      "asset": "standard/ticket-machine.jpg"
+     },
+     "loadimage_image_64": {
+      "empty": true
+     },
+     "loadimage_image_65": {
+      "empty": true
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_55",
+     "label": "Picture to edit",
+     "type": "image",
+     "node": "55.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b3f23e1d__ticket-machine.jpg",
+     "sourcePath": "./tools/test-suite/standard/ticket-machine.jpg",
+     "staged": "comfyq__b3f23e1d__ticket-machine.jpg"
+    },
+    {
+     "key": "prompt_5",
+     "label": "Describe the change, and say what must stay the same",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "On the empty grey touch screen of the ticket machine, show a simple interface that fills the screen from edge to edge. Its background is bright yellow. At the top left, the large question \"Where to?\" in very bold black sans-serif letters. Under it, four large white rounded tiles in two rows of two, each with one simple solid black pictogram and one bold black word: top left a parasol and \"Beach\", top right a fish and \"Market\", bottom left a tree and \"Park\", bottom right an anchor and \"Harbour\". Perfectly sharp, seen straight on, no other text. The finger stays in front of the screen, close to the tile \"Harbour\". Keep the dark red machine, the slot, the tray, the hand, the sleeve, the white tiled wall, the light and the framing unchanged."
+    },
+    {
+     "key": "loadimage_image_64",
+     "label": "Reference picture 2 (optional): call it \"image 2\" in your text, e.g. \"the jacket from image 2\"",
+     "type": "image",
+     "node": "64.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_65",
+     "label": "Reference picture 3 (optional): \"image 3\" in your text",
+     "type": "image",
+     "node": "65.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt: let Ideogram look at the pictures and turn your request into the edit instructions it reads (recommended)",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "snapback_66",
+     "label": "Snapback: put back every pixel the edit did not really change (turn off for a restyle of the whole picture)",
+     "type": "checkbox",
+     "node": "66.value",
+     "from": "the test suite",
+     "value": true
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another version)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 64,
+   "coldSec": 68,
+   "modelLoadSec": 4,
+   "vramPeakGb": 19.26,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:15:48.449Z",
+   "wallSec": 77
+  },
+  {
+   "id": "image_edit_ming_image_0_2_design_layer@greenhouse-layers",
+   "variantOf": "image_edit_ming_image_0_2_design_layer",
+   "variant": "greenhouse-layers",
+   "name": "Ming-Image 0.2 Design-Layer — picture to transparent layers",
+   "category": "image-edit",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:12:05.339Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798870328769_00001_.png",
+     "bytes": 597578,
+     "kind": "image",
+     "width": 1360,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 102.14,
+     "std": 72.46,
+     "min": 51,
+     "max": 255,
+     "alpha": {
+      "mean": 65.9,
+      "std": 111.19,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798870328769_00001_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798870328769_00002_.png",
+     "bytes": 573272,
+     "kind": "image",
+     "width": 1360,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 84.58,
+     "std": 60.52,
+     "min": 50,
+     "max": 255,
+     "alpha": {
+      "mean": 37.05,
+      "std": 89.44,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798870328769_00002_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798870328769_00003_.png",
+     "bytes": 439490,
+     "kind": "image",
+     "width": 1360,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 77.95,
+     "std": 55.16,
+     "min": 51,
+     "max": 255,
+     "alpha": {
+      "mean": 25.9,
+      "std": 76.59,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798870328769_00003_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798870328769_00004_.png",
+     "bytes": 427216,
+     "kind": "image",
+     "width": 1360,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 64.55,
+     "std": 32.37,
+     "min": 37,
+     "max": 255,
+     "alpha": {
+      "mean": 8.47,
+      "std": 44.62,
+      "min": 0,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798870328769_00004_.png"
+    },
+    {
+     "path": "output/bench_image_edit_ming_image_0_2_design_layer_1798870328769_00005_.png",
+     "bytes": 631387,
+     "kind": "image",
+     "width": 1360,
+     "height": 768,
+     "mode": "RGBA",
+     "mean": 210.94,
+     "std": 51.82,
+     "min": 51,
+     "max": 255,
+     "alpha": {
+      "mean": 254.95,
+      "std": 0.22,
+      "min": 250,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_edit_ming_image_0_2_design_layer_1798870328769_00005_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 34",
+     "text": "Decompose this image into 5 layers with the following specifications:\n\nNumber of layers: 5\nLayer 1: The very large white rounded card on the left with the thick coral red curve and its pale coral area.\r\nLayer 2: The rounded card on the right filled by the photograph of the inside of the greenhouse.\r\nLayer 3: The white rounded card at the bottom right with the seven green and coral vertical bars.\r\nLayer 4: The row of three white rounded cards at the top with the figures \"24 °C\", \"68 %\" and \"412 L\".\r\nLayer 5: The pale lilac background with the title \"Serre 4\" and the dark green strip with its round white buttons on the left edge, with no card.",
+     "chars": 649,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "ming_image_0.2_design_layer_int8_convrot.safetensors",
+    "ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+    "ming_image_vae_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 - The dashboard of a greenhouse",
+    "note": "DRAFT The dashboard taken apart into its cards: five transparent layers, the curve in front, the empty lilac ground at the back. Press Arrange layers to move the cards, or take them to Figma.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_qwen_image_2_1_control_canny@greenhouse-dashboard",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to split",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@greenhouse-dashboard",
+     "value": "comfyq__be430ddf__bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+     "staged": "comfyq__be430ddf__bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png"
+    },
+    {
+     "key": "primitivestring_value_20",
+     "label": "Number of layers (the background counts as one)",
+     "type": "select",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": "5"
+    },
+    {
+     "key": "primitivestringmultiline_value_21",
+     "label": "Layer descriptions (one line per layer, front to back: \"Layer 1: …\"; empty = Gemma writes them)",
+     "type": "textarea",
+     "node": "21.value",
+     "from": "the test suite",
+     "value": "Layer 1: The very large white rounded card on the left with the thick coral red curve and its pale coral area.\r\nLayer 2: The rounded card on the right filled by the photograph of the inside of the greenhouse.\r\nLayer 3: The white rounded card at the bottom right with the seven green and coral vertical bars.\r\nLayer 4: The row of three white rounded cards at the top with the figures \"24 °C\", \"68 %\" and \"412 L\".\r\nLayer 5: The pale lilac background with the title \"Serre 4\" and the dark green strip with its round white buttons on the left edge, with no card."
+    },
+    {
+     "key": "primitiveboolean_value_30",
+     "label": "When the box is empty, Gemma describes the layers",
+     "type": "checkbox",
+     "node": "30.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "randomnoise_noise_seed_14",
+     "label": "Seed",
+     "type": "number",
+     "node": "14.noise_seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 102,
+   "coldSec": 138,
+   "modelLoadSec": 37,
+   "vramPeakGb": 28.12,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:14:31.587Z",
+   "wallSec": 146
+  },
+  {
+   "id": "image_ideogram4_6_t2i@vet-icons",
+   "variantOf": "image_ideogram4_6_t2i",
+   "variant": "vet-icons",
+   "name": "Ideogram 4.6 · text to image (non-commercial)",
+   "category": "t2i",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:21:37.743Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_ideogram4_6_t2i_1798870903929_00001_.png",
+     "bytes": 797858,
+     "kind": "image",
+     "width": 1440,
+     "height": 1440,
+     "mode": "RGB",
+     "mean": 201.96,
+     "std": 83.17,
+     "min": 43,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_ideogram4_6_t2i_1798870903929_00001_.png"
+    },
+    {
+     "kind": "text",
+     "file": "node 52",
+     "text": "{\"high_level_description\":\"A set of nine app icons for an animal clinic, arranged in a strict grid of three rows and three columns on a pure white ground: nine animals drawn as one family, each a solid cobalt blue silhouette with a few inner details cut out as white lines of one even thickness, and one small coral red accent on each.\",\"style_description\":{\"aesthetics\":\"Contemporary icon family: bold simple silhouettes, rounded corners, identical optical size, identical white line thickness, friendly and precise, wide white space between the icons.\",\"lighting\":\"Flat, no light, no shadow, no gradient.\",\"medium\":\"graphic_design\",\"art_style\":\"Flat vector pictograms in two solid colours, razor-sharp edges\",\"color_palette\":[\"#FFFFFF\",\"#2340D9\",\"#FF6B57\"]},\"compositional_deconstruction\":{\"background\":\"Pure white, empty, no boxes, no lines and no frames around the icons.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[60,60,330,330],\"desc\":\"A sitting cat seen from the side, with a coral collar, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[60,365,330,635],\"desc\":\"A sitting dog with one hanging ear seen from the side, with a coral ball at its feet, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[60,670,330,940],\"desc\":\"A rabbit with two long upright ears seen from the side, with a small coral carrot, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[365,60,635,330],\"desc\":\"A parrot on a short perch seen from the side, with a coral beak, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[365,365,635,635],\"desc\":\"A tortoise seen from the side, with a shell of five plates, one of them coral, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[365,670,635,940],\"desc\":\"The head and neck of a horse seen from the side, with a coral bridle, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[670,60,940,330],\"desc\":\"A round fish seen from the side, with a coral fin, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[670,365,940,635],\"desc\":\"A hamster standing upright, holding a small coral seed, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[670,670,940,940],\"desc\":\"A coiled snake with its head raised, with a small coral tongue, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]}]}}",
+     "chars": 2853,
+     "flags": []
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "5 - A family of icons",
+    "note": "DRAFT Nine icons in one style, for a vet's app: the same blue, the same round corners, the same white line, and one coral detail on each animal. Made from words alone.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt_5",
+     "label": "Describe the picture (put the exact words in quotes and say where they go), or lay it out with Compose visually",
+     "type": "textarea",
+     "node": "5.value",
+     "from": "the test suite",
+     "value": "{\"high_level_description\":\"A set of nine app icons for an animal clinic, arranged in a strict grid of three rows and three columns on a pure white ground: nine animals drawn as one family, each a solid cobalt blue silhouette with a few inner details cut out as white lines of one even thickness, and one small coral red accent on each.\",\"style_description\":{\"aesthetics\":\"Contemporary icon family: bold simple silhouettes, rounded corners, identical optical size, identical white line thickness, friendly and precise, wide white space between the icons.\",\"lighting\":\"Flat, no light, no shadow, no gradient.\",\"medium\":\"graphic_design\",\"art_style\":\"Flat vector pictograms in two solid colours, razor-sharp edges\",\"color_palette\":[\"#FFFFFF\",\"#2340D9\",\"#FF6B57\"]},\"compositional_deconstruction\":{\"background\":\"Pure white, empty, no boxes, no lines and no frames around the icons.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[60,60,330,330],\"desc\":\"A sitting cat seen from the side, with a coral collar, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[60,365,330,635],\"desc\":\"A sitting dog with one hanging ear seen from the side, with a coral ball at its feet, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[60,670,330,940],\"desc\":\"A rabbit with two long upright ears seen from the side, with a small coral carrot, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[365,60,635,330],\"desc\":\"A parrot on a short perch seen from the side, with a coral beak, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[365,365,635,635],\"desc\":\"A tortoise seen from the side, with a shell of five plates, one of them coral, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[365,670,635,940],\"desc\":\"The head and neck of a horse seen from the side, with a coral bridle, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[670,60,940,330],\"desc\":\"A round fish seen from the side, with a coral fin, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[670,365,940,635],\"desc\":\"A hamster standing upright, holding a small coral seed, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]},{\"type\":\"obj\",\"bbox\":[670,670,940,940],\"desc\":\"A coiled snake with its head raised, with a small coral tongue, a solid cobalt blue silhouette with white inner lines\",\"color_palette\":[\"#2340D9\",\"#FF6B57\",\"#FFFFFF\"]}]}}"
+    },
+    {
+     "key": "magic_prompt_6",
+     "label": "Magic Prompt (off by default): Ideogram rewrites a short description into the detailed caption it reads, about 2½ minutes more. Turn it on for a one-line idea. A caption from Compose visually is always sent as it is.",
+     "type": "checkbox",
+     "node": "6.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "aspect_ratio",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "16.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "megapixels",
+     "label": "Size in megapixels (2 = 1184 × 1760 at 2:3)",
+     "type": "number",
+     "node": "16.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "seed_20",
+     "label": "Seed (each seed gives another picture, and with Magic Prompt another rewrite)",
+     "type": "number",
+     "node": "20.value",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 1,
+   "warmSec": 20,
+   "coldSec": 25,
+   "modelLoadSec": 5,
+   "vramPeakGb": 17.28,
+   "steps": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:22:13.409Z",
+   "wallSec": 36
+  },
+  {
+   "id": "image_krea2_turbo_style_reference@tenth-icon",
+   "variantOf": "image_krea2_turbo_style_reference",
+   "variant": "tenth-icon",
+   "name": "Krea 2 Turbo — generate in the style of 1–2 pictures",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T06:22:13.413Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_krea2_turbo_style_reference_1798870937995_00001_.png",
+     "bytes": 505859,
+     "kind": "image",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "mean": 237.43,
+     "std": 50.26,
+     "min": 62,
+     "max": 255,
+     "flags": [],
+     "file": "bench_image_krea2_turbo_style_reference_1798870937995_00001_.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "krea2_style_reference.safetensors",
+    "krea2_turbo_int8_convrot.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "5 - A family of icons",
+    "note": "DRAFT A tenth icon, drawn in the style of the nine: the family goes in as the model of style, and the text only asks for a hedgehog with a leaf on its back.",
+    "inputs": {
+     "loadimage_image_77": {
+      "empty": true
+     },
+     "loadimage_image_78": {
+      "empty": true
+     },
+     "loadimage_image_69": {
+      "from": "image_ideogram4_6_t2i@vet-icons",
+      "source": "output/bench_image_ideogram4_6_t2i_1798870903929_00001_.png",
+      "path": "output/bench_image_ideogram4_6_t2i_1798870903929_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "primitivestringmultiline_value_30_19",
+     "label": "Prompt — what to draw (the style comes from the references)",
+     "type": "textarea",
+     "node": "30:19.value",
+     "from": "the test suite",
+     "value": "one single hedgehog seen from the side, walking to the left, large, alone in the middle of an empty pure white picture, a simple solid silhouette with short rounded spines and one small leaf on its back"
+    },
+    {
+     "key": "loadimage_image_69",
+     "label": "Style reference 1",
+     "type": "image",
+     "node": "69.image",
+     "from": "output of image_ideogram4_6_t2i@vet-icons",
+     "value": "comfyq__b3670619__bench_image_ideogram4_6_t2i_1798870903929_00001_.png",
+     "sourcePath": "output/bench_image_ideogram4_6_t2i_1798870903929_00001_.png",
+     "staged": "comfyq__b3670619__bench_image_ideogram4_6_t2i_1798870903929_00001_.png"
+    },
+    {
+     "key": "loadimage_image_77",
+     "label": "Style reference 2 — optional",
+     "type": "image",
+     "node": "77.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_78",
+     "label": "Style reference 3 — optional, beyond the 1–2 the LoRA was trained on",
+     "type": "image",
+     "node": "78.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "loraloadermodelonly_strength_model_30_15",
+     "label": "Style strength (1.0 tested; lower if the subject distorts)",
+     "type": "number",
+     "node": "30:15.strength_model",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "primitiveboolean_value_30_24",
+     "label": "Enhance prompt with AI",
+     "type": "checkbox",
+     "node": "30:24.value",
+     "from": "the test suite",
+     "value": false
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_71",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "71.aspect_ratio",
+     "from": "the test suite",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_71",
+     "label": "Size in megapixels (1 = 1024×1024)",
+     "type": "number",
+     "node": "71.megapixels",
+     "from": "the test suite",
+     "value": 1
+    },
+    {
+     "key": "basicscheduler_steps_30_60",
+     "label": "Steps (8 is the Turbo setting)",
+     "type": "number",
+     "node": "30:60.steps",
+     "from": "the graph default",
+     "value": 8
+    },
+    {
+     "key": "randomnoise_noise_seed_30_63",
+     "label": "Seed",
+     "type": "number",
+     "node": "30:63.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 14,
+   "coldSec": 37,
+   "modelLoadSec": 23,
+   "vramPeakGb": 20.5,
+   "steps": 8,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:22:59.615Z",
+   "wallSec": 46
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@greenhouse-dashboard",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "greenhouse-dashboard",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T06:09:33.978Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png",
+     "bytes": 1578772,
+     "kind": "image",
+     "width": 1920,
+     "height": 1088,
+     "mode": "RGBA",
+     "mean": 208.91,
+     "std": 52.2,
+     "min": 39,
+     "max": 255,
+     "alpha": {
+      "mean": 254.94,
+      "std": 0.24,
+      "min": 251,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798870177390_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 - The dashboard of a greenhouse",
+    "note": "DRAFT A sketched dashboard becomes the screen of a greenhouse: the curve, the seven bars and the arched roof are the ones of the sketch, line for line.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/greenhouse-wireframe.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "High-fidelity dashboard of a greenhouse on a wide computer screen, following the wireframe exactly. It is a screenshot that fills the whole picture up to its four edges. The ground is pale lilac. On the left edge, a narrow dark green strip with five small round white buttons. In the band at the top, the large title \"Serre 4\" in bold dark green sans-serif letters. Under it, three white rounded cards, each with one large bold dark green figure: \"24 °C\", \"68 %\", \"412 L\". On the left, a very large white rounded card with one smooth thick coral red curve over a pale coral area, on thin light grey horizontal lines. On the right, a rounded card filled edge to edge by a bright photograph of the inside of a glass greenhouse with an arched roof and rows of green plants. Under it, a white rounded card with seven vertical bars in fresh green, the highest one in coral red. Contemporary interface design, flat colours, crisp edges, soft generous spacing, no other text, no computer, no frame."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b5284f08__greenhouse-wireframe.jpg",
+     "sourcePath": "./tools/test-suite/standard/greenhouse-wireframe.jpg",
+     "staged": "comfyq__b5284f08__greenhouse-wireframe.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.9
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "16:9 (Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 30,
+   "coldSec": 36,
+   "modelLoadSec": 6,
+   "vramPeakGb": 24.06,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job; its graphics memory figure went up from 23.57 to 24.06 GB",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:10:17.656Z",
+   "wallSec": 44
+  },
+  {
+   "id": "image_qwen_image_2_1_control_canny@hike-screen",
+   "variantOf": "image_qwen_image_2_1_control_canny",
+   "variant": "hike-screen",
+   "name": "Qwen Image 2.1 - draw from edges (ControlNet canny)",
+   "category": "t2i",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:20:29.114Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "bytes": 1512075,
+     "kind": "image",
+     "width": 1088,
+     "height": 1920,
+     "mode": "RGBA",
+     "mean": 187.71,
+     "std": 79.15,
+     "min": 8,
+     "max": 255,
+     "alpha": {
+      "mean": 254.72,
+      "std": 0.45,
+      "min": 249,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 - A hiking app",
+    "note": "A paper wireframe becomes the screen of a hiking app: each line of the felt pen stayed where it was, the three peaks included. The words, the figures and the colours come from the text.",
+    "inputs": {
+     "loadimage_image_900": {
+      "asset": "standard/hike-wireframe.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_452",
+     "label": "What to draw - the picture supplies the structure, this supplies everything else",
+     "type": "textarea",
+     "node": "459:452.prompt",
+     "from": "the test suite",
+     "value": "High-fidelity screen of a mobile hiking app, following the wireframe exactly. It is a screenshot that fills the whole picture up to its four edges. The upper part is a picture of a jagged alpine ridge with three sharp peaks at first light, pink sun on the rock, deep blue shade and snow gullies below, a clear blue sky with a small round pink sun. Under it the interface is pure white. Three rounded pale pink tiles stand side by side, and each holds one short text on a single line, in the same bold navy letters of the same size: the first tile reads \"12 km\", the second tile reads \"850 m\", the third tile reads \"5 h\". There is no other number. Under the tiles, the title \"Les Trois Pics\" in bold dark navy sans-serif letters. Then one wide white rounded card with a thin grey outline holding the height profile of the walk: the zigzag line in strong pink, the area under it filled with soft pink. At the bottom, one rounded button in flat strong raspberry pink with the word \"Partir\" in white, on pure white ground without any glow or shadow. Contemporary interface design, flat colours, crisp edges, generous spacing, nothing else, no phone, no frame, no other text."
+    },
+    {
+     "key": "loadimage_image_900",
+     "label": "Structure image - its shapes are kept, its content is not",
+     "type": "image",
+     "node": "900.image",
+     "from": "named by the test suite",
+     "value": "comfyq__becb8037__hike-wireframe.jpg",
+     "sourcePath": "./tools/test-suite/standard/hike-wireframe.jpg",
+     "staged": "comfyq__becb8037__hike-wireframe.jpg"
+    },
+    {
+     "key": "controlnet_strength_903",
+     "label": "How closely to follow the structure (1.0 is the trained strength)",
+     "type": "number",
+     "node": "903.strength",
+     "from": "the test suite",
+     "value": 0.9
+    },
+    {
+     "key": "canny_low_threshold_901",
+     "label": "Edge detail - lower finds more lines",
+     "type": "number",
+     "node": "901.low_threshold",
+     "from": "the graph default",
+     "value": 0.4
+    },
+    {
+     "key": "canny_high_threshold_901",
+     "label": "Edge strength - higher keeps only strong lines",
+     "type": "number",
+     "node": "901.high_threshold",
+     "from": "the graph default",
+     "value": 0.8
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the test suite",
+     "value": "9:16 (Portrait Widescreen)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the test suite",
+     "value": 2
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (20 is the default, 25 is quick, 40–50 is Qwen's own setting — slower)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "the graph default",
+     "value": 20
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 30,
+   "coldSec": 34,
+   "modelLoadSec": 5,
+   "vramPeakGb": 23.87,
+   "steps": 20,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:21:13.116Z",
+   "wallSec": 44
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@hike-in-hand",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "hike-in-hand",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:22:00.358Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798874524964_00001.png",
+     "bytes": 1947350,
+     "kind": "image",
+     "width": 1088,
+     "height": 1344,
+     "mode": "RGBA",
+     "mean": 126.99,
+     "std": 85.26,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.74,
+      "std": 0.44,
+      "min": 247,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798874524964_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 - A hiking app",
+    "note": "The app in a hiker's hand, on the trail: the photo had a phone with an empty screen, and the screen of the app now sits in it, under the same light.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/trail-phone.jpg"
+     },
+     "loadimage_image_475": {
+      "from": "image_qwen_image_2_1_control_canny@hike-screen",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "In <image1>, put the app screen of <image2> on the empty screen of the phone. The screen of <image2> is shown complete, straight and sharp, from its photograph at the top to its pink button at the bottom, with all its words unchanged; it fills the display of the phone exactly, with the rounded corners of the display. Keep everything else of <image1> exactly as it is: the hand, the glove, the black body of the phone, the stony path, the blurred ridge, the sky, the morning light and the framing. Realistic photograph, a very faint reflection of the sky on the glass, no other text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b5a98a1b__trail-phone.jpg",
+     "sourcePath": "./tools/test-suite/standard/trail-phone.jpg",
+     "staged": "comfyq__b5a98a1b__trail-phone.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "output of image_qwen_image_2_1_control_canny@hike-screen",
+     "value": "comfyq__b5a98a1b__bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "staged": "comfyq__b5a98a1b__bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 24,
+   "coldSec": 32,
+   "modelLoadSec": 9,
+   "vramPeakGb": 23.93,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:22:42.004Z",
+   "wallSec": 42
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@persona",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "persona",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:24:40.610Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798874687138_00001.png",
+     "bytes": 1557377,
+     "kind": "image",
+     "width": 1536,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 210.79,
+     "std": 57.81,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.94,
+      "std": 0.24,
+      "min": 245,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798874687138_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "4 - A user scenario",
+    "note": "DRAFT One snapshot becomes a persona sheet: Nora and her lampshade come from the photo, the page and its words from the text. Nora is invented.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/new-flat.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Design a persona sheet for a user study, one flat landscape page, from the photograph <image1>. The left third of the page is a tall picture cut from <image1>: the same woman with her black bob haircut and her striped sweater, with the round paper lampshade in her arms, her face, her hair and her clothes unchanged. The rest of the page is a flat pale mint green ground with a clear grid and wide margins. At the top, the very large title \"Nora, 29 ans\" in bold dark aubergine sans-serif letters, and under it the smaller line \"Vient d'emménager\". Below, three tall white cards with rounded corners stand side by side: they have exactly the same size, with even gaps, and they fill the whole rest of the page down to the bottom margin. Each card holds, centred from top to bottom, one very large solid aubergine pictogram, one large bold line and one line in regular letters. First card: a round hanging lamp, \"Son but\", \"Accrocher sa lampe\". Second card: a stepladder, \"Son frein\", \"Pas d'escabeau\". Third card: two speech bubbles, \"Son idée\", \"Demander au voisin\". Contemporary editorial design, crisp type, correct accents, no other text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bd1f6aaf__new-flat.jpg",
+     "sourcePath": "./tools/test-suite/standard/new-flat.jpg",
+     "staged": "comfyq__bd1f6aaf__new-flat.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 11
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 23,
+   "coldSec": 29,
+   "modelLoadSec": 6,
+   "vramPeakGb": 20.19,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:25:21.296Z",
+   "wallSec": 41
+  },
+  {
+   "id": "image_qwen_image_2_1_image_edit@storyboard",
+   "variantOf": "image_qwen_image_2_1_image_edit",
+   "variant": "storyboard",
+   "name": "Qwen Image 2.1 — image edit with references",
+   "category": "image-edit",
+   "experimental": false,
+   "startedAt": "2027-01-02T07:25:21.300Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_image_qwen_image_2_1_image_edit_1798874725881_00001.png",
+     "bytes": 2065163,
+     "kind": "image",
+     "width": 1536,
+     "height": 1024,
+     "mode": "RGBA",
+     "mean": 230.74,
+     "std": 55.65,
+     "min": 0,
+     "max": 255,
+     "alpha": {
+      "mean": 254.94,
+      "std": 0.32,
+      "min": 226,
+      "max": 255
+     },
+     "flags": [],
+     "file": "bench_image_qwen_image_2_1_image_edit_1798874725881_00001.png"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "4 - A user scenario",
+    "note": "DRAFT Nora's story in six storyboard frames: a bulb too high, a phone, a neighbour, and the lamp is up. Same woman and same sweater in each frame, and the stepladder is the only red thing.",
+    "inputs": {
+     "loadimage_image_470": {
+      "asset": "standard/new-flat.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "textencodeqwenimage21_prompt_459_474",
+     "label": "What to change, or what to draw (name your pictures as <image1>, <image2>, …)",
+     "type": "textarea",
+     "node": "459:474.prompt",
+     "from": "the test suite",
+     "value": "Draw a storyboard of six frames that tells one story, with the woman of <image1> as its only heroine: the same black bob haircut with a fringe, the same striped sweater in every frame. One flat landscape page on white paper, two rows of three frames of the same size with even white gaps, each frame with a thin black border and a small number in its top left corner, \"1\" to \"6\". Hand-drawn in loose confident black ink lines with pale grey wash. The only colour on the whole page is bright red, and only on the stepladder. Frame 1: wide view of a high empty room, she stands alone with a big round paper lampshade in her arms and looks up at a bare bulb hanging far above her. Frame 2: close-up of her hand holding a phone, its screen shows a picture of a red stepladder. Frame 3: on a landing, an older man with a white beard and round glasses stands at his open door with the folded red stepladder under his arm, both smile. Frame 4: seen from below, she stands on the red stepladder and hangs the round lampshade on the bulb. Frame 5: wide view of the same high room, the big round lamp now hangs high up near the ceiling and shines; far below it she stands small on the floor with both arms raised in joy, and there is a wide empty space between her hands and the lamp. Frame 6: she and the older man sit on two cardboard boxes under the lamp and drink coffee, the red stepladder stands open beside them. Clear simple pictures, a different camera distance in each frame, no speech bubbles, no other text."
+    },
+    {
+     "key": "loadimage_image_470",
+     "label": "Image 1 — the picture to edit, or leave empty to generate from the prompt alone",
+     "type": "image",
+     "node": "470.image",
+     "from": "named by the test suite",
+     "value": "comfyq__bc862b1b__new-flat.jpg",
+     "sourcePath": "./tools/test-suite/standard/new-flat.jpg",
+     "staged": "comfyq__bc862b1b__new-flat.jpg"
+    },
+    {
+     "key": "loadimage_image_475",
+     "label": "Image 2 — optional reference (<image2>)",
+     "type": "image",
+     "node": "475.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_476",
+     "label": "Image 3 — optional reference (<image3>)",
+     "type": "image",
+     "node": "476.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_477",
+     "label": "Image 4 — optional reference (<image4>)",
+     "type": "image",
+     "node": "477.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_478",
+     "label": "Image 5 — optional reference (<image5>)",
+     "type": "image",
+     "node": "478.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_479",
+     "label": "Image 6 — optional reference (<image6>)",
+     "type": "image",
+     "node": "479.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_480",
+     "label": "Image 7 — optional reference (<image7>)",
+     "type": "image",
+     "node": "480.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_481",
+     "label": "Image 8 — optional reference (<image8>)",
+     "type": "image",
+     "node": "481.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_482",
+     "label": "Image 9 — optional reference (<image9>)",
+     "type": "image",
+     "node": "482.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_483",
+     "label": "Image 10 — optional reference (<image10>)",
+     "type": "image",
+     "node": "483.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_484",
+     "label": "Image 11 — optional reference (<image11>)",
+     "type": "image",
+     "node": "484.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_485",
+     "label": "Image 12 — optional reference (<image12>)",
+     "type": "image",
+     "node": "485.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_486",
+     "label": "Image 13 — optional reference (<image13>)",
+     "type": "image",
+     "node": "486.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_487",
+     "label": "Image 14 — optional reference (<image14>)",
+     "type": "image",
+     "node": "487.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_488",
+     "label": "Image 15 — optional reference (<image15>)",
+     "type": "image",
+     "node": "488.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "loadimage_image_489",
+     "label": "Image 16 — optional reference (<image16>)",
+     "type": "image",
+     "node": "489.image",
+     "from": "calibration",
+     "value": null
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_13",
+     "label": "Aspect ratio — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "select",
+     "node": "13.aspect_ratio",
+     "from": "the graph default",
+     "value": "1:1 (Square)"
+    },
+    {
+     "key": "resolutionselector_megapixels_13",
+     "label": "Size in megapixels (1 = 1024×1024, 4 = native 2K) — only used when you upload NO picture (with Image 1, the result follows it)",
+     "type": "number",
+     "node": "13.megapixels",
+     "from": "the graph default",
+     "value": 1
+    },
+    {
+     "key": "ksampler_steps_459_458",
+     "label": "Steps (25 is quick, 40–50 is Qwen’s own setting)",
+     "type": "number",
+     "node": "459:458.steps",
+     "from": "calibration",
+     "value": 25
+    },
+    {
+     "key": "ksampler_seed_459_458",
+     "label": "Seed",
+     "type": "number",
+     "node": "459:458.seed",
+     "from": "the test suite",
+     "value": 12
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 24,
+   "coldSec": 29,
+   "modelLoadSec": 6,
+   "vramPeakGb": 20.22,
+   "steps": 25,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:25:59.330Z",
+   "wallSec": 38
+  },
+  {
+   "id": "utility_unlimited_svg_image_to_svg@icon-svg",
+   "variantOf": "utility_unlimited_svg_image_to_svg",
+   "variant": "icon-svg",
+   "name": "Unlimited-SVG — redraw a picture as an editable SVG",
+   "category": "i2i",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:22:59.619Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_utility_unlimited_svg_image_to_svg_1798870984339_00001_.svg",
+     "bytes": 5069,
+     "kind": "svg",
+     "flags": [],
+     "shapes": 10,
+     "viewBox": "0 0 1024 1024",
+     "file": "bench_utility_unlimited_svg_image_to_svg_1798870984339_00001_.svg"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [
+    "unlimited_svg_bf16.safetensors"
+   ],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "5 - A family of icons",
+    "note": "DRAFT The new icon as an SVG to recolour and enlarge: a few clean shapes to open in Figma, Illustrator or Inkscape, sharp at any size.",
+    "inputs": {
+     "loadimage_image_1": {
+      "from": "image_krea2_turbo_style_reference@tenth-icon",
+      "source": "output/bench_image_krea2_turbo_style_reference_1798870937995_00001_.png",
+      "path": "output/bench_image_krea2_turbo_style_reference_1798870937995_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_1",
+     "label": "Picture to redraw (a logo, icon, drawing, diagram, chart or photo)",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_krea2_turbo_style_reference@tenth-icon",
+     "value": "comfyq__b39d8a25__bench_image_krea2_turbo_style_reference_1798870937995_00001_.png",
+     "sourcePath": "output/bench_image_krea2_turbo_style_reference_1798870937995_00001_.png",
+     "staged": "comfyq__b39d8a25__bench_image_krea2_turbo_style_reference_1798870937995_00001_.png"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_temperature_3",
+     "label": "Kind of picture",
+     "type": "select",
+     "node": "3.temperature",
+     "from": "the test suite",
+     "value": "0"
+    },
+    {
+     "key": "unlimitedsvg_imagetosvg_seed_3",
+     "label": "Seed (changes the result only for a busy picture)",
+     "type": "number",
+     "node": "3.seed",
+     "from": "the test suite",
+     "value": 42
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 19,
+   "coldSec": 27,
+   "modelLoadSec": 8,
+   "vramPeakGb": 6.47,
+   "steps": 30000,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:23:35.671Z",
+   "wallSec": 36
+  },
+  {
+   "id": "video_code2video_chart_from_table@greenhouse-week",
+   "variantOf": "video_code2video_chart_from_table",
+   "variant": "greenhouse-week",
+   "name": "Code2Video · animated chart from a table",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T06:11:52.984Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_chart_from_table_1798870317568_00001_.mp4",
+     "bytes": 203218,
+     "kind": "video",
+     "frames": 180,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 226.3,
+       "std": 20.58,
+       "min": 41,
+       "max": 246,
+       "at": 0
+      },
+      {
+       "mean": 225.74,
+       "std": 21.9,
+       "min": 41,
+       "max": 238,
+       "at": 90
+      },
+      {
+       "mean": 225.74,
+       "std": 21.9,
+       "min": 41,
+       "max": 238,
+       "at": 178
+      }
+     ],
+     "mean": 225.93,
+     "std": 21.9,
+     "flags": [],
+     "file": "bench_video_code2video_chart_from_table_1798870317568_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "2 - The dashboard of a greenhouse",
+    "note": "DRAFT A week of temperatures, from table to moving chart: outside it goes up and down, in the greenhouse it holds. Each figure is the one typed, and the line at the bottom says they are invented.",
+    "inputs": {}
+   },
+   "ingredients": [
+    {
+     "key": "prompt",
+     "label": "Title (leave empty for none)",
+     "type": "textarea",
+     "node": "2.title",
+     "from": "the test suite",
+     "value": "La serre tient ses 24 °C"
+    },
+    {
+     "key": "table",
+     "label": "Your table: the first line names the columns",
+     "type": "textarea",
+     "node": "2.table",
+     "from": "the test suite",
+     "value": "Jour;Dans la serre;Dehors\r\nLun;23;9\r\nMar;24;12\r\nMer;24;15\r\nJeu;24;8\r\nVen;23;5\r\nSam;24;11\r\nDim;25;16"
+    },
+    {
+     "key": "chart",
+     "label": "Kind of chart",
+     "type": "select",
+     "node": "2.chart",
+     "from": "the test suite",
+     "value": "line"
+    },
+    {
+     "key": "unit",
+     "label": "Unit written after each number (%, h, kg…)",
+     "type": "text",
+     "node": "2.unit",
+     "from": "the test suite",
+     "value": "°C"
+    },
+    {
+     "key": "source",
+     "label": "Source, in small letters at the foot",
+     "type": "text",
+     "node": "2.source",
+     "from": "the test suite",
+     "value": "Chiffres inventés pour l'exemple"
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "node": "2.seconds",
+     "from": "the test suite",
+     "value": 6
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#ebe6f5"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#123a2c"
+    },
+    {
+     "key": "accent",
+     "label": "Main colour",
+     "type": "text",
+     "node": "2.accent",
+     "from": "the test suite",
+     "value": "#f0564a"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Inter"
+    },
+    {
+     "key": "numbers",
+     "label": "How the numbers are written",
+     "type": "select",
+     "node": "2.numbers",
+     "from": "the graph default",
+     "value": "auto"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 3,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.02,
+   "steps": 180,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:12:05.335Z",
+   "wallSec": 12
+  },
+  {
+   "id": "video_code2video_screens_in_device@hike-film",
+   "variantOf": "video_code2video_screens_in_device",
+   "variant": "hike-film",
+   "name": "Code2Video · your screens in a phone, a laptop or a browser",
+   "category": "motion-graphics",
+   "experimental": true,
+   "startedAt": "2027-01-02T07:22:42.008Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_code2video_screens_in_device_1798874566592_00001_.mp4",
+     "bytes": 523157,
+     "kind": "video",
+     "frames": 180,
+     "fps": 30,
+     "width": 1920,
+     "height": 1080,
+     "samples": [
+      {
+       "mean": 197.92,
+       "std": 52.56,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 180.04,
+       "std": 56.16,
+       "min": 0,
+       "max": 253,
+       "at": 90
+      },
+      {
+       "mean": 162.98,
+       "std": 80.24,
+       "min": 1,
+       "max": 254,
+       "at": 178
+      }
+     ],
+     "mean": 180.31,
+     "std": 80.24,
+     "flags": [],
+     "file": "bench_video_code2video_screens_in_device_1798874566592_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "1 - A hiking app",
+    "note": "The app by day and by night, filmed in a phone: two screens go in, one sentence for each, and the day fades into the night. No model redraws them.",
+    "inputs": {
+     "screen_3": {
+      "empty": true
+     },
+     "screen_4": {
+      "empty": true
+     },
+     "screen_5": {
+      "empty": true
+     },
+     "source_image": {
+      "from": "image_qwen_image_2_1_control_canny@hike-screen",
+      "source": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+      "path": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+     },
+     "screen_2": {
+      "from": "image_edit_flux3_klein_distilled_image_edit@hike-night",
+      "source": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png",
+      "path": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "source_image",
+     "label": "First screen",
+     "type": "image",
+     "node": "1.image",
+     "from": "output of image_qwen_image_2_1_control_canny@hike-screen",
+     "value": "comfyq__b24652ad__bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "sourcePath": "output/bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png",
+     "staged": "comfyq__b24652ad__bench_image_qwen_image_2_1_control_canny_1798874433933_00001.png"
+    },
+    {
+     "key": "screen_2",
+     "label": "Second screen (optional)",
+     "type": "image",
+     "node": "12.image",
+     "from": "output of image_edit_flux3_klein_distilled_image_edit@hike-night",
+     "value": "comfyq__b24652ad__bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png",
+     "sourcePath": "output/bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png",
+     "staged": "comfyq__b24652ad__bench_image_edit_flux3_klein_distilled_image_edit_1798874478168_00001_.png"
+    },
+    {
+     "key": "screen_3",
+     "label": "Third screen (optional)",
+     "type": "image",
+     "node": "13.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "screen_4",
+     "label": "Fourth screen (optional)",
+     "type": "image",
+     "node": "14.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "screen_5",
+     "label": "Fifth screen (optional)",
+     "type": "image",
+     "node": "15.image",
+     "from": "the test suite",
+     "value": null
+    },
+    {
+     "key": "device",
+     "label": "Device",
+     "type": "select",
+     "node": "2.device",
+     "from": "the test suite",
+     "value": "phone"
+    },
+    {
+     "key": "prompt",
+     "label": "Title (optional)",
+     "type": "textarea",
+     "node": "2.title",
+     "from": "the test suite",
+     "value": "De l'aube aux étoiles"
+    },
+    {
+     "key": "line",
+     "label": "Smaller line under the title (optional)",
+     "type": "text",
+     "node": "2.line",
+     "from": "the test suite",
+     "value": "Application de randonnée"
+    },
+    {
+     "key": "captions",
+     "label": "One caption for each screen, one line each (optional)",
+     "type": "textarea",
+     "node": "2.captions",
+     "from": "the test suite",
+     "value": "Le matin, l'essentiel en un regard\r\nLe soir, un écran qui n'éblouit pas"
+    },
+    {
+     "key": "each",
+     "label": "Seconds for each screen",
+     "type": "number",
+     "node": "2.each",
+     "from": "the test suite",
+     "value": 3
+    },
+    {
+     "key": "change",
+     "label": "From one screen to the next",
+     "type": "select",
+     "node": "2.change",
+     "from": "the test suite",
+     "value": "fade"
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "select",
+     "node": "2.shape",
+     "from": "the test suite",
+     "value": "wide 1920 x 1080"
+    },
+    {
+     "key": "theme",
+     "label": "Colour of the device",
+     "type": "select",
+     "node": "2.theme",
+     "from": "the test suite",
+     "value": "dark"
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "node": "2.ground",
+     "from": "the test suite",
+     "value": "#f6d3dc"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "node": "2.ink",
+     "from": "the test suite",
+     "value": "#14213d"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "select",
+     "node": "2.font",
+     "from": "the test suite",
+     "value": "Inter"
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 3,
+   "coldSec": 3,
+   "modelLoadSec": 0,
+   "vramPeakGb": 0.1,
+   "steps": 180,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T07:22:54.457Z",
+   "wallSec": 12
+  },
+  {
+   "id": "video_ltx2_5_i2v@the-ladder-arrives",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "the-ladder-arrives",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T06:20:29.640Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798870834231_00001_.mp4",
+     "bytes": 1415966,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 159.45,
+       "std": 40.91,
+       "min": 0,
+       "max": 235,
+       "at": 0
+      },
+      {
+       "mean": 148.45,
+       "std": 48.93,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 141.59,
+       "std": 52.95,
+       "min": 0,
+       "max": 237,
+       "at": 119
+      }
+     ],
+     "mean": 149.83,
+     "std": 52.95,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798870834231_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "4 - A user scenario",
+    "note": "DRAFT The key moment, filmed from the snapshot: the first picture of the film is the photo of Nora, then the neighbour comes in with a red stepladder.",
+    "inputs": {
+     "loadimage_image_395": {
+      "asset": "standard/new-flat.jpg"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "named by the test suite",
+     "value": "comfyq__b75ca859__new-flat.jpg",
+     "sourcePath": "./tools/test-suite/standard/new-flat.jpg",
+     "staged": "comfyq__b75ca859__new-flat.jpg"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous shot, the camera stays still at eye level. Right away there are two knocks on the open door, and the woman turns her head towards the door. A friendly man in his sixties with a short white beard, round glasses and a dark green cardigan walks in from the bright stairwell on the right with a folded bright red stepladder under his arm. Her face lights up and she laughs, the round lampshade still in her arms, while he sets the red stepladder down on the floor under the hanging bulb. She says warmly in French: \"Oh, merci !\" Natural daylight, natural gestures, the boxes, the bulb and the wall stay where they are. Realistic film. Sound: two knocks, footsteps on a wooden floor, the stepladder touching the floor, her voice, a quiet stairwell with a soft echo."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 47,
+   "coldSec": 59,
+   "modelLoadSec": 12,
+   "vramPeakGb": 30.1,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T06:21:37.739Z",
+   "wallSec": 68
+  },
+  {
+   "id": "video_ltx2_5_i2v@ticket-pressed",
+   "variantOf": "video_ltx2_5_i2v",
+   "variant": "ticket-pressed",
+   "name": "LTX 2.5 — image to video + audio",
+   "category": "i2v",
+   "experimental": false,
+   "startedAt": "2027-01-02T08:54:49.277Z",
+   "ok": true,
+   "error": null,
+   "outputs": [
+    {
+     "path": "output/bench_video_ltx2_5_i2v_1798880095392_00001_.mp4",
+     "bytes": 832597,
+     "kind": "video",
+     "frames": 121,
+     "fps": 24,
+     "width": 1152,
+     "height": 768,
+     "samples": [
+      {
+       "mean": 110.94,
+       "std": 95.13,
+       "min": 0,
+       "max": 255,
+       "at": 0
+      },
+      {
+       "mean": 116.81,
+       "std": 96.19,
+       "min": 0,
+       "max": 255,
+       "at": 60
+      },
+      {
+       "mean": 109.98,
+       "std": 96.57,
+       "min": 0,
+       "max": 255,
+       "at": 119
+      }
+     ],
+     "mean": 112.58,
+     "std": 96.57,
+     "flags": [],
+     "file": "bench_video_ltx2_5_i2v_1798880095392_00001_.mp4"
+    }
+   ],
+   "flagged": [],
+   "observedModels": [],
+   "suite": {
+    "name": "speciality-uxui",
+    "stage": "3 - A ticket machine",
+    "note": "DRAFT One press, one ticket, filmed from a single picture: the finger touches the last tile, the ticket comes out of the slot and the hand takes it, with the sounds of the machine.",
+    "inputs": {
+     "loadimage_image_395": {
+      "from": "image_edit_ideogram4_6_image_edit@ticket-in-french",
+      "source": "output/bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png",
+      "path": "output/bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png"
+     }
+    }
+   },
+   "ingredients": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "image",
+     "node": "395.image",
+     "from": "output of image_edit_ideogram4_6_image_edit@ticket-in-french",
+     "value": "comfyq__be9e870f__bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png",
+     "sourcePath": "output/bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png",
+     "staged": "comfyq__be9e870f__bench_image_edit_ideogram4_6_image_edit_1798870553206_00001_.png"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "textarea",
+     "node": "398:376.value",
+     "from": "the test suite",
+     "value": "Use the provided start image as the first frame. One continuous close shot, and the camera is locked and does not move at all. Right away the index finger moves forward and presses the white tile at the bottom right of the yellow screen, with one short clear beep, then draws back; the word that the finger was covering on this tile is \"Port\", four letters under its anchor, in the same bold black letters as \"Parc\" on its left. A moment later a white paper ticket slides out of the metal slot under the screen with a soft mechanical whirr and stops, half out. The same hand comes down, takes the ticket between thumb and index finger and pulls it out. The yellow screen, its large words, its pictograms and its four tiles stay perfectly still, sharp and unchanged the whole time, and so do the dark red machine and the white tiled wall. Realistic film, clean daylight. Sound: a short beep, the whirr of the printer, the rustle of paper, a calm hall with faint footsteps."
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "checkbox",
+     "node": "398:383.value",
+     "from": "the graph default",
+     "value": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "node": "410.value",
+     "from": "the test suite",
+     "value": 1152
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "node": "411.value",
+     "from": "the test suite",
+     "value": 768
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "node": "398:362.value",
+     "from": "the test suite",
+     "value": 5
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "node": "398:361.value",
+     "from": "the graph default",
+     "value": 24
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "node": "398:339.noise_seed",
+     "from": "the test suite",
+     "value": 7
+    }
+   ],
+   "seedsRandomized": 0,
+   "warmSec": 47,
+   "coldSec": 60,
+   "modelLoadSec": 12,
+   "vramPeakGb": 29.85,
+   "steps": 3,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition : cudaMallocAsync",
+   "runtimeKept": "the card's timings kept: this run is not its default job",
+   "recorderAvailable": true,
+   "perf": {
+    "argv": [
+     "--listen",
+     "--port",
+     "--disable-auto-launch",
+     "--windows-standalone-build",
+     "--fast",
+     "--reserve-vram"
+    ],
+    "bundleDisables": [],
+    "notMasked": []
+   },
+   "finishedAt": "2027-01-02T08:55:59.836Z",
+   "wallSec": 71
+  }
+ ],
+ "unreached": [],
+ "mergedFrom": 1
+}
